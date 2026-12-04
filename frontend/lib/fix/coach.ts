@@ -35,9 +35,17 @@ export class FixCoach {
   /** One retry when the draft uses numbers the author never gave; any left are returned for the UI to flag. */
   async rewrite(post: string, answers: readonly FixAnswer[]): Promise<RewriteOutcome> {
     const sources = [post, ...answers.map((a) => a.answer)];
-    let draft = await this.draft(post, answers, []);
+    // At most two model calls (route budget 30s, 12s each): a failed first draft uses up the retry.
+    let retried = false;
+    let draft: string;
+    try {
+      draft = await this.draft(post, answers, []);
+    } catch {
+      retried = true;
+      draft = await this.draft(post, answers, []);
+    }
     let unsupported = unsupportedNumbers(draft, sources);
-    if (unsupported.length > 0) {
+    if (unsupported.length > 0 && !retried) {
       draft = await this.draft(post, answers, unsupported);
       unsupported = unsupportedNumbers(draft, sources);
     }
