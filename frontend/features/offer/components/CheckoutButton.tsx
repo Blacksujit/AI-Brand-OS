@@ -11,7 +11,7 @@ interface CheckoutButtonProps {
 
 /**
  * Opens the hosted checkout when its link is configured.
- * Until payments are live it falls back to an email request, or to a disabled button.
+ * Until payment links are live it falls back to an email order, or to a disabled button.
  */
 export function CheckoutButton({ checkoutKey, label, productName, variant = "default" }: CheckoutButtonProps) {
   const href = siteConfig.checkout[checkoutKey];
@@ -28,10 +28,10 @@ export function CheckoutButton({ checkoutKey, label, productName, variant = "def
   }
 
   if (siteConfig.supportEmail) {
-    const subject = encodeURIComponent(`${productName}: free sample request`);
+    const subject = encodeURIComponent(`I want to buy BrandOS ${productName}`);
     return (
       <Button variant={variant} size="lg" className={className} asChild>
-        <a href={`mailto:${siteConfig.supportEmail}?subject=${subject}`}>Request a free sample</a>
+        <a href={`mailto:${siteConfig.supportEmail}?subject=${subject}`}>{label.replace(/^Pay/, "Buy")} by email</a>
       </Button>
     );
   }

@@ -43,7 +43,12 @@ export default function PrivacyPage() {
 
       <h2>How long we keep it</h2>
       <p>
-        We keep your material for up to 90 days after delivery so we can handle edits, then delete it. Order records
+        Text you paste into the free Studio is sent to the Gemini API to write your posts and is not stored by us. We
+        only keep a short-lived counter of how many times your IP address or access code has used it today.
+      </p>
+      <p>
+        For done-for-you orders, we keep your material for up to 90 days after delivery so we can handle edits, then
+        delete it. Order records
         are kept as long as tax law requires.
       </p>
 

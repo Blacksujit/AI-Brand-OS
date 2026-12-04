@@ -4,6 +4,7 @@ import { faqs, howItWorks, products } from "@/features/offer/content";
 import { CheckoutButton } from "@/features/offer/components/CheckoutButton";
 import { OfferFooter } from "@/features/offer/components/OfferFooter";
 import { OfferHeader } from "@/features/offer/components/OfferHeader";
+import { Studio } from "@/features/studio/components/Studio";
 
 const SLOP_SOURCE = "https://fortune.com/2026/10/06/ai-slop-marketing-ghostwriter-copy/";
 
@@ -15,24 +16,24 @@ function Hero() {
   return (
     <section className="mx-auto max-w-3xl px-6 pb-20 pt-16 text-center sm:pt-24">
       <p className="mb-6 inline-block rounded-full border border-orange-500/30 px-3 py-1 font-mono text-xs uppercase tracking-widest text-orange-600">
-        For people who build developer tools
+        For developers and founders who ship
       </p>
       <h1 className="text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl">
-        Your commits already say what you built.
-        <span className="block text-muted-foreground">We write the post in your voice.</span>
+        You shipped it. Now post about it
+        <span className="block text-muted-foreground">without sounding like ChatGPT.</span>
       </h1>
       <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-        Send us a repo or changelog and five of your old posts. Within a day you get ten LinkedIn and X posts that
-        sound like you, not like a language model.
+        Paste a few of your old posts and what you just shipped. In about 15 seconds you get a LinkedIn post and two X
+        posts written the way you write, plus a score for how AI-generic they sound.
       </p>
       <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <Button size="lg" className="rounded-[20px] px-8 font-semibold" asChild>
-          <a href="#pricing">
-            See the offer <ArrowRight className="ml-2 h-4 w-4" />
+          <a href="#studio">
+            Try it free <ArrowRight className="ml-2 h-4 w-4" />
           </a>
         </Button>
         <Button variant="outline" size="lg" className="rounded-[20px] px-8 font-semibold" asChild>
-          <a href="#how">How it works</a>
+          <a href="#pricing">From ₹299 / $5</a>
         </Button>
       </div>
     </section>
@@ -81,8 +82,10 @@ function Pricing() {
   return (
     <section id="pricing" className="mx-auto max-w-5xl scroll-mt-12 px-6 py-16">
       <h2 className="text-center text-2xl font-bold tracking-tight sm:text-3xl">Pay once. No subscription.</h2>
-      <p className="mt-3 text-center text-muted-foreground">Prices in USD, or INR (UPI accepted) for customers in India.</p>
-      <div className="mt-10 grid gap-6 md:grid-cols-2">
+      <p className="mt-3 text-center text-muted-foreground">
+        One generation = 3 posts. Pay in INR (UPI accepted) or USD. Packs never expire.
+      </p>
+      <div className="mt-10 grid gap-6 md:grid-cols-3">
         {products.map((product) => (
           <article
             key={product.id}
@@ -93,8 +96,8 @@ function Pricing() {
             <p className="text-sm text-muted-foreground">{product.audience}</p>
             <h3 className="mt-2 text-xl font-bold">{product.name}</h3>
             <p className="mt-4">
-              <span className="text-4xl font-bold">${product.priceUsd}</span>
-              <span className="ml-2 text-muted-foreground">or ₹{formatInr(product.priceInr)}</span>
+              <span className="text-4xl font-bold">₹{formatInr(product.priceInr)}</span>
+              <span className="ml-2 text-muted-foreground">or ${product.priceUsd}</span>
             </p>
             <p className="mt-4 leading-relaxed text-muted-foreground">{product.summary}</p>
             <ul className="mt-6 flex-1 space-y-2">
@@ -107,14 +110,14 @@ function Pricing() {
             </ul>
             <div className="mt-8 grid gap-3">
               <CheckoutButton
-                checkoutKey={product.checkoutUsd}
-                label={`Buy for $${product.priceUsd}`}
+                checkoutKey={product.checkoutInr}
+                label={`Pay ₹${formatInr(product.priceInr)} (UPI / India)`}
                 productName={product.name}
                 variant={product.featured ? "default" : "outline"}
               />
               <CheckoutButton
-                checkoutKey={product.checkoutInr}
-                label={`Pay ₹${formatInr(product.priceInr)} (India)`}
+                checkoutKey={product.checkoutUsd}
+                label={`Pay $${product.priceUsd} (card, outside India)`}
                 productName={product.name}
                 variant="outline"
               />
@@ -148,6 +151,7 @@ export function OfferPage() {
       <OfferHeader />
       <main className="relative z-10">
         <Hero />
+        <Studio />
         <Problem />
         <HowItWorks />
         <Pricing />

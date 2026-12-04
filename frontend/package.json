@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build --no-lint",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "node --test lib/voice/genericness.test.ts lib/studio/quota.test.ts"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.2.2",

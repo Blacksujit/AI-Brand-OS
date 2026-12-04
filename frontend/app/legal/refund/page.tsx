@@ -9,22 +9,24 @@ export default function RefundPage() {
 
   return (
     <LegalPage title="Refund Policy" updated="5 December 2026">
-      <p>We want you to publish what we write. If that isn&apos;t the case, here&apos;s what happens.</p>
+      <p>We want you to publish what BrandOS writes. If that isn&apos;t the case, here&apos;s what happens.</p>
 
-      <h2>Late delivery</h2>
+      <h2>Starter and Pro packs</h2>
       <p>
-        If we don&apos;t deliver within twice the promised delivery time (48 hours for the Release Content Pack, 96
-        hours for the Voice Pack), you can ask for a full refund, no questions asked.
+        After payment we email your access code within 12 hours. If it doesn&apos;t arrive in that time, you can ask
+        for a full refund.
+      </p>
+      <p>
+        If you&apos;re not happy, ask within 7 days of purchase and we refund you in full, as long as you&apos;ve used
+        less than half of the pack&apos;s generations.
       </p>
 
-      <h2>Not happy with the posts</h2>
+      <h2>Done for you</h2>
       <p>
-        Within 7 days of delivery, tell us what&apos;s wrong. We&apos;ll rewrite the posts once. If you&apos;re still
-        not happy, we refund you in full.
+        If we don&apos;t deliver within 48 hours (twice the promised 24), you can ask for a full refund. Within 7 days
+        of delivery, tell us what&apos;s wrong and we&apos;ll rewrite the posts once. If you&apos;re still not happy,
+        we refund you in full. If you cancel before we&apos;ve started, we refund you in full.
       </p>
-
-      <h2>Before we start</h2>
-      <p>If you cancel before we&apos;ve started work on your order, we refund you in full.</p>
 
       <h2>How to ask</h2>
       <p>

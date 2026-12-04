@@ -3,18 +3,15 @@
  * Nothing here is secret: checkout links and contact details are shown to visitors.
  */
 
+export type CheckoutKey = "starterUsd" | "starterInr" | "proUsd" | "proInr" | "dfyUsd" | "dfyInr";
+
 export interface SiteConfig {
   url: string;
   name: string;
   sellerName: string | null;
   supportEmail: string | null;
   sellerLocation: string;
-  checkout: {
-    packUsd: string | null;
-    packInr: string | null;
-    voicePackUsd: string | null;
-    voicePackInr: string | null;
-  };
+  checkout: Record<CheckoutKey, string | null>;
 }
 
 function optional(value: string | undefined): string | null {
@@ -29,10 +26,12 @@ export const siteConfig: SiteConfig = {
   supportEmail: optional(process.env.NEXT_PUBLIC_SUPPORT_EMAIL),
   sellerLocation: optional(process.env.NEXT_PUBLIC_SELLER_LOCATION) ?? "India",
   checkout: {
-    packUsd: optional(process.env.NEXT_PUBLIC_CHECKOUT_PACK_USD),
-    packInr: optional(process.env.NEXT_PUBLIC_CHECKOUT_PACK_INR),
-    voicePackUsd: optional(process.env.NEXT_PUBLIC_CHECKOUT_VOICE_PACK_USD),
-    voicePackInr: optional(process.env.NEXT_PUBLIC_CHECKOUT_VOICE_PACK_INR),
+    starterUsd: optional(process.env.NEXT_PUBLIC_CHECKOUT_STARTER_USD),
+    starterInr: optional(process.env.NEXT_PUBLIC_CHECKOUT_STARTER_INR),
+    proUsd: optional(process.env.NEXT_PUBLIC_CHECKOUT_PRO_USD),
+    proInr: optional(process.env.NEXT_PUBLIC_CHECKOUT_PRO_INR),
+    dfyUsd: optional(process.env.NEXT_PUBLIC_CHECKOUT_DFY_USD),
+    dfyInr: optional(process.env.NEXT_PUBLIC_CHECKOUT_DFY_INR),
   },
 };
 

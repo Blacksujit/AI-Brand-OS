@@ -15,7 +15,7 @@ const sofiaSans = Sofia_Sans({
 
 const SITE_TITLE = "BrandOS — Posts about what you shipped, in your voice";
 const SITE_DESCRIPTION =
-  "Send a repo or changelog and five of your past posts. Get ten LinkedIn and X posts that sound like you, reviewed by a human, within a day.";
+  "Paste a few of your old posts and what you shipped. Get a LinkedIn post and two X posts in your own voice in 15 seconds, plus a score for how AI-generic they sound. Free to try, no signup.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
