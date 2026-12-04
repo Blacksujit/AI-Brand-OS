@@ -28,6 +28,7 @@ export function PostCard({ post }: { post: GeneratedPost }) {
         <span className="font-mono text-xs uppercase tracking-widest text-orange-600">{FORMAT_LABEL[post.format]}</span>
         <span className="font-mono text-xs text-muted-foreground">{post.text.length} chars</span>
       </header>
+      {post.angle && <p className="mt-2 text-sm italic text-muted-foreground">Angle: {post.angle}</p>}
       <p className="mt-4 flex-1 whitespace-pre-wrap leading-relaxed">{post.text}</p>
       <Button variant="outline" size="sm" className="mt-5 self-start rounded-[20px]" onClick={copy}>
         {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}

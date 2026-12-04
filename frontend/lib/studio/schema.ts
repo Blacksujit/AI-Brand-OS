@@ -30,15 +30,30 @@ export type StudioRequest = z.infer<typeof studioRequestSchema>;
 export const POST_FORMATS = ["linkedin", "x", "x_short"] as const;
 export type PostFormat = (typeof POST_FORMATS)[number];
 
+const ANGLE_MAX = 80;
+
 export const generatedPostsSchema = z.object({
   posts: z
-    .array(z.object({ format: z.enum(POST_FORMATS), text: z.string().trim().min(1) }))
+    .array(
+      z.object({
+        format: z.enum(POST_FORMATS),
+        // Optional so an older or sloppier model reply still parses; overlong angles are trimmed, not rejected.
+        angle: z
+          .string()
+          .trim()
+          .transform((value) => value.slice(0, ANGLE_MAX))
+          .optional(),
+        text: z.string().trim().min(1),
+      }),
+    )
     .min(1)
     .max(POST_FORMATS.length),
 });
 
 export interface GeneratedPost {
   format: PostFormat;
+  /** The angle the model chose for this post, shown as a label. */
+  angle?: string;
   text: string;
 }
 
