@@ -3,6 +3,8 @@ export const AI_CLICHE_LEXICON: readonly string[] = [
   "delve",
   "game-changer",
   "game changer",
+  "game-changing",
+  "game changing",
   "in today's fast-paced",
   "in today's digital",
   "ever-evolving",

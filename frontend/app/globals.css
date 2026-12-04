@@ -260,3 +260,84 @@
     }
   }
 }
+
+/* "Red pen" roast section (docs/mvp/02_SLOP_SCORE_SPEC.md §8). Fixed colours, independent of the site theme. */
+@layer base {
+  .theme-paper {
+    --background: 210 22% 96%; /* Copier paper #F4F6F8 */
+    --foreground: 221 28% 16%; /* Ballpoint ink #1D2433 */
+    --muted-foreground: 222 11% 47%; /* Pencil #6B7385 */
+    --border: 221 28% 16%;
+    --ring: 221 28% 16%;
+    --paper-sheet: #ffffff;
+    --paper-rule: #b9cbe4;
+    --pen-red: #d62f22;
+    --highlighter: #ffe45c;
+    --sheet-line: 32px;
+  }
+}
+
+@layer components {
+  /* A white sheet with notebook rules; text sits on the rules when line-height = --sheet-line. */
+  .ruled-sheet {
+    background-color: var(--paper-sheet);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--sheet-line) - 1px),
+      var(--paper-rule) calc(var(--sheet-line) - 1px),
+      var(--paper-rule) var(--sheet-line)
+    );
+    background-attachment: local;
+    background-position: 0 1rem;
+    line-height: var(--sheet-line);
+    border: 1px solid hsl(var(--foreground));
+    box-shadow: 2px 2px 0 0 hsl(var(--foreground));
+  }
+
+  /* Highlighter behind the phrase plus a red strike that draws left to right (per wrapped line). */
+  .pen-strike {
+    background-image: linear-gradient(var(--pen-red), var(--pen-red)), linear-gradient(var(--highlighter), var(--highlighter));
+    background-repeat: no-repeat;
+    background-position: 0 58%, 0 0;
+    background-size: 100% 2px, 100% 100%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    animation: pen-strike 0.45s ease-out both;
+  }
+
+  .pen-strike-bare {
+    background-image: linear-gradient(var(--pen-red), var(--pen-red));
+    background-repeat: no-repeat;
+    background-position: 0 55%;
+    background-size: 100% 0.09em;
+    animation: pen-strike-bare 0.6s ease-out 0.4s both;
+  }
+
+  /* SVG path with pathLength="1" drawn in like a pen stroke. */
+  .pen-draw {
+    stroke-dasharray: 1;
+    animation: pen-draw 0.8s ease-out both;
+  }
+
+  @keyframes pen-strike {
+    from { background-size: 0% 2px, 100% 100%; }
+    to { background-size: 100% 2px, 100% 100%; }
+  }
+
+  @keyframes pen-strike-bare {
+    from { background-size: 0% 0.09em; }
+    to { background-size: 100% 0.09em; }
+  }
+
+  @keyframes pen-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pen-strike, .pen-strike-bare, .pen-draw {
+      animation: none;
+    }
+  }
+}

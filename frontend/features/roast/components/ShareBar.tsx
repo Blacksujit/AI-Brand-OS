@@ -14,9 +14,11 @@ function shareText(score: number, headline: string): string {
 }
 
 const BUTTON =
-  "inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition hover:scale-[1.04] active:scale-95";
+  "inline-flex items-center justify-center gap-2 rounded-[4px] border border-foreground px-5 py-3 text-sm font-bold transition-colors";
+const SOLID = `${BUTTON} bg-foreground text-background hover:opacity-90`;
+const OUTLINE = `${BUTTON} bg-transparent text-foreground hover:bg-[var(--paper-sheet)]`;
 
-/** X, LinkedIn, native share and copy-link for a score card. */
+/** X, LinkedIn, native share and copy-link for a score card. Uses theme colours, so it follows `.theme-paper`. */
 export function ShareBar({ score, headline, url }: ShareBarProps) {
   const [copied, setCopied] = useState(false);
   const text = shareText(score, headline);
@@ -43,18 +45,18 @@ export function ShareBar({ score, headline, url }: ShareBarProps) {
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <a href={xHref} target="_blank" rel="noopener noreferrer" className={`${BUTTON} bg-[#F3F0EE] text-[#141413]`}>
+    <div className="flex flex-wrap items-center gap-3">
+      <a href={xHref} target="_blank" rel="noopener noreferrer" className={SOLID}>
         Post on X
       </a>
-      <a href={linkedInHref} target="_blank" rel="noopener noreferrer" className={`${BUTTON} bg-[#0A66C2] text-white`}>
+      <a href={linkedInHref} target="_blank" rel="noopener noreferrer" className={OUTLINE}>
         Share on LinkedIn
       </a>
-      <button type="button" onClick={copy} className={`${BUTTON} border border-white/25 text-[#F3F0EE]`}>
+      <button type="button" onClick={copy} className={OUTLINE}>
         {copied ? <Check className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
         {copied ? "Copied" : "Copy link"}
       </button>
-      <button type="button" onClick={nativeShare} className={`${BUTTON} border border-white/25 text-[#F3F0EE] sm:hidden`}>
+      <button type="button" onClick={nativeShare} className={`${OUTLINE} sm:hidden`}>
         <Share2 className="h-4 w-4" /> Share
       </button>
     </div>

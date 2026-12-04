@@ -127,7 +127,7 @@ function Faq() {
 export function OfferPage() {
   return (
     <div className="relative min-h-dvh bg-background text-foreground">
-      <div className="dark bg-background text-foreground">
+      <div className="theme-paper bg-background text-foreground">
         <OfferHeader />
       </div>
       <main className="relative z-10">
