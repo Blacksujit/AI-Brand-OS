@@ -32,6 +32,10 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
   }
   const { post, answers, accessCode } = parsed.data;
 
+  if (accessCode && !fixQuota.isKnownCode(accessCode)) {
+    return fail(400, { error: "validation", message: "That access code isn't valid. Check the email we sent you." });
+  }
+
   const decision = await fixQuota.check(clientIp(request), accessCode);
   if (!decision.allowed) {
     return fail(402, {

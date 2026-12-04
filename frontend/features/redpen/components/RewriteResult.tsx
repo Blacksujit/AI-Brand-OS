@@ -1,0 +1,75 @@
+"use client";
+
+import { scoreBand } from "@/lib/roast/band";
+import type { FixRewriteResponse } from "@/lib/fix/schema";
+import { PenScore } from "@/features/roast/components/PenScore";
+import { penFont } from "@/features/roast/fonts";
+import { REDPEN_COPY } from "@/features/redpen/copy";
+import { PostActions } from "@/features/redpen/components/PostActions";
+
+interface RewriteResultProps {
+  result: FixRewriteResponse;
+  /** The editable rewrite; starts as `result.post`. */
+  text: string;
+  onTextChange: (text: string) => void;
+  /** True when the rewrite was charged to an access code rather than the free daily limit. */
+  paid: boolean;
+}
+
+const MIN_ROWS = 8;
+const CHARS_PER_ROW = 70;
+
+function rowsFor(text: string): number {
+  const wrapped = text.split("\n").reduce((rows, line) => rows + Math.max(1, Math.ceil(line.length / CHARS_PER_ROW)), 0);
+  return Math.max(MIN_ROWS, wrapped + 1);
+}
+
+/** Before → after score, the rewrite on an editable ruled sheet, "check these" notes, and the post actions. */
+export function RewriteResult({ result, text, onTextChange, paid }: RewriteResultProps) {
+  const after = scoreBand(result.after);
+
+  return (
+    <div>
+      <h3 className="text-2xl font-extrabold text-foreground">{REDPEN_COPY.resultTitle}</h3>
+
+      <div className="mt-6 grid gap-8 md:grid-cols-[minmax(0,1fr)_220px]">
+        <div>
+          <label htmlFor="fix-rewrite" className="text-sm text-muted-foreground">
+            {REDPEN_COPY.editHint}
+          </label>
+          <textarea
+            id="fix-rewrite"
+            value={text}
+            onChange={(event) => onTextChange(event.target.value)}
+            rows={rowsFor(text)}
+            className="ruled-sheet mt-2 block w-full resize-y px-5 py-4 text-[17px] text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pen-red)] focus-visible:ring-offset-2 sm:px-7"
+          />
+        </div>
+
+        <aside className="flex flex-col gap-4">
+          <p className="flex items-baseline gap-3 text-muted-foreground">
+            <span className="text-sm">{REDPEN_COPY.beforeLabel}</span>
+            <span className="pen-strike-bare text-3xl font-bold tabular-nums">{result.before}</span>
+          </p>
+          <div>
+            <span className="text-sm text-muted-foreground">{REDPEN_COPY.afterLabel}</span>
+            <PenScore score={result.after} verdict={after.title} />
+          </div>
+          {result.unsupported.length > 0 && (
+            <div>
+              <p className={`${penFont.className} -rotate-2 text-[28px] leading-none text-[var(--pen-red)]`}>
+                {REDPEN_COPY.checkTitle}: {result.unsupported.join(", ")}
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">{REDPEN_COPY.checkBody}</p>
+            </div>
+          )}
+        </aside>
+      </div>
+
+      <div className="mt-8">
+        <PostActions text={text} />
+        <p className="mt-2 text-sm text-muted-foreground">{REDPEN_COPY.remaining(result.remaining, paid)}</p>
+      </div>
+    </div>
+  );
+}

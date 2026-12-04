@@ -27,11 +27,11 @@ export const products: Product[] = [
     audience: "Post once or twice a week",
     priceUsd: 5,
     priceInr: 299,
-    summary: "20 generations, so 60 posts in your voice. Use them whenever.",
+    summary: "20 fixes. Each one asks what only you know and rewrites the post with it.",
     includes: [
-      "20 generations (3 posts each)",
-      "LinkedIn, X and one-liner formats",
-      "Generic-o-meter on every run",
+      "20 fixes (questions + a rewrite with your details)",
+      "Before and after Slop Score on every fix",
+      "20 Post Studio runs too",
       "Never expires, no subscription",
     ],
     checkoutUsd: "starterUsd",
@@ -44,11 +44,11 @@ export const products: Product[] = [
     audience: "Post every day, or for a few projects",
     priceUsd: 12,
     priceInr: 799,
-    summary: "100 generations, so 300 posts. The best value if you ship often.",
+    summary: "100 fixes. The best value if you post often or write for clients.",
     includes: [
-      "100 generations (3 posts each)",
+      "100 fixes",
       "Everything in Starter",
-      "Use it for several projects or clients",
+      "100 Post Studio runs too",
       "Never expires, no subscription",
     ],
     checkoutUsd: "proUsd",
@@ -74,41 +74,26 @@ export const products: Product[] = [
   },
 ];
 
-export const howItWorks: { title: string; body: string }[] = [
-  {
-    title: "Paste how you write",
-    body: "Two to five posts you've written before. BrandOS copies your rhythm, your casing, your jokes, and your habit of never using emoji (if you have one).",
-  },
-  {
-    title: "Paste what you shipped",
-    body: "Release notes, a PR, a changelog, or a few lines in plain words. Add why it mattered. The why is what people actually read.",
-  },
-  {
-    title: "Copy, tweak, post",
-    body: "You get a LinkedIn post and two X posts, plus a Generic-o-meter score that flags stock AI phrases before your readers do.",
-  },
-];
-
 export const faqs: { q: string; a: string }[] = [
   {
     q: "How is this different from asking ChatGPT?",
-    a: "ChatGPT writes like ChatGPT. BrandOS writes from your own past posts, is told never to invent facts, and checks every draft for the phrases that make readers scroll past.",
+    a: "ChatGPT fills the gaps with stock phrases. BrandOS asks you two or three questions about the vague parts, like a ghostwriter would, and rewrites the post with only your answers. Any number you didn't give us gets flagged before you post.",
   },
   {
     q: "Do I need an account?",
-    a: "No. You get 3 free runs a day with no signup. If you buy a pack, we email you an access code; paste it under \"Have an access code?\".",
+    a: "No. Roasts are always free and you get 3 free fixes a day, no signup. If you buy a pack, we email you an access code; paste it under \"Have an access code?\" when the free fixes run out.",
   },
   {
-    q: "Will the posts sound like AI?",
-    a: "Less than anything else we've tried, and the Generic-o-meter shows you the score so you don't have to trust us. Paste more of your own posts for a closer match.",
+    q: "Will the rewrite sound like AI?",
+    a: "It keeps your words and your stance and swaps the fluff for your real details. You see the Slop Score before and after, so you don't have to trust us, and you can edit everything before posting.",
   },
   {
     q: "Do you post on my behalf?",
-    a: "No. You copy the posts and publish them yourself. We never ask for your LinkedIn or X login.",
+    a: "No. \"Post it\" opens LinkedIn with your text filled in, and you publish it yourself. We never ask for your LinkedIn or X login.",
   },
   {
     q: "What happens to the text I paste?",
-    a: "It's sent to the AI model to write your posts and isn't stored by us. We don't use it to train models. See the privacy policy.",
+    a: "It's sent to the AI model to score, question and rewrite it, and isn't stored by us. We don't use it to train models. See the privacy policy.",
   },
   {
     q: "What if I don't like it?",

@@ -91,7 +91,9 @@ export function fallbackQuestions(post: string, report: GenericnessReport, copy:
   };
 
   const cliches = report.signals.find((s) => s.label === CLICHE_LABEL)?.hits ?? [];
-  for (const hit of cliches.slice(0, 2)) add(findInPost(post, hit), copy.cliche);
+  // One cliche question only: the same ask twice reads like a bug.
+  const firstCliche = cliches.map((hit) => findInPost(post, hit)).find((quote) => quote !== null) ?? null;
+  add(firstCliche, copy.cliche);
 
   const parts = sentences(post);
   const first = parts[0] ? excerpt(parts[0]) : null;

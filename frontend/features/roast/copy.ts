@@ -26,8 +26,4 @@ export const ROASTER_COPY = {
   translationLabel: "What it actually says:",
   noMarks: "Nothing to strike. The score comes from the shape of the post, not single phrases.",
   fallbackNote: "The AI judge is resting, so this one is a quick automatic verdict. The score is still the real score.",
-  ctaTitle: "Now write mine without the slop",
-  ctaBody: "Paste a few of your own posts and what you shipped. You get three posts in your voice, free.",
-  ctaMine: "This is my post. Use it to learn how I write.",
-  ctaButton: "Write my posts",
 } as const;

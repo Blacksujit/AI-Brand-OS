@@ -10,8 +10,7 @@ import { STUDIO_EXAMPLE } from "@/features/studio/example";
 import { GenericMeter } from "@/features/studio/components/GenericMeter";
 import { PostCard } from "@/features/studio/components/PostCard";
 import { STUDIO_LIMITS, type StudioErrorResponse, type StudioResponse } from "@/lib/studio/schema";
-
-const ACCESS_CODE_STORAGE_KEY = "brandos.accessCode";
+import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
 
 interface FieldProps {
   id: string;
@@ -57,7 +56,7 @@ function QuotaNotice({ message }: { message: string }) {
         Packs start at ₹299 / $5 for 60 posts. Pay once, no subscription. You&apos;ll get an access code by email.
       </p>
       <Button size="lg" className="mt-4 rounded-[20px] font-semibold" asChild>
-        <a href="#pricing">
+        <a href="/pricing">
           See packs <ArrowRight className="ml-2 h-4 w-4" />
         </a>
       </Button>
@@ -65,13 +64,8 @@ function QuotaNotice({ message }: { message: string }) {
   );
 }
 
-interface StudioProps {
-  /** Text to place in "past posts", e.g. the visitor's own post carried over from the roaster. */
-  prefillPastPosts?: string;
-}
-
 /** Free, no-signup post generator: past posts + what you shipped → three posts in your voice. */
-export function Studio({ prefillPastPosts }: StudioProps = {}) {
+export function Studio() {
   const [pastPosts, setPastPosts] = useState("");
   const [shipped, setShipped] = useState("");
   const [why, setWhy] = useState("");
@@ -82,12 +76,8 @@ export function Studio({ prefillPastPosts }: StudioProps = {}) {
   const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setAccessCode(window.localStorage.getItem(ACCESS_CODE_STORAGE_KEY) ?? "");
+    setAccessCode(loadAccessCode());
   }, []);
-
-  useEffect(() => {
-    if (prefillPastPosts) setPastPosts(prefillPastPosts.slice(0, STUDIO_LIMITS.pastPostsMax));
-  }, [prefillPastPosts]);
 
   function fillExample(): void {
     setPastPosts(STUDIO_EXAMPLE.pastPosts);
@@ -109,7 +99,7 @@ export function Studio({ prefillPastPosts }: StudioProps = {}) {
     setLoading(false);
     if (outcome.ok) {
       setResult(outcome.data);
-      if (code) window.localStorage.setItem(ACCESS_CODE_STORAGE_KEY, code);
+      if (code) saveAccessCode(code);
       requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } else {
       setError(outcome.error);
@@ -204,7 +194,7 @@ export function Studio({ prefillPastPosts }: StudioProps = {}) {
               {result.remaining > 0
                 ? `${result.remaining} run${result.remaining === 1 ? "" : "s"} left today. Not quite right? Add a "why" and run it again.`
                 : "That was your last free run today."}{" "}
-              <a href="#pricing" className="underline underline-offset-4 hover:text-foreground">
+              <a href="/pricing" className="underline underline-offset-4 hover:text-foreground">
                 Get a pack
               </a>{" "}
               to keep going.

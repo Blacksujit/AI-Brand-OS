@@ -63,6 +63,16 @@ test("fallbackQuestions anchors to cliche hits, then fills to at least two", () 
   assert.equal(new Set(questions.map((q) => q.quote)).size, questions.length);
 });
 
+test("fallbackQuestions never asks the same question twice", () => {
+  const questions = fallbackQuestions(
+    POST,
+    report([{ label: "Stock AI phrases", hits: ["thrilled to announce", "game-changer"], points: 16 }]),
+    COPY,
+  );
+  assert.ok(questions.length >= 2);
+  assert.equal(new Set(questions.map((q) => q.ask)).size, questions.length);
+});
+
 test("fallbackQuestions asks for a number when the post has none", () => {
   const questions = fallbackQuestions(POST, report([{ label: "No concrete numbers", hits: [], points: 10 }]), COPY);
   assert.ok(questions.some((q) => q.ask === COPY.numbers));

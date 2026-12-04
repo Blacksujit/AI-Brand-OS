@@ -15,10 +15,9 @@ function shareText(score: number, headline: string): string {
 
 const BUTTON =
   "inline-flex items-center justify-center gap-2 rounded-[4px] border border-foreground px-5 py-3 text-sm font-bold transition-colors";
-const SOLID = `${BUTTON} bg-foreground text-background hover:opacity-90`;
 const OUTLINE = `${BUTTON} bg-transparent text-foreground hover:bg-[var(--paper-sheet)]`;
 
-/** X, LinkedIn, native share and copy-link for a score card. Uses theme colours, so it follows `.theme-paper`. */
+/** X, LinkedIn, native share and copy-link for a score card. All secondary: the flow owns the one primary button. */
 export function ShareBar({ score, headline, url }: ShareBarProps) {
   const [copied, setCopied] = useState(false);
   const text = shareText(score, headline);
@@ -46,7 +45,7 @@ export function ShareBar({ score, headline, url }: ShareBarProps) {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <a href={xHref} target="_blank" rel="noopener noreferrer" className={SOLID}>
+      <a href={xHref} target="_blank" rel="noopener noreferrer" className={OUTLINE}>
         Post on X
       </a>
       <a href={linkedInHref} target="_blank" rel="noopener noreferrer" className={OUTLINE}>

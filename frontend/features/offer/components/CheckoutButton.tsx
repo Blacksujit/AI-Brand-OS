@@ -15,7 +15,7 @@ interface CheckoutButtonProps {
  */
 export function CheckoutButton({ checkoutKey, label, productName, variant = "default" }: CheckoutButtonProps) {
   const href = siteConfig.checkout[checkoutKey];
-  const className = "w-full rounded-[20px] font-semibold";
+  const className = "w-full rounded-[4px] font-bold";
 
   if (href) {
     return (

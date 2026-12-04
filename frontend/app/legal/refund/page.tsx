@@ -18,7 +18,7 @@ export default function RefundPage() {
       </p>
       <p>
         If you&apos;re not happy, ask within 7 days of purchase and we refund you in full, as long as you&apos;ve used
-        less than half of the pack&apos;s generations.
+        less than half of the pack&apos;s fixes or runs.
       </p>
 
       <h2>Done for you</h2>

@@ -1,0 +1,46 @@
+/** UI copy for the Red Pen flow (roast → fix → rewrite → post). Data only. Spec: docs/mvp/03_FIX_IT_SPEC.md. */
+
+export const FIX_LOADING_LINES: readonly string[] = [
+  "Circling the vague bits…",
+  "Thinking of what a ghostwriter would ask…",
+  "Looking for the story under the buzzwords…",
+];
+
+export const REWRITE_LOADING_LINES: readonly string[] = [
+  "Putting your details where the fluff was…",
+  "Crossing out the stock phrases…",
+  "Checking we didn't invent anything…",
+  "Reading it out loud once…",
+];
+
+export const REDPEN_COPY = {
+  fixTitle: "The fix is in what only you know.",
+  fixBody: "Answer two or three quick questions. We rewrite the post with your real details and nothing made up.",
+  fixButton: "Fix it",
+  shareLabel: "Or just share the score:",
+  askingTitle: "A few questions, one line each",
+  askingBody: "Skip any you can't answer. Numbers, names and what actually happened work best.",
+  answerPlaceholder: "One line is enough",
+  answerLabel: "Your answer",
+  needOneAnswer: "Answer at least one question, even in a few words.",
+  rewriteButton: "Rewrite",
+  fallbackNote: "The AI editor is resting, so these are standard questions. They still work.",
+  resultTitle: "Your post, with the slop taken out",
+  beforeLabel: "Before",
+  afterLabel: "After",
+  editHint: "It's yours now. Edit anything before you post.",
+  checkTitle: "check these",
+  checkBody: "We couldn't find these numbers in your post or answers. Fix or remove them before posting.",
+  postButton: "Post it",
+  postNote: "Opens LinkedIn with the text filled in. We copy it too, in case LinkedIn drops it.",
+  copyButton: "Copy text",
+  copied: "Copied",
+  remaining: (count: number, paid: boolean) =>
+    `${count} ${count === 1 ? "fix" : "fixes"} left ${paid ? "on your code" : "free today"}.`,
+  again: "Fix another post",
+  paywallTitle: "That's today's free fixes.",
+  paywallBody: "Packs start at ₹299 / $5 for 20 fixes. Pay once, no subscription, they never expire.",
+  paywallLink: "See packs",
+  codeLabel: "Have an access code?",
+  codeButton: "Use code",
+} as const;
