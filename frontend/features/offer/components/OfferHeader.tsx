@@ -8,8 +8,11 @@ export function OfferHeader() {
         {siteConfig.name}
       </Link>
       <nav className="flex items-center gap-6 text-sm text-muted-foreground">
+        <Link href="/#roast" className="hover:text-foreground">
+          Roast a post
+        </Link>
         <Link href="/#studio" className="hover:text-foreground">
-          Try free
+          Write posts
         </Link>
         <Link href="/#pricing" className="hover:text-foreground">
           Pricing

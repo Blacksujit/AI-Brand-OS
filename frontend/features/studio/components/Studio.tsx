@@ -65,8 +65,13 @@ function QuotaNotice({ message }: { message: string }) {
   );
 }
 
+interface StudioProps {
+  /** Text to place in "past posts", e.g. the visitor's own post carried over from the roaster. */
+  prefillPastPosts?: string;
+}
+
 /** Free, no-signup post generator: past posts + what you shipped → three posts in your voice. */
-export function Studio() {
+export function Studio({ prefillPastPosts }: StudioProps = {}) {
   const [pastPosts, setPastPosts] = useState("");
   const [shipped, setShipped] = useState("");
   const [why, setWhy] = useState("");
@@ -79,6 +84,10 @@ export function Studio() {
   useEffect(() => {
     setAccessCode(window.localStorage.getItem(ACCESS_CODE_STORAGE_KEY) ?? "");
   }, []);
+
+  useEffect(() => {
+    if (prefillPastPosts) setPastPosts(prefillPastPosts.slice(0, STUDIO_LIMITS.pastPostsMax));
+  }, [prefillPastPosts]);
 
   function fillExample(): void {
     setPastPosts(STUDIO_EXAMPLE.pastPosts);

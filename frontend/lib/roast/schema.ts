@@ -1,0 +1,47 @@
+import { z } from "zod";
+import type { GenericnessSignal } from "@/lib/voice/genericness";
+import type { BandKey } from "@/lib/roast/band";
+
+export const ROAST_LIMITS = {
+  postMin: 40,
+  postMax: 3000,
+  headlineMax: 90,
+  lineMax: 160,
+  translationMax: 140,
+} as const;
+
+export const roastRequestSchema = z.object({
+  post: z
+    .string()
+    .trim()
+    .min(ROAST_LIMITS.postMin, "Paste a whole post, at least a couple of sentences.")
+    .max(ROAST_LIMITS.postMax, "That's an essay. Keep it under 3,000 characters."),
+});
+
+export type RoastRequest = z.infer<typeof roastRequestSchema>;
+
+export const roastLlmSchema = z.object({
+  headline: z.string().trim().min(1),
+  lines: z.array(z.string().trim().min(1)).min(1).max(5),
+  translation: z.string().trim().min(1),
+});
+
+export interface Roast {
+  headline: string;
+  lines: string[];
+  translation: string;
+}
+
+export interface RoastResponse {
+  score: number;
+  band: BandKey;
+  signals: GenericnessSignal[];
+  roast: Roast;
+  source: "ai" | "fallback";
+  share: { token: string | null };
+}
+
+export interface RoastErrorResponse {
+  error: "validation";
+  message: string;
+}

@@ -1,0 +1,80 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { createLlmFromEnv } from "@/lib/llm/fromEnv";
+import {
+  FALLBACK_CLEAN_LINES,
+  FALLBACK_HEADLINES,
+  FALLBACK_LINES,
+  FALLBACK_TRANSLATION,
+} from "@/lib/prompts/roast";
+import { scoreBand } from "@/lib/roast/band";
+import { fallbackRoast, type FallbackCopy } from "@/lib/roast/core";
+import { Roaster } from "@/lib/roast/roaster";
+import { createCardSignerFromEnv } from "@/lib/roast/signerFromEnv";
+import { roastRequestSchema, type Roast, type RoastErrorResponse, type RoastResponse } from "@/lib/roast/schema";
+import { MemoryQuotaStore, QuotaGuard } from "@/lib/studio/quota";
+import { scoreGenericness } from "@/lib/voice/genericness";
+import { AI_CLICHE_LEXICON } from "@/lib/voice/lexicon";
+
+export const runtime = "nodejs";
+export const maxDuration = 20;
+
+const LLM_TIMEOUT_MS = 12_000;
+const DEFAULT_FREE_DAILY = 10;
+
+const FALLBACK_COPY: FallbackCopy = {
+  lines: FALLBACK_LINES,
+  cleanLines: FALLBACK_CLEAN_LINES,
+  headlines: FALLBACK_HEADLINES,
+  translation: FALLBACK_TRANSLATION,
+};
+
+// Composition root. Roasts get their own quota so they never eat into Studio runs.
+const roastQuota = new QuotaGuard(new MemoryQuotaStore(), {
+  freeDailyLimit: Number(process.env.ROAST_FREE_DAILY) || DEFAULT_FREE_DAILY,
+  accessCodes: new Map(),
+});
+
+function clientIp(request: NextRequest): string {
+  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+}
+
+export async function POST(request: NextRequest): Promise<NextResponse<RoastResponse | RoastErrorResponse>> {
+  const body: unknown = await request.json().catch(() => null);
+  const parsed = roastRequestSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "validation", message: parsed.error.issues[0]?.message ?? "Invalid request." },
+      { status: 400 },
+    );
+  }
+  const { post } = parsed.data;
+
+  const report = scoreGenericness(post, AI_CLICHE_LEXICON);
+  const band = scoreBand(report.score);
+
+  let roast: Roast | null = null;
+  const llm = createLlmFromEnv(LLM_TIMEOUT_MS);
+  const decision = await roastQuota.check(clientIp(request), undefined);
+  if (llm && decision.allowed) {
+    try {
+      roast = await new Roaster(llm).roast(post, report);
+      await roastQuota.charge(decision);
+    } catch (error: unknown) {
+      console.error(`[roast] model roast failed: ${error instanceof Error ? error.message : "unknown"}`);
+    }
+  }
+  const source: RoastResponse["source"] = roast ? "ai" : "fallback";
+  const finalRoast = roast ?? fallbackRoast(report, band.key, FALLBACK_COPY);
+
+  const signer = createCardSignerFromEnv();
+  const token = signer ? signer.sign({ s: report.score, h: finalRoast.headline }) : null;
+
+  return NextResponse.json({
+    score: report.score,
+    band: band.key,
+    signals: report.signals,
+    roast: finalRoast,
+    source,
+    share: { token },
+  });
+}

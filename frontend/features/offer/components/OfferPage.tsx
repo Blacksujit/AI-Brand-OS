@@ -1,43 +1,14 @@
-import { ArrowRight, Check } from "lucide-react";
-import { Button } from "@/features/ui/Button";
+import { Check } from "lucide-react";
 import { faqs, howItWorks, products } from "@/features/offer/content";
 import { CheckoutButton } from "@/features/offer/components/CheckoutButton";
 import { OfferFooter } from "@/features/offer/components/OfferFooter";
 import { OfferHeader } from "@/features/offer/components/OfferHeader";
-import { Studio } from "@/features/studio/components/Studio";
+import { Funnel } from "@/features/funnel/Funnel";
 
 const SLOP_SOURCE = "https://fortune.com/2026/10/06/ai-slop-marketing-ghostwriter-copy/";
 
 function formatInr(amount: number): string {
   return new Intl.NumberFormat("en-IN").format(amount);
-}
-
-function Hero() {
-  return (
-    <section className="mx-auto max-w-3xl px-6 pb-20 pt-16 text-center sm:pt-24">
-      <p className="mb-6 inline-block rounded-full border border-orange-500/30 px-3 py-1 font-mono text-xs uppercase tracking-widest text-orange-600">
-        For developers and founders who ship
-      </p>
-      <h1 className="text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl">
-        You shipped it. Now post about it
-        <span className="block text-muted-foreground">without sounding like ChatGPT.</span>
-      </h1>
-      <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-        Paste a few of your old posts and what you just shipped. In about 15 seconds you get a LinkedIn post and two X
-        posts written the way you write, plus a score for how AI-generic they sound.
-      </p>
-      <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <Button size="lg" className="rounded-[20px] px-8 font-semibold" asChild>
-          <a href="#studio">
-            Try it free <ArrowRight className="ml-2 h-4 w-4" />
-          </a>
-        </Button>
-        <Button variant="outline" size="lg" className="rounded-[20px] px-8 font-semibold" asChild>
-          <a href="#pricing">From ₹299 / $5</a>
-        </Button>
-      </div>
-    </section>
-  );
 }
 
 function Problem() {
@@ -81,18 +52,26 @@ function HowItWorks() {
 function Pricing() {
   return (
     <section id="pricing" className="mx-auto max-w-5xl scroll-mt-12 px-6 py-16">
-      <h2 className="text-center text-2xl font-bold tracking-tight sm:text-3xl">Pay once. No subscription.</h2>
+      <p className="text-center font-mono text-xs uppercase tracking-widest text-orange-600">Slop detox packs</p>
+      <h2 className="mt-3 text-center text-3xl font-extrabold tracking-tight sm:text-4xl">
+        Start at ₹299. Pay once, keep it forever.
+      </h2>
       <p className="mt-3 text-center text-muted-foreground">
-        One generation = 3 posts. Pay in INR (UPI accepted) or USD. Packs never expire.
+        One generation = 3 posts in your voice. No subscription, packs never expire. Pay in INR (UPI accepted) or USD.
       </p>
       <div className="mt-10 grid gap-6 md:grid-cols-3">
         {products.map((product) => (
           <article
             key={product.id}
-            className={`flex flex-col rounded-2xl border bg-card p-8 ${
-              product.featured ? "border-orange-500/50 shadow-[0_0_40px_-20px_#CF4500]" : "border-border/10"
+            className={`relative flex flex-col rounded-2xl border-2 border-foreground bg-card p-8 transition hover:-translate-y-1 ${
+              product.featured ? "shadow-[6px_6px_0_0_#F97316]" : "shadow-[6px_6px_0_0_#141413]"
             }`}
           >
+            {product.featured && (
+              <span className="absolute -top-4 right-6 rotate-3 rounded-full bg-orange-500 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#141413]">
+                Best value
+              </span>
+            )}
             <p className="text-sm text-muted-foreground">{product.audience}</p>
             <h3 className="mt-2 text-xl font-bold">{product.name}</h3>
             <p className="mt-4">
@@ -148,10 +127,11 @@ function Faq() {
 export function OfferPage() {
   return (
     <div className="relative min-h-dvh bg-background text-foreground">
-      <OfferHeader />
+      <div className="dark bg-background text-foreground">
+        <OfferHeader />
+      </div>
       <main className="relative z-10">
-        <Hero />
-        <Studio />
+        <Funnel />
         <Problem />
         <HowItWorks />
         <Pricing />
