@@ -61,7 +61,7 @@ Known limit: the in-memory quota resets on a cold start and differs per instance
 - 400 validation (field messages) · 429 `{ error: "quota", remaining: 0 }` · 502 upstream LLM failure · 503 no key configured.
 
 ## 5. Data
-No database. Env vars: `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-2.5-flash`), `STUDIO_ACCESS_CODES` (comma-separated `CODE:limit` pairs), and `NEXT_PUBLIC_CHECKOUT_{STARTER,PRO,DFY}_{USD,INR}`.
+No database. Env vars: `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `STUDIO_ACCESS_CODES` (comma-separated `CODE:limit` pairs), and `NEXT_PUBLIC_CHECKOUT_{STARTER,PRO,DFY}_{USD,INR}`.
 
 ## 6. Folders
 See the table in §3. Everything is under `frontend/lib/{voice,llm,prompts,studio}` and `frontend/features/studio`.

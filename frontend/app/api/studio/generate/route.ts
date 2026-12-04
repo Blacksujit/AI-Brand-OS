@@ -12,7 +12,9 @@ export const maxDuration = 30;
 
 const FREE_DAILY_LIMIT = 3;
 const LLM_TIMEOUT_MS = 25_000;
-const DEFAULT_MODEL = "gemini-2.5-flash";
+// gemini-2.5-* returns 404 for projects created after Google's 2026 cutover; 3.8-flash exceeds the
+// 25s budget (thinking), so the low-latency flash-lite tier is the default. Override with GEMINI_MODEL.
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
 // Composition root. The store lives for the lifetime of a warm instance.
 const quotaGuard = new QuotaGuard(new MemoryQuotaStore(), {
