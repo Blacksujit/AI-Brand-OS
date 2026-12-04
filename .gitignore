@@ -58,3 +58,6 @@ htmlcov/
 
 # Logs
 *.log
+
+# Playwright MCP screenshots
+.playwright-mcp/
