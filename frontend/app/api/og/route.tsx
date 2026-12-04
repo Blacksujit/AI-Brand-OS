@@ -49,18 +49,18 @@ export function GET(request: NextRequest): ImageResponse {
                 border: `18px solid ${accent}`,
               }}
             >
-              <div style={{ fontSize: 120, fontWeight: 800, lineHeight: 1 }}>{Math.round(card.s)}</div>
-              <div style={{ fontSize: 26, opacity: 0.7 }}>/ 100</div>
+              <div style={{ display: "flex", fontSize: 120, fontWeight: 800, lineHeight: 1 }}>{Math.round(card.s)}</div>
+              <div style={{ display: "flex", fontSize: 26, opacity: 0.7 }}>/ 100</div>
             </div>
             <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 20 }}>
-              <div style={{ fontSize: 34, color: accent, fontWeight: 700 }}>{band.title}</div>
-              <div style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.15 }}>{`“${card.h}”`}</div>
+              <div style={{ display: "flex", fontSize: 34, color: accent, fontWeight: 700 }}>{band.title}</div>
+              <div style={{ display: "flex", fontSize: 52, fontWeight: 800, lineHeight: 1.15 }}>{`“${card.h}”`}</div>
             </div>
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            <div style={{ fontSize: 80, fontWeight: 800, lineHeight: 1.05 }}>Does your post sound like AI?</div>
-            <div style={{ fontSize: 36, opacity: 0.75 }}>Paste it. Get a score and a roast. Free.</div>
+            <div style={{ display: "flex", fontSize: 80, fontWeight: 800, lineHeight: 1.05 }}>Does your post sound like AI?</div>
+            <div style={{ display: "flex", fontSize: 36, opacity: 0.75 }}>Paste it. Get a score and a roast. Free.</div>
           </div>
         )}
 
