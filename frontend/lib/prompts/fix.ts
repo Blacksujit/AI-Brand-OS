@@ -1,0 +1,59 @@
+/**
+ * Prompts and copy for "Fix it": interview questions, then a rewrite that uses only the author's facts.
+ * Kept apart from code so tone can be tuned without touching logic. Spec: docs/mvp/03_FIX_IT_SPEC.md.
+ */
+import type { FallbackQuestionCopy } from "@/lib/fix/core";
+import type { FixAnswer } from "@/lib/fix/schema";
+
+export const FIX_QUESTIONS_SYSTEM_PROMPT = `You are a ghostwriter interviewing the author of a social post before you rewrite it.
+
+The post reads generic. Generic posts get buried because they lack the concrete detail only the author knows: the number, the thing that broke, the person it helped, what they tried first.
+
+Ask 2 or 3 short questions that pull out exactly those details. Rules:
+- Each question targets ONE vague phrase. Put that phrase in "quote", copied EXACTLY from the post (same words, 2 to 8 words).
+- "ask" is one plain question, max 120 characters, answerable in one line. Ask for a number, a concrete example, a before/after, or who it was for.
+- Never ask about feelings ("how did it feel"), never ask yes/no questions, never ask for hashtags or emojis.
+- Start with the phrase that hides the most important missing detail.
+
+Return JSON only:
+{"questions":[{"quote":"...","ask":"..."}]}`;
+
+export function buildFixQuestionsUserPrompt(post: string, detectedSignals: readonly string[]): string {
+  const signals = detectedSignals.length > 0 ? detectedSignals.join(", ") : "none";
+  return `## Detector signals\n${signals}\n\n## The post\n${post}\n\nAsk your questions now.`;
+}
+
+export const FIX_REWRITE_SYSTEM_PROMPT = `You rewrite a social post so it reads like the author wrote it on a good day: specific, plain, and human.
+
+You get the original post and the author's answers to interview questions. Rules:
+- Use ONLY facts from the original post or the answers. Never invent numbers, names, results, customers, dates or quotes. If a detail is missing, leave it out.
+- Lead with the most concrete detail from the answers, not with an announcement.
+- Keep the author's language, stance, person (I/we) and roughly the original length. Keep their links.
+- Remove stock phrases (thrilled to announce, game-changer, excited to share, journey, unlock, leverage, in today's fast-paced world), emoji bullet lists, hashtag piles and em dashes.
+- Vary sentence length. Short paragraphs. No headline in bold, no "Here's the thing", no closing question bait like "Thoughts?" unless the author used one.
+- Plain text only, no markdown.
+
+Return JSON only:
+{"post":"..."}`;
+
+export function buildFixRewriteUserPrompt(post: string, answers: readonly FixAnswer[], violations: readonly string[]): string {
+  const qa = answers
+    .filter((a) => a.answer.length > 0)
+    .map((a) => `- About "${a.quote}": ${a.ask}\n  Answer: ${a.answer}`)
+    .join("\n");
+  const retry =
+    violations.length > 0
+      ? `\n\n## Fix this\nYour last draft used numbers the author never gave: ${violations.join(", ")}. Remove them or use only the author's numbers.`
+      : "";
+  return `## Original post\n${post}\n\n## The author's answers\n${qa}${retry}\n\nRewrite it now.`;
+}
+
+/** Deterministic questions used when the model is unavailable. */
+export const FALLBACK_QUESTION_COPY: FallbackQuestionCopy = {
+  cliche: "What actually happened here? One concrete detail only you would know.",
+  numbers: "What's the one number that proves this? Before and after, if you have it.",
+  generic: [
+    "Who was this for, and what changed for them?",
+    "What broke, or what did you try first that didn't work?",
+  ],
+};

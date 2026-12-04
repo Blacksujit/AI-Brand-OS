@@ -1,0 +1,41 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { createLlmFromEnv } from "@/lib/llm/fromEnv";
+import { FixCoach } from "@/lib/fix/coach";
+import { fallbackQuestions } from "@/lib/fix/core";
+import { fixQuestionsRequestSchema, type FixErrorResponse, type FixQuestion, type FixQuestionsResponse } from "@/lib/fix/schema";
+import { FALLBACK_QUESTION_COPY } from "@/lib/prompts/fix";
+import { scoreGenericness } from "@/lib/voice/genericness";
+import { AI_CLICHE_LEXICON } from "@/lib/voice/lexicon";
+
+export const runtime = "nodejs";
+export const maxDuration = 20;
+
+const LLM_TIMEOUT_MS = 10_000;
+
+/** Interview questions for a post. Free and never fails: deterministic questions when the model is unavailable. */
+export async function POST(request: NextRequest): Promise<NextResponse<FixQuestionsResponse | FixErrorResponse>> {
+  const body: unknown = await request.json().catch(() => null);
+  const parsed = fixQuestionsRequestSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "validation", message: parsed.error.issues[0]?.message ?? "Invalid request." },
+      { status: 400 },
+    );
+  }
+  const { post } = parsed.data;
+  const report = scoreGenericness(post, AI_CLICHE_LEXICON);
+
+  let questions: FixQuestion[] | null = null;
+  const llm = createLlmFromEnv(LLM_TIMEOUT_MS);
+  if (llm) {
+    try {
+      questions = await new FixCoach(llm).questions(post, report);
+    } catch (error: unknown) {
+      console.error(`[fix/questions] model failed: ${error instanceof Error ? error.message : "unknown"}`);
+    }
+  }
+  return NextResponse.json({
+    questions: questions ?? fallbackQuestions(post, report, FALLBACK_QUESTION_COPY),
+    source: questions ? "ai" : "fallback",
+  });
+}

@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/http/clientIp";
 import { NextResponse, type NextRequest } from "next/server";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
 import { LlmError } from "@/lib/llm/types";
@@ -22,10 +23,6 @@ const quotaGuard = new QuotaGuard(new MemoryQuotaStore(), {
 function buildGenerator(): PostGenerator | null {
   const llm = createLlmFromEnv(LLM_TIMEOUT_MS);
   return llm ? new PostGenerator(llm) : null;
-}
-
-function clientIp(request: NextRequest): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 }
 
 function fail(status: number, body: StudioErrorResponse): NextResponse<StudioErrorResponse> {

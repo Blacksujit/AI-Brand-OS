@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/http/clientIp";
 import { NextResponse, type NextRequest } from "next/server";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
 import {
@@ -33,10 +34,6 @@ const roastQuota = new QuotaGuard(new MemoryQuotaStore(), {
   freeDailyLimit: Number(process.env.ROAST_FREE_DAILY) || DEFAULT_FREE_DAILY,
   accessCodes: new Map(),
 });
-
-function clientIp(request: NextRequest): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-}
 
 export async function POST(request: NextRequest): Promise<NextResponse<RoastResponse | RoastErrorResponse>> {
   const body: unknown = await request.json().catch(() => null);
