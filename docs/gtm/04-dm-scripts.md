@@ -1,93 +1,120 @@
-# 04 - DM scripts for technical founders
+# 04 - DM scripts (Post Studio, revised 2026-12-05)
 
-Principles: short, written by you, specific to one thing they actually shipped. Never paste the same message to two people. Never DM from a script or tool. No fake urgency, no "limited spots" unless it is true.
+Replaces the earlier $99 "Release Content Pack" scripts. The offer is now the free Post Studio (no signup, 3 free runs a day) plus one-time packs:
 
-Placeholders: [NAME], [THING] (something specific they shipped, e.g. a release or changelog entry), [REPO]. Fill these from reading their public page, takes about 3 minutes per person. If you cannot name a specific thing, do not send.
+| Pack | INR | USD | What they get |
+|---|---|---|---|
+| Starter | Rs 299 | $5 | 20 generations (3 posts each, so 60 posts) |
+| Pro | Rs 799 | $12 | 100 generations (300 posts) |
+| Done for you | Rs 2,999 | $49 | 10 posts from their release, edited by you, within 24h, one round of changes |
 
-Order of events: DM 1 -> (3 days) follow-up 1 -> (4 more days) follow-up 2 -> stop. Two follow-ups only. If they say no, say thanks and stop.
+Source of truth for prices and terms: `frontend/features/offer/content.ts` and `/legal/refund`. If those change, change this file.
 
-Before 12-10, payments are not live. Do not mention the paid pack in first DMs anyway; lead with the free sample.
+## Rules
 
-## Disclosure
+- **Don't send until generation works.** Every script below assumes you ran the Studio on their material. That needs `GEMINI_API_KEY` on production. Until it's set, only the "ask first" message can go out.
+- One person, one message. Name something specific they shipped: [THING] = a release, a changelog entry, a launch post. If you can't name one in 3 minutes of reading, skip them.
+- Read the posts before you send them. If a post states a fact you can't see in their public material, delete that line. Never send a post that invents a number, a user count or a quote.
+- Say plainly that you built the tool. No fake urgency, no "limited spots".
+- Two follow-ups at most, then stop. "No" ends it.
+- Volume: 15 new DMs a day on X and 15 on LinkedIn (30 total, spec §8). Log every send in the tracker (see 05).
 
-Be plain about what this is. In the sample message say that you built the tool and that you hand-review output. Do not pretend the sample came from a person who happens to like their repo.
-
----
-
-## X DM, first message (about 60 words)
-
-> Hi [NAME]. Saw your [THING] on [REPO]. I'm a solo dev building a small tool that turns release notes into posts in the author's own voice. Could I write one post from your changelog, free? I'd send it here privately, nothing goes public. You tell me if it sounds like you. If it doesn't, that's useful to me too.
-
-## LinkedIn connection note (keep under about 300 characters [VERIFY current limit])
-
-> Hi [NAME], I liked your [THING]. I'm a solo dev working on release-notes-to-posts. Happy to write you one free sample from your public changelog if you'd like. No obligation.
-
-## LinkedIn message after they accept
-
-> Thanks for connecting, [NAME]. The offer is simple: I read [REPO]'s public changelog and write you one post in the style of your last few. I send it privately. If you like it, I can show you how it works. If not, tell me why and we're done. Want me to try?
+Placeholders: [NAME], [THING], [REPO_OR_LINK], [SITE] = https://brandos-three-gray.vercel.app, [SCORE_BEFORE]/[SCORE_AFTER] = Generic-o-meter numbers from your run.
 
 ---
 
-## What to send when they say yes
+## 1. First message: send the posts (default)
 
-Read the repo and any public posts they have. Write one post. Send it with:
+Use this when they have 2+ public posts to copy the voice from **and** a public release note. Run the Studio on those first. Paste the post that fits the platform you're DMing on, not all three.
 
-> Here's the post. I used [what you used: the 0.4 release notes and the thread you wrote on X]. Three things I guessed at: [guess 1], [guess 2], [guess 3]. Tell me which are wrong. I'm not posting anything.
+**X DM**
 
-Keep a note of their corrections. That is your research.
+> Hi [NAME], saw [THING]. I'm building a small tool that turns release notes into posts in the author's own voice, and I tried it on yours. Here's what it wrote:
+>
+> [POST]
+>
+> It's free to use at [SITE] if you want the LinkedIn version or a different angle. Does this sound like you, or not quite?
 
-## Follow-up 1 (3 days after no reply)
+**LinkedIn message (after they accept the connection)**
 
-> Hi [NAME], one nudge, then I'll leave you alone. Offer stands for a free sample post from [REPO]. If now is a bad week, no problem.
+> Thanks for connecting, [NAME]. I ran [THING] through a tool I'm building that writes posts in the author's own voice, using a few of your earlier posts as the sample. This is what came out:
+>
+> [POST]
+>
+> If it misses your voice, tell me where. That's the most useful thing for me right now. It's free at [SITE] if you want to try your own version.
 
-## Follow-up 2 (4 days later)
+Why this order: the post is the pitch. Ending on "does this sound like you?" gets more replies than a link, and a "no, because…" is still useful feedback.
 
-> Last note from me. If you ever want that sample, just reply with "yes" and I'll do it. Good luck with [THING].
+## 2. First message: ask first (no past posts to learn from, or the post came out weak)
 
-## Follow-up after a sample, no response (2 days)
+> Hi [NAME], saw [THING]. I'm a solo dev building a tool that turns release notes into posts that sound like the person who shipped them. Want me to run yours through it and send you the result? Free, private, nothing gets posted.
 
-> Did the sample read like you, or did it miss? A one-word answer is fine. If it missed, that's the most useful thing you can tell me.
+If they say yes, send section 1's message without the first sentence.
 
-## After a positive sample response, offering the pack (only when payments are live)
+## 3. LinkedIn connection note (300-character limit [VERIFY in the app before first use])
 
-> Glad that worked. If you'd like a full set, the pack is 10 posts for LinkedIn and X from your repo, 5 of your past posts, and 3 questions I ask you about why. $99, or Rs 4,999 in India [CONFIRM], delivered within 24 hours and I review them by hand. Here's the link: [LINK]. No pressure.
-
----
-
-## Objection replies
-
-### "Can I just use ChatGPT?"
-
-> Yes, you can, and some people do fine with it. The two gaps I kept hitting: it doesn't know why you made a decision unless you tell it, and it writes in a generic voice unless you feed it your own posts and edit a lot. I do those two steps for you and then check the result myself. If you're happy with what you get from ChatGPT, keep using it. The free sample is there so you can compare.
-
-### Trust ("will this sound like AI? is my repo safe? will you post as me?")
-
-> Fair question. I only read what is public on [REPO] unless you choose to send something else. I never post anything for you. I send you text and you post it yourself, or not. I read each pack before it goes out, so a person has looked at it. If you'd rather not share anything private, the sample is made purely from your public repo.
-
-Never claim security certifications you do not have. If asked about data handling, answer with what is actually true. [FILL: your real data handling and deletion policy.]
-
-### Price ("$99 is a lot")
-
-> That's reasonable to ask. For comparison, the writing services I looked at for developer brands were listed at roughly $795 to $1,295 a month for about 12 posts [per vendor listings from my own research; verify before quoting]. A one-off pack of 10 is aimed at people who post in bursts around a release. If it doesn't read like you, [FILL: refund terms]. And the free sample costs nothing, so you can judge before spending anything.
-
-### "Not now / not interested"
-
-> No problem, thanks for telling me. If your release cadence picks up, the offer stays open.
-
-### "Is this automated?"
-
-> The generation is AI-assisted and I review every pack by hand before it goes out. I'm a solo dev and this is the early version, so that is what's behind it.
-
-### "Send me more info"
-
-> Sure. Short version: you send a repo or changelog, five of your past posts, and answer three questions. You get 10 posts within 24 hours. The free sample is the fastest way to see if it fits. Want me to run one on [REPO]?
+> Hi [NAME], liked [THING]. I'm building a tool that turns release notes into posts in the author's own voice. Happy to send you one made from yours, free.
 
 ---
 
-## Daily limits and hygiene
+## 4. Follow-ups
 
-- Max 15 new DMs a day per platform [ASSUMPTION].
-- Log every send in the tracking sheet (see 05).
-- No DMs to people who have not posted publicly about shipping.
-- If someone asks to stop, stop and mark "do not contact".
-- The research expects a 10-20% reply rate and a small fraction paying; this is my estimate, not data (research 03, B.2). Treat any rate as unverified until you have your own numbers.
+**After the posts, no reply (3 days)**
+
+> Did that read like you? A one-word answer is fine. "No" helps too.
+
+**Last one (4 days later)**
+
+> Last note from me. The Studio stays free at [SITE] if you want it for your next release. Good luck with [THING].
+
+## 5. When they reply positively
+
+They liked it or used it. Mention the packs once, plainly:
+
+> Glad it worked. If you post often, there are packs so you don't hit the 3-a-day free limit: Rs 299 / $5 for 20 runs (60 posts), or Rs 799 / $12 for 100. One-time payment, no subscription. If you'd rather not write anything yourself, I can do 10 posts from your next release, hand-edited, within 24 hours, for Rs 2,999 / $49. [LINK]
+
+Until checkout links exist, replace [LINK] with: "Reply here and I'll send a payment link." After payment, email the access code (see HANDOVER: `STUDIO_ACCESS_CODES`).
+
+## 6. When they reply negatively ("doesn't sound like me")
+
+> Thanks, that helps. What's off: the tone, the length, or something it got wrong about the release?
+
+Write their answer down in the tracker. That is the prompt-tuning data. Don't pitch.
+
+---
+
+## 7. Objection replies
+
+**"Can't I just use ChatGPT?"**
+
+> You can. The difference is the setup: this one learns from your own posts every time and flags the phrases that make posts sound AI-written (that's the Generic-o-meter score). Yours went from [SCORE_BEFORE] to [SCORE_AFTER]. If ChatGPT already gives you posts you'd publish, keep using it.
+
+Only quote the score if you have both numbers from your own run.
+
+**"Is my stuff stored? Will you post as me?"**
+
+> Text you paste into the Studio goes to Google's Gemini API to write the posts. We don't store it. I never post anything for you: you get text, and you decide what to do with it. Full details are at [SITE]/legal/privacy.
+
+This matches `/legal/privacy`. Don't promise more than that page says, and don't claim certifications.
+
+**"Is this automated?"**
+
+> The Studio is AI-generated. You get the drafts straight away. The Done-for-you pack is the one where I edit every post by hand.
+
+**"What if I pay and it's bad?"**
+
+> Ask within 7 days and you get a full refund, as long as you've used less than half the pack's runs. For Done-for-you I rewrite once, and if it's still not right you get a full refund.
+
+This matches `/legal/refund`. If that page changes, update this answer.
+
+**"Not now"**
+
+> No problem. It stays free at [SITE] whenever you need it.
+
+---
+
+## 8. Pass bar (from spec §8)
+
+5 paid packs by 12-10. If there are fewer than 2, the problem is reach, not price: move to the job-seeker angle ("projects → LinkedIn posts"), with the same scripts and [THING] = a project they built.
+
+Reply and conversion rates are unknown until you have your own numbers. Don't plan around any rate.
