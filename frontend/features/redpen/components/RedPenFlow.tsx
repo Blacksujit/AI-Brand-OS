@@ -71,7 +71,10 @@ export function RedPenFlow() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [rewrite, setRewrite] = useState<Rewrite | null>(null);
   const [paywall, setPaywall] = useState(false);
+  /** The last code the server accepted (or the stored one); a rejected code never becomes it. */
   const [accessCode, setAccessCode] = useState("");
+  /** A code the server just rejected, kept in the field so a typo can be corrected. */
+  const [rejectedCode, setRejectedCode] = useState("");
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
   const [origin, setOrigin] = useState("");
@@ -81,6 +84,7 @@ export function RedPenFlow() {
   const roastRef = useRef<HTMLDivElement>(null);
   const questionsRef = useRef<HTMLDivElement>(null);
   const rewriteRef = useRef<HTMLDivElement>(null);
+  const paywallRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -92,6 +96,7 @@ export function RedPenFlow() {
     setAnswers({});
     setRewrite(null);
     setPaywall(false);
+    setRejectedCode("");
   }
 
   async function runRoast(text: string): Promise<void> {
@@ -134,7 +139,11 @@ export function RedPenFlow() {
     });
     setBusy(null);
     if (outcome.ok) {
-      if (code) saveAccessCode(code);
+      if (code) {
+        saveAccessCode(code);
+        setAccessCode(code);
+      }
+      setRejectedCode("");
       setPaywall(false);
       setRewrite({ result: outcome.data, text: outcome.data.post, paid: Boolean(code) });
       scrollTo(rewriteRef);
@@ -142,11 +151,15 @@ export function RedPenFlow() {
     }
     setError(outcome.message);
     // 402: out of free fixes. 400 with a code: the code is wrong, so show the code field again.
-    if (outcome.status === 402 || (outcome.status === 400 && code)) setPaywall(true);
+    // Scroll there: a code typed under the locked cards is far below the paywall.
+    if (outcome.status === 402 || (outcome.status === 400 && code)) {
+      setRejectedCode(outcome.status === 400 ? code : "");
+      setPaywall(true);
+      scrollTo(paywallRef);
+    }
   }
 
   function applyCode(code: string): void {
-    setAccessCode(code);
     void runRewrite(code);
   }
 
@@ -272,8 +285,8 @@ export function RedPenFlow() {
             </div>
           )}
           {paywall && (
-            <div className="mt-10">
-              <Paywall initialCode={accessCode} onUseCode={applyCode} busy={busy !== null} />
+            <div ref={paywallRef} className="mt-10 scroll-mt-6">
+              <Paywall initialCode={rejectedCode || accessCode}onUseCode={applyCode} busy={busy !== null} />
               {error && (
                 <p role="alert" className="mt-3 max-w-2xl text-sm text-[var(--pen-red)]">
                   {error}
