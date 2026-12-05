@@ -1,7 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { clientIp } from "@/lib/http/clientIp";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
-import { FixCoach } from "@/lib/fix/coach";
+import { FixCoach, type VoiceCheck } from "@/lib/fix/coach";
+import { rewritePromptVersion } from "@/lib/prompts/fix";
+import { voiceBaseline } from "@/lib/voice/fingerprint";
+import { DEFAULT_VOICE_METRICS } from "@/lib/voice/metrics";
 import type { ExtraChannel } from "@/lib/prompts/channels";
 import { fixRewriteRequestSchema, type FixErrorResponse, type FixRewriteResponse } from "@/lib/fix/schema";
 import { MemoryQuotaStore, parseAccessCodes, QuotaGuard } from "@/lib/studio/quota";
@@ -35,7 +38,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
   if (!parsed.success) {
     return fail(400, { error: "validation", message: parsed.error.issues[0]?.message ?? "Invalid request." });
   }
-  const { post, answers, accessCode } = parsed.data;
+  const { post, answers, accessCode, voice } = parsed.data;
 
   const codeStatus = accessCode ? fixQuota.codeStatus(accessCode) : null;
   if (codeStatus === "unknown") {
@@ -58,8 +61,13 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
   const llm = createLlmFromEnv(LLM_TIMEOUT_MS);
   if (!llm) return fail(503, { error: "unavailable", message: "The rewriter is offline right now. Try again soon." });
 
+  // Baseline from the exemplars the server received, never from a client-sent number.
+  const baseline = voice ? voiceBaseline(voice.exemplars, DEFAULT_VOICE_METRICS) : null;
+  const voiceCheck: VoiceCheck | undefined =
+    voice && baseline !== null ? { voice, baseline, score: DEFAULT_VOICE_METRICS.genericScore } : undefined;
+
   try {
-    const outcome = await new FixCoach(llm).rewrite(post, answers, pro ? PRO_CHANNELS : []);
+    const outcome = await new FixCoach(llm).rewrite(post, answers, pro ? PRO_CHANNELS : [], voiceCheck);
     const remaining = await fixQuota.charge(decision);
     return NextResponse.json({
       post: outcome.post,
@@ -69,6 +77,9 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
       remaining,
       versions: outcome.versions,
       locked: pro ? [] : [...PRO_CHANNELS],
+      voiced: voiceCheck !== undefined,
+      baseline,
+      promptVersion: rewritePromptVersion(voiceCheck !== undefined),
     });
   } catch (error: unknown) {
     console.error(`[fix/rewrite] model failed: ${error instanceof Error ? error.message : "unknown"}`);

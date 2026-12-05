@@ -35,19 +35,19 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function findCliches(text: string, lexicon: readonly string[]): string[] {
+export function findCliches(text: string, lexicon: readonly string[]): string[] {
   const lower = text.toLowerCase();
   return lexicon.filter((phrase) => new RegExp(`(?<!\\w)${escapeRegExp(phrase.toLowerCase())}(?!\\w)`).test(lower));
 }
 
-function sentenceLengths(text: string): number[] {
+export function sentenceLengths(text: string): number[] {
   return text
     .split(/[.!?]+\s|\n+/)
     .map((s) => s.trim().split(/\s+/).filter(Boolean).length)
     .filter((n) => n > 0);
 }
 
-function coefficientOfVariation(values: number[]): number {
+export function coefficientOfVariation(values: number[]): number {
   const mean = values.reduce((a, b) => a + b, 0) / values.length;
   if (mean === 0) return 0;
   const variance = values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / values.length;

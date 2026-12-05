@@ -134,6 +134,37 @@ interface RewriteResponse { post: string; versions: ChannelVersion[]; unsupporte
   - `paywall` and `error` sit on top of a state and remember the one before.
 - **Provenance.** The model tags each sentence `[f:id]`. The tags are stripped before display. An unknown id means the sentence is marked unsourced.
 
+### 6.1 Voice fingerprint: detailed design (added 2026-12-05, session 21)
+- **Limits (`VOICE_LIMITS`).**
+  - Saving a profile needs at least 2 posts. Free users can save up to 3; with an access code saved in the browser, up to 10.
+  - Each post must be 40 to 3,000 characters, the same bounds as the roast.
+  - At most 3 exemplars go into a rewrite request: the least generic ones by `scoreGenericness`.
+- **Stats.** All are computed in the browser, with no model call.
+
+  | Stat | How it is computed |
+  |---|---|
+  | `avgSentenceWords` | mean words per sentence across all posts |
+  | `sentenceCv` | spread of sentence lengths: coefficient of variation, the same split as the "Same-length sentences" signal |
+  | `shortLineRatio` | share of non-empty lines with 8 words or fewer |
+  | `openers` | first 3 words of each post, unique, up to 5 |
+  | `signatureWords` | words of 4+ letters, not stopwords or clichés, that appear in 2 or more posts; ranked by how many posts use them, up to 12 |
+  | `avoidWords` | the author's own cliché hits, so the model doesn't copy slop from their examples |
+  | `usesEmDash` | whether any post contains an em dash |
+- **Purity.** `fingerprint.ts` gets a `VoiceMetrics` object: sentence lengths, variation, clichés, generic score and stopwords. It imports no values, so `node --test` runs it directly. `lib/voice/metrics.ts` builds the default object from `genericness.ts` and `lexicon.ts`.
+- **Prompt.** `lib/prompts/voice.ts` (`VOICE_PROMPT_VERSION`) renders a style section and the exemplars.
+  - The exemplars are for voice only: the model must never take facts, numbers, names or stories from them.
+  - `unsupportedNumbers` still checks only the post and the answers.
+- **Baseline retry.** The server computes the baseline: the mean `scoreGenericness` of the exemplars it received, so the client can't fake it.
+  - A retry happens when the main post scores more than `VOICE_BASELINE_SLACK` (10, one signal) above the baseline.
+  - That retry shares the single existing retry, so a rewrite is still at most two model calls.
+- **API.** `POST /api/fix/rewrite` accepts an optional `voice: { exemplars (1 to 3), stats }`; every array and string is bounded by zod.
+  - The response adds `voiced: boolean`, `baseline: number | null` and `promptVersion`.
+- **Storage.** `LocalJsonStore<T>(storage, key, parse)` in `lib/storage/local.ts`. It is generic, so the vault reuses it.
+  - Bad or old JSON fails `parseVoiceProfile` and loads as no profile.
+- **UI.** The `VoiceSheet` appears under the rewrite: "Make it sound like you".
+  - Saving shows "Rewrite again in my voice".
+  - Once saved, every rewrite sends the voice, and the sheet shows a summary with Edit and Remove.
+
 ## 7. APIs and database
 - **Track A.**
   - `POST /api/fix/rewrite` gains `voice`, `facts` and the new response fields.
