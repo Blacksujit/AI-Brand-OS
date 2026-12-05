@@ -1,0 +1,54 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { LocalJsonStore, type JsonStore } from "@/lib/storage/local";
+import {
+  buildVoiceProfile,
+  parseVoiceProfile,
+  VOICE_LIMITS,
+  voicePostsProblem,
+  type VoiceProfile,
+} from "@/lib/voice/fingerprint";
+import { DEFAULT_VOICE_METRICS } from "@/lib/voice/metrics";
+import type { VoiceSaveProblem } from "@/features/voice/copy";
+
+const VOICE_STORAGE_KEY = "plainspoke-voice";
+
+export interface VoiceProfileState {
+  profile: VoiceProfile | null;
+  maxPosts: number;
+  /** Builds and stores a profile. A posts problem blocks the save; "notStored" keeps it for this visit. */
+  save(posts: readonly string[]): VoiceSaveProblem | null;
+  clear(): void;
+}
+
+/** The author's voice profile in localStorage. Pro (an access code) allows more posts. */
+export function useVoiceProfile(hasAccessCode: boolean): VoiceProfileState {
+  const storeRef = useRef<JsonStore<VoiceProfile> | null>(null);
+  const [profile, setProfile] = useState<VoiceProfile | null>(null);
+  const maxPosts = hasAccessCode ? VOICE_LIMITS.proPosts : VOICE_LIMITS.freePosts;
+
+  // Created after mount: window does not exist during server rendering.
+  useEffect(() => {
+    storeRef.current = new LocalJsonStore(window.localStorage, VOICE_STORAGE_KEY, parseVoiceProfile);
+    setProfile(storeRef.current.load());
+  }, []);
+
+  const save = useCallback(
+    (posts: readonly string[]): VoiceSaveProblem | null => {
+      const problem = voicePostsProblem(posts, maxPosts);
+      if (problem) return problem;
+      const next = buildVoiceProfile(posts, new Date().toISOString(), DEFAULT_VOICE_METRICS);
+      setProfile(next);
+      return storeRef.current?.save(next) ? null : "notStored";
+    },
+    [maxPosts],
+  );
+
+  const clear = useCallback((): void => {
+    storeRef.current?.clear();
+    setProfile(null);
+  }, []);
+
+  return { profile, maxPosts, save, clear };
+}

@@ -27,6 +27,8 @@ export const REDPEN_COPY = {
   rewriteButton: "Rewrite",
   fallbackNote: "The AI editor is resting, so these are standard questions. They still work.",
   resultTitle: "Your post, with the slop taken out",
+  voicedNote: (baseline: number | null) =>
+    baseline === null ? "Written in your voice." : `Written in your voice. Your own posts score ${baseline}.`,
   beforeLabel: "Before",
   afterLabel: "After",
   editHint: "It's yours now. Edit anything before you post.",

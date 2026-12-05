@@ -35,6 +35,7 @@ export function RewriteResult({ result, text, onTextChange, paid, accessCode, on
   return (
     <div>
       <h3 className="text-2xl font-extrabold text-foreground">{REDPEN_COPY.resultTitle}</h3>
+      {result.voiced && <p className="mt-2 text-sm text-muted-foreground">{REDPEN_COPY.voicedNote(result.baseline)}</p>}
 
       <div className="mt-6 grid gap-8 md:grid-cols-[minmax(0,1fr)_220px]">
         <div>
