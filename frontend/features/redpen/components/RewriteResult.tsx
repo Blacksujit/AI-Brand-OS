@@ -15,6 +15,9 @@ interface RewriteResultProps {
   onTextChange: (text: string) => void;
   /** True when the rewrite was charged to an access code rather than the free daily limit. */
   paid: boolean;
+  accessCode: string;
+  onUseCode: (code: string) => void;
+  busy: boolean;
 }
 
 const MIN_ROWS = 8;
@@ -26,7 +29,7 @@ function rowsFor(text: string): number {
 }
 
 /** Before → after score, the rewrite on an editable ruled sheet, "check these" notes, and the post actions. */
-export function RewriteResult({ result, text, onTextChange, paid }: RewriteResultProps) {
+export function RewriteResult({ result, text, onTextChange, paid, accessCode, onUseCode, busy }: RewriteResultProps) {
   const after = scoreBand(result.after);
 
   return (
@@ -72,7 +75,13 @@ export function RewriteResult({ result, text, onTextChange, paid }: RewriteResul
         <p className="mt-2 text-sm text-muted-foreground">{REDPEN_COPY.remaining(result.remaining, paid)}</p>
       </div>
 
-      <ChannelVersions versions={result.versions} locked={result.locked} />
+      <ChannelVersions
+        versions={result.versions}
+        locked={result.locked}
+        accessCode={accessCode}
+        onUseCode={onUseCode}
+        busy={busy}
+      />
     </div>
   );
 }

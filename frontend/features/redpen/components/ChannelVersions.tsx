@@ -7,10 +7,16 @@ import { CHANNEL_LIMITS, weightedLength, type ChannelVersion } from "@/lib/chann
 import type { ExtraChannel } from "@/lib/prompts/channels";
 import { REDPEN_COPY } from "@/features/redpen/copy";
 import { OUTLINE_BUTTON, SOLID_BUTTON } from "@/features/redpen/ui";
+import { AccessCodeForm } from "@/features/redpen/components/AccessCodeForm";
 
 interface ChannelVersionsProps {
   versions: readonly ChannelVersion[];
   locked: readonly ExtraChannel[];
+  /** Saved code, prefilled in the "Have an access code?" field under the locked cards. */
+  accessCode: string;
+  /** Reruns the rewrite with a Pro code, which unlocks these versions. */
+  onUseCode: (code: string) => void;
+  busy: boolean;
 }
 
 /** Compose screens that accept prefilled text. Only the first post of an X thread can be prefilled. */
@@ -100,7 +106,7 @@ function LockedCard({ channel }: { channel: ExtraChannel }) {
 }
 
 /** The same post for X and Threads (Pro), or a locked preview with the upgrade link. */
-export function ChannelVersions({ versions, locked }: ChannelVersionsProps) {
+export function ChannelVersions({ versions, locked, accessCode, onUseCode, busy }: ChannelVersionsProps) {
   if (versions.length === 0 && locked.length === 0) return null;
 
   return (
@@ -124,6 +130,16 @@ export function ChannelVersions({ versions, locked }: ChannelVersionsProps) {
             {REDPEN_COPY.lockedLink}
           </Link>
         </div>
+      )}
+      {locked.length > 0 && (
+        <details className="mt-4 max-w-2xl">
+          <summary className="cursor-pointer text-sm text-muted-foreground underline underline-offset-4">
+            {REDPEN_COPY.codeSummary}
+          </summary>
+          <div className="mt-3">
+            <AccessCodeForm id="locked-access-code" initialCode={accessCode} onUseCode={onUseCode} busy={busy} />
+          </div>
+        </details>
       )}
     </div>
   );

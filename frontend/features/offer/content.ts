@@ -81,7 +81,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "How do I get Pro after paying?",
-    a: "We email your Pro code within 12 hours of payment (usually much sooner). Paste it under \"Have an access code?\" and every fix comes with X and Threads versions. Sign-in with your email replaces codes soon; your plan carries over.",
+    a: "We email your Pro code within 12 hours of payment (usually much sooner). After any fix, open \"Already paid? Enter your Pro code\" under the X and Threads cards and paste it. From then on, every fix comes with X and Threads versions. Sign-in with your email replaces codes soon; your plan carries over.",
   },
   {
     q: "Can I cancel?",

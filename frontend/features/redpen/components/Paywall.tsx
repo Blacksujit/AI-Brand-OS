@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { REDPEN_COPY } from "@/features/redpen/copy";
-import { OUTLINE_BUTTON, SOLID_BUTTON } from "@/features/redpen/ui";
+import { SOLID_BUTTON } from "@/features/redpen/ui";
+import { AccessCodeForm } from "@/features/redpen/components/AccessCodeForm";
 
 interface PaywallProps {
   initialCode: string;
@@ -14,14 +14,6 @@ interface PaywallProps {
 
 /** Shown on a 402: link to Pro, plus a place to paste the access code we email after payment. */
 export function Paywall({ initialCode, onUseCode, busy }: PaywallProps) {
-  const [code, setCode] = useState(initialCode);
-
-  function submit(event: FormEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    const trimmed = code.trim();
-    if (trimmed) onUseCode(trimmed);
-  }
-
   return (
     <div role="alert" className="max-w-2xl border border-foreground bg-[var(--paper-sheet)] p-6 sm:p-8">
       <h3 className="text-2xl font-extrabold text-foreground">{REDPEN_COPY.paywallTitle}</h3>
@@ -30,25 +22,9 @@ export function Paywall({ initialCode, onUseCode, busy }: PaywallProps) {
         {REDPEN_COPY.paywallLink}
       </Link>
 
-      <form onSubmit={submit} className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="flex-1">
-          <label htmlFor="fix-access-code" className="text-sm text-muted-foreground">
-            {REDPEN_COPY.codeLabel}
-          </label>
-          <input
-            id="fix-access-code"
-            type="text"
-            value={code}
-            maxLength={64}
-            autoComplete="off"
-            onChange={(event) => setCode(event.target.value)}
-            className="mt-1 block w-full border-0 border-b border-[var(--paper-rule)] bg-transparent px-0 py-2 font-mono text-foreground focus:border-foreground focus:outline-none focus:ring-0"
-          />
-        </div>
-        <button type="submit" disabled={busy || code.trim().length === 0} className={OUTLINE_BUTTON}>
-          {REDPEN_COPY.codeButton}
-        </button>
-      </form>
+      <div className="mt-6">
+        <AccessCodeForm id="fix-access-code" initialCode={initialCode} onUseCode={onUseCode} busy={busy} />
+      </div>
     </div>
   );
 }

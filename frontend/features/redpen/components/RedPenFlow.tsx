@@ -293,6 +293,9 @@ export function RedPenFlow() {
                 text={rewrite.text}
                 onTextChange={(text) => setRewrite((current) => (current ? { ...current, text } : current))}
                 paid={rewrite.paid}
+                accessCode={accessCode}
+                onUseCode={applyCode}
+                busy={busy !== null}
               />
             </div>
           )}

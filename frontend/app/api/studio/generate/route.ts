@@ -37,8 +37,12 @@ export async function POST(request: NextRequest): Promise<NextResponse<StudioRes
   }
   const input = parsed.data;
 
-  if (input.accessCode && !quotaGuard.isKnownCode(input.accessCode)) {
+  const codeStatus = input.accessCode ? quotaGuard.codeStatus(input.accessCode) : null;
+  if (codeStatus === "unknown") {
     return fail(400, { error: "validation", message: "That access code isn't valid. Check the email we sent you." });
+  }
+  if (codeStatus === "expired") {
+    return fail(429, { error: "quota", remaining: 0, message: "Your Pro month has ended. Renew to keep going." });
   }
 
   const decision = await quotaGuard.check(clientIp(request), input.accessCode);

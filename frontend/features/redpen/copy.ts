@@ -50,5 +50,6 @@ export const REDPEN_COPY = {
   lockedBody: "Pro writes every fix for X and Threads too, each within the limit.",
   lockedLink: "Unlock with Pro",
   codeLabel: "Have an access code?",
+  codeSummary: "Already paid? Enter your Pro code",
   codeButton: "Use code",
 } as const;
