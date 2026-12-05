@@ -1,10 +1,7 @@
 /**
  * Public site configuration, read from NEXT_PUBLIC_* env vars at build time.
- * Nothing here is secret: checkout links and contact details are shown to visitors.
+ * Nothing here is secret: the UPI ID and contact details are shown to visitors.
  */
-
-/** Pro links are Dodo subscription checkouts (one per interval; Dodo shows INR or USD by location). */
-export type CheckoutKey = "proMonth" | "proYear" | "dfyUsd" | "dfyInr";
 
 export interface SiteConfig {
   url: string;
@@ -14,7 +11,8 @@ export interface SiteConfig {
   sellerName: string | null;
   supportEmail: string | null;
   sellerLocation: string;
-  checkout: Record<CheckoutKey, string | null>;
+  /** The UPI ID buyers pay to (spec 04 decision 7). Without it, buying falls back to email. */
+  upiId: string | null;
 }
 
 function optional(value: string | undefined): string | null {
@@ -29,12 +27,7 @@ export const siteConfig: SiteConfig = {
   sellerName: optional(process.env.NEXT_PUBLIC_SELLER_NAME),
   supportEmail: optional(process.env.NEXT_PUBLIC_SUPPORT_EMAIL),
   sellerLocation: optional(process.env.NEXT_PUBLIC_SELLER_LOCATION) ?? "India",
-  checkout: {
-    proMonth: optional(process.env.NEXT_PUBLIC_CHECKOUT_PRO_MONTH),
-    proYear: optional(process.env.NEXT_PUBLIC_CHECKOUT_PRO_YEAR),
-    dfyUsd: optional(process.env.NEXT_PUBLIC_CHECKOUT_DFY_USD),
-    dfyInr: optional(process.env.NEXT_PUBLIC_CHECKOUT_DFY_INR),
-  },
+  upiId: optional(process.env.NEXT_PUBLIC_UPI_ID),
 };
 
 /** Text shown wherever a required legal value has not been configured yet. */

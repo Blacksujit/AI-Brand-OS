@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { agencyPlan, doneForYou, faqs, freePlan, type Plan } from "@/features/offer/content";
-import { CheckoutButton } from "@/features/offer/components/CheckoutButton";
+import { PayButton } from "@/features/offer/components/PayButton";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { ProPlanCard } from "@/features/offer/components/ProPlanCard";
 import { headlineFont } from "@/features/roast/fonts";
@@ -57,7 +57,7 @@ function Pricing() {
           <h2 className="mt-2 text-xl font-bold">{agencyPlan.name}</h2>
           <p className="mt-4">
             <span className="text-4xl font-bold">₹{formatInr(agencyPlan.inr)}</span>
-            <span className="ml-2 text-muted-foreground">or ${agencyPlan.usd} / month</span>
+            <span className="ml-2 text-muted-foreground">/ month</span>
           </p>
           <p className="mt-4 leading-relaxed text-muted-foreground">{agencyPlan.summary}</p>
           <Includes plan={agencyPlan} />
@@ -75,12 +75,11 @@ function Pricing() {
         <div>
           <h2 className="font-bold">{doneForYou.name}</h2>
           <p className="text-muted-foreground">
-            {doneForYou.summary} ₹{formatInr(doneForYou.priceInr)} or ${doneForYou.priceUsd}, paid once.
+            {doneForYou.summary} ₹{formatInr(doneForYou.priceInr)}, paid once by UPI.
           </p>
         </div>
-        <div className="grid shrink-0 gap-2 sm:grid-cols-2">
-          <CheckoutButton checkoutKey={doneForYou.checkoutInr} label={`Pay ₹${formatInr(doneForYou.priceInr)}`} productName={doneForYou.name} variant="outline" />
-          <CheckoutButton checkoutKey={doneForYou.checkoutUsd} label={`Pay $${doneForYou.priceUsd}`} productName={doneForYou.name} variant="outline" />
+        <div className="shrink-0 sm:w-56">
+          <PayButton item={doneForYou.item} label={`Pay ₹${formatInr(doneForYou.priceInr)}`} variant="outline" />
         </div>
       </div>
     </section>

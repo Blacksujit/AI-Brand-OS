@@ -65,3 +65,6 @@ htmlcov/
 # Duo loop runtime (scripts/duo)
 .duo/
 .commandcode/
+
+# Local Netlify folder
+.netlify

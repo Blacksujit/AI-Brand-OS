@@ -36,7 +36,10 @@ export default function PrivacyPage() {
       <h2>Who processes it</h2>
       <p>To run the service we rely on a small number of providers:</p>
       <ul>
-        <li>Payment processing: Dodo Payments and Razorpay.</li>
+        <li>
+          Payments: you pay by UPI through your own app and bank. We see what the UPI system shows the payee (your name,
+          UPI ID, the amount and the UTR) and the email you send us, and use them only to confirm the payment.
+        </li>
         <li>AI drafting: Google (Gemini API) processes the material needed to draft your posts.</li>
         <li>Hosting: Vercel and Render.</li>
       </ul>

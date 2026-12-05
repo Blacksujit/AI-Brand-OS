@@ -54,8 +54,8 @@ function QuotaNotice({ message }: { message: string }) {
     <div className="rounded-2xl border border-orange-500/40 bg-orange-500/5 p-6">
       <p className="font-semibold">{message}</p>
       <p className="mt-2 text-muted-foreground">
-        Pro is ₹{proPlan.prices.month.inr.toLocaleString("en-IN")} / ${proPlan.prices.month.usd} a month, cancel
-        anytime. You&apos;ll get an access code by email.
+        Pro is ₹{proPlan.prices.month.inr.toLocaleString("en-IN")} a month by UPI, and it never
+        renews by itself. You&apos;ll get an access code by email.
       </p>
       <Button size="lg" className="mt-4 rounded-[20px] font-semibold" asChild>
         <a href="/pricing">

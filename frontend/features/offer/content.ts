@@ -1,18 +1,50 @@
 /**
  * Offer content: one source for the pricing page, paywall and legal pages.
- * Prices are product decisions (docs/mvp/04_PREMIUM_SPEC.md §1, §8). Checkout links live in lib/config/site.ts.
+ * Prices are product decisions (docs/mvp/04_PREMIUM_SPEC.md §8, decision 7: INR only, paid by UPI).
  */
-
-import type { CheckoutKey } from "@/lib/config/site";
-
-export type { CheckoutKey };
 
 export type BillingInterval = "month" | "year";
 
+/** Everything a buyer can pay for; each one has a /pay/<id> page. */
+export type PayableItemId = "pro-month" | "pro-year" | "done-for-you";
+
+export interface PayableItem {
+  name: string;
+  amountInr: number;
+  /** What one payment buys, in plain words. */
+  covers: string;
+  /** What we do once the payment is matched. */
+  afterPayment: string;
+}
+
+export const payableItems: Record<PayableItemId, PayableItem> = {
+  "pro-month": {
+    name: "Plainspoke Pro, monthly",
+    amountInr: 999,
+    covers: "Pro for one month from the day we confirm your payment. It doesn't renew by itself.",
+    afterPayment: "We match the UTR to the payment and email you a Pro code.",
+  },
+  "pro-year": {
+    name: "Plainspoke Pro, yearly",
+    amountInr: 9990,
+    covers: "Pro for one year from the day we confirm your payment. It doesn't renew by itself.",
+    afterPayment: "We match the UTR to the payment and email you a Pro code.",
+  },
+  "done-for-you": {
+    name: "Plainspoke Done for you",
+    amountInr: 2999,
+    covers: "One order: 10 posts from your release, each edited by a person.",
+    afterPayment: "We match the UTR to the payment and email you to collect your release details.",
+  },
+};
+
+export function isPayableItemId(value: string): value is PayableItemId {
+  return Object.hasOwn(payableItems, value);
+}
+
 export interface PlanPrice {
   inr: number;
-  usd: number;
-  checkout: CheckoutKey;
+  item: PayableItemId;
 }
 
 export interface Plan {
@@ -45,33 +77,30 @@ export const proPlan: Plan & { prices: Record<BillingInterval, PlanPrice>; month
     "200 fixes a month",
     "Every fix written for LinkedIn, X and Threads, each within the limit",
     "Before and after Slop Score, invented numbers flagged",
-    "Cancel anytime, GST/VAT invoice with every payment",
+    "No auto-renew: you pay again only if you want more",
   ],
   monthlyFixes: 200,
   prices: {
-    month: { inr: 999, usd: 15, checkout: "proMonth" },
-    year: { inr: 9990, usd: 150, checkout: "proYear" },
+    month: { inr: payableItems["pro-month"].amountInr, item: "pro-month" },
+    year: { inr: payableItems["pro-year"].amountInr, item: "pro-year" },
   },
 };
 
-export const agencyPlan: Plan & { inr: number; usd: number } = {
+export const agencyPlan: Plan & { inr: number } = {
   id: "agency",
   name: "Agency",
   audience: "Writing for several clients",
   summary: "Client workspaces, approvals and a voice per client. Coming soon.",
   includes: ["Everything in Pro, per client", "Client workspaces and approvals", "Priority support"],
   inr: 3999,
-  usd: 49,
 };
 
 /** The one-off service, kept apart from the plans. */
 export const doneForYou = {
   name: "Done for you",
-  summary: "We turn your release into 10 posts and a person edits every one, within 24 hours.",
-  priceInr: 2999,
-  priceUsd: 49,
-  checkoutInr: "dfyInr" as CheckoutKey,
-  checkoutUsd: "dfyUsd" as CheckoutKey,
+  summary: "We turn your release into 10 posts and a person edits every one.",
+  priceInr: payableItems["done-for-you"].amountInr,
+  item: "done-for-you" as PayableItemId,
 };
 
 export const faqs: { q: string; a: string }[] = [
@@ -81,14 +110,14 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "How do I get Pro after paying?",
-    a: "We email your Pro code after your payment goes through. After any fix, open \"Already paid? Enter your Pro code\" under the X and Threads cards and paste it. From then on, every fix comes with X and Threads versions. Sign-in with your email replaces codes soon; your plan carries over.",
+    a: 'Email us the UTR (the transaction ID your UPI app shows). We match it to the payment and email you a Pro code. After any fix, open "Already paid? Enter your Pro code" under the X and Threads cards and paste it. From then on, every fix comes with X and Threads versions. Sign-in with your email replaces codes soon; your plan carries over.',
   },
   {
-    q: "Can I cancel?",
-    a: "Anytime, from the link in your payment email. You keep Pro until the end of the period you paid for, and you're not charged again.",
+    q: "Does it renew automatically? How do I cancel?",
+    a: "It doesn't renew. Each payment covers one month or one year, so there's nothing to cancel: when the period ends, pay again to keep Pro, or don't and you're back on Free.",
   },
   {
-    q: "What does \"200 fixes a month\" mean?",
+    q: 'What does "200 fixes a month" mean?',
     a: "One fix is the questions plus the rewrite of one post, with all its channel versions. Roasts don't count. 200 is far more than a weekly poster uses; it's there so the service stays fast for everyone.",
   },
   {
@@ -97,7 +126,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "Do you post on my behalf?",
-    a: "Not yet. \"Post it\" opens LinkedIn, X or Threads with your text filled in, and you publish it yourself. Direct posting and scheduling are coming to Pro.",
+    a: 'Not yet. "Post it" opens LinkedIn, X or Threads with your text filled in, and you publish it yourself. Direct posting and scheduling are coming to Pro.',
   },
   {
     q: "What happens to the text I paste?",
@@ -105,14 +134,14 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "Do I get an invoice?",
-    a: "Yes. Payments are handled by Dodo Payments, which issues an invoice with GST or VAT for every charge.",
+    a: "Your UPI app keeps a record of every payment, with its UTR. If you need a receipt from us, email us the UTR and we'll send one.",
   },
   {
     q: "What if it isn't for me?",
-    a: "Use the free fixes first: payments are non-refundable. You can cancel Pro anytime and keep it until the end of the period you paid for. See the cancellation policy.",
+    a: "Use the free fixes first: payments are non-refundable. Pro never renews by itself, so you only pay for the periods you choose. See the cancellation policy.",
   },
   {
-    q: "Can I pay in rupees?",
-    a: "Yes. Checkout shows INR to visitors in India and USD everywhere else.",
+    q: "How do I pay?",
+    a: "By UPI, in rupees: scan the QR code or tap the payment link in GPay, PhonePe, Paytm or your bank's app. Cards and payments from outside India aren't supported yet.",
   },
 ];

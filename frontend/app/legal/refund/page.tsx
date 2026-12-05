@@ -14,10 +14,11 @@ export default function CancellationPage() {
         non-refundable.
       </p>
 
-      <h2>Pro subscription</h2>
+      <h2>Pro</h2>
       <p>
-        You can cancel anytime from the link in your payment email. You keep Pro until the end of the period you paid
-        for, and you aren&apos;t charged again. Payments already made, first or renewal, are not refunded.
+        Pro doesn&apos;t renew automatically, so there is nothing to cancel. Each payment covers one month or one year.
+        When the period ends, you can pay again to continue, or do nothing and go back to the free plan. Payments
+        already made are not refunded.
       </p>
 
       <h2>Done for you</h2>
@@ -27,7 +28,7 @@ export default function CancellationPage() {
       <p>Nothing in this policy limits any right you have under the consumer laws that apply to you.</p>
 
       <h2>Contact</h2>
-      <p>For a cancellation or a billing question, email {email} with the email address you paid with.</p>
+      <p>For a cancellation or a billing question, email {email} with the UTR of your payment.</p>
     </LegalPage>
   );
 }

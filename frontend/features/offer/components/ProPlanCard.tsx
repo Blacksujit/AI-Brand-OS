@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { proPlan, type BillingInterval } from "@/features/offer/content";
-import { CheckoutButton } from "@/features/offer/components/CheckoutButton";
+import { PayButton } from "@/features/offer/components/PayButton";
 import { penFont } from "@/features/roast/fonts";
 
 function formatInr(amount: number): string {
@@ -14,7 +14,7 @@ const INTERVALS: ReadonlyArray<{ id: BillingInterval; label: string }> = [
   { id: "year", label: "Yearly, 2 months free" },
 ];
 
-/** The Pro plan with a monthly/yearly switch. The checkout link follows the chosen interval. */
+/** The Pro plan with a monthly/yearly switch. The pay link follows the chosen interval. */
 export function ProPlanCard() {
   const [interval, setInterval] = useState<BillingInterval>("month");
   const price = proPlan.prices[interval];
@@ -45,9 +45,7 @@ export function ProPlanCard() {
 
       <p className="mt-4">
         <span className="text-4xl font-bold">₹{formatInr(price.inr)}</span>
-        <span className="ml-2 text-muted-foreground">
-          or ${price.usd} {per}
-        </span>
+        <span className="ml-2 text-muted-foreground">{per}, paid by UPI</span>
       </p>
       <p className="mt-4 leading-relaxed text-muted-foreground">{proPlan.summary}</p>
       <ul className="mt-6 flex-1 list-disc space-y-2 pl-5">
@@ -56,7 +54,7 @@ export function ProPlanCard() {
         ))}
       </ul>
       <div className="mt-8">
-        <CheckoutButton checkoutKey={price.checkout} label={`Get Pro ${per}`} productName={`Pro (${interval}ly)`} />
+        <PayButton item={price.item} label={`Get Pro ${per}`} />
       </div>
     </article>
   );

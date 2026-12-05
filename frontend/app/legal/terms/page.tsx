@@ -12,7 +12,7 @@ export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service" updated="5 December 2026">
       <p>
-        These terms cover your use of {siteConfig.name}, including a Pro subscription or a done-for-you order. {siteConfig.name} is run by{" "}
+        These terms cover your use of {siteConfig.name}, including a Pro plan or a done-for-you order. {siteConfig.name} is run by{" "}
         {seller}, an individual based in {siteConfig.sellerLocation} (&quot;we&quot;, &quot;us&quot;). By buying or
         using the service you agree to these terms.
       </p>
@@ -27,9 +27,9 @@ export default function TermsPage() {
           <strong>Free:</strong> Slop Score checks and a few fixes a day, with no signup.
         </li>
         <li>
-          <strong>Pro:</strong> a monthly or yearly subscription with a set number of fixes per period, as shown on the{" "}
-          <Link href="/pricing">pricing page</Link>. It renews automatically until you cancel. Cancelling stops the
-          next charge, and you keep Pro until the end of the period you paid for. Unused fixes don&apos;t carry over.
+          <strong>Pro:</strong> a monthly or yearly plan with a set number of fixes per period, as shown on the{" "}
+          <Link href="/pricing">pricing page</Link>. Each payment covers one period, starting when we confirm the
+          payment. It doesn&apos;t renew automatically: to continue, you pay again. Unused fixes don&apos;t carry over.
         </li>
         <li>
           <strong>Done for you:</strong> a one-time order in which we write the posts for you.
@@ -55,8 +55,9 @@ export default function TermsPage() {
 
       <h2>Payment</h2>
       <p>
-        Prices are shown on the site in USD and INR. Payments are processed by our payment providers; we never see or
-        store your card details. Your payment provider&apos;s receipt is your proof of purchase.
+        Prices are in Indian rupees (INR). You pay by UPI, from your own UPI app, directly to the UPI ID shown on the
+        payment page; we never see your bank or card details. The transaction ID (UTR) in your UPI app is your proof of
+        purchase. Access starts once we have matched the payment.
       </p>
 
       <h2>Cancellation</h2>
