@@ -18,6 +18,10 @@ import { LivePenInput } from "@/features/redpen/components/LivePenInput";
 import { FixQuestions } from "@/features/redpen/components/FixQuestions";
 import { Paywall } from "@/features/redpen/components/Paywall";
 import { RewriteResult } from "@/features/redpen/components/RewriteResult";
+import { promptExemplars } from "@/lib/voice/fingerprint";
+import { DEFAULT_VOICE_METRICS } from "@/lib/voice/metrics";
+import { useVoiceProfile } from "@/features/voice/useVoiceProfile";
+import { VoiceSheet } from "@/features/voice/components/VoiceSheet";
 
 const LOADING: Record<Exclude<FlowBusy, null>, readonly string[]> = {
   roast: LOADING_LINES,
@@ -58,6 +62,7 @@ export function RedPenFlow() {
   const { post, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, busy, error } =
     state;
   const [origin, setOrigin] = useState("");
+  const voice = useVoiceProfile(accessCode.trim() !== "");
   const loadingLine = useLoadingLine(busy !== null, busy ? LOADING[busy] : LOADING_LINES, LOADING_LINE_INTERVAL_MS);
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -104,6 +109,9 @@ export function RedPenFlow() {
       post: roastedPost,
       answers: questions.items.map((question) => ({ ...question, answer: (answers[question.id] ?? "").trim() })),
       accessCode: code || undefined,
+      voice: voice.profile
+        ? { exemplars: promptExemplars(voice.profile, DEFAULT_VOICE_METRICS), stats: voice.profile.stats }
+        : undefined,
     });
     if (outcome.ok) {
       if (code) saveAccessCode(code);
@@ -260,6 +268,18 @@ export function RedPenFlow() {
                 onUseCode={applyCode}
                 busy={busy !== null}
               />
+              <div className="mt-14">
+                <VoiceSheet
+                  profile={voice.profile}
+                  maxPosts={voice.maxPosts}
+                  onSave={voice.save}
+                  onRemove={voice.clear}
+                  onRewriteInVoice={
+                    voice.profile && !rewrite.result.voiced ? () => void runRewrite(accessCode.trim()) : undefined
+                  }
+                  busy={busy !== null}
+                />
+              </div>
             </div>
           )}
         </div>
