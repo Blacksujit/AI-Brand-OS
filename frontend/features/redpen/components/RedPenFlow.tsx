@@ -14,6 +14,7 @@ import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
 import { fetchQuestions, rewritePost } from "@/features/redpen/api";
 import { FIX_LOADING_LINES, REDPEN_COPY, REWRITE_LOADING_LINES } from "@/features/redpen/copy";
 import { CHIP_BUTTON, SOLID_BUTTON, TEXT_LINK, useLoadingLine } from "@/features/redpen/ui";
+import { LivePenInput } from "@/features/redpen/components/LivePenInput";
 import { FixQuestions } from "@/features/redpen/components/FixQuestions";
 import { Paywall } from "@/features/redpen/components/Paywall";
 import { RewriteResult } from "@/features/redpen/components/RewriteResult";
@@ -152,22 +153,15 @@ export function RedPenFlow() {
         <Hero />
 
         <form onSubmit={onSubmit} className="mt-10 max-w-3xl">
-          <label htmlFor="roast-post" className="sr-only">
-            {ROASTER_COPY.inputLabel}
-          </label>
-          <textarea
+          <LivePenInput
             id="roast-post"
-            ref={inputRef}
+            inputRef={inputRef}
             value={post}
-            onChange={(event) => dispatch({ type: "edit", post: event.target.value })}
+            onChange={(text) => dispatch({ type: "edit", post: text })}
             maxLength={ROAST_LIMITS.postMax}
-            rows={7}
             placeholder={ROASTER_COPY.placeholder}
-            className="ruled-sheet block w-full resize-y px-5 py-4 text-[17px] text-foreground placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pen-red)] focus-visible:ring-offset-2"
+            label={ROASTER_COPY.inputLabel}
           />
-          <div className="mt-2 text-right text-xs tabular-nums text-muted-foreground">
-            {post.length}/{ROAST_LIMITS.postMax}
-          </div>
 
           <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">

@@ -306,6 +306,18 @@
     animation: pen-strike 0.45s ease-out both;
   }
 
+  /* Live red pen while typing: same marks as .pen-strike, no animation; the text itself is drawn by the textarea above. */
+  .live-mark {
+    color: transparent;
+    background-color: transparent;
+    background-image: linear-gradient(var(--pen-red), var(--pen-red)), linear-gradient(var(--highlighter), var(--highlighter));
+    background-repeat: no-repeat;
+    background-position: 0 58%, 0 0;
+    background-size: 100% 2px, 100% 100%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
   .pen-strike-bare {
     background-image: linear-gradient(var(--pen-red), var(--pen-red));
     background-repeat: no-repeat;
