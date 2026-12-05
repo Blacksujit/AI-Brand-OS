@@ -1,0 +1,8 @@
+# Netlify build for the Next.js app (base directory: frontend).
+# The Next.js runtime turns API routes, server pages and /api/og into Netlify Functions.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
