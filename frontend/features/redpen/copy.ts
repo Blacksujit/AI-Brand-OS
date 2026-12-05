@@ -39,7 +39,7 @@ export const REDPEN_COPY = {
     `${count} ${count === 1 ? "fix" : "fixes"} left ${paid ? "on your code" : "free today"}.`,
   again: "Fix another post",
   paywallTitle: "Keep fixing with Pro.",
-  paywallBody: "200 fixes a month, plus every post rewritten for X and Threads. Cancel anytime.",
+  paywallBody: "200 fixes a month, plus every post rewritten for X and Threads. Paid by UPI, never renews by itself.",
   paywallLink: "See Pro",
   versionsTitle: "The same post, for X and Threads",
   channelName: { x: "X", threads: "Threads" },

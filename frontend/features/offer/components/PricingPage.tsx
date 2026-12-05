@@ -35,7 +35,7 @@ function Pricing() {
       </h1>
       <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">
         Roasts are always free, and so are 3 fixes a day. Pro fixes every post you write and gets it ready for LinkedIn,
-        X and Threads. Cancel anytime.
+        X and Threads. Pay by UPI; it never renews by itself.
       </p>
 
       <div className="mt-12 grid gap-6 md:grid-cols-3">
