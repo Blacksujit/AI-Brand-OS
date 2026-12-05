@@ -1,6 +1,7 @@
 {
   "branch": "main",
   "frontendDir": "frontend",
+  "previewDeploy": false,
   "director": {
     "models": ["deepseek/deepseek-v4-flash", "stealth/glyph-cluster:free", "reflection/beam-contributor:free"],
     "entry": null,
