@@ -19,9 +19,20 @@ import { packIntoParts, validateParts, type ChannelVersion } from "@/lib/channel
 import type { ExtraChannel } from "@/lib/prompts/channels";
 import type { FixAnswer, FixQuestion } from "@/lib/fix/schema";
 import type { GenericnessReport } from "@/lib/voice/genericness";
+import type { RewriteVoice } from "@/lib/voice/fingerprint";
 
 const QUESTIONS_TEMPERATURE = 0.5;
 const REWRITE_TEMPERATURE = 0.6;
+/** Points a voiced draft may score above the author's baseline before it is retried: one signal (spec 05 §6.1). */
+export const VOICE_BASELINE_SLACK = 10;
+
+/** The author's voice for one rewrite, with their baseline generic score. */
+export interface VoiceCheck {
+  voice: RewriteVoice;
+  baseline: number;
+  /** Generic score of a text, same scale as the baseline. */
+  score: (text: string) => number;
+}
 
 export interface RewriteOutcome {
   post: string;
@@ -49,12 +60,18 @@ function allText(draft: Draft): string {
 }
 
 /** What a retry should fix, or null when the draft is acceptable. */
-function problemsIn(draft: Draft, sources: readonly string[]): RewriteProblems | null {
+function problemsIn(draft: Draft, sources: readonly string[], voice?: VoiceCheck): RewriteProblems | null {
   const numbers = unsupportedNumbers(allText(draft), sources);
   const paragraphs = paragraphCount(draft.post);
   const short = paragraphs < FIX_LIMITS.minParagraphs;
-  if (numbers.length === 0 && !short) return null;
-  return short ? { numbers, paragraphs } : { numbers };
+  const after = voice ? voice.score(draft.post) : 0;
+  const tooGeneric = voice !== undefined && after > voice.baseline + VOICE_BASELINE_SLACK;
+  if (numbers.length === 0 && !short && !tooGeneric) return null;
+  return {
+    numbers,
+    ...(short ? { paragraphs } : {}),
+    ...(tooGeneric && voice ? { voice: { after, baseline: voice.baseline } } : {}),
+  };
 }
 
 /** Interviews the author about vague phrases, then rewrites with only their facts. Throws LlmError or FixParseError. */
@@ -74,23 +91,29 @@ export class FixCoach {
 
   /**
    * The rewrite, plus versions for `channels`. One retry when any version uses numbers the author never gave,
-   * or the main post has too few paragraphs; numbers still unsupported after that are returned for the UI to flag.
+   * or the main post has too few paragraphs, or (with a voice) it reads more generic than the author's own posts.
+   * Numbers still unsupported after that are returned for the UI to flag.
    */
-  async rewrite(post: string, answers: readonly FixAnswer[], channels: readonly ExtraChannel[] = []): Promise<RewriteOutcome> {
+  async rewrite(
+    post: string,
+    answers: readonly FixAnswer[],
+    channels: readonly ExtraChannel[] = [],
+    voice?: VoiceCheck,
+  ): Promise<RewriteOutcome> {
     const sources = [post, ...answers.map((a) => a.answer)];
     // At most two model calls (route budget 30s, 14s each): a failed first draft uses up the retry.
     let retried = false;
     let draft: Draft;
     try {
-      draft = await this.draft(post, answers, NO_REWRITE_PROBLEMS, channels);
+      draft = await this.draft(post, answers, NO_REWRITE_PROBLEMS, channels, voice?.voice);
     } catch {
       retried = true;
-      draft = await this.draft(post, answers, NO_REWRITE_PROBLEMS, channels);
+      draft = await this.draft(post, answers, NO_REWRITE_PROBLEMS, channels, voice?.voice);
     }
-    let problems = problemsIn(draft, sources);
+    let problems = problemsIn(draft, sources, voice);
     if (problems && !retried) {
-      draft = await this.draft(post, answers, problems, channels);
-      problems = problemsIn(draft, sources);
+      draft = await this.draft(post, answers, problems, channels, voice?.voice);
+      problems = problemsIn(draft, sources, voice);
     }
     return { post: draft.post, versions: draft.versions, unsupported: problems ? [...problems.numbers] : [] };
   }
@@ -100,10 +123,11 @@ export class FixCoach {
     answers: readonly FixAnswer[],
     problems: RewriteProblems,
     channels: readonly ExtraChannel[],
+    voice?: RewriteVoice,
   ): Promise<Draft> {
     const raw = await this.llm.complete({
       system: FIX_REWRITE_SYSTEM_PROMPT,
-      user: buildFixRewriteUserPrompt(post, answers, problems, channels),
+      user: buildFixRewriteUserPrompt(post, answers, problems, channels, voice),
       json: true,
       temperature: REWRITE_TEMPERATURE,
     });
