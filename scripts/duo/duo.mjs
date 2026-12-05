@@ -172,7 +172,10 @@ async function main() {
     }
     if (directive.status === "preview") {
       store.log("preview_deploy", { iteration: n });
-      const preview = await previewDeploy(join(root, config.frontendDir));
+      // Hosting moved to Netlify, which builds previews from PRs; the founder opens those. Off by default.
+      const preview = config.previewDeploy
+        ? await previewDeploy(join(root, config.frontendDir))
+        : { url: null, output: "Preview deploys are off (previewDeploy: false). Rely on tsc + npm test; the founder checks the Netlify PR preview." };
       pendingPreview = preview.url
         ? `\n# Preview deployed\n${preview.url} (task a check of it; the builder may use curl and Playwright on it)`
         : `\n# Preview deploy FAILED\n${preview.output}`;
