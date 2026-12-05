@@ -14,6 +14,7 @@ export const REWRITE_LOADING_LINES: readonly string[] = [
 ];
 
 export const REDPEN_COPY = {
+  liveScore: (score: number, marked: number) => `Slop score ${score}/100 · ${marked} marked`,
   fixTitle: "The fix is in what only you know.",
   fixBody: "Answer two or three quick questions. We rewrite the post with your real details and nothing made up.",
   fixButton: "Fix it",
