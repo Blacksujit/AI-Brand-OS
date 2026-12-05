@@ -29,7 +29,7 @@ export default function PrivacyPage() {
       <h2>How we use it</h2>
       <ul>
         <li>To write and deliver your posts.</li>
-        <li>To answer your messages and handle refunds.</li>
+        <li>To answer your messages and handle billing questions.</li>
         <li>We do not sell your data, and we do not use your material to train AI models.</li>
       </ul>
 

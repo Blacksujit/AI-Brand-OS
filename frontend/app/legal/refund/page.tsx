@@ -2,41 +2,32 @@ import type { Metadata } from "next";
 import { LegalPage } from "@/features/offer/components/LegalPage";
 import { displayOrMissing, siteConfig } from "@/lib/config/site";
 
-export const metadata: Metadata = { title: "Refund Policy" };
+export const metadata: Metadata = { title: "Cancellation Policy" };
 
-export default function RefundPage() {
+export default function CancellationPage() {
   const email = displayOrMissing(siteConfig.supportEmail, "NEXT_PUBLIC_SUPPORT_EMAIL");
 
   return (
-    <LegalPage title="Refund Policy" updated="5 December 2026">
-      <p>We want you to publish what {siteConfig.name} writes. If that isn&apos;t the case, here&apos;s what happens.</p>
+    <LegalPage title="Cancellation Policy" updated="5 December 2026">
+      <p>
+        The free plan lets you try {siteConfig.name} before you pay. Please use it first, because payments are
+        non-refundable.
+      </p>
 
       <h2>Pro subscription</h2>
       <p>
-        After your first payment we email your Pro access code within 12 hours. If it doesn&apos;t arrive in that
-        time, you can ask for a full refund.
-      </p>
-      <p>
-        If you&apos;re not happy, ask within 7 days of your first payment and we refund it in full, as long as
-        you&apos;ve used fewer than half of the period&apos;s fixes.
-      </p>
-      <p>
-        Renewal payments are not refunded. You can cancel anytime from the link in your payment email: you keep Pro
-        until the end of the period you paid for, and you aren&apos;t charged again.
+        You can cancel anytime from the link in your payment email. You keep Pro until the end of the period you paid
+        for, and you aren&apos;t charged again. Payments already made, first or renewal, are not refunded.
       </p>
 
       <h2>Done for you</h2>
-      <p>
-        If we don&apos;t deliver within 48 hours (twice the promised 24), you can ask for a full refund. Within 7 days
-        of delivery, tell us what&apos;s wrong and we&apos;ll rewrite the posts once. If you&apos;re still not happy,
-        we refund you in full. If you cancel before we&apos;ve started, we refund you in full.
-      </p>
+      <p>You can cancel an order before we start work on it. Once work has started, the payment is not refunded.</p>
 
-      <h2>How to ask</h2>
-      <p>
-        Email {email} with your order email address. Approved refunds go back to the original payment method, usually
-        within 5–10 business days depending on your bank and payment provider.
-      </p>
+      <h2>Your legal rights</h2>
+      <p>Nothing in this policy limits any right you have under the consumer laws that apply to you.</p>
+
+      <h2>Contact</h2>
+      <p>For a cancellation or a billing question, email {email} with the email address you paid with.</p>
     </LegalPage>
   );
 }

@@ -4,7 +4,7 @@ import { siteConfig } from "@/lib/config/site";
 const links: { href: string; label: string }[] = [
   { href: "/legal/terms", label: "Terms" },
   { href: "/legal/privacy", label: "Privacy" },
-  { href: "/legal/refund", label: "Refunds" },
+  { href: "/legal/refund", label: "Cancellation" },
   { href: "/contact", label: "Contact" },
 ];
 

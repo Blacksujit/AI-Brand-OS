@@ -81,7 +81,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "How do I get Pro after paying?",
-    a: "We email your Pro code within 12 hours of payment (usually much sooner). After any fix, open \"Already paid? Enter your Pro code\" under the X and Threads cards and paste it. From then on, every fix comes with X and Threads versions. Sign-in with your email replaces codes soon; your plan carries over.",
+    a: "We email your Pro code after your payment goes through. After any fix, open \"Already paid? Enter your Pro code\" under the X and Threads cards and paste it. From then on, every fix comes with X and Threads versions. Sign-in with your email replaces codes soon; your plan carries over.",
   },
   {
     q: "Can I cancel?",
@@ -109,7 +109,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "What if it isn't for me?",
-    a: "Ask within 7 days of your first payment and we refund it in full, as long as you've used fewer than half of the month's fixes. See the refund policy.",
+    a: "Use the free fixes first: payments are non-refundable. You can cancel Pro anytime and keep it until the end of the period you paid for. See the cancellation policy.",
   },
   {
     q: "Can I pay in rupees?",

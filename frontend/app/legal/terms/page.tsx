@@ -59,15 +59,15 @@ export default function TermsPage() {
         store your card details. Your payment provider&apos;s receipt is your proof of purchase.
       </p>
 
-      <h2>Delivery and refunds</h2>
+      <h2>Cancellation</h2>
       <p>
-        Delivery times are listed with each product. Refunds follow our <Link href="/legal/refund">refund policy</Link>
-        .
+        Payments are non-refundable. Cancelling works as described in our{" "}
+        <Link href="/legal/refund">cancellation policy</Link>.
       </p>
 
       <h2>Acceptable use</h2>
       <p>
-        We may decline or refund any order whose material is unlawful, infringes someone else&apos;s rights, or asks
+        We may decline or cancel any order whose material is unlawful, infringes someone else&apos;s rights, or asks
         us to impersonate another person.
       </p>
 
