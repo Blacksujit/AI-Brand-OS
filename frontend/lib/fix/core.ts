@@ -4,6 +4,7 @@
  */
 import type { GenericnessReport } from "@/lib/voice/genericness";
 import type { FixQuestion } from "@/lib/fix/schema";
+import type { Channel } from "@/lib/channels/limits";
 
 export const FIX_LIMITS = { questions: 3, minQuestions: 2, ask: 140, quote: 80, post: 3000 } as const;
 
@@ -117,6 +118,23 @@ export function parseRewrite(raw: string): string {
   if (typeof post !== "string" || !post.trim()) throw new FixParseError("Missing post");
   const trimmed = post.trim();
   return trimmed.length <= FIX_LIMITS.post ? trimmed : trimmed.slice(0, FIX_LIMITS.post).trimEnd();
+}
+
+/**
+ * Per-channel drafts from the same JSON, e.g. `{"post":"...","x":["...","..."],"threads":"..."}`.
+ * A string becomes a one-post array; blank posts are dropped; a missing or empty channel is left out
+ * so the caller can fall back to fitting the main post.
+ */
+export function parseChannelDrafts(raw: string, channels: readonly Channel[]): Partial<Record<Channel, string[]>> {
+  const json = extractJson(raw);
+  const drafts: Partial<Record<Channel, string[]>> = {};
+  for (const channel of channels) {
+    const value = json[channel];
+    const list = typeof value === "string" ? [value] : Array.isArray(value) ? value : [];
+    const parts = list.filter((p): p is string => typeof p === "string").map((p) => p.trim()).filter((p) => p.length > 0);
+    if (parts.length > 0) drafts[channel] = parts;
+  }
+  return drafts;
 }
 
 const NUMBER = /\d[\d,]*(?:\.\d+)?%?/g;

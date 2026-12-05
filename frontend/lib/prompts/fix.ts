@@ -4,6 +4,7 @@
  */
 import type { FallbackQuestionCopy } from "@/lib/fix/core";
 import type { FixAnswer } from "@/lib/fix/schema";
+import { buildRewriteOutputSpec, type ExtraChannel } from "@/lib/prompts/channels";
 
 export const FIX_QUESTIONS_SYSTEM_PROMPT = `You are a ghostwriter interviewing the author of a social post before you rewrite it.
 
@@ -37,10 +38,14 @@ You get the original post and the author's answers to interview questions. Rules
 - Vary sentence length. Short paragraphs. No headline in bold, no "Here's the thing", no closing question bait like "Thoughts?" unless the author used one.
 - Plain text only, no markdown.
 
-Return JSON only:
-{"post":"..."}`;
+"post" is the main version, written for LinkedIn. The user message says which JSON keys to return.`;
 
-export function buildFixRewriteUserPrompt(post: string, answers: readonly FixAnswer[], violations: readonly string[]): string {
+export function buildFixRewriteUserPrompt(
+  post: string,
+  answers: readonly FixAnswer[],
+  violations: readonly string[],
+  channels: readonly ExtraChannel[],
+): string {
   const qa = answers
     .filter((a) => a.answer.length > 0)
     .map((a) => `- About "${a.quote}": ${a.ask}\n  Answer: ${a.answer}`)
@@ -49,7 +54,7 @@ export function buildFixRewriteUserPrompt(post: string, answers: readonly FixAns
     violations.length > 0
       ? `\n\n## Fix this\nYour last draft used numbers the author never gave: ${violations.join(", ")}. Remove them or use only the author's numbers.`
       : "";
-  return `## Original post\n${post}\n\n## The author's answers\n${qa}${retry}\n\nRewrite it now.`;
+  return `## Original post\n${post}\n\n## The author's answers\n${qa}${retry}\n\n## Output\n${buildRewriteOutputSpec(channels)}\n\nRewrite it now.`;
 }
 
 /** Deterministic questions used when the model is unavailable. */

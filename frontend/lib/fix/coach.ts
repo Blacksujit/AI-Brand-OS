@@ -5,7 +5,9 @@ import {
   FIX_QUESTIONS_SYSTEM_PROMPT,
   FIX_REWRITE_SYSTEM_PROMPT,
 } from "@/lib/prompts/fix";
-import { parseQuestions, parseRewrite, unsupportedNumbers } from "@/lib/fix/core";
+import { parseChannelDrafts, parseQuestions, parseRewrite, unsupportedNumbers } from "@/lib/fix/core";
+import { packIntoParts, validateParts, type ChannelVersion } from "@/lib/channels/limits";
+import type { ExtraChannel } from "@/lib/prompts/channels";
 import type { FixAnswer, FixQuestion } from "@/lib/fix/schema";
 import type { GenericnessReport } from "@/lib/voice/genericness";
 
@@ -14,7 +16,27 @@ const REWRITE_TEMPERATURE = 0.6;
 
 export interface RewriteOutcome {
   post: string;
+  /** One per requested extra channel, always within that channel's limits. */
+  versions: ChannelVersion[];
   unsupported: string[];
+}
+
+interface Draft {
+  post: string;
+  versions: ChannelVersion[];
+}
+
+/** Model drafts that break a channel's limits (or are missing) are refit from their own text, or from the main post. */
+function fitVersions(post: string, drafts: Partial<Record<ExtraChannel, string[]>>, channels: readonly ExtraChannel[]): ChannelVersion[] {
+  return channels.map((channel) => {
+    const parts = drafts[channel];
+    if (parts && validateParts(parts, channel).length === 0) return { channel, parts, truncated: false };
+    return packIntoParts(parts ? parts.join("\n\n") : post, channel);
+  });
+}
+
+function allText(draft: Draft): string {
+  return [draft.post, ...draft.versions.flatMap((v) => v.parts)].join("\n\n");
 }
 
 /** Interviews the author about vague phrases, then rewrites with only their facts. Throws LlmError or FixParseError. */
@@ -32,33 +54,42 @@ export class FixCoach {
     return parseQuestions(raw, post);
   }
 
-  /** One retry when the draft uses numbers the author never gave; any left are returned for the UI to flag. */
-  async rewrite(post: string, answers: readonly FixAnswer[]): Promise<RewriteOutcome> {
+  /**
+   * The rewrite, plus versions for `channels`. One retry when any version uses numbers the author never gave;
+   * any left are returned for the UI to flag.
+   */
+  async rewrite(post: string, answers: readonly FixAnswer[], channels: readonly ExtraChannel[] = []): Promise<RewriteOutcome> {
     const sources = [post, ...answers.map((a) => a.answer)];
-    // At most two model calls (route budget 30s, 12s each): a failed first draft uses up the retry.
+    // At most two model calls (route budget 30s, 14s each): a failed first draft uses up the retry.
     let retried = false;
-    let draft: string;
+    let draft: Draft;
     try {
-      draft = await this.draft(post, answers, []);
+      draft = await this.draft(post, answers, [], channels);
     } catch {
       retried = true;
-      draft = await this.draft(post, answers, []);
+      draft = await this.draft(post, answers, [], channels);
     }
-    let unsupported = unsupportedNumbers(draft, sources);
+    let unsupported = unsupportedNumbers(allText(draft), sources);
     if (unsupported.length > 0 && !retried) {
-      draft = await this.draft(post, answers, unsupported);
-      unsupported = unsupportedNumbers(draft, sources);
+      draft = await this.draft(post, answers, unsupported, channels);
+      unsupported = unsupportedNumbers(allText(draft), sources);
     }
-    return { post: draft, unsupported };
+    return { post: draft.post, versions: draft.versions, unsupported };
   }
 
-  private async draft(post: string, answers: readonly FixAnswer[], violations: readonly string[]): Promise<string> {
+  private async draft(
+    post: string,
+    answers: readonly FixAnswer[],
+    violations: readonly string[],
+    channels: readonly ExtraChannel[],
+  ): Promise<Draft> {
     const raw = await this.llm.complete({
       system: FIX_REWRITE_SYSTEM_PROMPT,
-      user: buildFixRewriteUserPrompt(post, answers, violations),
+      user: buildFixRewriteUserPrompt(post, answers, violations, channels),
       json: true,
       temperature: REWRITE_TEMPERATURE,
     });
-    return parseRewrite(raw);
+    const main = parseRewrite(raw);
+    return { post: main, versions: fitVersions(main, parseChannelDrafts(raw, channels), channels) };
   }
 }

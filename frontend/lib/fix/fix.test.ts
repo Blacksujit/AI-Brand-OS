@@ -1,7 +1,7 @@
 // Run: node --test lib/fix/fix.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fallbackQuestions, FixParseError, parseQuestions, parseRewrite, unsupportedNumbers, type FallbackQuestionCopy } from "./core.ts";
+import { fallbackQuestions, FixParseError, parseChannelDrafts, parseQuestions, parseRewrite, unsupportedNumbers, type FallbackQuestionCopy } from "./core.ts";
 import type { GenericnessReport } from "../voice/genericness.ts";
 
 const POST =
@@ -92,4 +92,13 @@ test("unsupportedNumbers flags numbers not in any source", () => {
 
 test("unsupportedNumbers ignores list markers", () => {
   assert.deepEqual(unsupportedNumbers("1. Faster builds\n2) Fewer flakes", ["faster builds, fewer flakes"]), []);
+});
+
+test("parseChannelDrafts reads strings and arrays, drops blanks, and skips missing channels", () => {
+  const raw = `{"post":"LinkedIn text","x":["First tweet.","  ","Second tweet."],"threads":"  Threads text  "}`;
+  assert.deepEqual(parseChannelDrafts(raw, ["x", "threads"]), {
+    x: ["First tweet.", "Second tweet."],
+    threads: ["Threads text"],
+  });
+  assert.deepEqual(parseChannelDrafts(`{"post":"only","x":[]}`, ["x", "threads"]), {});
 });

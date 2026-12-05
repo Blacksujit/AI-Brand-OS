@@ -21,13 +21,29 @@ export class MemoryQuotaStore implements QuotaStore {
   }
 }
 
-/** Parses "CODE:limit,CODE2:limit" into a lookup. Malformed entries are skipped. */
-export function parseAccessCodes(raw: string | undefined): Map<string, number> {
-  const codes = new Map<string, number>();
+export interface AccessCode {
+  limit: number;
+  /** Last day the code works (UTC, inclusive), as YYYY-MM-DD. Null for pay-once pack codes, which never expire. */
+  expiresOn: string | null;
+}
+
+export type CodeStatus = "valid" | "expired" | "unknown";
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Parses "CODE:limit[:YYYY-MM-DD],..." into a lookup. The date is for subscription codes (spec 04 Phase A).
+ * Malformed entries (bad limit, or a date that isn't YYYY-MM-DD) are skipped.
+ */
+export function parseAccessCodes(raw: string | undefined): Map<string, AccessCode> {
+  const codes = new Map<string, AccessCode>();
   for (const entry of (raw ?? "").split(",")) {
-    const [code, limit] = entry.split(":").map((part) => part.trim());
+    const [code, limit, expiresOn, ...rest] = entry.split(":").map((part) => part.trim());
     const parsed = Number(limit);
-    if (code && Number.isInteger(parsed) && parsed > 0) codes.set(code.toUpperCase(), parsed);
+    const dateOk = expiresOn === undefined || (DATE.test(expiresOn) && !Number.isNaN(Date.parse(expiresOn)));
+    if (code && Number.isInteger(parsed) && parsed > 0 && dateOk && rest.length === 0) {
+      codes.set(code.toUpperCase(), { limit: parsed, expiresOn: expiresOn ?? null });
+    }
   }
   return codes;
 }
@@ -41,7 +57,7 @@ export interface QuotaDecision {
 
 export interface QuotaPolicy {
   freeDailyLimit: number;
-  accessCodes: Map<string, number>;
+  accessCodes: Map<string, AccessCode>;
 }
 
 export class QuotaGuard {
@@ -55,8 +71,8 @@ export class QuotaGuard {
 
   private resolve(ip: string, accessCode: string | undefined, now: Date): { key: string; limit: number } {
     const code = accessCode?.toUpperCase();
-    const codeLimit = code ? this.policy.accessCodes.get(code) : undefined;
-    if (code && codeLimit) return { key: `code:${code}`, limit: codeLimit };
+    const entry = code ? this.policy.accessCodes.get(code) : undefined;
+    if (code && entry && this.codeStatus(code, now) === "valid") return { key: `code:${code}`, limit: entry.limit };
     const day = now.toISOString().slice(0, 10);
     return { key: `ip:${ip}:${day}`, limit: this.policy.freeDailyLimit };
   }
@@ -73,7 +89,16 @@ export class QuotaGuard {
     return Math.max(0, decision.remaining - 1);
   }
 
-  isKnownCode(accessCode: string | undefined): boolean {
-    return Boolean(accessCode && this.policy.accessCodes.has(accessCode.toUpperCase()));
+  /** "expired" once the UTC day after `expiresOn` begins. */
+  codeStatus(accessCode: string | undefined, now: Date = new Date()): CodeStatus {
+    const entry = accessCode ? this.policy.accessCodes.get(accessCode.toUpperCase()) : undefined;
+    if (!entry) return "unknown";
+    if (entry.expiresOn && now.toISOString().slice(0, 10) > entry.expiresOn) return "expired";
+    return "valid";
+  }
+
+  /** True only for a code that exists and hasn't expired. */
+  isKnownCode(accessCode: string | undefined, now: Date = new Date()): boolean {
+    return this.codeStatus(accessCode, now) === "valid";
   }
 }

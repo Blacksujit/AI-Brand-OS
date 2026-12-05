@@ -6,6 +6,7 @@ import { PenScore } from "@/features/roast/components/PenScore";
 import { penFont } from "@/features/roast/fonts";
 import { REDPEN_COPY } from "@/features/redpen/copy";
 import { PostActions } from "@/features/redpen/components/PostActions";
+import { ChannelVersions } from "@/features/redpen/components/ChannelVersions";
 
 interface RewriteResultProps {
   result: FixRewriteResponse;
@@ -70,6 +71,8 @@ export function RewriteResult({ result, text, onTextChange, paid }: RewriteResul
         <PostActions text={text} />
         <p className="mt-2 text-sm text-muted-foreground">{REDPEN_COPY.remaining(result.remaining, paid)}</p>
       </div>
+
+      <ChannelVersions versions={result.versions} locked={result.locked} />
     </div>
   );
 }

@@ -12,7 +12,7 @@ interface PaywallProps {
   busy: boolean;
 }
 
-/** Shown on a 402: link to the packs, plus a place to paste the access code a pack comes with. */
+/** Shown on a 402: link to Pro, plus a place to paste the access code we email after payment. */
 export function Paywall({ initialCode, onUseCode, busy }: PaywallProps) {
   const [code, setCode] = useState(initialCode);
 

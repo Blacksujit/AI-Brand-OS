@@ -3,7 +3,8 @@
  * Nothing here is secret: checkout links and contact details are shown to visitors.
  */
 
-export type CheckoutKey = "starterUsd" | "starterInr" | "proUsd" | "proInr" | "dfyUsd" | "dfyInr";
+/** Pro links are Dodo subscription checkouts (one per interval; Dodo shows INR or USD by location). */
+export type CheckoutKey = "proMonth" | "proYear" | "dfyUsd" | "dfyInr";
 
 export interface SiteConfig {
   url: string;
@@ -26,10 +27,8 @@ export const siteConfig: SiteConfig = {
   supportEmail: optional(process.env.NEXT_PUBLIC_SUPPORT_EMAIL),
   sellerLocation: optional(process.env.NEXT_PUBLIC_SELLER_LOCATION) ?? "India",
   checkout: {
-    starterUsd: optional(process.env.NEXT_PUBLIC_CHECKOUT_STARTER_USD),
-    starterInr: optional(process.env.NEXT_PUBLIC_CHECKOUT_STARTER_INR),
-    proUsd: optional(process.env.NEXT_PUBLIC_CHECKOUT_PRO_USD),
-    proInr: optional(process.env.NEXT_PUBLIC_CHECKOUT_PRO_INR),
+    proMonth: optional(process.env.NEXT_PUBLIC_CHECKOUT_PRO_MONTH),
+    proYear: optional(process.env.NEXT_PUBLIC_CHECKOUT_PRO_YEAR),
     dfyUsd: optional(process.env.NEXT_PUBLIC_CHECKOUT_DFY_USD),
     dfyInr: optional(process.env.NEXT_PUBLIC_CHECKOUT_DFY_INR),
   },

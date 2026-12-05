@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
+import type { ChannelVersion } from "@/lib/channels/limits";
+import type { ExtraChannel } from "@/lib/prompts/channels";
 
 export const FIX_ANSWER_MAX = 400;
 
@@ -49,6 +51,10 @@ export interface FixRewriteResponse {
   /** Numbers in the rewrite that the user never gave. Shown as "check this". */
   unsupported: string[];
   remaining: number;
+  /** X and Threads versions, for paid codes only. */
+  versions: ChannelVersion[];
+  /** Channels whose versions need Pro; the UI shows them locked. */
+  locked: ExtraChannel[];
 }
 
 export type FixErrorResponse =

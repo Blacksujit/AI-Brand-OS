@@ -41,3 +41,23 @@ test("failed generations are not charged", async () => {
   await g.check("1.1.1.1", undefined, DAY);
   assert.equal((await g.check("1.1.1.1", undefined, DAY)).remaining, 2);
 });
+
+test("subscription codes work through their last day, then report expired", async () => {
+  const g = guard("PRO-JAN:200:2026-12-31, PACK:20");
+  const lastDay = new Date("2026-12-31T23:59:00Z");
+  const after = new Date("2027-01-01T00:00:00Z");
+  assert.equal(g.codeStatus("pro-jan", lastDay), "valid");
+  assert.equal((await g.check("1.1.1.1", "pro-jan", lastDay)).remaining, 200);
+  assert.equal(g.codeStatus("pro-jan", after), "expired");
+  assert.equal(g.isKnownCode("pro-jan", after), false);
+  // An expired code falls back to the free daily limit rather than its own.
+  assert.equal((await g.check("1.1.1.1", "pro-jan", after)).remaining, 2);
+  assert.equal(g.codeStatus("pack", after), "valid");
+  assert.equal(g.codeStatus("nope", after), "unknown");
+});
+
+test("parseAccessCodes skips malformed dates and extra fields", () => {
+  const codes = parseAccessCodes("A:5:2026-13-45,B:5:tomorrow,C:5:2026-12-31:x,D:5:2026-12-31");
+  assert.deepEqual([...codes.keys()], ["D"]);
+  assert.deepEqual(codes.get("D"), { limit: 5, expiresOn: "2026-12-31" });
+});
