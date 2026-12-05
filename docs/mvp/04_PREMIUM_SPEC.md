@@ -152,6 +152,37 @@ supabase/migrations/0001_premium.sql
 1. Prices locked: Pro ₹999 / $15 a month, ₹9,990 / $150 a year.
 2. ~~Posting vendor: Outstand~~ (replaced by decision 5).
 3. The Phase A stopgap (manual Pro codes with an expiry) is approved until Phase B.
-4. Dodo subscription products don't exist yet; the founder creates Pro Monthly and Pro Yearly (INR and USD) and supplies the checkout links.
+4. ~~Dodo subscription products don't exist yet; the founder creates Pro Monthly and Pro Yearly (INR and USD) and supplies the checkout links.~~ (Superseded by decision 7.)
 5. **No paid tools until the first payment** (end of session 13). Drop Outstand for v1; Phase C uses direct free APIs (LinkedIn, Threads, Bluesky); X stays copy + intent link. Scheduling runs on Supabase pg_cron + pg_net or a GitHub Actions cron. Dodo is fine (per-sale fee, no monthly fee). **Open:** Vercel Hobby's terms forbid commercial use, so before taking payments decide on Vercel Pro, Cloudflare Pages/Workers (free) or Render (free).
 6. **No refunds** (2026-12-05, session 17). The site promises no refunds and no delivery times. `/legal/refund` becomes a Cancellation Policy (non-refundable payments, cancel anytime and keep Pro to the period end, statutory consumer rights unaffected). The page stays because Dodo verification requires a refund and cancellation policy linked from the footer.
+7. **UPI only; Dodo dropped** (end of session 17). Buyers pay the founder's UPI ID directly (0% fee) by QR or `upi://` link. No card payments, no foreign payments, no auto-renew. The founder checks each payment by hand and emails a Pro code (`CODE:200:<period end>`). Prices are INR only: Pro ₹999 a month, ₹9,990 a year; Done for you ₹2,999; Agency waitlist ₹3,999. Polar.sh and Razorpay were offered and declined. This **supersedes** decision 4, the USD prices in §1 and decision 1, the "GST invoices" part of F3, F5's Dodo webhook, F12, and Phase A step 2's Dodo links. Hosting (decision 5, open item) is settled: Netlify free, which allows commercial use. Phase B billing is re-specified when automatic payments come back; until then, the Phase A codes are the entitlement.
+
+## 9. UPI checkout (Phase A, decision 7)
+
+### 9.1 Requirements
+- U1. Each buy button (Pro monthly, Pro yearly, Done for you) opens `/pay/<item>`. The page shows the item, the INR amount and what happens next.
+- U2. A QR code encoding `upi://pay?pa=<UPI_ID>&pn=Plainspoke&am=<amount>.00&cu=INR&tn=Plainspoke <item>`, which any UPI app can scan. On mobile, a "Pay with a UPI app" button opens the same URI. The UPI ID is printed as text with a Copy button, for buyers who pay by typing it in.
+- U3. Proof of payment: a "Paid? Email us your UTR" mailto with the subject and a body template prefilled (item, amount, UTR, the email to send the code to). No promised delivery time (decision 6).
+- U4. The copy is honest about the model: Pro doesn't renew by itself. To continue, you pay again. There's nothing to cancel. Payments are non-refundable (decision 6).
+- U5. If `NEXT_PUBLIC_UPI_ID` is not set, `/pay/<item>` falls back to "Buy by email" (the existing pattern). It never renders a QR without a payee.
+- U6. Every USD price, every Dodo mention and every auto-renew claim is removed from the pricing page, the FAQ, Terms, Privacy and the Cancellation Policy.
+- Non-functional: the pages are static (the QR is rendered on the server at build time, so the page loads no client JS for it). 390 px with no overflow. The QR is at least 200 px with a quiet zone, so it scans from a laptop screen.
+- Known risk: some UPI apps limit `upi://` intent payments to personal (non-merchant) UPI IDs, sometimes above ₹2,000. Scanning the QR is the primary path; the deep link is secondary. The founder test-pays both amounts from a second phone before announcing.
+
+### 9.2 Architecture
+Static route `app/pay/[item]/page.tsx` (`generateStaticParams` over the payable items; an unknown item returns 404). It reads the item from `features/offer/content.ts` and the payee from `siteConfig.upiId`. It builds the URI with `lib/payments/upi.ts` (pure, tested) and renders the QR as SVG with the `qrcode` package (MIT, no paid tool). Small client islands: the Copy button and the deep-link button. Buy buttons link to `/pay/<item>` through `PayButton`, which replaces `CheckoutButton`. `CheckoutKey` and `NEXT_PUBLIC_CHECKOUT_*` are deleted.
+
+### 9.3 Low-level design
+- `lib/payments/upi.ts`: `isValidUpiId(id: string): boolean` (`^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$`). `buildUpiUri(p: { payeeId; payeeName; amountInr; note }): string` throws on an invalid ID or an amount that is not a positive integer. Always 2 decimals, `cu=INR`, and every value URI-encoded with `encodeURIComponent`.
+- `features/offer/content.ts`: `PayableItemId = "pro-month" | "pro-year" | "done-for-you"`, `payableItems: Record<PayableItemId, { name; amountInr; period: string | null; note }>`, plus `isPayableItemId()`. Plan prices reference these ids. The `usd` fields are removed.
+- `features/offer/components/PayButton.tsx`: `<Link href="/pay/<id>">`, styled like the old button.
+- `features/offer/components/UpiPayment.tsx` (server): the QR SVG, amount, payee, steps and the UTR mailto. `features/offer/components/CopyUpiId.tsx` (client).
+
+### 9.4 APIs / database
+None. No server route and no stored data: payments are matched by hand from the founder's bank app.
+
+### 9.5 Folder changes
+New: `app/pay/[item]/page.tsx`, `lib/payments/upi.ts` + `upi.test.ts`, `features/offer/components/{PayButton,UpiPayment,CopyUpiId}.tsx`. Removed: `features/offer/components/CheckoutButton.tsx`.
+
+### 9.6 Plan
+1. `upi.ts` with tests (added to `npm test`). 2. Content and config changes, `PayButton`, `/pay/[item]`. 3. Copy pass (U6). 4. Gates: tsc, tests, push → Netlify build, then check `/pay/*` at 1440 and 390 and scan the QR with a phone (founder).
