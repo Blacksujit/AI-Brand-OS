@@ -4,8 +4,17 @@ import {
   buildFixRewriteUserPrompt,
   FIX_QUESTIONS_SYSTEM_PROMPT,
   FIX_REWRITE_SYSTEM_PROMPT,
+  NO_REWRITE_PROBLEMS,
+  type RewriteProblems,
 } from "@/lib/prompts/fix";
-import { parseChannelDrafts, parseQuestions, parseRewrite, unsupportedNumbers } from "@/lib/fix/core";
+import {
+  FIX_LIMITS,
+  paragraphCount,
+  parseChannelDrafts,
+  parseQuestions,
+  parseRewrite,
+  unsupportedNumbers,
+} from "@/lib/fix/core";
 import { packIntoParts, validateParts, type ChannelVersion } from "@/lib/channels/limits";
 import type { ExtraChannel } from "@/lib/prompts/channels";
 import type { FixAnswer, FixQuestion } from "@/lib/fix/schema";
@@ -39,6 +48,15 @@ function allText(draft: Draft): string {
   return [draft.post, ...draft.versions.flatMap((v) => v.parts)].join("\n\n");
 }
 
+/** What a retry should fix, or null when the draft is acceptable. */
+function problemsIn(draft: Draft, sources: readonly string[]): RewriteProblems | null {
+  const numbers = unsupportedNumbers(allText(draft), sources);
+  const paragraphs = paragraphCount(draft.post);
+  const short = paragraphs < FIX_LIMITS.minParagraphs;
+  if (numbers.length === 0 && !short) return null;
+  return short ? { numbers, paragraphs } : { numbers };
+}
+
 /** Interviews the author about vague phrases, then rewrites with only their facts. Throws LlmError or FixParseError. */
 export class FixCoach {
   constructor(private readonly llm: LlmClient) {}
@@ -55,8 +73,8 @@ export class FixCoach {
   }
 
   /**
-   * The rewrite, plus versions for `channels`. One retry when any version uses numbers the author never gave;
-   * any left are returned for the UI to flag.
+   * The rewrite, plus versions for `channels`. One retry when any version uses numbers the author never gave,
+   * or the main post has too few paragraphs; numbers still unsupported after that are returned for the UI to flag.
    */
   async rewrite(post: string, answers: readonly FixAnswer[], channels: readonly ExtraChannel[] = []): Promise<RewriteOutcome> {
     const sources = [post, ...answers.map((a) => a.answer)];
@@ -64,28 +82,28 @@ export class FixCoach {
     let retried = false;
     let draft: Draft;
     try {
-      draft = await this.draft(post, answers, [], channels);
+      draft = await this.draft(post, answers, NO_REWRITE_PROBLEMS, channels);
     } catch {
       retried = true;
-      draft = await this.draft(post, answers, [], channels);
+      draft = await this.draft(post, answers, NO_REWRITE_PROBLEMS, channels);
     }
-    let unsupported = unsupportedNumbers(allText(draft), sources);
-    if (unsupported.length > 0 && !retried) {
-      draft = await this.draft(post, answers, unsupported, channels);
-      unsupported = unsupportedNumbers(allText(draft), sources);
+    let problems = problemsIn(draft, sources);
+    if (problems && !retried) {
+      draft = await this.draft(post, answers, problems, channels);
+      problems = problemsIn(draft, sources);
     }
-    return { post: draft.post, versions: draft.versions, unsupported };
+    return { post: draft.post, versions: draft.versions, unsupported: problems ? [...problems.numbers] : [] };
   }
 
   private async draft(
     post: string,
     answers: readonly FixAnswer[],
-    violations: readonly string[],
+    problems: RewriteProblems,
     channels: readonly ExtraChannel[],
   ): Promise<Draft> {
     const raw = await this.llm.complete({
       system: FIX_REWRITE_SYSTEM_PROMPT,
-      user: buildFixRewriteUserPrompt(post, answers, violations, channels),
+      user: buildFixRewriteUserPrompt(post, answers, problems, channels),
       json: true,
       temperature: REWRITE_TEMPERATURE,
     });

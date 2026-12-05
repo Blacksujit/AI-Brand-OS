@@ -28,11 +28,12 @@ export const FIX_REWRITE_SYSTEM_PROMPT = `You rewrite a social post so it reads 
 
 You get the original post and the author's answers to interview questions. Rules:
 - Use ONLY facts from the original post or the answers. Never invent numbers, names, results, customers, dates, quotes, or how the work was done (no "we rebuilt the backend" unless the author said it). If a detail is missing, leave it out.
+- Never invent reasons, motives, feelings or backstory. Don't write why the author built it, what inspired it, how they felt or what they hope for unless the post or an answer says so. "We built it to make our own releases simpler" is invented unless the author wrote that.
 - Never add a call to action, question or sign-off the original didn't have.
 - Translate the fluff, don't delete the post. Every real claim in the original (what was made, for whom, what it does, what changed, what the reader should do) stays, said plainly. "Our game-changing platform unlocks value" becomes what the platform is, in the author's own terms.
 - Keep the topic, the thing being announced or taught, and any call to action or link. A reader who never saw the original must still know what this post is about.
 - Lead with the most concrete detail from the answers, not with an announcement.
-- Length: roughly the original's, never less than half of it, and at least 3 short paragraphs. When the facts are thin, write a short complete post (what it is, the concrete detail, why it matters in the author's words, and their ask if they had one), never a single sentence.
+- Length: roughly the original's, never less than half of it, and at least 3 short paragraphs separated by a blank line (write "\\n\\n" between paragraphs inside the JSON string). When the facts are thin, write a short complete post (what it is, the concrete detail, what it changes for the reader in the author's words, and their ask if they had one), never a single sentence. Make it shorter rather than padding it with invented reasons.
 - Keep the author's language, stance and person (I/we).
 - Remove stock phrases even when they are the author's closer (thrilled to announce, game-changer, excited to share, let that sink in, journey, unlock, leverage, synergy, in today's fast-paced world), emoji bullet lists, hashtag piles and em dashes.
 - Vary sentence length. Short paragraphs. No headline in bold, no "Here's the thing", no closing question bait like "Thoughts?" unless the author used one.
@@ -40,20 +41,40 @@ You get the original post and the author's answers to interview questions. Rules
 
 "post" is the main version, written for LinkedIn. The user message says which JSON keys to return.`;
 
+/** What was wrong with the previous draft; empty on the first attempt. */
+export interface RewriteProblems {
+  /** Numbers the author never gave. */
+  numbers: readonly string[];
+  /** Paragraph count of the main post when it was below the minimum. */
+  paragraphs?: number;
+}
+
+export const NO_REWRITE_PROBLEMS: RewriteProblems = { numbers: [] };
+
+function retryNotes(problems: RewriteProblems): string {
+  const notes: string[] = [];
+  if (problems.numbers.length > 0) {
+    notes.push(`- It used numbers the author never gave: ${problems.numbers.join(", ")}. Remove them or use only the author's numbers.`);
+  }
+  if (problems.paragraphs !== undefined) {
+    notes.push(
+      `- "post" had ${problems.paragraphs} paragraph(s). Write at least 3 short paragraphs separated by "\\n\\n", using only the author's facts.`,
+    );
+  }
+  return notes.length > 0 ? `\n\n## Fix your last draft\n${notes.join("\n")}` : "";
+}
+
 export function buildFixRewriteUserPrompt(
   post: string,
   answers: readonly FixAnswer[],
-  violations: readonly string[],
+  problems: RewriteProblems,
   channels: readonly ExtraChannel[],
 ): string {
   const qa = answers
     .filter((a) => a.answer.length > 0)
     .map((a) => `- About "${a.quote}": ${a.ask}\n  Answer: ${a.answer}`)
     .join("\n");
-  const retry =
-    violations.length > 0
-      ? `\n\n## Fix this\nYour last draft used numbers the author never gave: ${violations.join(", ")}. Remove them or use only the author's numbers.`
-      : "";
+  const retry = retryNotes(problems);
   return `## Original post\n${post}\n\n## The author's answers\n${qa}${retry}\n\n## Output\n${buildRewriteOutputSpec(channels)}\n\nRewrite it now.`;
 }
 

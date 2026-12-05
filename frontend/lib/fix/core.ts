@@ -6,7 +6,7 @@ import type { GenericnessReport } from "@/lib/voice/genericness";
 import type { FixQuestion } from "@/lib/fix/schema";
 import type { Channel } from "@/lib/channels/limits";
 
-export const FIX_LIMITS = { questions: 3, minQuestions: 2, ask: 140, quote: 80, post: 3000 } as const;
+export const FIX_LIMITS = { questions: 3, minQuestions: 2, ask: 140, quote: 80, post: 3000, minParagraphs: 3 } as const;
 
 export class FixParseError extends Error {}
 
@@ -135,6 +135,11 @@ export function parseChannelDrafts(raw: string, channels: readonly Channel[]): P
     if (parts.length > 0) drafts[channel] = parts;
   }
   return drafts;
+}
+
+/** Paragraphs are blocks separated by one or more blank lines; whitespace-only blocks don't count. */
+export function paragraphCount(text: string): number {
+  return text.split(/\n[ \t]*\n/).filter((block) => block.trim().length > 0).length;
 }
 
 const NUMBER = /\d[\d,]*(?:\.\d+)?%?/g;

@@ -20,6 +20,7 @@ Date: 2026-12-05. Status: approved by the founder ("go ahead with the wedge"). R
 - F1. Questions: 2–3, each with `quote` (an exact phrase from the post) and `ask` (≤ 140 chars). Deterministic fallback when the model is unavailable.
 - F2. Rewrite: keeps the author's language and stance; uses only facts in the original post or the answers; removes stock phrases; ≤ 3,000 chars.
 - F3. **No invented facts.** Every number in the rewrite must appear in the post or an answer. Violations trigger one retry with feedback; if still present, the response lists them and the UI marks them in red ("check this").
+- F3b. **No invented reasons.** The rewrite never adds a motive, backstory, feeling or "why" the author didn't give (prompt rule; not machine-checkable). **Shape:** the main post has at least 3 paragraphs separated by blank lines; a draft with fewer counts as a violation and shares F3's single retry.
 - F4. The rewrite is re-scored with the same deterministic scorer, so before/after is honest.
 - F5. Quota: 3 free fixes per IP per day; access codes from paid packs raise it (reuses `QuotaGuard`). Roasts stay free.
 - F6. LinkedIn: sign in with LinkedIn (OpenID Connect + `w_member_social`), post text to the member's own profile, return the post URL. No posting without an explicit click. No scheduling in the MVP.
@@ -50,8 +51,9 @@ RedPenFlow state machine  ── POST /api/roast ─▶ existing
 - `fallbackQuestions(report, copy): FixQuestion[]`: one question per strongest signal, from injected templates; always ≥ 2 (generic templates fill the gap).
 - `parseRewrite(raw): string`: extracts `{"post": "..."}`, trims, clips to 3,000.
 - `unsupportedNumbers(rewrite, sources): string[]`: numbers (digits incl. `%`, `x`, `k`, decimals, `,` separators) present in the rewrite but in none of the sources. Normalises `1,000` = `1000`. List numbers (`1.`, `2)` at line start) are ignored.
+- `paragraphCount(text): number`: blocks separated by one or more blank lines, ignoring empty ones.
 
-`lib/fix/coach.ts`: `FixCoach(llm)` with `questions(post, report)` and `rewrite(post, answers)`; `rewrite` retries once with the violations in the prompt.
+`lib/fix/coach.ts`: `FixCoach(llm)` with `questions(post, report)` and `rewrite(post, answers)`; `rewrite` retries once with the problems (`{numbers, paragraphs}`) in the prompt. Only `unsupported` numbers are returned to the UI; a draft that is still short after the retry is returned as is.
 
 `lib/linkedin/` (Day 2):
 - `session.ts`: `sealSession(data, secret)` / `openSession(token, secret)` (AES-256-GCM, key = SHA-256(secret), expiry checked). Pure, node:crypto.

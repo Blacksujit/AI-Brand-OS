@@ -1,7 +1,7 @@
 // Run: node --test lib/fix/fix.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fallbackQuestions, FixParseError, parseChannelDrafts, parseQuestions, parseRewrite, unsupportedNumbers, type FallbackQuestionCopy } from "./core.ts";
+import { fallbackQuestions, FixParseError, paragraphCount, parseChannelDrafts, parseQuestions, parseRewrite, unsupportedNumbers, type FallbackQuestionCopy } from "./core.ts";
 import type { GenericnessReport } from "../voice/genericness.ts";
 
 const POST =
@@ -101,4 +101,11 @@ test("parseChannelDrafts reads strings and arrays, drops blanks, and skips missi
     threads: ["Threads text"],
   });
   assert.deepEqual(parseChannelDrafts(`{"post":"only","x":[]}`, ["x", "threads"]), {});
+});
+
+test("paragraphCount splits on blank lines and ignores empty blocks", () => {
+  assert.equal(paragraphCount("One line.\nSame paragraph."), 1);
+  assert.equal(paragraphCount("First.\n\nSecond.\n \t\nThird."), 3);
+  assert.equal(paragraphCount("\n\nOnly one.\n\n\n\n"), 1);
+  assert.equal(paragraphCount("   "), 0);
 });
