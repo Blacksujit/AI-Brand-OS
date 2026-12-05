@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
-import { ROAST_LIMITS, type RoastResponse } from "@/lib/roast/schema";
-import type { FixQuestion, FixRewriteResponse } from "@/lib/fix/schema";
+import { useEffect, useReducer, useRef, useState, type FormEvent, type RefObject } from "react";
+import { ROAST_LIMITS } from "@/lib/roast/schema";
+import { flowReducer, INITIAL_FLOW_STATE, opensPaywall } from "@/lib/flow/reducer";
+import type { FlowBusy } from "@/lib/flow/types";
 import { roastPost, shareUrl } from "@/features/roast/api";
 import { CURSED_EXAMPLES } from "@/features/roast/examples";
 import { LOADING_LINE_INTERVAL_MS, LOADING_LINES, ROASTER_COPY } from "@/features/roast/copy";
@@ -17,20 +18,7 @@ import { FixQuestions } from "@/features/redpen/components/FixQuestions";
 import { Paywall } from "@/features/redpen/components/Paywall";
 import { RewriteResult } from "@/features/redpen/components/RewriteResult";
 
-type Busy = "roast" | "questions" | "rewrite" | null;
-
-interface Questions {
-  items: FixQuestion[];
-  fallback: boolean;
-}
-
-interface Rewrite {
-  result: FixRewriteResponse;
-  text: string;
-  paid: boolean;
-}
-
-const LOADING: Record<Exclude<Busy, null>, readonly string[]> = {
+const LOADING: Record<Exclude<FlowBusy, null>, readonly string[]> = {
   roast: LOADING_LINES,
   questions: FIX_LOADING_LINES,
   rewrite: REWRITE_LOADING_LINES,
@@ -61,22 +49,13 @@ function Hero() {
 
 /**
  * The homepage flow, one primary button per state: Roast it → Fix it → Rewrite → Post it.
- * Spec: docs/mvp/03_FIX_IT_SPEC.md §1. Nothing is stored server-side; the access code lives in localStorage.
+ * Spec: docs/mvp/03_FIX_IT_SPEC.md §1; state machine: lib/flow (spec 05 §6).
+ * Nothing is stored server-side; the access code lives in localStorage.
  */
 export function RedPenFlow() {
-  const [post, setPost] = useState("");
-  const [roastedPost, setRoastedPost] = useState("");
-  const [roast, setRoast] = useState<RoastResponse | null>(null);
-  const [questions, setQuestions] = useState<Questions | null>(null);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [rewrite, setRewrite] = useState<Rewrite | null>(null);
-  const [paywall, setPaywall] = useState(false);
-  /** The last code the server accepted (or the stored one); a rejected code never becomes it. */
-  const [accessCode, setAccessCode] = useState("");
-  /** A code the server just rejected, kept in the field so a typo can be corrected. */
-  const [rejectedCode, setRejectedCode] = useState("");
-  const [busy, setBusy] = useState<Busy>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [state, dispatch] = useReducer(flowReducer, INITIAL_FLOW_STATE);
+  const { post, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, busy, error } =
+    state;
   const [origin, setOrigin] = useState("");
   const loadingLine = useLoadingLine(busy !== null, busy ? LOADING[busy] : LOADING_LINES, LOADING_LINE_INTERVAL_MS);
 
@@ -88,75 +67,52 @@ export function RedPenFlow() {
 
   useEffect(() => {
     setOrigin(window.location.origin);
-    setAccessCode(loadAccessCode());
+    dispatch({ type: "codeLoaded", code: loadAccessCode() });
   }, []);
 
-  function clearFix(): void {
-    setQuestions(null);
-    setAnswers({});
-    setRewrite(null);
-    setPaywall(false);
-    setRejectedCode("");
-  }
-
-  async function runRoast(text: string): Promise<void> {
-    setBusy("roast");
-    setError(null);
+  async function runRoast(text: string, fillInput = false): Promise<void> {
+    dispatch({ type: "roastStarted", post: fillInput ? text : undefined });
     const outcome = await roastPost(text);
-    setBusy(null);
     if (!outcome.ok) {
-      setError(outcome.message);
+      dispatch({ type: "roastFailed", message: outcome.message });
       return;
     }
-    clearFix();
-    setRoast(outcome.data);
-    setRoastedPost(text);
+    dispatch({ type: "roastSucceeded", roast: outcome.data, post: text });
     scrollTo(roastRef);
   }
 
   async function runQuestions(): Promise<void> {
-    setBusy("questions");
-    setError(null);
+    dispatch({ type: "questionsStarted" });
     const outcome = await fetchQuestions(roastedPost);
-    setBusy(null);
     if (!outcome.ok) {
-      setError(outcome.message);
+      dispatch({ type: "questionsFailed", message: outcome.message });
       return;
     }
-    setQuestions({ items: outcome.data.questions, fallback: outcome.data.source === "fallback" });
-    setAnswers({});
+    dispatch({
+      type: "questionsSucceeded",
+      items: outcome.data.questions,
+      fallback: outcome.data.source === "fallback",
+    });
     scrollTo(questionsRef);
   }
 
   async function runRewrite(code: string): Promise<void> {
     if (!questions) return;
-    setBusy("rewrite");
-    setError(null);
+    dispatch({ type: "rewriteStarted" });
     const outcome = await rewritePost({
       post: roastedPost,
       answers: questions.items.map((question) => ({ ...question, answer: (answers[question.id] ?? "").trim() })),
       accessCode: code || undefined,
     });
-    setBusy(null);
     if (outcome.ok) {
-      if (code) {
-        saveAccessCode(code);
-        setAccessCode(code);
-      }
-      setRejectedCode("");
-      setPaywall(false);
-      setRewrite({ result: outcome.data, text: outcome.data.post, paid: Boolean(code) });
+      if (code) saveAccessCode(code);
+      dispatch({ type: "rewriteSucceeded", result: outcome.data, code });
       scrollTo(rewriteRef);
       return;
     }
-    setError(outcome.message);
-    // 402: out of free fixes. 400 with a code: the code is wrong, so show the code field again.
-    // Scroll there: a code typed under the locked cards is far below the paywall.
-    if (outcome.status === 402 || (outcome.status === 400 && code)) {
-      setRejectedCode(outcome.status === 400 ? code : "");
-      setPaywall(true);
-      scrollTo(paywallRef);
-    }
+    dispatch({ type: "rewriteFailed", message: outcome.message, status: outcome.status, code });
+    // Scroll to the paywall: a code typed under the locked cards is far below it.
+    if (opensPaywall(outcome.status, code)) scrollTo(paywallRef);
   }
 
   function applyCode(code: string): void {
@@ -169,15 +125,11 @@ export function RedPenFlow() {
   }
 
   function tryExample(example: string): void {
-    setPost(example);
-    void runRoast(example);
+    void runRoast(example, true);
   }
 
   function reset(): void {
-    clearFix();
-    setRoast(null);
-    setPost("");
-    setError(null);
+    dispatch({ type: "reset" });
     requestAnimationFrame(() => inputRef.current?.focus());
   }
 
@@ -207,7 +159,7 @@ export function RedPenFlow() {
             id="roast-post"
             ref={inputRef}
             value={post}
-            onChange={(event) => setPost(event.target.value)}
+            onChange={(event) => dispatch({ type: "edit", post: event.target.value })}
             maxLength={ROAST_LIMITS.postMax}
             rows={7}
             placeholder={ROASTER_COPY.placeholder}
@@ -265,7 +217,11 @@ export function RedPenFlow() {
 
               <div>
                 <p className="mb-3 text-sm text-muted-foreground">{REDPEN_COPY.shareLabel}</p>
-                <ShareBar score={roast.score} headline={roast.roast.headline} url={shareUrl(origin, roast.share.token)} />
+                <ShareBar
+                  score={roast.score}
+                  headline={roast.roast.headline}
+                  url={shareUrl(origin, roast.share.token)}
+                />
               </div>
             </div>
           )}
@@ -277,7 +233,7 @@ export function RedPenFlow() {
               <FixQuestions
                 questions={questions.items}
                 answers={answers}
-                onAnswer={(id, answer) => setAnswers((current) => ({ ...current, [id]: answer }))}
+                onAnswer={(id, answer) => dispatch({ type: "answer", id, answer })}
                 onSubmit={() => void runRewrite(accessCode.trim())}
                 busy={busy !== null}
                 fallback={questions.fallback}
@@ -286,7 +242,7 @@ export function RedPenFlow() {
           )}
           {paywall && (
             <div ref={paywallRef} className="mt-10 scroll-mt-6">
-              <Paywall initialCode={rejectedCode || accessCode}onUseCode={applyCode} busy={busy !== null} />
+              <Paywall initialCode={rejectedCode || accessCode} onUseCode={applyCode} busy={busy !== null} />
               {error && (
                 <p role="alert" className="mt-3 max-w-2xl text-sm text-[var(--pen-red)]">
                   {error}
@@ -304,7 +260,7 @@ export function RedPenFlow() {
               <RewriteResult
                 result={rewrite.result}
                 text={rewrite.text}
-                onTextChange={(text) => setRewrite((current) => (current ? { ...current, text } : current))}
+                onTextChange={(text) => dispatch({ type: "editRewrite", text })}
                 paid={rewrite.paid}
                 accessCode={accessCode}
                 onUseCode={applyCode}
