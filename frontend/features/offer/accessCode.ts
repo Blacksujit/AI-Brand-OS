@@ -1,4 +1,4 @@
-/** Browser-side storage for the access code a paid pack comes with. Shared by the Red Pen flow and the Studio. */
+/** Browser-side storage for the access code that comes with a paid plan. Shared by the Red Pen flow and the Studio. */
 
 const ACCESS_CODE_STORAGE_KEY = "brandos.accessCode";
 

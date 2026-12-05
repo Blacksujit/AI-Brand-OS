@@ -17,7 +17,7 @@ const DEFAULT_FREE_DAILY = 3;
 /** Versions a paid code unlocks (spec 04 F1, F2). */
 const PRO_CHANNELS: readonly ExtraChannel[] = ["x", "threads"];
 
-// Composition root. Paid packs and Pro subscriptions issue access codes (STUDIO_ACCESS_CODES) that raise the limit;
+// Composition root. Pro subscriptions and done-for-you orders issue access codes (STUDIO_ACCESS_CODES) that raise the limit;
 // a Pro code carries an expiry date (spec 04 Phase A). Accounts replace codes in Phase B.
 const fixQuota = new QuotaGuard(new MemoryQuotaStore(), {
   freeDailyLimit: Number(process.env.FIX_FREE_DAILY) || DEFAULT_FREE_DAILY,

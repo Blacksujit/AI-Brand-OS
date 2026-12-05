@@ -12,17 +12,29 @@ export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service" updated="5 December 2026">
       <p>
-        These terms cover your use of {siteConfig.name} and any content packs you buy. {siteConfig.name} is run by{" "}
+        These terms cover your use of {siteConfig.name}, including a Pro subscription or a done-for-you order. {siteConfig.name} is run by{" "}
         {seller}, an individual based in {siteConfig.sellerLocation} (&quot;we&quot;, &quot;us&quot;). By buying or
         using the service you agree to these terms.
       </p>
 
       <h2>What we provide</h2>
       <p>
-        We write social media posts for you, based on material you give us (repositories, changelogs, notes, past
-        posts and answers to our questions). The service is a one-time digital service. It is not a subscription, and
-        we never post on your behalf.
+        We help you write social media posts from material you give us (your drafts, past posts, notes and answers
+        to our questions). We never post on your behalf: you copy or open each post and publish it yourself.
       </p>
+      <ul>
+        <li>
+          <strong>Free:</strong> Slop Score checks and a few fixes a day, with no signup.
+        </li>
+        <li>
+          <strong>Pro:</strong> a monthly or yearly subscription with a set number of fixes per period, as shown on the{" "}
+          <Link href="/pricing">pricing page</Link>. It renews automatically until you cancel. Cancelling stops the
+          next charge, and you keep Pro until the end of the period you paid for. Unused fixes don&apos;t carry over.
+        </li>
+        <li>
+          <strong>Done for you:</strong> a one-time order in which we write the posts for you.
+        </li>
+      </ul>
 
       <h2>Your material</h2>
       <ul>
@@ -35,8 +47,8 @@ export default function TermsPage() {
       <ul>
         <li>Once delivered and paid for, the posts are yours to publish, edit or discard.</li>
         <li>
-          Drafts are produced with AI assistance and reviewed by a person. You are responsible for checking facts and
-          for what you choose to publish.
+          Posts are written with AI. Done-for-you orders are also reviewed by a person. Whatever you publish, you are
+          responsible for checking its facts.
         </li>
         <li>We don&apos;t guarantee reach, followers, leads or any other result.</li>
       </ul>
@@ -61,8 +73,8 @@ export default function TermsPage() {
 
       <h2>Liability</h2>
       <p>
-        To the extent the law allows, our total liability for any claim relating to an order is limited to the amount
-        you paid for that order.
+        To the extent the law allows, our total liability for any claim is limited to what you paid us in the 12
+        months before the claim.
       </p>
 
       <h2>Changes and governing law</h2>

@@ -11,6 +11,7 @@ import { GenericMeter } from "@/features/studio/components/GenericMeter";
 import { PostCard } from "@/features/studio/components/PostCard";
 import { STUDIO_LIMITS, type StudioErrorResponse, type StudioResponse } from "@/lib/studio/schema";
 import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
+import { proPlan } from "@/features/offer/content";
 
 interface FieldProps {
   id: string;
@@ -53,11 +54,12 @@ function QuotaNotice({ message }: { message: string }) {
     <div className="rounded-2xl border border-orange-500/40 bg-orange-500/5 p-6">
       <p className="font-semibold">{message}</p>
       <p className="mt-2 text-muted-foreground">
-        Packs start at ₹299 / $5 for 60 posts. Pay once, no subscription. You&apos;ll get an access code by email.
+        Pro is ₹{proPlan.prices.month.inr.toLocaleString("en-IN")} / ${proPlan.prices.month.usd} a month, cancel
+        anytime. You&apos;ll get an access code by email.
       </p>
       <Button size="lg" className="mt-4 rounded-[20px] font-semibold" asChild>
         <a href="/pricing">
-          See packs <ArrowRight className="ml-2 h-4 w-4" />
+          See Pro <ArrowRight className="ml-2 h-4 w-4" />
         </a>
       </Button>
     </div>
@@ -195,7 +197,7 @@ export function Studio() {
                 ? `${result.remaining} run${result.remaining === 1 ? "" : "s"} left today. Not quite right? Add a "why" and run it again.`
                 : "That was your last free run today."}{" "}
               <a href="/pricing" className="underline underline-offset-4 hover:text-foreground">
-                Get a pack
+                Go Pro
               </a>{" "}
               to keep going.
             </p>

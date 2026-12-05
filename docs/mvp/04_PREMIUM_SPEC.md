@@ -9,7 +9,7 @@ Founder decisions (2026-12-05): subscription tiers replace the pay-once packs. T
 | Item | Finding | Consequence |
 |---|---|---|
 | Ayrshare | No free plan. Premium **$149/mo for 1 profile**, Launch $299/mo for 10 profiles, Business $599/mo for 30. Since 2026-03-31, X needs your own X developer app. | **Rejected.** On a $15 plan each user is a profile, so Ayrshare loses money at any scale. |
-| Outstand | Pay-as-you-go **$19/mo including 3,000 posts**, about $0.007→$0.005 per post above that, **unlimited connected accounts**. X needs customer-owned credentials. No free trial. There is no pricing page (the numbers are on the homepage), the post quota counts failed attempts, and there are no third-party reviews. | **Primary candidate.** Cost per post, not per user, which fits a $15 plan. Risk: a young vendor. |
+| Outstand | Pay-as-you-go **$19/mo including 3,000 posts**, about $0.007→$0.005 per post above that, **unlimited connected accounts**. X needs customer-owned credentials. No free trial. There is no pricing page (the numbers are on the homepage), the post quota counts failed attempts, and there are no third-party reviews. | **Deferred** (decision 5): was the primary candidate. Revisit after the first payments. |
 | Zernio (formerly Late) | Per connected account: first 2 free, then $6 each for accounts 3–10, $3 for 11–100, $1 above 100. White-label is marketed. X is passed through at X's rate, metered from 2026-10-01. | **Fallback.** At ~3 accounts per user it costs about $9–18 per user per month early on, too much at $15. Viable after 100 accounts. |
 | Upload-Post | $24/mo ($16 yearly) for 5 profiles, $50/mo for 25. API on every plan. | Profile-capped, so it doesn't fit per-user connections. |
 | X API | Pay per use: **$0.015 per post, $0.20 per post containing a URL** (since 2026-04-20). No monthly minimum. | Fine for text posts. Links on X cost about 13 times as much, so Pro gets a monthly cap on X link posts (F11). |
@@ -61,14 +61,14 @@ Sources: social-api.ai, postwire.io, post2all.com, upload-post.com, zernio.com/p
 Browser                         Next.js route handlers (composition roots)          Core (pure, node:test)              Adapters
 features/redpen  ─ POST /api/fix/rewrite ─▶ FixCoach.rewriteAll ───────────────▶ lib/fix (+ channel formats)        LlmClient
 features/account ─ /auth/callback ─────────▶ Supabase Auth                                                            Supabase
-features/channels─ GET/POST /api/channels ─▶ ChannelService ──────────────────▶ lib/channels/limits (counter)       LinkedInPublisher | PostingProvider(Outstand)
+features/channels─ GET/POST /api/channels ─▶ ChannelService ──────────────────▶ lib/channels/limits (counter)       LinkedInPublisher | ThreadsPublisher | BlueskyPublisher
 features/schedule─ POST /api/posts ────────▶ PostService ─▶ PostRepository                                           SupabasePostRepository
-                 ─ GET  /api/cron/publish ─▶ PublishWorker (claim due jobs, retry policy) ─▶ lib/posts/retry           (Vercel Cron, CRON_SECRET)
+                 ─ GET  /api/cron/publish ─▶ PublishWorker (claim due jobs, retry policy) ─▶ lib/posts/retry           (external cron: Supabase pg_cron+pg_net or GitHub Actions; CRON_SECRET)
 Dodo             ─ POST /api/billing/webhook ─▶ BillingService ─▶ EntitlementRepository ◀── EntitlementGuard (used by every paid route)
 ```
 
 - **Dependency injection:** every service takes interfaces in its constructor (`PostingProvider`, `PostRepository`, `EntitlementRepository`, `Clock`, `Mailer`). Route handlers are the only places that build concrete adapters.
-- **Swapping the vendor:** `PostingProvider` is the only file that knows Outstand. Zernio or Ayrshare would be a new adapter, with no change to callers.
+- **Publishers:** each network is one adapter behind a shared `Publisher` interface (LinkedIn, Threads Graph API, Bluesky AT Protocol). A paid unified vendor (Outstand, Zernio) would later be one more adapter, with no change to callers.
 - **Quota:** `QuotaGuard` gets a `SupabaseQuotaStore` (fixes counted per user per month, or per IP per day for anonymous use). This fixes the per-instance memory reset from spec 01.
 - **Prompts:** channel instructions live in `lib/prompts/channels.ts`. The voice-memory block is built in `lib/prompts/voice.ts`. No prompt text in services.
 
@@ -144,12 +144,13 @@ supabase/migrations/0001_premium.sql
 
 **Phase B: accounts and automatic billing (target 2026-12-10).** Supabase migration, magic-link auth, `/api/billing/{checkout,webhook}`, `EntitlementGuard`, `SupabaseQuotaStore`, the Settings page (plan, Dodo portal link, delete data), the privacy page rewrite, voice memory (F6). Phase A codes are migrated to accounts by email, and then access codes are removed.
 
-**Phase C: native posting and scheduling.** LinkedIn native (spec 03 Day 2), then the `PostingProvider` (Outstand) for X, Threads and Bluesky, posts, the cron worker, retry, and failure email. The founder creates the X developer app (pay-per-use credits) and the LinkedIn app, and signs up with the vendor after confirming its terms (quota counting failures, reselling allowed).
+**Phase C: native posting and scheduling.** LinkedIn native (spec 03 Day 2), then direct free APIs: the Threads Graph API and Bluesky (AT Protocol), posts, the cron worker, retry, and failure email. X stays copy + open-intent (the X API charges per post). The founder creates the LinkedIn app and the Meta (Threads) app. Cron runs outside Vercel Hobby, whose cron fires only once a day.
 
 **Phase D: later.** Images and Instagram, Agency workspaces and approvals, analytics.
 
 ## 8. Founder decisions (2026-12-05)
 1. Prices locked: Pro ₹999 / $15 a month, ₹9,990 / $150 a year.
-2. Posting vendor: **Outstand**, behind `PostingProvider`, re-evaluated after 50 paying users.
+2. ~~Posting vendor: Outstand~~ (replaced by decision 5).
 3. The Phase A stopgap (manual Pro codes with an expiry) is approved until Phase B.
 4. Dodo subscription products don't exist yet; the founder creates Pro Monthly and Pro Yearly (INR and USD) and supplies the checkout links.
+5. **No paid tools until the first payment** (end of session 13). Drop Outstand for v1; Phase C uses direct free APIs (LinkedIn, Threads, Bluesky); X stays copy + intent link. Scheduling runs on Supabase pg_cron + pg_net or a GitHub Actions cron. Dodo is fine (per-sale fee, no monthly fee). **Open:** Vercel Hobby's terms forbid commercial use, so before taking payments decide on Vercel Pro, Cloudflare Pages/Workers (free) or Render (free).

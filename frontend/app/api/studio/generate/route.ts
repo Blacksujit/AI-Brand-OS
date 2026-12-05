@@ -45,7 +45,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<StudioRes
   if (!decision.allowed) {
     return fail(429, {
       error: "quota",
-      message: "You've used your free posts for today. Grab a pack to keep going.",
+      message: "You've used your free posts for today. Go Pro to keep going.",
       remaining: 0,
     });
   }

@@ -23,7 +23,7 @@ export class MemoryQuotaStore implements QuotaStore {
 
 export interface AccessCode {
   limit: number;
-  /** Last day the code works (UTC, inclusive), as YYYY-MM-DD. Null for pay-once pack codes, which never expire. */
+  /** Last day the code works (UTC, inclusive), as YYYY-MM-DD. Null for codes that never expire. */
   expiresOn: string | null;
 }
 

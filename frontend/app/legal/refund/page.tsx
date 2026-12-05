@@ -11,14 +11,18 @@ export default function RefundPage() {
     <LegalPage title="Refund Policy" updated="5 December 2026">
       <p>We want you to publish what BrandOS writes. If that isn&apos;t the case, here&apos;s what happens.</p>
 
-      <h2>Starter and Pro packs</h2>
+      <h2>Pro subscription</h2>
       <p>
-        After payment we email your access code within 12 hours. If it doesn&apos;t arrive in that time, you can ask
-        for a full refund.
+        After your first payment we email your Pro access code within 12 hours. If it doesn&apos;t arrive in that
+        time, you can ask for a full refund.
       </p>
       <p>
-        If you&apos;re not happy, ask within 7 days of purchase and we refund you in full, as long as you&apos;ve used
-        less than half of the pack&apos;s fixes or runs.
+        If you&apos;re not happy, ask within 7 days of your first payment and we refund it in full, as long as
+        you&apos;ve used fewer than half of the period&apos;s fixes.
+      </p>
+      <p>
+        Renewal payments are not refunded. You can cancel anytime from the link in your payment email: you keep Pro
+        until the end of the period you paid for, and you aren&apos;t charged again.
       </p>
 
       <h2>Done for you</h2>
