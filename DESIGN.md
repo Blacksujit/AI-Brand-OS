@@ -20,6 +20,20 @@ Source of truth for tokens: `frontend/app/globals.css` (`.theme-paper`). History
 | rule blue | `#B9CBE4` | sheet lines |
 Red never decorates UI chrome (no red buttons, no red links). Fixed values: the paper look does not switch with dark mode.
 
+### v2 tokens (approved, not yet in code: spec `docs/mvp/05_V2_SPEC.md` §8)
+OKLCH in `:root` only, one accent, no pure black/white. Warm paper replaces the cool grey; hairlines replace rule blue and the hard offset shadow.
+| Token | OKLCH |
+|---|---|
+| paper | `oklch(.972 .012 85)` |
+| sheet | `oklch(.99 .008 85)` |
+| ink | `oklch(.24 .02 260)` |
+| pencil | `oklch(.5 .02 260)` |
+| hairline | `oklch(.88 .012 85)` |
+| pen (only accent) | `oklch(.56 .2 28)` |
+| highlight | `oklch(.93 .13 100)` |
+
+Also banned in v2: eyebrow labels, section numbers, em-dashes in UI copy, filler words (Elevate, Seamless, Unleash), grey-bordered cards, tinted icon squares. Motion: transform/opacity only, `cubic-bezier(0.16,1,0.3,1)`, reduced motion = ≤150 ms crossfade. Every control: 8 interactive states + loading/empty/error.
+
 ## Typography
 - Headline: Sofia Sans Extra Condensed 800, tight leading (0.9).
 - Body/UI: Sofia Sans.
