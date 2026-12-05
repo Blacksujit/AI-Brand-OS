@@ -9,6 +9,10 @@ const nextConfig = {
       },
     ],
   },
+  async redirects() {
+    // The old BrandOS landing page was retired; keep its links working.
+    return [{ source: "/landing", destination: "/", permanent: true }];
+  },
 };
 
 module.exports = nextConfig;
