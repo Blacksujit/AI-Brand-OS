@@ -17,7 +17,8 @@ export const ROASTER_COPY = {
   heroStrikeNote: "nobody is thrilled",
   titleLead: "Paste a post. We'll mark the AI slop",
   titleRed: "in red.",
-  subtitle: "Yours, your boss's, the one everyone keeps resharing. Free, no signup, nothing saved.",
+  subtitle:
+    "Then we ask what really happened and rewrite it with only your facts. No invented numbers, no fake stories. Free, no signup, nothing saved.",
   inputLabel: "Post to roast",
   placeholder: "Paste a LinkedIn or X post here…",
   examplesLabel: "Try a made-up one:",

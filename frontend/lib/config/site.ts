@@ -9,6 +9,8 @@ export type CheckoutKey = "proMonth" | "proYear" | "dfyUsd" | "dfyInr";
 export interface SiteConfig {
   url: string;
   name: string;
+  /** Short brand line shown next to the wordmark. Spec: docs/brand/01_PLAINSPOKE.md. */
+  tagline: string;
   sellerName: string | null;
   supportEmail: string | null;
   sellerLocation: string;
@@ -22,7 +24,8 @@ function optional(value: string | undefined): string | null {
 
 export const siteConfig: SiteConfig = {
   url: optional(process.env.NEXT_PUBLIC_SITE_URL) ?? "http://localhost:3000",
-  name: "BrandOS",
+  name: "Plainspoke",
+  tagline: "Say it plain.",
   sellerName: optional(process.env.NEXT_PUBLIC_SELLER_NAME),
   supportEmail: optional(process.env.NEXT_PUBLIC_SUPPORT_EMAIL),
   sellerLocation: optional(process.env.NEXT_PUBLIC_SELLER_LOCATION) ?? "India",

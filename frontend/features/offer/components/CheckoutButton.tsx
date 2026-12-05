@@ -28,7 +28,7 @@ export function CheckoutButton({ checkoutKey, label, productName, variant = "def
   }
 
   if (siteConfig.supportEmail) {
-    const subject = encodeURIComponent(`I want to buy BrandOS ${productName}`);
+    const subject = encodeURIComponent(`I want to buy ${siteConfig.name} ${productName}`);
     return (
       <Button variant={variant} size="lg" className={className} asChild>
         <a href={`mailto:${siteConfig.supportEmail}?subject=${subject}`}>{label.replace(/^Pay/, "Buy")} by email</a>

@@ -25,7 +25,7 @@ function Includes({ plan }: { plan: Plan }) {
 
 function Pricing() {
   const waitlist = siteConfig.supportEmail
-    ? `mailto:${siteConfig.supportEmail}?subject=${encodeURIComponent("BrandOS Agency waitlist")}`
+    ? `mailto:${siteConfig.supportEmail}?subject=${encodeURIComponent(`${siteConfig.name} Agency waitlist`)}`
     : null;
 
   return (

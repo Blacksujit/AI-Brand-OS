@@ -9,7 +9,7 @@ export default function RefundPage() {
 
   return (
     <LegalPage title="Refund Policy" updated="5 December 2026">
-      <p>We want you to publish what BrandOS writes. If that isn&apos;t the case, here&apos;s what happens.</p>
+      <p>We want you to publish what {siteConfig.name} writes. If that isn&apos;t the case, here&apos;s what happens.</p>
 
       <h2>Pro subscription</h2>
       <p>

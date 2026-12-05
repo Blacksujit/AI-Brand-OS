@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
 import { scoreBand } from "@/lib/roast/band";
 import { readCardToken } from "@/lib/roast/signerFromEnv";
+import { siteConfig } from "@/lib/config/site";
 
 export const runtime = "nodejs";
 
@@ -66,7 +67,7 @@ export function GET(request: NextRequest): ImageResponse {
 
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 28, opacity: 0.8 }}>
           <div>How sloppy is yours?</div>
-          <div style={{ display: "flex", color: accent, fontWeight: 700 }}>BrandOS · Slop Score</div>
+          <div style={{ display: "flex", color: accent, fontWeight: 700 }}>{`${siteConfig.name} · Slop Score`}</div>
         </div>
       </div>
     ),

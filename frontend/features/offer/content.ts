@@ -77,7 +77,7 @@ export const doneForYou = {
 export const faqs: { q: string; a: string }[] = [
   {
     q: "How is this different from asking ChatGPT?",
-    a: "ChatGPT fills the gaps with stock phrases. BrandOS asks you two or three questions about the vague parts, like a ghostwriter would, and rewrites the post with only your answers. Any number you didn't give us gets flagged before you post.",
+    a: "ChatGPT fills the gaps with stock phrases. We ask you two or three questions about the vague parts, like a ghostwriter would, and rewrites the post with only your answers. Any number you didn't give us gets flagged before you post.",
   },
   {
     q: "How do I get Pro after paying?",

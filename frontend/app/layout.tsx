@@ -13,15 +13,15 @@ const sofiaSans = Sofia_Sans({
   variable: "--font-sofia-sans",
 });
 
-const SITE_TITLE = "BrandOS — Posts about what you shipped, in your voice";
+const SITE_TITLE = `${siteConfig.name} — Posts that sound like you, not like AI`;
 const SITE_DESCRIPTION =
-  "Paste a few of your old posts and what you shipped. Get a LinkedIn post and two X posts in your own voice in 15 seconds, plus a score for how AI-generic they sound. Free to try, no signup.";
+  "Paste a post. We mark the AI slop in red, ask what really happened, and rewrite it for LinkedIn, X and Threads with only your facts. No invented numbers, no fake stories. Free to try, no signup.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
     default: SITE_TITLE,
-    template: "%s | BrandOS",
+    template: `%s | ${siteConfig.name}`,
   },
   description: SITE_DESCRIPTION,
   openGraph: {
