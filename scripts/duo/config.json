@@ -1,0 +1,20 @@
+{
+  "branch": "main",
+  "frontendDir": "frontend",
+  "director": {
+    "models": ["deepseek/deepseek-v4-flash", "stealth/glyph-cluster:free", "reflection/beam-contributor:free"],
+    "entry": null,
+    "timeoutMinutes": 10
+  },
+  "builder": {
+    "model": null,
+    "timeoutMinutes": 40
+  },
+  "limits": {
+    "maxIterations": 12,
+    "maxHours": 6,
+    "maxBuilderFailuresInARow": 2,
+    "maxDirectorParseFailuresInARow": 2,
+    "historyForDirector": 3
+  }
+}

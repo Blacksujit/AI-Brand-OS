@@ -61,3 +61,7 @@ htmlcov/
 
 # Playwright MCP screenshots
 .playwright-mcp/
+
+# Duo loop runtime (scripts/duo)
+.duo/
+.commandcode/
