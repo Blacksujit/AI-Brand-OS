@@ -1,0 +1,2 @@
+# Expect: post
+We cut our onboarding from 9 days to 2. Full write-up here: https://example.com/onboarding-notes

@@ -54,6 +54,8 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
       return { ...state, busy: "questions", error: null };
     case "questionsSucceeded":
       return { ...state, questions: { items: action.items, fallback: action.fallback }, answers: {}, busy: null };
+    case "roastRefused":
+      return { ...state, ...CLEARED_FIX, roast: null, roastedPost: "", busy: null, error: action.message };
     case "roastFailed":
     case "questionsFailed":
       return { ...state, busy: null, error: action.message };

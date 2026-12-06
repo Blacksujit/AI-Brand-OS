@@ -68,8 +68,9 @@ export interface FixQuestionsResponse {
 
 export interface FixRewriteResponse {
   post: string;
-  before: number;
-  after: number;
+  /** Null when the score can't read the post's language (spec 002 US4): no false 0 → 0. */
+  before: number | null;
+  after: number | null;
   /** Numbers in the rewrite that the user never gave. Shown as "check this". */
   unsupported: string[];
   remaining: number;

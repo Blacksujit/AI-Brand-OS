@@ -1,6 +1,7 @@
 import type { RoastErrorResponse, RoastResponse } from "@/lib/roast/schema";
 
-export type RoastResult = { ok: true; data: RoastResponse } | { ok: false; message: string };
+/** `refused`: the junk filter said the paste is not a post (422), as opposed to a server or network failure. */
+export type RoastResult = { ok: true; data: RoastResponse } | { ok: false; message: string; refused: boolean };
 
 export async function roastPost(post: string): Promise<RoastResult> {
   try {
@@ -12,9 +13,9 @@ export async function roastPost(post: string): Promise<RoastResult> {
     const body: unknown = await response.json();
     return response.ok
       ? { ok: true, data: body as RoastResponse }
-      : { ok: false, message: (body as RoastErrorResponse).message };
+      : { ok: false, message: (body as RoastErrorResponse).message, refused: response.status === 422 };
   } catch {
-    return { ok: false, message: "Couldn't reach the judge. Check your connection and try again." };
+    return { ok: false, message: "Couldn't reach the judge. Check your connection and try again.", refused: false };
   }
 }
 

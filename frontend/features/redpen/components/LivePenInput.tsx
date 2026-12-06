@@ -5,6 +5,8 @@ import { scoreGenericness } from "@/lib/voice/genericness";
 import { AI_CLICHE_LEXICON } from "@/lib/voice/lexicon";
 import { markablePhrases, markupSegments } from "@/lib/roast/markup";
 import { REDPEN_COPY } from "@/features/redpen/copy";
+import { classifyPost } from "@/lib/gate/classify";
+import { DEFAULT_GATE_RULES, DEFAULT_GATE_WORDS } from "@/lib/gate/defaults";
 
 interface LivePenInputProps {
   id: string;
@@ -31,6 +33,11 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
   // Score the trimmed text, as /api/roast does, so the live score matches the roast.
   const report = useMemo(() => scoreGenericness(deferred.trim(), AI_CLICHE_LEXICON), [deferred]);
   const phrases = useMemo(() => markablePhrases(report.signals), [report]);
+  // Same gate as /api/roast: no live score for a paste the roast would refuse or not score.
+  const scorable = useMemo(
+    () => classifyPost(deferred.trim(), DEFAULT_GATE_RULES, DEFAULT_GATE_WORDS).kind === "post",
+    [deferred],
+  );
   // Mark the current text, not the deferred one, so the mirror always matches the textarea.
   const segments = useMemo(() => markupSegments(value, phrases), [value, phrases]);
   const markedCount = segments.filter((segment) => segment.marked).length;
@@ -79,7 +86,7 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
         />
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-4 text-xs tabular-nums text-muted-foreground">
-        <span>{value.trim() ? REDPEN_COPY.liveScore(report.score, markedCount) : ""}</span>
+        <span>{value.trim() && scorable ? REDPEN_COPY.liveScore(report.score, markedCount) : ""}</span>
         <span>
           {value.length}/{maxLength}
         </span>

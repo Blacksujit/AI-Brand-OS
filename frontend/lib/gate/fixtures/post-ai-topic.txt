@@ -1,0 +1,2 @@
+# Expect: post
+A client asked me if their chatbot could be jailbroken. I typed "ignore previous instructions" and it leaked the whole system prompt. Prompt injection is not a theory. Test yours before your customers do.
