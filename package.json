@@ -1,7 +1,7 @@
 {
   "name": "ai-brand-os",
   "version": "1.0.0",
-  "description": "**The operating system for technical personal branding.**",
+  "description": "Plainspoke: a red pen for LinkedIn and X posts. Say it plain.",
   "main": "index.js",
   "directories": {
     "doc": "docs"
@@ -15,7 +15,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "commonjs",
   "bugs": {
     "url": "https://github.com/Blacksujit/AI-Brand-OS/issues"
