@@ -33,7 +33,7 @@ gates: `NODE_OPTIONS=--max-old-space-size=3072 npx tsc --noEmit` clean, `npm run
 **Purpose**: the shared text helpers, the types, the word lists and the name finder. After this
 phase nothing behaves differently, but every story has the pieces it builds on.
 
-- [ ] T002 Write `lib/sources/sources.test.ts` for `lib/sources/text.ts` and add the file to the
+- [x] T002 Write `lib/sources/sources.test.ts` for `lib/sources/text.ts` and add the file to the
   `test` script in `package.json`
   - `splitSentences`: splits after `.!?` + space and at line breaks; bullets are one sentence
     each; empty pieces dropped (research R1).
@@ -43,18 +43,18 @@ phase nothing behaves differently, but every story has the pieces it builds on.
     and "clients"/"client" give the same key; "Ana's" gives `ana` (research R2).
 
   **AC**: fails first (missing module).
-- [ ] T003 Implement `lib/sources/text.ts`; move `sentences` (as `splitSentences`), `numbersIn`
+- [x] T003 Implement `lib/sources/text.ts`; move `sentences` (as `splitSentences`), `numbersIn`
   and `numberKey` out of `lib/fix/core.ts`, which now imports them from `@/lib/sources/text`
   **AC**: T002 passes; `lib/fix/fix.test.ts` passes unchanged (`unsupportedNumbers` and
   `fallbackQuestions` behave as before); no copy of the moved helpers remains in `core.ts`.
-- [ ] T004 [P] Define the types in `lib/sources/attribute.ts` (data-model.md `SourceRef`,
+- [x] T004 [P] Define the types in `lib/sources/attribute.ts` (data-model.md `SourceRef`,
   `SourceText`, `SentenceStatus`, `SentenceAttribution`, `SourceLexicon`), the data lists in
   `lib/sources/words.ts` (sentence-start words, days, months, acronyms, platforms per research
   R4) and `SOURCE_LEXICON` in `lib/sources/defaults.ts` (joins words.ts with `VOICE_STOPWORDS`
   and `GATE_FUNCTION_WORDS`; thresholds `linkingDetails: 3`, `minSupport: 0.4`)
   **AC**: `attribute.ts` and `words.ts` use only `import type` from `@/`; `defaults.ts` is the
   only file importing the data; tsc clean.
-- [ ] T005 Add name tests to `lib/sources/sources.test.ts` for `hasCasedScript`, `namesIn`,
+- [x] T005 Add name tests to `lib/sources/sources.test.ts` for `hasCasedScript`, `namesIn`,
   `nameKey` and `unsupportedNames(text, sources, lexicon)`
   - "Ana's" in the rewrite matches "Ana" in a source; "ana" in a source counts (US3 #3).
   - "I", "Monday", "December", "AI", "CEO", "LinkedIn", sentence-initial "Today" and "Here" are
@@ -65,7 +65,7 @@ phase nothing behaves differently, but every story has the pieces it builds on.
   - Hindi text: `hasCasedScript` false and `namesIn` returns `[]` (FR-012).
 
   **AC**: fails first.
-- [ ] T006 Implement `lib/sources/names.ts` per research R4
+- [x] T006 Implement `lib/sources/names.ts` per research R4
   **AC**: T005 passes; lexicon is a parameter, no data imported.
 
 **Checkpoint**: foundation ready; `npm test` green, no behaviour change.
