@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { clientIp } from "@/lib/http/clientIp";
+import { gatePost, type NotAPostResponse } from "@/lib/http/gateResponse";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
 import { FixCoach, type VoiceCheck } from "@/lib/fix/coach";
 import { rewritePromptVersion } from "@/lib/prompts/fix";
@@ -32,13 +33,17 @@ function fail(status: number, body: FixErrorResponse): NextResponse<FixErrorResp
 }
 
 /** Rewrites a post with only the author's facts. Charged against the fix quota on success only. */
-export async function POST(request: NextRequest): Promise<NextResponse<FixRewriteResponse | FixErrorResponse>> {
+export async function POST(request: NextRequest): Promise<NextResponse<FixRewriteResponse | FixErrorResponse | NotAPostResponse>> {
   const body: unknown = await request.json().catch(() => null);
   const parsed = fixRewriteRequestSchema.safeParse(body);
   if (!parsed.success) {
     return fail(400, { error: "validation", message: parsed.error.issues[0]?.message ?? "Invalid request." });
   }
   const { post, answers, accessCode, voice } = parsed.data;
+
+  // Junk never reaches the model or the fix quota (spec 002 FR-007).
+  const refused = gatePost(post, "rewrite");
+  if (refused) return refused;
 
   const codeStatus = accessCode ? fixQuota.codeStatus(accessCode) : null;
   if (codeStatus === "unknown") {

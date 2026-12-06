@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { gatePost, type NotAPostResponse } from "@/lib/http/gateResponse";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
 import { FixCoach } from "@/lib/fix/coach";
 import { fallbackQuestions } from "@/lib/fix/core";
@@ -13,7 +14,7 @@ export const maxDuration = 20;
 const LLM_TIMEOUT_MS = 10_000;
 
 /** Interview questions for a post. Free and never fails: deterministic questions when the model is unavailable. */
-export async function POST(request: NextRequest): Promise<NextResponse<FixQuestionsResponse | FixErrorResponse>> {
+export async function POST(request: NextRequest): Promise<NextResponse<FixQuestionsResponse | FixErrorResponse | NotAPostResponse>> {
   const body: unknown = await request.json().catch(() => null);
   const parsed = fixQuestionsRequestSchema.safeParse(body);
   if (!parsed.success) {
@@ -23,6 +24,10 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixQuesti
     );
   }
   const { post } = parsed.data;
+
+  // Junk never reaches the model or the fix quota (spec 002 FR-007).
+  const refused = gatePost(post, "questions");
+  if (refused) return refused;
   const report = scoreGenericness(post, AI_CLICHE_LEXICON);
 
   let questions: FixQuestion[] | null = null;

@@ -1,7 +1,5 @@
-import { classifyPost } from "@/lib/gate/classify";
-import { DEFAULT_GATE_RULES, DEFAULT_GATE_WORDS } from "@/lib/gate/defaults";
 import { clientIp } from "@/lib/http/clientIp";
-import { refusalResponse, type NotAPostResponse } from "@/lib/http/gateResponse";
+import { gatePost, type NotAPostResponse } from "@/lib/http/gateResponse";
 import { NextResponse, type NextRequest } from "next/server";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
 import {
@@ -50,8 +48,8 @@ export async function POST(request: NextRequest): Promise<NextResponse<RoastResp
   const { post } = parsed.data;
 
   // Junk never reaches scoring, the quota or the model (spec 002 FR-007).
-  const verdict = classifyPost(post, DEFAULT_GATE_RULES, DEFAULT_GATE_WORDS);
-  if (verdict.kind === "refused") return refusalResponse(verdict.reason, "roast");
+  const refused = gatePost(post, "roast");
+  if (refused) return refused;
 
   const report = scoreGenericness(post, AI_CLICHE_LEXICON);
   const band = scoreBand(report.score);

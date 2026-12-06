@@ -116,13 +116,13 @@ and no score (spec US1).
 **Independent test**: with `FIX_FREE_DAILY=1`, try to rewrite the refused fixtures 5 times
 each, then rewrite a real post: it succeeds (spec US2, quickstart §2).
 
-- [ ] T016 [P] [US2] Call the gate first in `app/api/fix/questions/route.ts`; on `refused`
+- [x] T016 [P] [US2] Call the gate first in `app/api/fix/questions/route.ts`; on `refused`
   return `gateResponse(…, "questions")`; `post` and `not-english` continue as today
   **AC**: the refused fixtures get 422; Hindi and real posts get questions (FR-006).
-- [ ] T017 [P] [US2] Call the gate first in `app/api/fix/rewrite/route.ts`, before the access
+- [x] T017 [P] [US2] Call the gate first in `app/api/fix/rewrite/route.ts`, before the access
   code check, quota check and LLM; on `refused` return `gateResponse(…, "rewrite")`
   **AC**: the refused fixtures get 422; `fixQuota` is neither checked nor charged (FR-007).
-- [ ] T018 [US2] Run the cost check from quickstart §2 on local dev and note the result in
+- [x] T018 [US2] Run the cost check from quickstart §2 on local dev and note the result in
   the PR description
   **AC**: the real post is rewritten after the junk attempts; the dev log shows `[gate]
   refused` lines and no model lines for the junk (SC-002).
