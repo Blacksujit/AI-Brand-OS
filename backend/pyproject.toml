@@ -76,4 +76,4 @@ show_missing = true
 
 [build-system]
 requires = ["setuptools>=75.0"]
-build-backend = "setuptools.backends._legacy._WheelMetadataBackend"
+build-backend = "setuptools.build_meta"

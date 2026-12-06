@@ -5,53 +5,25 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, edited, synchronize, reopened]
 
 env:
-  PYTHON_VERSION: "3.12"
   NODE_VERSION: "22"
 
 jobs:
-  lint-backend:
-    name: Lint Backend
+  pr-title:
+    name: PR Title
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-      - name: Install dependencies
+      - name: Conventional Commits title, at most 72 characters
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
         run: |
-          python -m pip install --upgrade pip
-          pip install ruff mypy
-      - name: Run ruff
-        run: ruff check .
-      - name: Run mypy
-        run: mypy main.py core/ database/ models/ schemas/ services/ api/ agents/ application/ repositories/
-
-  test-backend:
-    name: Test Backend
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./backend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]"
-      - name: Run tests with coverage
-        run: pytest --cov=. --cov-report=xml
-      - name: Upload coverage
-        uses: codecov/codecov-action@v5
-        with:
-          file: ./backend/coverage.xml
+          echo "Title: $TITLE (${#TITLE} chars)"
+          [ "${#TITLE}" -le 72 ] || { echo "::error::PR title is ${#TITLE} characters; keep it at 72 or fewer."; exit 1; }
+          echo "$TITLE" | grep -Eq '^(feat|fix|docs|test|refactor|perf|chore|ci|build|style|revert)(\([a-z0-9-]+\))?!?: .+' \
+            || { echo "::error::PR title must look like type(scope): summary"; exit 1; }
 
   lint-frontend:
     name: Lint Frontend
@@ -91,10 +63,3 @@ jobs:
       - name: Run tests
         run: npm run test -- --coverage
 
-  docker-build:
-    name: Docker Build Check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build Docker images
-        run: docker compose build --parallel

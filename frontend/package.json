@@ -7,7 +7,8 @@
     "build": "next build --no-lint",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test lib/voice/genericness.test.ts lib/studio/quota.test.ts lib/roast/roast.test.ts lib/roast/markup.test.ts lib/fix/fix.test.ts lib/channels/limits.test.ts lib/payments/upi.test.ts lib/flow/reducer.test.ts lib/voice/fingerprint.test.ts lib/storage/local.test.ts"
+    "test": "node --test lib/voice/genericness.test.ts lib/studio/quota.test.ts lib/roast/roast.test.ts lib/roast/markup.test.ts lib/fix/fix.test.ts lib/channels/limits.test.ts lib/payments/upi.test.ts lib/flow/reducer.test.ts lib/voice/fingerprint.test.ts lib/storage/local.test.ts",
+    "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.2.2",
@@ -39,7 +40,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "19.2.17",
     "autoprefixer": "^10.5.2",
-    "eslint": "9.27.0",
+    "eslint": "8.57.1",
     "eslint-config-next": "14.2.35",
     "lucide-react": "^1.24.0",
     "postcss": "^8.5.18",
