@@ -1,0 +1,44 @@
+{
+  "origin": "captured from /api/fix/rewrite on :3125 (fix-2), 2026-12-07",
+  "post": "Thrilled to announce we've completely reimagined our meetings culture. By embracing synergy and fostering collaboration, we've unlocked incredible productivity gains.",
+  "answers": [
+    {
+      "ask": "What did you change about meetings?",
+      "answer": "We replaced the daily standup with a written update in Slack."
+    },
+    {
+      "ask": "What gain did you see?",
+      "answer": "Each engineer got back about 3 hours a week."
+    }
+  ],
+  "facts": [],
+  "rewrite": "We replaced the daily standup with a written update in Slack.\n\nEach engineer got back about 3 hours a week.\n\nThat is the whole change.",
+  "expect": {
+    "sentences": [
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 1
+          }
+        ]
+      },
+      {
+        "status": "linking",
+        "sources": []
+      }
+    ],
+    "unsupported": [],
+    "names": []
+  }
+}

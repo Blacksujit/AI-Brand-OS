@@ -230,7 +230,7 @@ Post and Copy work.
 
 ## Phase 8: Polish
 
-- [ ] T025 Quickstart §1 and §2 on :3125 with the real model: route table, roast parity check,
+- [x] T025 Quickstart §1 and §2 on :3125 with the real model: route table, roast parity check,
   and capture 4 real rewrites as fixtures (expected values filled by reading, not copied);
   re-run T016 rates
   **AC**: all rows as expected; rates still pass with the real fixtures; results pasted into

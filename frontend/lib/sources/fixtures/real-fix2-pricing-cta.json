@@ -1,0 +1,44 @@
+{
+  "origin": "captured from /api/fix/rewrite on :3125 (fix-2), 2026-12-07",
+  "post": "Big news! We've revolutionized our pricing to deliver unparalleled value to our amazing customers. This is a pivotal moment in our journey.",
+  "answers": [
+    {
+      "ask": "What changed in your pricing?",
+      "answer": "We dropped the three tiers and now charge one flat price per seat."
+    },
+    {
+      "ask": "What does a customer get for it?",
+      "answer": "Every customer gets the export feature that used to be top tier only."
+    }
+  ],
+  "facts": [],
+  "rewrite": "We dropped our three tiers and now charge one flat price per seat.\n\nEvery customer now gets the export feature that used to be top tier only.\n\nCheck out the new pricing on our site.",
+  "expect": {
+    "sentences": [
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 1
+          }
+        ]
+      },
+      {
+        "status": "unsourced",
+        "sources": []
+      }
+    ],
+    "unsupported": [],
+    "names": []
+  }
+}

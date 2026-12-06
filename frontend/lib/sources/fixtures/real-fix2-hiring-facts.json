@@ -1,0 +1,69 @@
+{
+  "origin": "captured from /api/fix/rewrite on :3125 (fix-2), 2026-12-07",
+  "post": "So proud of our team for reinventing the hiring process! We've unlocked a whole new level of efficiency and candidates love it. Game-changer.",
+  "answers": [
+    {
+      "ask": "What did you change in hiring?",
+      "answer": "We cut the take-home task and do one paired session instead."
+    },
+    {
+      "ask": "How do you know candidates like it?",
+      "answer": "Two candidates wrote to thank us after the interview."
+    }
+  ],
+  "facts": [
+    {
+      "text": "Our time to hire went from 30 days to 14 days.",
+      "givenAt": "2026-12-07T09:00:00.000Z"
+    },
+    {
+      "text": "We are a team of 12 engineers in Bengaluru.",
+      "givenAt": "2026-12-07T09:00:00.000Z"
+    }
+  ],
+  "rewrite": "We cut the take-home task and do one paired session instead.\n\nTwo candidates wrote to thank us after the interview. Our time to hire went from 30 days to 14 days.\n\nWe are a team of 12 engineers in Bengaluru.",
+  "expect": {
+    "sentences": [
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 1
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "fact",
+            "index": 0
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "fact",
+            "index": 1
+          }
+        ]
+      }
+    ],
+    "unsupported": [],
+    "names": [
+      "Bengaluru"
+    ]
+  }
+}
