@@ -153,7 +153,7 @@ that names a source holding its details (quickstart §3.1–3.2).
   SC-002 and SC-003 over the set and prints per-fixture mismatches; add the timing test (R7)
   **AC**: rates meet 100% / 0 / ≥ 90%; timing mean < 10 ms. If a start threshold must change,
   change it in `defaults.ts` and note the measured reason in research.md R3.
-- [ ] T017 [US2] Red rows and summary in `SentenceSources.tsx`: "unsourced: check this" in pen
+- [x] T017 [US2] Red rows and summary in `SentenceSources.tsx`: "unsourced: check this" in pen
   red with the unsourced numbers and names underlined; summary "N sentences to check" or
   "Every sentence was traced to your words." (copy in `features/sources/copy.ts`)
   **AC**: Playwright with a mocked rewrite: only the invented sentence is red; fully traced
