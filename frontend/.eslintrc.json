@@ -1,3 +1,21 @@
 {
-  "extends": "next/core-web-vitals"
+  "extends": "next/core-web-vitals",
+  "overrides": [
+    {
+      "files": ["lib/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/features/*", "@/app/*", "@/components/*", "react", "react-dom", "next", "next/*"],
+                "message": "lib/ is the pure core: no UI, framework or feature imports. Move this code to features/ or pass it in."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

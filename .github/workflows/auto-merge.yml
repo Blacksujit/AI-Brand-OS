@@ -1,0 +1,30 @@
+name: Auto-merge
+
+# Turns on GitHub auto-merge (squash) for the owner's own PRs. GitHub then merges the PR
+# by itself once the checks the main-branch ruleset requires (PR Title, Lint Frontend,
+# Test Frontend) pass. Fork PRs, other authors' PRs, drafts and PRs labelled
+# `no-automerge` are left for a manual merge.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review, unlabeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  enable:
+    name: Enable auto-merge
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      !contains(github.event.pull_request.labels.*.name, 'no-automerge')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Squash-merge once required checks pass
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --squash --delete-branch "$PR_URL"
