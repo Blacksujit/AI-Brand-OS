@@ -97,7 +97,7 @@ and no score (spec US1).
   `words` (`GateWords.common`); gibberish only applies to Latin-script text (ADR-001)
   **AC**: T011 and T012 pass; all T008 real posts still `post` (FR-004); a 3,000-character
   paste classifies in < 100 ms in a timing test (SC-004).
-- [ ] T014 [US1] Call the gate in `app/api/roast/route.ts` right after schema validation and
+- [x] T014 [US1] Call the gate in `app/api/roast/route.ts` right after schema validation and
   before `scoreGenericness`, quota and the LLM; on `refused` return `gateResponse(…, "roast")`
   **AC**: the 5 fixtures get 422 with their reason; a real post's response is unchanged
   (FR-012); no model call and no quota check on refusal (FR-007).
