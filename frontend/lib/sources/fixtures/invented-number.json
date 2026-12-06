@@ -1,0 +1,36 @@
+{
+  "origin": "hand-written edge case",
+  "post": "Our newsletter grew a lot this year.",
+  "answers": [
+    {
+      "ask": "How many subscribers now?",
+      "answer": "3,200 subscribers, up from 900 in January."
+    }
+  ],
+  "facts": [],
+  "rewrite": "Our newsletter now has 3,200 subscribers, up from 900 in January. Open rates sit at 62%, well above the industry average.",
+  "expect": {
+    "sentences": [
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          },
+          {
+            "kind": "post"
+          }
+        ]
+      },
+      {
+        "status": "unsourced",
+        "sources": []
+      }
+    ],
+    "unsupported": [
+      "62%"
+    ],
+    "names": []
+  }
+}

@@ -93,6 +93,14 @@ set (R6) during implementation; the success criteria, not the start values, are 
   a serverless bundle); asking the model (forbidden).
 - **Known limits** (documented, not fixed): a capitalised common word in the middle of a sentence
   ("our Growth team") is flagged as a name; an uncapitalised name is not found.
+- **Note (2026-12-07, T016, founder approved)**: the fixtures showed any capitalised English word
+  opening a sentence read as a name ("Open rates…", "Checkout completion…", "Hiring…": 7 of 12
+  fixtures), and an untraced one turned a traced sentence red (SC-002). The sentence-start list
+  now also holds 38,012 common English words (`lib/sources/common-words.ts`, SCOWL 2020.12.07
+  levels 10–35, permissive licence kept in the file; proper names are separate lists there, so
+  Meera, Ravi, Zenhaus, Brightdesk are not in it). Server-side only: the lexicon is imported by
+  the API routes alone. New limit: a name that is also a common word ("Will", "Grace", "Front")
+  is missed at a sentence start; mid-sentence it is still found.
 
 ## R5. Where it runs
 

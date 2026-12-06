@@ -1,0 +1,39 @@
+{
+  "origin": "hand-written edge case",
+  "post": "Hiring our first engineer taught me a lot.",
+  "answers": [
+    {
+      "ask": "What was the hardest part?",
+      "answer": "Saying no to a strong candidate because we could only afford one salary."
+    }
+  ],
+  "facts": [],
+  "rewrite": "Hiring our first engineer meant saying no to a strong candidate, because we could only afford one salary. Like when we hit 10,000 users at Kestrel Labs, the hard calls came first.",
+  "expect": {
+    "sentences": [
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          },
+          {
+            "kind": "post"
+          }
+        ]
+      },
+      {
+        "status": "unsourced",
+        "sources": []
+      }
+    ],
+    "unsupported": [
+      "10,000",
+      "Kestrel Labs"
+    ],
+    "names": [
+      "Kestrel Labs"
+    ]
+  }
+}

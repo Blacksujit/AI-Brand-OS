@@ -1,0 +1,49 @@
+{
+  "origin": "hand-written edge case",
+  "post": "Last Monday I posted about our AI pilot on LinkedIn.",
+  "answers": [
+    {
+      "ask": "Who ran the pilot?",
+      "answer": "Ravi Kumar from our ops team ran it with 3 nurses in March."
+    }
+  ],
+  "facts": [],
+  "rewrite": "Ravi Kumar from our ops team ran our AI pilot in March. He worked with 3 nurses. Last Monday I shared the results on LinkedIn.",
+  "expect": {
+    "sentences": [
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          },
+          {
+            "kind": "post"
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "post"
+          }
+        ]
+      }
+    ],
+    "unsupported": [],
+    "names": [
+      "Ravi Kumar"
+    ]
+  }
+}

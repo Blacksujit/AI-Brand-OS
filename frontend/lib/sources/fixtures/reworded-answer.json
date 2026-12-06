@@ -1,0 +1,31 @@
+{
+  "origin": "hand-written edge case",
+  "post": "Our launch went really well and we learned a lot.",
+  "answers": [
+    {
+      "ask": "What went wrong first?",
+      "answer": "The payment page crashed for the first 40 minutes because we forgot to raise the database connection limit."
+    }
+  ],
+  "facts": [],
+  "rewrite": "For the first 40 minutes our payment page was down: we had forgotten to raise the connection limit on the database. Here's what happened next.",
+  "expect": {
+    "sentences": [
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          }
+        ]
+      },
+      {
+        "status": "linking",
+        "sources": []
+      }
+    ],
+    "unsupported": [],
+    "names": []
+  }
+}

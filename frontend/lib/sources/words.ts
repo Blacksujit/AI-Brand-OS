@@ -8,7 +8,7 @@ export const SOURCE_SENTENCE_START: readonly string[] = [
   "after", "again", "also", "and", "another", "anyway", "back", "because", "before", "but", "during", "each",
   "every", "everyone", "everything", "finally", "first", "here", "here's", "honestly", "imagine", "instead", "last",
   "lesson", "less", "let", "let's", "looking", "many", "maybe", "more", "most", "next", "nobody", "none", "nothing",
-  "once", "one", "people", "result", "results", "second", "since", "small", "so", "some", "someone", "something",
+  "once", "one", "people", "result", "results", "second", "signup", "signups", "since", "small", "so", "some", "someone", "something",
   "sometimes", "start", "still", "stop", "that's", "then", "there", "there's", "these", "they", "this", "those",
   "three", "today", "tomorrow", "turns", "two", "what", "what's", "when", "where", "which", "while", "who", "why",
   "with", "within", "without", "yesterday", "yet",

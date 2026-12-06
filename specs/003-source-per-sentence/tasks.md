@@ -148,7 +148,7 @@ that names a source holding its details (quickstart §3.1–3.2).
   `lib/sources/attribute.ts`: numbers by key and names via `unsupportedNames`; any unsourced
   claim makes the sentence `unsourced` and fills data-model.md `SentenceAttribution.unsourced`
   **AC**: T014 passes; T007 still passes.
-- [ ] T016 [US2] Write ≥ 12 fixtures in `lib/sources/fixtures/*.json` (research R6 shape and
+- [x] T016 [US2] Write ≥ 12 fixtures in `lib/sources/fixtures/*.json` (research R6 shape and
   coverage list) and a fixture runner in `lib/sources/sources.test.ts` that computes SC-001,
   SC-002 and SC-003 over the set and prints per-fixture mismatches; add the timing test (R7)
   **AC**: rates meet 100% / 0 / ≥ 90%; timing mean < 10 ms. If a start threshold must change,

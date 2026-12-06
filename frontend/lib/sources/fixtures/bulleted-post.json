@@ -1,0 +1,43 @@
+{
+  "origin": "hand-written edge case",
+  "post": "Three things we changed this year:\n- We stopped weekly status meetings.\n- Designers now ship straight to staging.\n- Every bug report gets a reply within one day.",
+  "answers": [
+    {
+      "ask": "What did that free up?",
+      "answer": "About 6 hours a week per person, mostly for design reviews."
+    }
+  ],
+  "facts": [],
+  "rewrite": "We stopped weekly status meetings.\nDesigners now ship straight to staging.\nThat freed about 6 hours a week per person for design reviews.",
+  "expect": {
+    "sentences": [
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "post"
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "post"
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          }
+        ]
+      }
+    ],
+    "unsupported": [],
+    "names": []
+  }
+}

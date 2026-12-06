@@ -1,6 +1,7 @@
 // Run: node --import ./test/alias.mjs --test lib/sources/sources.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { contentWords, numberKey, numbersIn, splitSentences } from "./text.ts";
 import { hasCasedScript, nameKey, namesIn, unsupportedNames } from "./names.ts";
 import { attributeSentences, type SentenceAttribution, type SourceLexicon, type SourceText } from "./attribute.ts";
@@ -93,6 +94,10 @@ const LEX: SourceLexicon = {
 test("namesIn skips I, days, months, acronyms, platforms and capitalised sentence starters", () => {
   const text = "Today I posted on LinkedIn. Here the CEO said AI helps. We met Monday in December.";
   assert.deepEqual(namesIn(text, LEX), []);
+});
+
+test("namesIn skips a common English word that opens a sentence", () => {
+  assert.deepEqual(namesIn("Open rates rose. Checkout completion doubled. Hiring took months.", SOURCE_LEXICON), []);
 });
 
 test("namesIn keeps a name at the start of a sentence when it is not a common word", () => {
@@ -219,6 +224,13 @@ test("equal support from post and answer puts the answer first", () => {
 });
 
 // Claims (research R3 step 1, US2).
+test("a common word opening a sentence is not a claim, so a traced sentence stays sourced", () => {
+  const sources: SourceText[] = [{ ref: { kind: "answer", index: 0 }, text: "Email rates rose to 62% after we cut the intro." }];
+  const s = only("Open rates rose to 62% after we cut the intro.", sources);
+  assert.equal(s.status, "sourced");
+  assert.deepEqual(s.unsourced, []);
+});
+
 test("a sentence whose details are in no source is unsourced and lists its claims as written", () => {
   const s = only("Brightdesk signed 40 hospitals in Chennai last quarter.");
   assert.equal(s.status, "unsourced");
@@ -274,4 +286,128 @@ test("attribution keeps rewrite order and its invariants hold", () => {
     result.map((s) => s.status),
     ["linking", "sourced", "sourced", "sourced", "sourced"],
   );
+});
+
+// Fixture set (research R6): SC-001..SC-003 measured over every file in ./fixtures.
+interface Fixture {
+  origin: string;
+  post: string;
+  answers: { ask: string; answer: string }[];
+  facts: { text: string; givenAt: string }[];
+  rewrite: string;
+  expect: {
+    sentences: { status: SentenceAttribution["status"]; sources: SentenceAttribution["sources"] }[];
+    unsupported: string[];
+    names: string[];
+  };
+}
+
+const FIXTURE_DIR = new URL("./fixtures/", import.meta.url);
+const FIXTURES: [string, Fixture][] = readdirSync(FIXTURE_DIR)
+  .filter((file) => file.endsWith(".json"))
+  .sort()
+  .map((file) => [file, JSON.parse(readFileSync(new URL(file, FIXTURE_DIR), "utf8")) as Fixture]);
+
+function fixtureSources(fixture: Fixture): SourceText[] {
+  return [
+    { ref: { kind: "post" }, text: fixture.post },
+    ...fixture.answers.map(({ answer }, index): SourceText => ({ ref: { kind: "answer", index }, text: answer })),
+    ...fixture.facts.map(({ text }, index): SourceText => ({ ref: { kind: "fact", index }, text })),
+  ];
+}
+
+const refKey = (ref: SentenceAttribution["sources"][number]): string =>
+  ref.kind === "post" ? "post" : `${ref.kind}:${ref.index}`;
+const sameRefs = (a: SentenceAttribution["sources"], b: SentenceAttribution["sources"]): boolean =>
+  a.length === b.length && a.every((ref) => b.some((other) => refKey(other) === refKey(ref)));
+
+test("fixtures: at least 12, at least 4 captured from real rewrites", () => {
+  assert.ok(FIXTURES.length >= 12, `${FIXTURES.length} fixtures`);
+  assert.ok(FIXTURES.filter(([, f]) => f.origin.startsWith("captured")).length >= 4);
+});
+
+test("fixtures: SC-001 100% flagged, SC-002 0 false red, SC-003 >= 90% correct chips", () => {
+  let invented = 0;
+  let inventedFlagged = 0;
+  let falseRed = 0;
+  let sourced = 0;
+  let sourcedCorrect = 0;
+  let falseFlags = 0;
+  let nameMismatches = 0;
+  const mismatches: string[] = [];
+
+  for (const [file, fixture] of FIXTURES) {
+    const result = attributeSentences(fixture.rewrite, fixtureSources(fixture), SOURCE_LEXICON);
+    assertInvariants(result, fixture.rewrite);
+    assert.equal(result.length, fixture.expect.sentences.length, `${file}: sentence count`);
+
+    const flagged = result.flatMap((s) => s.unsourced);
+    for (const claim of fixture.expect.unsupported) {
+      invented++;
+      const holders = result.filter((s) => s.text.includes(claim));
+      if (flagged.includes(claim) && holders.every((s) => s.status === "unsourced")) inventedFlagged++;
+      else mismatches.push(`${file}: invented "${claim}" not flagged red`);
+    }
+    for (const claim of flagged) {
+      if (!fixture.expect.unsupported.includes(claim)) {
+        falseFlags++;
+        mismatches.push(`${file}: "${claim}" flagged but traced`);
+      }
+    }
+
+    result.forEach((got, i) => {
+      const want = fixture.expect.sentences[i];
+      if (!want) return;
+      if (want.status !== "unsourced" && got.status === "unsourced") {
+        falseRed++;
+        mismatches.push(`${file} #${i}: false red "${got.text}"`);
+      }
+      if (want.status === "sourced") {
+        sourced++;
+        if (got.status === "sourced" && sameRefs(got.sources, want.sources)) sourcedCorrect++;
+        else mismatches.push(`${file} #${i}: want ${want.sources.map(refKey)} got ${got.status} ${got.sources.map(refKey)}`);
+      } else if (want.status !== got.status) {
+        mismatches.push(`${file} #${i}: want ${want.status} got ${got.status} "${got.text}"`);
+      }
+    });
+
+    const names = namesIn(fixture.rewrite, SOURCE_LEXICON);
+    if (JSON.stringify(names) !== JSON.stringify(fixture.expect.names)) {
+      nameMismatches++;
+      mismatches.push(`${file}: names want ${JSON.stringify(fixture.expect.names)} got ${JSON.stringify(names)}`);
+    }
+  }
+
+  const chipRate = sourced === 0 ? 1 : sourcedCorrect / sourced;
+  if (mismatches.length > 0) console.log(`fixture mismatches:\n  ${mismatches.join("\n  ")}`);
+  console.log(
+    `SC-001 ${inventedFlagged}/${invented} flagged; SC-002 ${falseRed} false red; SC-003 ${sourcedCorrect}/${sourced} correct chips`,
+  );
+  assert.equal(inventedFlagged, invented, "SC-001");
+  assert.equal(falseRed, 0, "SC-002");
+  assert.equal(falseFlags, 0, "traced numbers and names are never flagged");
+  assert.equal(nameMismatches, 0, "names match the hand labels");
+  assert.ok(chipRate >= 0.9, `SC-003 ${(chipRate * 100).toFixed(0)}%`);
+});
+
+// Speed (research R7, SC-004).
+test("attribution of a 3,000-character rewrite takes under 10 ms on average", () => {
+  const filler = (seed: string, length: number): string => {
+    const words = ["support", "inbox", "replies", "clinic", "onboarding", "weekend", "pricing", "trial", "hiring", "Priya"];
+    let text = "";
+    for (let i = 0; text.length < length; i++) text += `${words[i % words.length]} ${seed}${i % 97} ${i % 7 === 6 ? ". " : ""}`;
+    return text.slice(0, length);
+  };
+  const sources: SourceText[] = [
+    { ref: { kind: "post" }, text: filler("post", 3000) },
+    ...[0, 1, 2].map((index): SourceText => ({ ref: { kind: "answer", index }, text: filler(`a${index}`, 400) })),
+    ...Array.from({ length: 12 }, (_, index): SourceText => ({ ref: { kind: "fact", index }, text: filler(`f${index}`, 400) })),
+  ];
+  const rewrite = filler("rw", 3000);
+  attributeSentences(rewrite, sources, SOURCE_LEXICON);
+  const runs = 50;
+  const start = performance.now();
+  for (let i = 0; i < runs; i++) attributeSentences(rewrite, sources, SOURCE_LEXICON);
+  const mean = (performance.now() - start) / runs;
+  assert.ok(mean < 10, `mean ${mean.toFixed(2)} ms`);
 });
