@@ -26,6 +26,9 @@ import type { FixAnswer } from "@/lib/fix/schema";
 import { useFactVault } from "@/features/vault/useFactVault";
 import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
 import { VaultSheet } from "@/features/vault/components/VaultSheet";
+import { selectFacts, toRewriteFacts } from "@/lib/vault/select";
+import { VAULT_LIMITS } from "@/lib/vault/vault";
+import { VOICE_STOPWORDS } from "@/lib/voice/stopwords";
 
 const LOADING: Record<Exclude<FlowBusy, null>, readonly string[]> = {
   roast: LOADING_LINES,
@@ -113,6 +116,7 @@ export function RedPenFlow() {
     if (!questions) return;
     dispatch({ type: "rewriteStarted" });
     const sent = questions.items.map((question) => ({ ...question, answer: (answers[question.id] ?? "").trim() }));
+    const facts = toRewriteFacts(selectFacts(vault.facts, roastedPost, VAULT_LIMITS.perRequest, VOICE_STOPWORDS));
     const outcome = await rewritePost({
       post: roastedPost,
       answers: sent,
@@ -120,6 +124,7 @@ export function RedPenFlow() {
       voice: voice.profile
         ? { exemplars: promptExemplars(voice.profile, DEFAULT_VOICE_METRICS), stats: voice.profile.stats }
         : undefined,
+      facts: facts.length > 0 ? facts : undefined,
     });
     if (outcome.ok) {
       if (code) saveAccessCode(code);

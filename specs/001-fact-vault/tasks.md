@@ -178,7 +178,7 @@ without the number, and check the request and the `unsupported` field (quickstar
   options object and echo `rewritePromptVersion({ voiced, withFacts: facts.length > 0 })`
   **AC**: the route still gates before anything else (spec 002). A request without facts
   gives the same response as before. Facts are never logged.
-- [ ] T018 [US2] In `features/redpen/components/RedPenFlow.tsx` `runRewrite`, send
+- [x] T018 [US2] In `features/redpen/components/RedPenFlow.tsx` `runRewrite`, send
   `facts: toRewriteFacts(selectFacts(vault.facts, roastedPost, VAULT_LIMITS.perRequest,
   VOICE_STOPWORDS))`, or leave it out when the vault is empty
   **AC**: on local dev the network request carries at most 12 facts (US2 #1), and a user with
