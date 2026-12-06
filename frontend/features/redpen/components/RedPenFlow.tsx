@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState, type FormEvent, type RefObject } from "react";
+import Link from "next/link";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
 import { flowReducer, INITIAL_FLOW_STATE, opensPaywall } from "@/lib/flow/reducer";
 import type { FlowBusy } from "@/lib/flow/types";
@@ -188,6 +189,12 @@ export function RedPenFlow() {
             placeholder={ROASTER_COPY.placeholder}
             label={ROASTER_COPY.inputLabel}
           />
+          <p className="mt-2 text-sm text-muted-foreground">
+            {ROASTER_COPY.privacyNote}{" "}
+            <Link href="/legal/privacy" className={TEXT_LINK}>
+              {ROASTER_COPY.privacyLink}
+            </Link>
+          </p>
 
           <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">

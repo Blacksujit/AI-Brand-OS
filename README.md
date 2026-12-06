@@ -55,7 +55,7 @@ Plainspoke goes the other way. It doesn't make up a better story for you. It fin
 | **One post, three channels** | The rewrite is fitted to LinkedIn, X and Threads, each counted the way that network counts characters (X weights links and wide characters). |
 | **Share card** | Share your score on X or LinkedIn with a signed image card. |
 
-It's free with no signup, and the server stores nothing. [Pro](https://plainspoke.sujit.top/pricing) raises the daily fix limit for people who post every week.
+It's free with no signup, and our server doesn't store your posts. They are sent to Google's Gemini API, and Google may keep them and use them to improve its products, so leave out anything confidential. [Pro](https://plainspoke.sujit.top/pricing) raises the daily fix limit for people who post every week.
 
 ## How it works
 
@@ -85,7 +85,7 @@ Plainspoke is designed so that a model's mistake can't reach your post silently:
 
 Plainspoke is honest by design, and that includes being honest about its limits.
 
-- ✅ We promise: the score is reproducible, every question is anchored to your text, numbers you never gave are flagged, and your facts stay in your browser.
+- ✅ We promise: the score is reproducible, every question is anchored to your text, numbers you never gave are flagged, and your facts are saved only in your browser (a rewrite sends the ones it uses to the model).
 - ❌ We don't promise: that every invented *claim* is caught. Today the check catches numbers. Per-sentence sources, which show the answer each sentence came from, are being built now (spec 003).
 - ❌ We don't promise that any post will go viral.
 

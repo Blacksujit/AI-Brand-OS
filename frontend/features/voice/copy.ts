@@ -6,7 +6,7 @@ export type VoiceSaveProblem = VoicePostsProblem | "notStored";
 
 export const VOICE_COPY = {
   title: "Make it sound like you",
-  body: "Paste a few posts you wrote yourself. We learn how you write (sentence length, openers, the words you lean on) and rewrite in that voice. They stay in this browser.",
+  body: `Paste a few posts you wrote yourself. We learn how you write (sentence length, openers, the words you lean on) and rewrite in that voice. We save them only in this browser. Up to ${VOICE_LIMITS.promptExemplars} go to Google's Gemini with each rewrite.`,
   postLabel: (index: number) => `Your post ${index + 1}`,
   placeholder: "Paste a post you wrote, as you posted it",
   addPost: "Add another post",

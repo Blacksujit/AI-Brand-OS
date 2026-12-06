@@ -6,9 +6,11 @@ import { PenScore } from "@/features/roast/components/PenScore";
 import { penFont } from "@/features/roast/fonts";
 import { REDPEN_COPY } from "@/features/redpen/copy";
 import { PostActions } from "@/features/redpen/components/PostActions";
+import { BetaNote } from "@/features/redpen/components/BetaNote";
 import { ChannelVersions } from "@/features/redpen/components/ChannelVersions";
 import { SentenceSources } from "@/features/sources/components/SentenceSources";
 import { NameNote } from "@/features/sources/components/NameNote";
+import { siteConfig } from "@/lib/config/site";
 import type { FixAnswer } from "@/lib/fix/schema";
 import type { Fact } from "@/lib/vault/vault";
 
@@ -90,6 +92,7 @@ export function RewriteResult({ result, text, onTextChange, paid, accessCode, on
         <NameNote names={result.names} />
         <PostActions text={text} />
         <p className="mt-2 text-sm text-muted-foreground">{REDPEN_COPY.remaining(result.remaining, paid)}</p>
+        <BetaNote supportEmail={siteConfig.supportEmail} />
       </div>
 
       <ChannelVersions
