@@ -169,22 +169,22 @@ and rewrite work; no score anywhere (spec US4).
 - [x] T023 [US4] Implement the script check (`GateRules.minLatinShare`, data-model.md),
   placed after `code` and before `gibberish`, in `lib/gate/classify.ts` (ADR-001)
   **AC**: T022 passes; the earlier fixtures keep their verdicts.
-- [ ] T024 [US4] Make `RoastResponse` a union on `scored` (`true` = today's body; `false` =
+- [x] T024 [US4] Make `RoastResponse` a union on `scored` (`true` = today's body; `false` =
   `{ scored: false, reason: "not-english", message }`) in `lib/roast/schema.ts`, and make
   `FixRewriteResponse.before`/`.after` `number | null` in `lib/fix/schema.ts`
   (contracts/api.md)
   **AC**: tsc points at every reader of a score; no other field changes.
-- [ ] T025 [US4] In `app/api/roast/route.ts`, return the unscored 200 for `not-english`
+- [x] T025 [US4] In `app/api/roast/route.ts`, return the unscored 200 for `not-english`
   (no model call, no quota) and add `scored: true` to the normal body; in
   `app/api/fix/rewrite/route.ts`, return `before: null, after: null` for `not-english`
   **AC**: Hindi → roast 200 `scored:false`; rewrite 200 with null scores, quota charged as
   today (FR-008); real posts unchanged (FR-012).
-- [ ] T026 [US4] Hold the unscored roast in the flow so the "marked" phase (and the questions
+- [x] T026 [US4] Hold the unscored roast in the flow so the "marked" phase (and the questions
   button) still opens, in `lib/flow/types.ts` and `lib/flow/reducer.ts`, with a reducer test
   in `lib/flow/reducer.test.ts`
   **AC**: new reducer test fails first, then passes: an unscored roast gives phase `marked`;
   a new roast or reset clears it.
-- [ ] T027 [US4] Show the English-only note in place of `PenScore`/card/share in
+- [x] T027 [US4] Show the English-only note in place of `PenScore`/card/share in
   `features/redpen/components/RedPenFlow.tsx`, and hide the before/after row when the scores
   are null in `features/redpen/components/RewriteResult.tsx`; any new label goes in
   `features/redpen/copy.ts`

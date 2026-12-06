@@ -1,13 +1,13 @@
 import { scoreBand } from "@/lib/roast/band";
 import { markablePhrases } from "@/lib/roast/markup";
-import type { RoastResponse } from "@/lib/roast/schema";
+import type { ScoredRoastResponse } from "@/lib/roast/schema";
 import { MarkedPost } from "@/features/roast/components/MarkedPost";
 import { PenScore } from "@/features/roast/components/PenScore";
 import { ROASTER_COPY } from "@/features/roast/copy";
 import { penFont } from "@/features/roast/fonts";
 
 interface RoastCardProps {
-  result: RoastResponse;
+  result: ScoredRoastResponse;
   /** The post exactly as it was roasted. */
   post: string;
 }

@@ -200,7 +200,12 @@ export function RedPenFlow() {
         <div ref={roastRef} className="scroll-mt-8">
           {roast && (
             <div className="mt-12 space-y-10">
-              <RoastCard key={roast.share.token ?? roastedPost} result={roast} post={roastedPost} />
+              {roast.scored ? (
+                <RoastCard key={roast.share.token ?? roastedPost} result={roast} post={roastedPost} />
+              ) : (
+                // Not English: the plain reason instead of a false 0; questions below still work (spec 002 US4).
+                <p className="max-w-2xl border-l-4 border-[var(--pen-red)] pl-4 text-lg text-foreground">{roast.message}</p>
+              )}
 
               {!questions && (
                 <div className="max-w-2xl border border-foreground bg-[var(--paper-sheet)] p-6 sm:p-8">
@@ -217,14 +222,16 @@ export function RedPenFlow() {
                 </div>
               )}
 
-              <div>
-                <p className="mb-3 text-sm text-muted-foreground">{REDPEN_COPY.shareLabel}</p>
-                <ShareBar
-                  score={roast.score}
-                  headline={roast.roast.headline}
-                  url={shareUrl(origin, roast.share.token)}
-                />
-              </div>
+              {roast.scored && (
+                <div>
+                  <p className="mb-3 text-sm text-muted-foreground">{REDPEN_COPY.shareLabel}</p>
+                  <ShareBar
+                    score={roast.score}
+                    headline={roast.roast.headline}
+                    url={shareUrl(origin, roast.share.token)}
+                  />
+                </div>
+              )}
             </div>
           )}
         </div>

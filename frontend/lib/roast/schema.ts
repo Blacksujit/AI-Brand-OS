@@ -32,7 +32,9 @@ export interface Roast {
   translation: string;
 }
 
-export interface RoastResponse {
+/** A post the score can read: today's body plus `scored: true`. */
+export interface ScoredRoastResponse {
+  scored: true;
   score: number;
   band: BandKey;
   signals: GenericnessSignal[];
@@ -40,6 +42,16 @@ export interface RoastResponse {
   source: "ai" | "fallback";
   share: { token: string | null };
 }
+
+/** A post the English-only score can't read (spec 002 US4): no score, band, signals, roast or share. */
+export interface UnscoredRoastResponse {
+  scored: false;
+  reason: "not-english";
+  message: string;
+}
+
+/** A union on `scored`, so a client can't read a score that isn't there. */
+export type RoastResponse = ScoredRoastResponse | UnscoredRoastResponse;
 
 export interface RoastErrorResponse {
   error: "validation";

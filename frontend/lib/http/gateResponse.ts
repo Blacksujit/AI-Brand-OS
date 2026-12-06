@@ -17,11 +17,19 @@ export function refusalResponse(reason: RefusalReason, route: GateRoute): NextRe
   return NextResponse.json({ error: "not_a_post", reason, message: GATE_COPY[reason] }, { status: 422 });
 }
 
+/** What a route does with a paste: send `refusal` when set; otherwise carry on, scoring only when `scorable`. */
+export interface GateOutcome {
+  refusal: NextResponse<NotAPostResponse> | null;
+  /** False when the English-only score can't read the post (not-english); questions and rewrite still run. */
+  scorable: boolean;
+}
+
 /**
- * Runs the junk filter for a route. Returns the 422 to send when the paste is refused, or null to carry on.
- * Call it right after schema validation, before scoring, quota and any model call (spec 002 FR-007).
+ * Runs the junk filter for a route. Call it right after schema validation, before scoring, quota and any
+ * model call (spec 002 FR-007).
  */
-export function gatePost(post: string, route: GateRoute): NextResponse<NotAPostResponse> | null {
+export function gatePost(post: string, route: GateRoute): GateOutcome {
   const verdict = classifyPost(post, DEFAULT_GATE_RULES, DEFAULT_GATE_WORDS);
-  return verdict.kind === "refused" ? refusalResponse(verdict.reason, route) : null;
+  if (verdict.kind === "refused") return { refusal: refusalResponse(verdict.reason, route), scorable: false };
+  return { refusal: null, scorable: verdict.kind === "post" };
 }

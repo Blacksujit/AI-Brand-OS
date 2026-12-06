@@ -42,8 +42,8 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
   const { post, answers, accessCode, voice } = parsed.data;
 
   // Junk never reaches the model or the fix quota (spec 002 FR-007).
-  const refused = gatePost(post, "rewrite");
-  if (refused) return refused;
+  const { refusal, scorable } = gatePost(post, "rewrite");
+  if (refusal) return refusal;
 
   const codeStatus = accessCode ? fixQuota.codeStatus(accessCode) : null;
   if (codeStatus === "unknown") {
@@ -76,8 +76,9 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
     const remaining = await fixQuota.charge(decision);
     return NextResponse.json({
       post: outcome.post,
-      before: scoreGenericness(post, AI_CLICHE_LEXICON).score,
-      after: scoreGenericness(outcome.post, AI_CLICHE_LEXICON).score,
+      // No false 0 → 0 for a post the English-only score can't read (spec 002 US4); quota is charged as usual.
+      before: scorable ? scoreGenericness(post, AI_CLICHE_LEXICON).score : null,
+      after: scorable ? scoreGenericness(outcome.post, AI_CLICHE_LEXICON).score : null,
       unsupported: outcome.unsupported,
       remaining,
       versions: outcome.versions,

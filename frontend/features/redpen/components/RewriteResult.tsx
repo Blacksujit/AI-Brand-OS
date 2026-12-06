@@ -28,9 +28,12 @@ function rowsFor(text: string): number {
   return Math.max(MIN_ROWS, wrapped + 1);
 }
 
-/** Before → after score, the rewrite on an editable ruled sheet, "check these" notes, and the post actions. */
+/**
+ * Before → after score, the rewrite on an editable ruled sheet, "check these" notes, and the post actions.
+ * The scores are null when the English-only score can't read the post (spec 002 US4); then no score shows.
+ */
 export function RewriteResult({ result, text, onTextChange, paid, accessCode, onUseCode, busy }: RewriteResultProps) {
-  const after = scoreBand(result.after);
+  const { before, after } = result;
 
   return (
     <div>
@@ -52,14 +55,18 @@ export function RewriteResult({ result, text, onTextChange, paid, accessCode, on
         </div>
 
         <aside className="flex flex-col gap-4">
-          <p className="flex items-baseline gap-3 text-muted-foreground">
-            <span className="text-sm">{REDPEN_COPY.beforeLabel}</span>
-            <span className="pen-strike-bare text-3xl font-bold tabular-nums">{result.before}</span>
-          </p>
-          <div>
-            <span className="text-sm text-muted-foreground">{REDPEN_COPY.afterLabel}</span>
-            <PenScore score={result.after} verdict={after.title} />
-          </div>
+          {before !== null && after !== null && (
+            <>
+              <p className="flex items-baseline gap-3 text-muted-foreground">
+                <span className="text-sm">{REDPEN_COPY.beforeLabel}</span>
+                <span className="pen-strike-bare text-3xl font-bold tabular-nums">{before}</span>
+              </p>
+              <div>
+                <span className="text-sm text-muted-foreground">{REDPEN_COPY.afterLabel}</span>
+                <PenScore score={after} verdict={scoreBand(after).title} />
+              </div>
+            </>
+          )}
           {result.unsupported.length > 0 && (
             <div>
               <p className={`${penFont.className} -rotate-2 text-[28px] leading-none text-[var(--pen-red)]`}>

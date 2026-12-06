@@ -178,3 +178,14 @@ test("reset returns to idle but keeps the access code", () => {
   assert.deepEqual(state, { ...INITIAL_FLOW_STATE, accessCode: "PRO" });
   assert.equal(phaseOf(state), "idle");
 });
+
+test("an unscored roast (not English) still opens the marked phase, so questions are offered (spec 002 US4)", () => {
+  const unscored: RoastResponse = { scored: false, reason: "not-english", message: "English only" };
+  const marked = run([{ type: "edit", post: "हिंदी" }, { type: "roastStarted" }, { type: "roastSucceeded", roast: unscored, post: "हिंदी" }]);
+  assert.equal(phaseOf(marked), "marked");
+  assert.deepEqual(marked.roast, unscored);
+
+  const rescored = run([{ type: "roastStarted" }, { type: "roastSucceeded", roast: ROAST, post: "cursed" }], marked);
+  assert.equal(rescored.roast, ROAST);
+  assert.equal(run([{ type: "reset" }], marked).roast, null);
+});

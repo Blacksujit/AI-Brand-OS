@@ -26,8 +26,8 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixQuesti
   const { post } = parsed.data;
 
   // Junk never reaches the model or the fix quota (spec 002 FR-007).
-  const refused = gatePost(post, "questions");
-  if (refused) return refused;
+  const { refusal } = gatePost(post, "questions");
+  if (refusal) return refusal;
   const report = scoreGenericness(post, AI_CLICHE_LEXICON);
 
   let questions: FixQuestion[] | null = null;
