@@ -211,7 +211,7 @@ edited one shows its new text (quickstart §3.3).
   each persisting through the store and updating `storageRefused`
   **AC**: an edited or deleted fact survives a reload. The next `selectFacts` call sees the
   change (US3 #1, #2).
-- [ ] T022 [US3] Add inline edit (textarea with the `Fact.text` limit from data-model.md,
+- [x] T022 [US3] Add inline edit (textarea with the `Fact.text` limit from data-model.md,
   plus save and cancel) and delete to `features/vault/components/VaultSheet.tsx`, with the
   wording from `features/vault/copy.ts` (empty edit refused, too long)
   **AC**: the problem message shows next to the fact and the old text is kept. Keyboard and

@@ -316,7 +316,12 @@ export function RedPenFlow() {
 
         {(vault.facts.length > 0 || rewrite) && (
           <div className="mt-14">
-            <VaultSheet facts={vault.facts} />
+            <VaultSheet
+              facts={vault.facts}
+              onEdit={vault.edit}
+              onRemove={vault.remove}
+              storageRefused={vault.storageRefused}
+            />
           </div>
         )}
 
