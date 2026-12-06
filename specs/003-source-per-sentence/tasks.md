@@ -134,7 +134,7 @@ that names a source holding its details (quickstart §3.1–3.2).
 
 **Independent test**: a fixture rewrite with one invented sentence: only that one is red.
 
-- [ ] T014 [US2] Add tests to `lib/sources/sources.test.ts`
+- [x] T014 [US2] Add tests to `lib/sources/sources.test.ts`
   - A sentence whose details are in no source → `unsourced`, no chip sources needed (US2 #1).
   - A reworded sentence (stems match, word order differs) → not `unsourced` (US2 #2).
   - All traced → no `unsourced` sentence (US2 #3).
@@ -144,7 +144,7 @@ that names a source holding its details (quickstart §3.1–3.2).
     (US2 #4).
 
   **AC**: the claim cases fail first.
-- [ ] T015 [US2] Add claims (research R3 step 1) to `attributeSentences` in
+- [x] T015 [US2] Add claims (research R3 step 1) to `attributeSentences` in
   `lib/sources/attribute.ts`: numbers by key and names via `unsupportedNames`; any unsourced
   claim makes the sentence `unsourced` and fills data-model.md `SentenceAttribution.unsourced`
   **AC**: T014 passes; T007 still passes.

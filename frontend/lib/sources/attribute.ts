@@ -55,6 +55,8 @@ interface SentenceDetails {
   words: string[];
   numbers: string[];
   names: string[];
+  /** Every number token and name as written: the sentence's claims (research R3 step 1). */
+  claims: { numbers: string[]; names: string[] };
 }
 
 const KIND_ORDER: Record<SourceRef["kind"], number> = { answer: 0, fact: 1, post: 2 };
@@ -74,12 +76,42 @@ function describeSource(source: SourceText, lexicon: SourceLexicon): SourceDetai
 
 function describeSentence(sentence: string, lexicon: SourceLexicon): SentenceDetails {
   const words = contentWords(sentence, lexicon.stopwords);
+  const numberTokens = numbersIn(sentence);
+  const names = namesIn(sentence, lexicon);
   return {
     words: [...words],
-    numbers: [...new Set(numbersIn(sentence).map(numberKey))],
+    numbers: [...new Set(numberTokens.map(numberKey))],
     // A one-word name of 4+ letters is already a content word; count it once.
-    names: namesIn(sentence, lexicon).filter((name) => name.includes(" ") || !words.has(nameKey(name))),
+    names: names.filter((name) => name.includes(" ") || !words.has(nameKey(name))),
+    claims: { numbers: [...new Set(numberTokens)], names },
   };
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Where a claim first appears as a whole token, so the list reads in sentence order. */
+function position(sentence: string, claim: string): number {
+  const found = sentence.search(new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(claim)}(?![\\p{L}\\p{N}])`, "u"));
+  return found === -1 ? sentence.indexOf(claim) : found;
+}
+
+/** The sentence's numbers (by key) and names (research R4) that no source holds, as written, in sentence order. */
+function unsourcedClaims(
+  sentence: string,
+  claims: SentenceDetails["claims"],
+  knownNumbers: ReadonlySet<string>,
+  sourceNameWords: readonly ReadonlySet<string>[],
+): string[] {
+  const missing = [
+    ...claims.numbers.filter((token) => !knownNumbers.has(numberKey(token))),
+    ...claims.names.filter((name) => !isNameSourced(name, sourceNameWords)),
+  ];
+  return missing
+    .map((claim) => ({ claim, at: position(sentence, claim) }))
+    .sort((a, b) => a.at - b.at)
+    .map(({ claim }) => claim);
 }
 
 /** Keys of the sentence details this source holds; the prefix keeps words, numbers and names apart. */
@@ -123,8 +155,9 @@ function pickSources(ranked: readonly Candidate[]): SourceRef[] {
 }
 
 /**
- * One attribution per sentence of the rewrite (research R3): linking when it carries no claims and
- * too few details, unsourced when no source shares enough of them, sourced otherwise.
+ * One attribution per sentence of the rewrite (research R3): unsourced when a number or name is in
+ * no source or no source shares enough details, linking when it carries no claims and too few
+ * details, sourced otherwise.
  */
 export function attributeSentences(
   rewrite: string,
@@ -132,17 +165,20 @@ export function attributeSentences(
   lexicon: SourceLexicon,
 ): SentenceAttribution[] {
   const described = sources.map((source) => describeSource(source, lexicon));
+  const knownNumbers = new Set(described.flatMap((source) => [...source.numbers]));
+  const sourceNameWords = described.map((source) => source.nameWords);
   const { linkingDetails, minSupport } = lexicon.thresholds;
 
   return splitSentences(rewrite).map((text): SentenceAttribution => {
     const details = describeSentence(text, lexicon);
     const total = details.words.length + details.numbers.length + details.names.length;
-    const hasClaims = details.numbers.length > 0 || details.names.length > 0;
+    const hasClaims = details.claims.numbers.length > 0 || details.claims.names.length > 0;
     if (!hasClaims && total < linkingDetails) return { text, status: "linking", sources: [], unsourced: [] };
 
+    const unsourced = unsourcedClaims(text, details.claims, knownNumbers, sourceNameWords);
     const ranked = described.map((source) => ({ ref: source.ref, hits: covered(details, source) })).sort(byStrength);
     const support = total === 0 ? 0 : (ranked[0]?.hits.size ?? 0) / total;
-    const status = support >= minSupport ? "sourced" : "unsourced";
-    return { text, status, sources: pickSources(ranked), unsourced: [] };
+    const status = unsourced.length === 0 && support >= minSupport ? "sourced" : "unsourced";
+    return { text, status, sources: pickSources(ranked), unsourced };
   });
 }

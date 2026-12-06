@@ -218,6 +218,48 @@ test("equal support from post and answer puts the answer first", () => {
   assert.deepEqual(only("The launch slipped twice.", sources).sources, [{ kind: "answer", index: 0 }]);
 });
 
+// Claims (research R3 step 1, US2).
+test("a sentence whose details are in no source is unsourced and lists its claims as written", () => {
+  const s = only("Brightdesk signed 40 hospitals in Chennai last quarter.");
+  assert.equal(s.status, "unsourced");
+  assert.deepEqual(s.unsourced, ["Brightdesk", "40", "Chennai"]);
+});
+
+test("a reworded sentence with traced claims is not unsourced", () => {
+  const s = only("Over two weekends, Priya ran the switch.");
+  assert.equal(s.status, "sourced");
+  assert.deepEqual(s.unsourced, []);
+  assert.deepEqual(s.sources, [{ kind: "answer", index: 1 }]);
+});
+
+test("numbers match by key and names by any source, so traced claims stay sourced", () => {
+  const rewrite = "We now serve 120 clinics across Pune. Churn fell to 2.0% after onboarding calls.";
+  const result = attributeSentences(rewrite, SOURCES, SOURCE_LEXICON);
+  assertInvariants(result, rewrite);
+  assert.deepEqual(result.map((s) => [s.status, s.unsourced]), [["sourced", []], ["sourced", []]]);
+});
+
+test("an invented number in a sentence otherwise from the post is unsourced but keeps the post", () => {
+  const s = only("Customers waited 9 days for replies.");
+  assert.equal(s.status, "unsourced");
+  assert.deepEqual(s.unsourced, ["9"]);
+  assert.deepEqual(s.sources, [{ kind: "post" }]);
+});
+
+test("an invented name in a sentence otherwise from an answer is unsourced", () => {
+  const s = only("Priya and Rahul ran the switch over two weekends.");
+  assert.equal(s.status, "unsourced");
+  assert.deepEqual(s.unsourced, ["Rahul"]);
+  assert.deepEqual(s.sources[0], { kind: "answer", index: 1 });
+});
+
+test("a detail only in a voice exemplar is unsourced: exemplars are not sources", () => {
+  // The exemplar "We hit 300 signups at Northwind." styles the voice; it is never passed as a source.
+  const s = only("We hit 300 signups at Northwind.");
+  assert.equal(s.status, "unsourced");
+  assert.deepEqual(s.unsourced, ["300", "Northwind"]);
+});
+
 test("attribution keeps rewrite order and its invariants hold", () => {
   const rewrite = [
     "Here's what happened.",
