@@ -293,7 +293,7 @@ paywall says 1 wasn't saved (quickstart §3.5).
 
 ## Phase 8: Polish & Ship
 
-- [ ] T031 Run quickstart §1 and §2 in full and paste the commands and results into the PR
+- [x] T031 Run quickstart §1 and §2 in full and paste the commands and results into the PR
   description
   **AC**: tsc and `npm test` are green, and every §2 row matches.
 - [ ] T032 Open the PR (`feat(vault): …`, base `main` once 002 is merged, or else
