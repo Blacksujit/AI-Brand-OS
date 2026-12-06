@@ -63,7 +63,7 @@ differently (FR-012), but every later rule has a place to go and a test to pin i
   **AC**: all pass against the stub (they guard FR-004 from here on).
 - [x] T009 Add `lib/gate/gate.test.ts` to the `test` script in `package.json`
   **AC**: `npm test` runs it and is green.
-- [x] T010 Add the route helper `lib/http/gateResponse.ts`: given a refused verdict and a
+- [x] T010 Add the route helper `app/api/_shared/gateResponse.ts` (moved from lib/http: lib/ may not import next/server): given a refused verdict and a
   route name, return the 422 body `{ error: "not_a_post", reason, message }` from
   `lib/gate/copy.ts` and write the log line `[gate] refused route=… reason=…` (contracts/api.md,
   ADR-003, ADR-007)

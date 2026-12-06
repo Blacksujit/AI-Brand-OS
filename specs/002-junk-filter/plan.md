@@ -107,7 +107,7 @@ before/after scores are therefore `null` for non-English (ADR-004).
   skipped by calling the API directly.
 - **Decision**: each route calls the gate right after schema validation and before
   `scoreGenericness`, access-code checks, quota and the LLM. One small route helper
-  (`lib/http/gateResponse.ts`) turns a refusal into the 422 body and the log line, so the
+  (`app/api/_shared/gateResponse.ts`; it imports next/server, so it stays out of lib/) turns a refusal into the 422 body and the log line, so the
   three routes don't repeat it. No client pre-check in this feature.
 - **Consequences**: one source of truth, one extra round trip for junk (cheap: no model).
   A client pre-check can be added later by calling the same pure function.
@@ -182,7 +182,7 @@ frontend/
 │   ├── copy.ts            # NEW reason → message
 │   ├── gate.test.ts       # NEW rule tests + fixture runner
 │   └── fixtures/*.txt     # NEW 9 probe + ≥10 real posts
-├── lib/http/gateResponse.ts   # NEW 422 body + log line for routes
+├── app/api/_shared/gateResponse.ts  # NEW 422 body + log line for routes (next/server, not lib/)
 ├── lib/roast/schema.ts        # RoastResponse union on `scored`
 ├── lib/fix/schema.ts          # before/after: number | null
 ├── app/api/roast/route.ts     # gate first; unscored 200 for not-english

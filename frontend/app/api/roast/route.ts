@@ -1,5 +1,5 @@
 import { clientIp } from "@/lib/http/clientIp";
-import { gatePost, type NotAPostResponse } from "@/lib/http/gateResponse";
+import { gatePost, type NotAPostResponse } from "@/app/api/_shared/gateResponse";
 import { GATE_COPY } from "@/lib/gate/copy";
 import { NextResponse, type NextRequest } from "next/server";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { clientIp } from "@/lib/http/clientIp";
-import { gatePost, type NotAPostResponse } from "@/lib/http/gateResponse";
+import { gatePost, type NotAPostResponse } from "@/app/api/_shared/gateResponse";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
 import { FixCoach, type VoiceCheck } from "@/lib/fix/coach";
 import { rewritePromptVersion } from "@/lib/prompts/fix";
