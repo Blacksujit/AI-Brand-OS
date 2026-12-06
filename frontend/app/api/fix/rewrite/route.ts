@@ -39,7 +39,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
   if (!parsed.success) {
     return fail(400, { error: "validation", message: parsed.error.issues[0]?.message ?? "Invalid request." });
   }
-  const { post, answers, accessCode, voice } = parsed.data;
+  const { post, answers, accessCode, voice, facts = [] } = parsed.data;
 
   // Junk never reaches the model or the fix quota (spec 002 FR-007).
   const { refusal, scorable } = gatePost(post, "rewrite");
@@ -72,7 +72,11 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
     voice && baseline !== null ? { voice, baseline, score: DEFAULT_VOICE_METRICS.genericScore } : undefined;
 
   try {
-    const outcome = await new FixCoach(llm).rewrite(post, answers, pro ? PRO_CHANNELS : [], voiceCheck);
+    const outcome = await new FixCoach(llm).rewrite(post, answers, {
+      channels: pro ? PRO_CHANNELS : [],
+      voice: voiceCheck,
+      facts,
+    });
     const remaining = await fixQuota.charge(decision);
     return NextResponse.json({
       post: outcome.post,
@@ -85,7 +89,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
       locked: pro ? [] : [...PRO_CHANNELS],
       voiced: voiceCheck !== undefined,
       baseline,
-      promptVersion: rewritePromptVersion(voiceCheck !== undefined),
+      promptVersion: rewritePromptVersion({ voiced: voiceCheck !== undefined, withFacts: facts.length > 0 }),
     });
   } catch (error: unknown) {
     console.error(`[fix/rewrite] model failed: ${error instanceof Error ? error.message : "unknown"}`);
