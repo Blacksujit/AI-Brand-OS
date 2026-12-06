@@ -296,11 +296,13 @@ paywall says 1 wasn't saved (quickstart §3.5).
 - [x] T031 Run quickstart §1 and §2 in full and paste the commands and results into the PR
   description
   **AC**: tsc and `npm test` are green, and every §2 row matches.
-- [ ] T032 Open the PR (`feat(vault): …`, base `main` once 002 is merged, or else
+- [x] T032 Open the PR (`feat(vault): …`, base `main` once 002 is merged, or else
   `002-junk-filter`). Then on the Netlify deploy preview run quickstart §3 with Playwright
   at 1440 and 390 wide.
   **AC**: §3.1–3.7 pass, with no horizontal overflow and no unexpected console errors. The
   founder merges.
+  Done 2026-12-06: 22/22 at 1440 and 390 (Chromium, fix API mocked). Mobile Safari's Files
+  picker not tested (no WebKit here).
 
 ---
 
