@@ -79,7 +79,7 @@ phase nothing behaves differently, but every story has the pieces it builds on.
 **Independent test**: roast, answer two questions, rewrite. Every sentence shows with a chip
 that names a source holding its details (quickstart §3.1–3.2).
 
-- [ ] T007 [US1] Add attribution tests to `lib/sources/sources.test.ts`
+- [x] T007 [US1] Add attribution tests to `lib/sources/sources.test.ts`
   - A sentence reusing an answer's details → `sourced`, `{ kind: "answer", index }` (US1 #1).
   - A sentence keeping the post's details → `sourced`, `{ kind: "post" }` (US1 #2).
   - A sentence using fact 2 → `{ kind: "fact", index: 2 }` (US1 #3).
@@ -90,7 +90,7 @@ that names a source holding its details (quickstart §3.1–3.2).
     result; sentence texts are in rewrite order.
 
   **AC**: fails first.
-- [ ] T008 [US1] Implement `attributeSentences(rewrite, sources, lexicon)` in
+- [x] T008 [US1] Implement `attributeSentences(rewrite, sources, lexicon)` in
   `lib/sources/attribute.ts` per research R3 steps 2–5 (support, linking, best and second
   source); claims (step 1) come in US2, so `unsourced` stays `[]` here
   **AC**: T007 passes; detail sets are built once per source.

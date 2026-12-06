@@ -24,8 +24,13 @@ set (R6) during implementation; the success criteria, not the start values, are 
 
 - **Decision**: a sentence's *details* are the union of:
   - **content words**: lowercased letter runs (`\p{L}` with inner `'` or `-`) of 4+ letters, not
-    in `VOICE_STOPWORDS`, with a light stem (drop a final `'s`, then `ing`, `ed`, `es` or `s` when
-    at least 4 letters remain). "shipped" and "ship" → `ship`; "clients" → `client`.
+    in `VOICE_STOPWORDS`, with a light stem: drop a final `'s`; then `ies` → `y`, or drop `ing`,
+    `ed`, `es` or `s` when at least 3 letters remain (no `s` after `s`, `u`, `i`: "process",
+    "status"); undouble a consonant left by `ing`/`ed` except l, s, f, z; then drop a silent final
+    `e`. "shipped"/"ship" → `ship`; "clients" → `client`; "moved"/"move" → `mov`;
+    "replies"/"reply" → `reply`.
+    *Implementation note (T007)*: the first rule (4 letters, no `e` or `ies` step) gave "moved"
+    and "move" different keys, so a reworded sentence lost support; changed before attribution.
   - **numbers**: `numberKey` of each `numbersIn` token (existing rule: thousands commas and `%`
     ignored, list markers skipped).
   - **names**: `nameKey` of each name (R4).

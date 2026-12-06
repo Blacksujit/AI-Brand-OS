@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { contentWords, numberKey, numbersIn, splitSentences } from "./text.ts";
 import { hasCasedScript, nameKey, namesIn, unsupportedNames } from "./names.ts";
-import type { SourceLexicon } from "./attribute.ts";
+import { attributeSentences, type SentenceAttribution, type SourceLexicon, type SourceText } from "./attribute.ts";
+import { SOURCE_LEXICON } from "./defaults.ts";
 
 const STOP: ReadonlySet<string> = new Set(["that", "with", "this", "from"]);
 
@@ -63,8 +64,17 @@ test("contentWords keeps naturally doubled endings and short stems intact", () =
   assert.ok(words.has("call"));
   assert.ok(words.has("staff"));
   assert.ok(words.has("stop"));
-  // Stripping would leave fewer than 4 letters, so the word stays whole.
-  assert.ok(contentWords("uses", STOP).has("uses"));
+});
+
+test("contentWords matches moved/move, shared/share, replies/reply, releases/release", () => {
+  const key = (word: string): string => [...contentWords(word, STOP)][0] as string;
+  assert.equal(key("moved"), key("move"));
+  assert.equal(key("shared"), key("share"));
+  assert.equal(key("replies"), key("reply"));
+  assert.equal(key("releases"), key("release"));
+  assert.equal(key("running"), key("runs"));
+  // Stripping would leave fewer than 3 letters, so the word keeps its stem.
+  assert.equal(key("uses"), "use");
 });
 
 test("contentWords keeps inner hyphens and reads scripts with combining marks", () => {
@@ -129,4 +139,97 @@ test("Hindi text has no cased script and no names", () => {
   assert.equal(hasCasedScript(hindi), false);
   assert.deepEqual(namesIn(hindi, LEX), []);
   assert.equal(hasCasedScript("Ana joined"), true);
+});
+
+// Attribution (research R3), with the shipped lexicon.
+const POST =
+  "Our support team was slow. Customers waited days for replies. We changed how we work.";
+const ANSWERS = [
+  "We moved support to a shared inbox and replies dropped to 4 hours.",
+  "Priya ran the switch over two weekends.",
+];
+const FACTS = [
+  "We serve 120 clinics across Pune.",
+  "Our churn fell to 2% after onboarding calls.",
+  "Priya trained every new clinic owner herself.",
+];
+const SOURCES: SourceText[] = [
+  { ref: { kind: "post" }, text: POST },
+  ...ANSWERS.map((text, index): SourceText => ({ ref: { kind: "answer", index }, text })),
+  ...FACTS.map((text, index): SourceText => ({ ref: { kind: "fact", index }, text })),
+];
+
+function only(rewrite: string, sources: SourceText[] = SOURCES): SentenceAttribution {
+  const [first, ...rest] = attributeSentences(rewrite, sources, SOURCE_LEXICON);
+  assert.equal(rest.length, 0, "one sentence expected");
+  return first as SentenceAttribution;
+}
+
+function assertInvariants(result: readonly SentenceAttribution[], rewrite: string): void {
+  assert.deepEqual(
+    result.map((s) => s.text),
+    splitSentences(rewrite),
+  );
+  for (const s of result) {
+    assert.ok(s.sources.length <= 2, `at most two sources: ${s.text}`);
+    if (s.status === "linking") assert.deepEqual([s.sources, s.unsourced], [[], []], s.text);
+    if (s.status === "sourced") assert.ok(s.sources.length >= 1 && s.unsourced.length === 0, s.text);
+    if (s.unsourced.length > 0) assert.equal(s.status, "unsourced", s.text);
+  }
+}
+
+test("a sentence reusing an answer's details is sourced to that answer", () => {
+  const s = only("Replies dropped to 4 hours once we moved support to a shared inbox.");
+  assert.equal(s.status, "sourced");
+  assert.deepEqual(s.sources, [{ kind: "answer", index: 0 }]);
+});
+
+test("a sentence keeping the post's details is sourced to the post", () => {
+  const s = only("Customers waited days for replies.");
+  assert.equal(s.status, "sourced");
+  assert.deepEqual(s.sources, [{ kind: "post" }]);
+});
+
+test("a sentence using a saved fact is sourced to that fact's index", () => {
+  const s = only("Every new clinic owner was trained by Priya herself.");
+  assert.equal(s.status, "sourced");
+  assert.deepEqual(s.sources, [{ kind: "fact", index: 2 }]);
+});
+
+test("a sentence combining post and answer lists both, answer first, never more than two", () => {
+  const s = only("Our slow support team moved everything to a shared inbox.");
+  assert.equal(s.status, "sourced");
+  assert.deepEqual(s.sources, [{ kind: "answer", index: 0 }, { kind: "post" }]);
+  const three = only("Our slow team moved replies to a shared inbox and Priya trained each clinic owner.");
+  assert.ok(three.sources.length <= 2);
+});
+
+test("a short linking sentence has no sources", () => {
+  const s = only("Here's what happened.");
+  assert.equal(s.status, "linking");
+  assert.deepEqual(s.sources, []);
+});
+
+test("equal support from post and answer puts the answer first", () => {
+  const sources: SourceText[] = [
+    { ref: { kind: "post" }, text: "The launch slipped twice." },
+    { ref: { kind: "answer", index: 0 }, text: "The launch slipped twice, honestly." },
+  ];
+  assert.deepEqual(only("The launch slipped twice.", sources).sources, [{ kind: "answer", index: 0 }]);
+});
+
+test("attribution keeps rewrite order and its invariants hold", () => {
+  const rewrite = [
+    "Here's what happened.",
+    "Customers waited days for replies.",
+    "We moved support to a shared inbox and replies dropped to 4 hours.",
+    "Priya ran the switch over two weekends.",
+    "Every new clinic owner was trained by Priya herself.",
+  ].join(" ");
+  const result = attributeSentences(rewrite, SOURCES, SOURCE_LEXICON);
+  assertInvariants(result, rewrite);
+  assert.deepEqual(
+    result.map((s) => s.status),
+    ["linking", "sourced", "sourced", "sourced", "sourced"],
+  );
 });
