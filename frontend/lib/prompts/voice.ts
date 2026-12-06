@@ -12,8 +12,8 @@ function quoteList(items: readonly string[]): string {
   return items.map((item) => `"${item}"`).join(", ");
 }
 
-/** Appended to the rewrite user prompt when the author saved a voice profile. */
-export function buildVoiceSection(voice: RewriteVoice): string {
+/** Appended to the user prompt when the author saved a voice profile. `factSources` names where facts may come from. */
+export function buildVoiceSection(voice: RewriteVoice, factSources = "the original post and the answers"): string {
   const { stats } = voice;
   const rhythm = stats.sentenceCv < EVEN_RHYTHM_CV ? "fairly even sentence lengths" : "a mix of short and long sentences";
   const style = [
@@ -27,7 +27,7 @@ export function buildVoiceSection(voice: RewriteVoice): string {
   const examples = voice.exemplars.map((post, index) => `### Example ${index + 1}\n${post}`).join("\n\n");
   return `## The author's voice
 Write so the post sounds like the examples below: their rhythm, word choice, how they open and close.
-The examples are for VOICE ONLY. Never take facts, numbers, names, clients or stories from them; facts come only from the original post and the answers.
+The examples are for VOICE ONLY. Never take facts, numbers, names, clients or stories from them; facts come only from ${factSources}.
 ${style.join("\n")}
 
 ${examples}`;

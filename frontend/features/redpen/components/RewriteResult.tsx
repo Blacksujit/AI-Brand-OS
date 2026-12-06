@@ -11,8 +11,7 @@ import { ChannelVersions } from "@/features/redpen/components/ChannelVersions";
 import { SentenceSources } from "@/features/sources/components/SentenceSources";
 import { NameNote } from "@/features/sources/components/NameNote";
 import { siteConfig } from "@/lib/config/site";
-import type { FixAnswer } from "@/lib/fix/schema";
-import type { Fact } from "@/lib/vault/vault";
+import type { AskedAnswer, Fact } from "@/lib/vault/vault";
 
 interface RewriteResultProps {
   result: FixRewriteResponse;
@@ -25,10 +24,20 @@ interface RewriteResultProps {
   onUseCode: (code: string) => void;
   busy: boolean;
   /** The answers and facts sent with this rewrite, in request order, for the source chips. */
-  answers: readonly FixAnswer[];
+  answers: readonly AskedAnswer[];
   facts: readonly Fact[];
+  /** Wording that depends on where the post came from; a rewrite's by default. */
+  copy?: ResultCopy;
 }
 
+export interface ResultCopy {
+  resultTitle: string;
+  checkBody: string;
+  /** One line under the title. */
+  resultNote?: string;
+}
+
+const REWRITE_RESULT_COPY: ResultCopy = REDPEN_COPY;
 const MIN_ROWS = 8;
 const CHARS_PER_ROW = 70;
 
@@ -39,14 +48,16 @@ function rowsFor(text: string): number {
 
 /**
  * Before → after score, the rewrite on an editable ruled sheet, "check these" notes, and the post actions.
- * The scores are null when the English-only score can't read the post (spec 002 US4); then no score shows.
+ * A post written from answers has no "before" (spec 004). Both scores are null when the English-only score can't
+ * read the post (spec 002 US4); then no score shows.
  */
-export function RewriteResult({ result, text, onTextChange, paid, accessCode, onUseCode, busy, answers, facts }: RewriteResultProps) {
+export function RewriteResult({ result, text, onTextChange, paid, accessCode, onUseCode, busy, answers, facts, copy = REWRITE_RESULT_COPY }: RewriteResultProps) {
   const { before, after } = result;
 
   return (
     <div>
-      <h3 className="text-2xl font-extrabold text-foreground">{REDPEN_COPY.resultTitle}</h3>
+      <h3 className="text-2xl font-extrabold text-foreground">{copy.resultTitle}</h3>
+      {copy.resultNote && <p className="mt-2 text-sm text-muted-foreground">{copy.resultNote}</p>}
       {result.voiced && <p className="mt-2 text-sm text-muted-foreground">{REDPEN_COPY.voicedNote(result.baseline)}</p>}
 
       <div className="mt-6 grid gap-8 md:grid-cols-[minmax(0,1fr)_220px]">
@@ -66,23 +77,25 @@ export function RewriteResult({ result, text, onTextChange, paid, accessCode, on
 
         <aside className="flex flex-col gap-4">
           {before !== null && after !== null && (
-            <>
-              <p className="flex items-baseline gap-3 text-muted-foreground">
-                <span className="text-sm">{REDPEN_COPY.beforeLabel}</span>
-                <span className="pen-strike-bare text-3xl font-bold tabular-nums">{before}</span>
-              </p>
-              <div>
-                <span className="text-sm text-muted-foreground">{REDPEN_COPY.afterLabel}</span>
-                <PenScore score={after} verdict={scoreBand(after).title} />
-              </div>
-            </>
+            <p className="flex items-baseline gap-3 text-muted-foreground">
+              <span className="text-sm">{REDPEN_COPY.beforeLabel}</span>
+              <span className="pen-strike-bare text-3xl font-bold tabular-nums">{before}</span>
+            </p>
+          )}
+          {after !== null && (
+            <div>
+              <span className="text-sm text-muted-foreground">
+                {before === null ? REDPEN_COPY.scoreLabel : REDPEN_COPY.afterLabel}
+              </span>
+              <PenScore score={after} verdict={scoreBand(after).title} />
+            </div>
           )}
           {result.unsupported.length > 0 && (
             <div>
               <p className={`${penFont.className} -rotate-2 text-[28px] leading-none text-[var(--pen-red)]`}>
                 {REDPEN_COPY.checkTitle}: {result.unsupported.join(", ")}
               </p>
-              <p className="mt-2 text-sm text-muted-foreground">{REDPEN_COPY.checkBody}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{copy.checkBody}</p>
             </div>
           )}
         </aside>

@@ -76,6 +76,7 @@ export const proPlan: Plan & { prices: Record<BillingInterval, PlanPrice>; month
   includes: [
     "200 fixes a month",
     "Every fix written for LinkedIn, X and Threads, each within the limit",
+    "Monday brief: no draft needed, answer three questions about your week and get one post",
     "Before and after Slop Score, invented numbers flagged",
     "No auto-renew: you pay again only if you want more",
   ],
@@ -113,7 +114,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "How do I get Pro after paying?",
-    a: 'Email us the UTR (the transaction ID your UPI app shows). We match it to the payment and email you a Pro code. After any fix, open "Already paid? Enter your Pro code" under the X and Threads cards and paste it. From then on, every fix comes with X and Threads versions. Sign-in with your email replaces codes soon; your plan carries over.',
+    a: 'Email us the UTR (the transaction ID your UPI app shows). We match it to the payment and email you a Pro code. After any fix, open "Already paid? Enter your Pro code" under the X and Threads cards and paste it. From then on, every fix comes with X and Threads versions, and the Monday brief works in that browser. Sign-in with your email replaces codes soon; your plan carries over.',
   },
   {
     q: "Does it renew automatically? How do I cancel?",
@@ -121,7 +122,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'What does "200 fixes a month" mean?',
-    a: "One fix is the questions plus the rewrite of one post, with all its channel versions. Roasts don't count. 200 is far more than a weekly poster uses; it's there so the service stays fast for everyone.",
+    a: "One fix is the questions plus the rewrite of one post, with all its channel versions. Roasts don't count, and a Monday brief counts as one fix. 200 is far more than a weekly poster uses; it's there so the service stays fast for everyone.",
   },
   {
     q: "Will the rewrite sound like AI?",
@@ -133,7 +134,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "What happens to the text I paste?",
-    a: "We don't store it. It goes to Google's Gemini API to write the roast, the questions and the rewrite, along with your answers and any saved facts or example posts the rewrite uses. Google may keep it and use it to improve its products, and people at Google may read it, so leave out anything confidential. The score itself is worked out without AI. See the privacy policy.",
+    a: "We don't store it. It goes to Google's Gemini API to write the roast, the questions, the rewrite and the Monday brief, along with your answers and any saved facts or example posts they use. Google may keep it and use it to improve its products, and people at Google may read it, so leave out anything confidential. The score itself is worked out without AI. See the privacy policy.",
   },
   {
     q: "Do I get an invoice?",

@@ -1,0 +1,65 @@
+"use client";
+
+import type { FormEvent } from "react";
+import Link from "next/link";
+import { FIX_ANSWER_MAX } from "@/lib/fix/schema";
+import { wordsMissing, type BriefQuestion } from "@/lib/brief/questions";
+import { BRIEF_COPY } from "@/features/brief/copy";
+import { SOLID_BUTTON, TEXT_LINK } from "@/features/redpen/ui";
+
+interface BriefQuestionsProps {
+  questions: readonly BriefQuestion[];
+  answers: Readonly<Record<string, string>>;
+  onAnswer: (id: string, answer: string) => void;
+  onSubmit: () => void;
+  busy: boolean;
+  hasVoice: boolean;
+}
+
+/** The three questions with room for a couple of lines each. The button waits until there is enough to write from. */
+export function BriefQuestions({ questions, answers, onAnswer, onSubmit, busy, hasVoice }: BriefQuestionsProps) {
+  const missing = wordsMissing(questions.map((question) => answers[question.id] ?? ""));
+
+  function submit(event: FormEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    if (missing === 0) onSubmit();
+  }
+
+  return (
+    <form onSubmit={submit} className="max-w-3xl">
+      <ol className="space-y-8">
+        {questions.map((question) => (
+          <li key={question.id}>
+            <label htmlFor={`brief-${question.id}`} className="block text-lg font-semibold text-foreground">
+              {question.ask}
+            </label>
+            <textarea
+              id={`brief-${question.id}`}
+              value={answers[question.id] ?? ""}
+              maxLength={FIX_ANSWER_MAX}
+              rows={3}
+              onChange={(event) => onAnswer(question.id, event.target.value)}
+              placeholder={BRIEF_COPY.placeholder}
+              className="mt-2 block w-full resize-y border border-[var(--paper-rule)] bg-[var(--paper-sheet)] px-4 py-3 text-[17px] text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pen-red)]"
+            />
+          </li>
+        ))}
+      </ol>
+
+      <p className="mt-4 text-sm text-muted-foreground">
+        {BRIEF_COPY.privacyNote}{" "}
+        <Link href="/legal/privacy" className={TEXT_LINK}>
+          {BRIEF_COPY.privacyLink}
+        </Link>
+      </p>
+
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <button type="submit" disabled={busy || missing > 0} className={`${SOLID_BUTTON} shrink-0 text-lg`}>
+          {BRIEF_COPY.button}
+        </button>
+        <p className="text-sm text-muted-foreground">{missing > 0 ? BRIEF_COPY.moreWords(missing) : BRIEF_COPY.cost}</p>
+      </div>
+      <p className="mt-3 text-sm text-muted-foreground">{hasVoice ? BRIEF_COPY.voiceReady : BRIEF_COPY.noVoice}</p>
+    </form>
+  );
+}

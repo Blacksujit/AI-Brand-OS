@@ -7,6 +7,9 @@ import type { Channel } from "@/lib/channels/limits";
 /** Extra channels only; the main "post" is always the LinkedIn version. */
 export type ExtraChannel = Exclude<Channel, "linkedin">;
 
+/** Versions a paid code unlocks (spec 04 F1, F2). */
+export const PRO_CHANNELS: readonly ExtraChannel[] = ["x", "threads"];
+
 const CHANNEL_INSTRUCTIONS: Readonly<Record<ExtraChannel, string>> = {
   x: `"x": an array of 1 to 5 posts for X. Each post at most 270 characters (a link counts as 23). Prefer ONE post; use a short thread only when the facts need it. The first post must stand alone and carry the most concrete detail. No hashtags, no "🧵", no "1/" numbering.`,
   threads: `"threads": one post for Threads, at most 480 characters. Conversational, the single most concrete detail plus why it matters. No hashtags.`,

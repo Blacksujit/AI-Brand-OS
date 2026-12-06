@@ -2,14 +2,13 @@
 
 import type { ReactNode } from "react";
 import type { SentenceAttribution, SourceRef } from "@/lib/sources/attribute";
-import type { FixAnswer } from "@/lib/fix/schema";
-import type { Fact } from "@/lib/vault/vault";
+import type { AskedAnswer, Fact } from "@/lib/vault/vault";
 import { SOURCES_COPY } from "@/features/sources/copy";
 
 interface SentenceSourcesProps {
   sentences: readonly SentenceAttribution[];
   /** The answers sent with this rewrite, in request order: answer chips show their question. */
-  answers: readonly FixAnswer[];
+  answers: readonly AskedAnswer[];
   /** The facts sent with this rewrite, in request order: fact chips show their date. */
   facts: readonly Fact[];
   /** True once the author has changed the rewrite (FR-009). */
@@ -39,7 +38,7 @@ function withMarks(text: string, marks: readonly string[]): ReactNode {
   );
 }
 
-function SourceChip({ source, answers, facts }: { source: SourceRef; answers: readonly FixAnswer[]; facts: readonly Fact[] }) {
+function SourceChip({ source, answers, facts }: { source: SourceRef; answers: readonly AskedAnswer[]; facts: readonly Fact[] }) {
   if (source.kind === "fact") return <span className={CHIP}>{SOURCES_COPY.chip(source, facts[source.index]?.givenAt)}</span>;
   const question = source.kind === "answer" ? answers[source.index]?.ask : undefined;
   if (!question) return <span className={CHIP}>{SOURCES_COPY.chip(source)}</span>;
@@ -57,7 +56,7 @@ function SourceChip({ source, answers, facts }: { source: SourceRef; answers: re
   );
 }
 
-function SentenceRow({ sentence, answers, facts }: { sentence: SentenceAttribution; answers: readonly FixAnswer[]; facts: readonly Fact[] }) {
+function SentenceRow({ sentence, answers, facts }: { sentence: SentenceAttribution; answers: readonly AskedAnswer[]; facts: readonly Fact[] }) {
   if (sentence.status === "linking") return <li className="text-sm text-foreground">{sentence.text}</li>;
   if (sentence.status === "unsourced") {
     const closest = sentence.sources.map((source) => SOURCES_COPY.chip(source));
