@@ -5,14 +5,16 @@
 import type { FallbackQuestionCopy } from "@/lib/fix/core";
 import type { FixAnswer } from "@/lib/fix/schema";
 import { buildRewriteOutputSpec, type ExtraChannel } from "@/lib/prompts/channels";
+import { buildFactsSection, VAULT_PROMPT_VERSION } from "@/lib/prompts/vault";
 import { buildVoiceSection, VOICE_PROMPT_VERSION, voiceRetryNote } from "@/lib/prompts/voice";
+import type { RewriteFact } from "@/lib/vault/vault";
 import type { RewriteVoice } from "@/lib/voice/fingerprint";
 
 export const FIX_PROMPT_VERSION = "fix-1";
 
-/** Echoed in rewrite responses so output can be traced to the prompts that made it. */
-export function rewritePromptVersion(voiced: boolean): string {
-  return voiced ? `${FIX_PROMPT_VERSION}+${VOICE_PROMPT_VERSION}` : FIX_PROMPT_VERSION;
+/** Echoed in rewrite responses so output can be traced to the prompts that made it: fix-1[+voice-n][+vault-1]. */
+export function rewritePromptVersion({ voiced, withFacts }: { voiced: boolean; withFacts: boolean }): string {
+  return [FIX_PROMPT_VERSION, ...(voiced ? [VOICE_PROMPT_VERSION] : []), ...(withFacts ? [VAULT_PROMPT_VERSION] : [])].join("+");
 }
 
 export const FIX_QUESTIONS_SYSTEM_PROMPT = `You are a ghostwriter interviewing the author of a social post before you rewrite it.
@@ -82,14 +84,16 @@ export function buildFixRewriteUserPrompt(
   problems: RewriteProblems,
   channels: readonly ExtraChannel[],
   voice?: RewriteVoice,
+  facts: readonly RewriteFact[] = [],
 ): string {
   const qa = answers
     .filter((a) => a.answer.length > 0)
     .map((a) => `- About "${a.quote}": ${a.ask}\n  Answer: ${a.answer}`)
     .join("\n");
+  const factsSection = facts.length > 0 ? `\n\n${buildFactsSection(facts)}` : "";
   const retry = retryNotes(problems);
   const voiceSection = voice ? `\n\n${buildVoiceSection(voice)}` : "";
-  return `## Original post\n${post}\n\n## The author's answers\n${qa}${voiceSection}${retry}\n\n## Output\n${buildRewriteOutputSpec(channels)}\n\nRewrite it now.`;
+  return `## Original post\n${post}\n\n## The author's answers\n${qa}${factsSection}${voiceSection}${retry}\n\n## Output\n${buildRewriteOutputSpec(channels)}\n\nRewrite it now.`;
 }
 
 /** Deterministic questions used when the model is unavailable. */

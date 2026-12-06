@@ -144,7 +144,7 @@ without the number, and check the request and the `unsupported` field (quickstar
 - [x] T012 [US2] Implement `selectFacts` and `toRewriteFacts` in `lib/vault/select.ts`
   following research R2: tokens, distinct overlap, then sort by score, `givenAt` and `id`
   **AC**: T011 passes. Stopwords are a parameter, so the module has no value import.
-- [ ] T013 [P] [US2] Add `rewriteFactSchema` and an optional `facts` array (max 12) to
+- [x] T013 [P] [US2] Add `rewriteFactSchema` and an optional `facts` array (max 12) to
   `fixRewriteRequestSchema` in `lib/fix/schema.ts`
   - The schema uses data-model.md `RewriteFact.text` and `RewriteFact.question` (limits
     `VAULT_LIMITS.textMax` and `questionMax`) and `VAULT_LIMITS.perRequest`.
@@ -152,12 +152,12 @@ without the number, and check the request and the `unsupported` field (quickstar
 
   **AC**: a test in `lib/fix/fix.test.ts` shows 13 facts or a 401-character fact fail
   validation, and a body without `facts` still parses (US2 #3).
-- [ ] T014 [P] [US2] Create `lib/prompts/vault.ts` with `VAULT_PROMPT_VERSION = "vault-1"`
+- [x] T014 [P] [US2] Create `lib/prompts/vault.ts` with `VAULT_PROMPT_VERSION = "vault-1"`
   and `buildFactsSection(facts)`, which writes a `## The author's saved facts` heading and
   one `Q:`/`A:` pair per fact, with the instruction that these are the author's own details
   and may be used (research R5)
   **AC**: no prompt text outside `lib/prompts` (constitution III).
-- [ ] T015 [US2] Extend `lib/prompts/fix.ts`
+- [x] T015 [US2] Extend `lib/prompts/fix.ts`
   - `buildFixRewriteUserPrompt` takes `facts` and inserts the section after the answers
     only when there are facts.
   - `rewritePromptVersion({ voiced, withFacts })` appends `+vault-1`.
@@ -165,7 +165,7 @@ without the number, and check the request and the `unsupported` field (quickstar
 
   **AC**: a test asserts the prompt without facts is byte for byte identical to before
   (US2 #3), and that the version string is right for all 4 combinations.
-- [ ] T016 [US2] Change `FixCoach.rewrite` in `lib/fix/coach.ts` to
+- [x] T016 [US2] Change `FixCoach.rewrite` in `lib/fix/coach.ts` to
   `rewrite(post, answers, { channels, voice, facts })` (ADR-005), add fact texts to the
   `sources`, and pass `facts` to the prompt builder
   **AC**: new tests in `lib/fix/fix.test.ts` use a fake `LlmClient`:
@@ -174,7 +174,7 @@ without the number, and check the request and the `unsupported` field (quickstar
   - the same draft without that fact flags "14"
 
   Written first; they must fail first.
-- [ ] T017 [US2] Update `app/api/fix/rewrite/route.ts` to pass `facts` (default `[]`) in the
+- [x] T017 [US2] Update `app/api/fix/rewrite/route.ts` to pass `facts` (default `[]`) in the
   options object and echo `rewritePromptVersion({ voiced, withFacts: facts.length > 0 })`
   **AC**: the route still gates before anything else (spec 002). A request without facts
   gives the same response as before. Facts are never logged.

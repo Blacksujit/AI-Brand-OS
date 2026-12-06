@@ -3,6 +3,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fallbackQuestions, FixParseError, paragraphCount, parseChannelDrafts, parseQuestions, parseRewrite, unsupportedNumbers, type FallbackQuestionCopy } from "./core.ts";
 import type { GenericnessReport } from "../voice/genericness.ts";
+import type { CompletionRequest, LlmClient } from "../llm/types.ts";
+import { FixCoach } from "./coach.ts";
+import { fixRewriteRequestSchema, type FixAnswer } from "./schema.ts";
+import { buildFixRewriteUserPrompt, NO_REWRITE_PROBLEMS, rewritePromptVersion } from "../prompts/fix.ts";
 
 const POST =
   "Thrilled to announce our new release! It is a game-changer for teams. We worked hard on performance and the results speak for themselves.";
@@ -108,4 +112,86 @@ test("paragraphCount splits on blank lines and ignores empty blocks", () => {
   assert.equal(paragraphCount("First.\n\nSecond.\n \t\nThird."), 3);
   assert.equal(paragraphCount("\n\nOnly one.\n\n\n\n"), 1);
   assert.equal(paragraphCount("   "), 0);
+});
+
+// Saved facts in the rewrite (spec 001 US2: T013, T015, T016)
+
+const VAULT_POST = "We delivered huge results for a client this quarter. Our team is proud.";
+const ANSWERS: FixAnswer[] = [
+  { id: "q1", quote: "huge results", ask: "What changed for them?", answer: "Onboarding went from 14 days to 4" },
+  { id: "q2", quote: "our team", ask: "Who did it?", answer: "" },
+];
+const FACT_14 = { text: "Fintech client, support tickets down 30%", question: "What changed for them?" };
+
+test("the rewrite request takes up to 12 saved facts and still parses without them (US2 #3)", () => {
+  const base = { post: VAULT_POST, answers: ANSWERS };
+  assert.equal(fixRewriteRequestSchema.safeParse(base).success, true);
+  const twelve = Array.from({ length: 12 }, (_, i) => ({ text: `Fact ${i}`, question: "What happened?" }));
+  assert.equal(fixRewriteRequestSchema.safeParse({ ...base, facts: twelve }).success, true);
+  const thirteen = fixRewriteRequestSchema.safeParse({ ...base, facts: [...twelve, FACT_14] });
+  assert.equal(thirteen.success, false);
+  assert.equal(thirteen.error?.issues[0]?.message, "Too many saved facts in one rewrite.");
+});
+
+test("a saved fact over its length limits or empty fails validation", () => {
+  const base = { post: VAULT_POST, answers: ANSWERS };
+  for (const fact of [
+    { text: "x".repeat(401), question: "Q?" },
+    { text: "ok", question: "q".repeat(301) },
+    { text: "   ", question: "Q?" },
+  ]) {
+    assert.equal(fixRewriteRequestSchema.safeParse({ ...base, facts: [fact] }).success, false);
+  }
+});
+
+test("the rewrite prompt without facts is unchanged, byte for byte (US2 #3)", () => {
+  const before =
+    "## Original post\nWe delivered huge results for a client this quarter. Our team is proud.\n\n## The author's answers\n- About \"huge results\": What changed for them?\n  Answer: Onboarding went from 14 days to 4\n\n## Output\nReturn JSON only:\n{\"post\":\"...\"}\n\nRewrite it now.";
+  assert.equal(buildFixRewriteUserPrompt(VAULT_POST, ANSWERS, NO_REWRITE_PROBLEMS, []), before);
+  assert.equal(buildFixRewriteUserPrompt(VAULT_POST, ANSWERS, NO_REWRITE_PROBLEMS, [], undefined, []), before);
+});
+
+test("saved facts go in their own section after the answers", () => {
+  const prompt = buildFixRewriteUserPrompt(VAULT_POST, ANSWERS, NO_REWRITE_PROBLEMS, [], undefined, [FACT_14]);
+  const answersAt = prompt.indexOf("## The author's answers");
+  const factsAt = prompt.indexOf("## The author's saved facts");
+  assert.ok(answersAt >= 0 && factsAt > answersAt && factsAt < prompt.indexOf("## Output"));
+  assert.ok(prompt.includes(`Q: ${FACT_14.question}\nA: ${FACT_14.text}`));
+});
+
+test("the prompt version names voice and vault when they were used", () => {
+  assert.equal(rewritePromptVersion({ voiced: false, withFacts: false }), "fix-1");
+  assert.equal(rewritePromptVersion({ voiced: true, withFacts: false }), "fix-1+voice-1");
+  assert.equal(rewritePromptVersion({ voiced: false, withFacts: true }), "fix-1+vault-1");
+  assert.equal(rewritePromptVersion({ voiced: true, withFacts: true }), "fix-1+voice-1+vault-1");
+});
+
+function fakeLlm(reply: string): LlmClient & { calls: CompletionRequest[] } {
+  const calls: CompletionRequest[] = [];
+  return {
+    calls,
+    async complete(request) {
+      calls.push(request);
+      return reply;
+    },
+  };
+}
+
+const DRAFT_WITH_30 = JSON.stringify({
+  post: "Onboarding for a fintech client went from 14 days to 4.\n\nSupport tickets fell 30%.\n\nThat was the quarter.",
+});
+
+test("a number from a sent fact is not flagged and causes no retry (FR-007, SC-003)", async () => {
+  const llm = fakeLlm(DRAFT_WITH_30);
+  const outcome = await new FixCoach(llm).rewrite(VAULT_POST, ANSWERS, { facts: [FACT_14] });
+  assert.deepEqual(outcome.unsupported, []);
+  assert.equal(llm.calls.length, 1);
+  assert.ok(llm.calls[0]?.user.includes("## The author's saved facts"));
+});
+
+test("the same number without that fact is flagged", async () => {
+  const llm = fakeLlm(DRAFT_WITH_30);
+  const outcome = await new FixCoach(llm).rewrite(VAULT_POST, ANSWERS);
+  assert.deepEqual(outcome.unsupported, ["30%"]);
+  assert.equal(llm.calls.length, 2);
 });
