@@ -132,7 +132,7 @@ numbers are not flagged.
 **Independent test**: save a fact containing "14 days", fix a new post on the same topic
 without the number, and check the request and the `unsupported` field (quickstart §3.2).
 
-- [ ] T011 [P] [US2] Add tests for `selectFacts(facts, post, limit, stopwords)` and
+- [x] T011 [P] [US2] Add tests for `selectFacts(facts, post, limit, stopwords)` and
   `toRewriteFacts` to `lib/vault/vault.test.ts`
   - 15 facts give the 12 sharing the most distinct non-stopword words with the post.
   - Ties and zero-overlap facts come newest first.
@@ -141,7 +141,7 @@ without the number, and check the request and the `unsupported` field (quickstar
   - `toRewriteFacts` drops `id` and `givenAt`.
 
   **AC**: fails first. Covers FR-006 and SC-005.
-- [ ] T012 [US2] Implement `selectFacts` and `toRewriteFacts` in `lib/vault/select.ts`
+- [x] T012 [US2] Implement `selectFacts` and `toRewriteFacts` in `lib/vault/select.ts`
   following research R2: tokens, distinct overlap, then sort by score, `givenAt` and `id`
   **AC**: T011 passes. Stopwords are a parameter, so the module has no value import.
 - [ ] T013 [P] [US2] Add `rewriteFactSchema` and an optional `facts` array (max 12) to

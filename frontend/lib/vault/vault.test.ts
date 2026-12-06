@@ -12,6 +12,7 @@ import {
   type Fact,
   type Vault,
 } from "./vault.ts";
+import { selectFacts, toRewriteFacts } from "./select.ts";
 
 const FACT: Fact = {
   id: "a1",
@@ -132,4 +133,60 @@ test("addFacts does not change the vault it is given", () => {
   const existing = vaultOf([FACT]);
   addFacts(existing, [{ ...FACT, id: "n1", text: "New" }], { limit: Infinity });
   assert.deepEqual(existing, vaultOf([FACT]));
+});
+
+// selectFacts / toRewriteFacts (US2, FR-006, SC-005)
+
+const STOPWORDS = new Set(["the", "and", "for", "with", "our"]);
+
+function fact(id: string, text: string, givenAt: string, question = "What happened?"): Fact {
+  return { id, text, question, givenAt };
+}
+
+function day(n: number): string {
+  return `2026-11-${String(n).padStart(2, "0")}T09:00:00.000Z`;
+}
+
+test("selectFacts picks the 12 facts sharing the most distinct words with the post", () => {
+  const post = "Onboarding for fintech clients took weeks until we rebuilt the checklist.";
+  const strong = [
+    fact("s1", "Rebuilt onboarding checklist for a fintech client", day(1)),
+    fact("s2", "Fintech onboarding went from weeks to days", day(2)),
+    fact("s3", "Onboarding checklist cut to one page", day(3)),
+  ];
+  const weak = Array.from({ length: 9 }, (_, i) => fact(`w${i}`, `Onboarding note ${i}`, day(4 + i)));
+  const none = [fact("n1", "Hiring a designer", day(20)), fact("n2", "Pricing page copy", day(21)), fact("n3", "Moved office", day(22))];
+  const picked = selectFacts([...none, ...weak, ...strong], post, 12, STOPWORDS);
+  assert.equal(picked.length, 12);
+  assert.deepEqual(picked.slice(0, 3).map((f) => f.id), ["s1", "s2", "s3"]);
+  assert.ok(picked.every((f) => !f.id.startsWith("n")), "zero-overlap facts lose to any overlap");
+});
+
+test("selectFacts counts a repeated post word once and matches the question too", () => {
+  const post = "pricing pricing pricing and churn";
+  const repeated = fact("r", "pricing", day(1));
+  const viaQuestion = fact("q", "Down to 2%", day(1), "What happened to churn and pricing?");
+  assert.deepEqual(selectFacts([repeated, viaQuestion], post, 12, STOPWORDS).map((f) => f.id), ["q", "r"]);
+});
+
+test("selectFacts breaks ties newest first, then by id, the same on every run", () => {
+  const facts = [fact("b", "Moved office", day(5)), fact("a", "Hired twice", day(5)), fact("c", "Old note", day(1)), fact("d", "New note", day(9))];
+  const first = selectFacts(facts, "nothing in common here", 12, STOPWORDS).map((f) => f.id);
+  assert.deepEqual(first, ["d", "a", "b", "c"]);
+  assert.deepEqual(selectFacts([...facts].reverse(), "nothing in common here", 12, STOPWORDS).map((f) => f.id), first);
+});
+
+test("selectFacts ignores stopwords and words under 3 characters", () => {
+  const post = "the and we go to it";
+  const facts = [fact("old", "the and we go to it", day(1)), fact("new", "unrelated", day(2))];
+  assert.deepEqual(selectFacts(facts, post, 12, STOPWORDS).map((f) => f.id), ["new", "old"]);
+});
+
+test("selectFacts returns every fact when there are fewer than the limit", () => {
+  const facts = [fact("x", "one", day(1)), fact("y", "two", day(2))];
+  assert.equal(selectFacts(facts, "post", 12, STOPWORDS).length, 2);
+});
+
+test("toRewriteFacts sends only text and question", () => {
+  assert.deepEqual(toRewriteFacts([FACT]), [{ text: FACT.text, question: FACT.question }]);
 });
