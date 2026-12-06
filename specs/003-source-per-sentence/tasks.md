@@ -197,7 +197,7 @@ if it stays, it is flagged.
 **Independent test**: rewrite with an answer naming "Ana at Brightdesk": the note lists both;
 Post and Copy work.
 
-- [ ] T021 [US4] Test in `lib/fix/fix.test.ts`: data-model.md `RewriteOutcome.names` lists every
+- [x] T021 [US4] Test in `lib/fix/fix.test.ts`: data-model.md `RewriteOutcome.names` lists every
   name in the final main post, sourced or not, deduped, first appearance first (US4 #1); none →
   `[]` (US4 #2); Hindi → `[]` (FR-012). Then implement in `lib/fix/coach.ts`, add `names` to
   `FixRewriteResponse` in `lib/fix/schema.ts` and return it from the route

@@ -89,6 +89,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
       after: scorable ? scoreGenericness(outcome.post, AI_CLICHE_LEXICON).score : null,
       unsupported: outcome.unsupported,
       sentences: outcome.sentences,
+      names: outcome.names,
       remaining,
       versions: outcome.versions,
       locked: pro ? [] : [...PRO_CHANNELS],

@@ -12,6 +12,9 @@ export const SOURCE_SENTENCE_START: readonly string[] = [
   "sometimes", "start", "still", "stop", "that's", "then", "there", "there's", "these", "they", "this", "those",
   "three", "today", "tomorrow", "turns", "two", "what", "what's", "when", "where", "which", "while", "who", "why",
   "with", "within", "without", "yesterday", "yet",
+  // Work words missing from the SCOWL common list (common-words.ts).
+  "fintech", "offboarding", "onboarded", "onboarding", "roadmap", "roadmaps", "standup", "standups", "startup",
+  "startups", "upsell", "workflow", "workflows",
 ];
 
 export const SOURCE_DAYS: readonly string[] = [

@@ -271,6 +271,28 @@ test("a failed first draft uses up the retry, even with an invented name (FR-011
   assert.deepEqual(outcome.unsupported, ["Brightdesk"]);
 });
 
+// Every name in the delivered post, for the name note (spec 003 US4: T021)
+
+test("names lists every name in the main post, sourced or not, deduped, first appearance first (US4 #1)", async () => {
+  const both = draftJson("Ana's team at Brightdesk cut onboarding from 14 days to 4.\n\nAna was happy.\n\nBrightdesk renewed.");
+  const llm = scriptedLlm([both]);
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, [
+    { ...(NAME_ANSWERS[0] as FixAnswer), answer: "Ana at Brightdesk saw onboarding go from 14 days to 4" },
+  ]);
+  assert.deepEqual(outcome.names, ["Ana", "Brightdesk"]);
+});
+
+test("names is empty when the post names no one (US4 #2)", async () => {
+  const outcome = await new FixCoach(scriptedLlm([draftJson(CLEAN)]), SOURCE_LEXICON).rewrite(VAULT_POST, NAME_ANSWERS);
+  assert.deepEqual(outcome.names, []);
+});
+
+test("names is empty for a script without capitals (FR-012)", async () => {
+  const hindi = draftJson("हमने ऑनबोर्डिंग 14 दिन से 4 दिन कर दी।\n\nटीम खुश है।\n\nयही तिमाही थी।");
+  const outcome = await new FixCoach(scriptedLlm([hindi]), SOURCE_LEXICON).rewrite(VAULT_POST, NAME_ANSWERS);
+  assert.deepEqual(outcome.names, []);
+});
+
 test("an empty answer is not a source, and answer indexes stay request indexes", async () => {
   const llm = fakeLlm(DRAFT_WITH_30);
   const answers: FixAnswer[] = [{ ...(ANSWERS[1] as FixAnswer) }, { ...(ANSWERS[0] as FixAnswer), id: "q2" }];

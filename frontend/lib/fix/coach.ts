@@ -27,7 +27,7 @@ import {
   type SourceLexicon,
   type SourceText,
 } from "@/lib/sources/attribute";
-import { unsupportedNames } from "@/lib/sources/names";
+import { namesIn, unsupportedNames } from "@/lib/sources/names";
 
 const QUESTIONS_TEMPERATURE = 0.5;
 const REWRITE_TEMPERATURE = 0.6;
@@ -49,6 +49,8 @@ export interface RewriteOutcome {
   unsupported: string[];
   /** Where each sentence of the main post came from (spec 003). */
   sentences: SentenceAttribution[];
+  /** Every name in the main post, sourced or not, first appearance first (spec 003 FR-007). */
+  names: string[];
 }
 
 /** What a rewrite may draw on besides the post and answers (plan ADR-005). */
@@ -161,6 +163,7 @@ export class FixCoach {
       versions: draft.versions,
       unsupported: problems ? [...new Set([...problems.numbers, ...problems.names])] : [],
       sentences: attributeSentences(draft.post, labelled, this.lexicon),
+      names: namesIn(draft.post, this.lexicon),
     };
   }
 

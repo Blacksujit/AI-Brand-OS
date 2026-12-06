@@ -80,10 +80,12 @@ export interface FixRewriteResponse {
   /** Null when the score can't read the post's language (spec 002 US4): no false 0 → 0. */
   before: number | null;
   after: number | null;
-  /** Numbers in the rewrite that the user never gave. Shown as "check this". */
+  /** Numbers, then names, in the rewrite that the user never gave. Shown as "check these". */
   unsupported: string[];
   /** Where each sentence of `post` came from, in order (spec 003). */
   sentences: SentenceAttribution[];
+  /** Every name in `post`, sourced or not, first appearance first (spec 003 FR-007). */
+  names: string[];
   remaining: number;
   /** X and Threads versions, for paid codes only. */
   versions: ChannelVersion[];
