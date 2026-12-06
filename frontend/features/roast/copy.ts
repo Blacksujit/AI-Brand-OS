@@ -18,9 +18,13 @@ export const ROASTER_COPY = {
   titleLead: "Paste a post. We'll mark the AI slop",
   titleRed: "in red.",
   subtitle:
-    "Then we ask what really happened and rewrite it with only your facts. No invented numbers, no fake stories. Free, no signup, nothing saved.",
+    "Then we ask what really happened and rewrite it with only your facts. No invented numbers, no fake stories. Free, no signup.",
   inputLabel: "Post to roast",
   placeholder: "Paste a LinkedIn or X post here…",
+  // True on Gemini's unpaid and paid API tiers (https://ai.google.dev/gemini-api/terms). Re-check before shortening.
+  privacyNote:
+    "We don't store your post. Google's Gemini reads it, and Google may keep it and use it to improve its products, so leave out anything confidential.",
+  privacyLink: "How we handle your text",
   examplesLabel: "Try a made-up one:",
   submit: "Roast it",
   again: "Roast another post",

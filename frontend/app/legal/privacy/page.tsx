@@ -9,7 +9,7 @@ export default function PrivacyPage() {
   const email = displayOrMissing(siteConfig.supportEmail, "NEXT_PUBLIC_SUPPORT_EMAIL");
 
   return (
-    <LegalPage title="Privacy Policy" updated="5 December 2026">
+    <LegalPage title="Privacy Policy" updated="7 December 2026">
       <p>
         This policy explains what {siteConfig.name} (run by {seller}) collects and why. We collect as little as we can
         and use it only to deliver what you ordered.
@@ -30,7 +30,10 @@ export default function PrivacyPage() {
       <ul>
         <li>To write and deliver your posts.</li>
         <li>To answer your messages and handle billing questions.</li>
-        <li>We do not sell your data, and we do not use your material to train AI models.</li>
+        <li>
+          We do not sell your data, and we do not train AI models on your material. Google may use what we send to its
+          Gemini API to improve its own products, as described below.
+        </li>
       </ul>
 
       <h2>Who processes it</h2>
@@ -40,14 +43,24 @@ export default function PrivacyPage() {
           Payments: you pay by UPI through your own app and bank. We see what the UPI system shows the payee (your name,
           UPI ID, the amount and the UTR) and the email you send us, and use them only to confirm the payment.
         </li>
-        <li>AI drafting: Google (Gemini API) processes the material needed to draft your posts.</li>
-        <li>Hosting: Vercel and Render.</li>
+        <li>
+          AI drafting: Google (Gemini API) processes the material needed to draft your posts. Under{" "}
+          <a href="https://ai.google.dev/gemini-api/terms">Google&apos;s Gemini API terms</a>, Google may keep that text,
+          have people review it, and use it to improve its products. Please don&apos;t paste anything confidential or
+          sensitive.
+        </li>
+        <li>Hosting: Netlify, with Cloudflare in front of our own domain.</li>
       </ul>
 
       <h2>How long we keep it</h2>
       <p>
-        Text you paste into the free Studio is sent to the Gemini API to write your posts and is not stored by us. We
-        only keep a short-lived counter of how many times your IP address or access code has used it today.
+        Text you paste into {siteConfig.name} is sent to the Gemini API to write your roast, questions and posts, and is
+        not stored by us. We only keep a short-lived counter of how many times your IP address or access code has used
+        the service.
+      </p>
+      <p>
+        Facts and example posts you choose to save are kept in your own browser, not on our servers, until you delete
+        them. The ones a rewrite uses are sent with it and handled like the rest of your text.
       </p>
       <p>
         For done-for-you orders, we keep your material for up to 90 days after delivery so we can handle edits, then

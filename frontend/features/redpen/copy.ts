@@ -40,6 +40,10 @@ export const REDPEN_COPY = {
   copied: "Copied",
   remaining: (count: number, paid: boolean) =>
     `${count} ${count === 1 ? "fix" : "fixes"} left ${paid ? "on your code" : "free today"}.`,
+  betaLabel: "Beta",
+  feedbackLead: "Something off, or missing?",
+  feedbackLink: "Tell us in one line",
+  feedbackSubject: "Plainspoke beta feedback",
   again: "Fix another post",
   paywallTitle: "Keep fixing with Pro.",
   paywallBody: "200 fixes a month, plus every post rewritten for X and Threads. Paid by UPI, never renews by itself.",

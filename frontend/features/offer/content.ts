@@ -103,6 +103,9 @@ export const doneForYou = {
   item: "done-for-you" as PayableItemId,
 };
 
+/** Shown under the pricing headline. True because each UPI payment is a one-off `upi://pay` request, not a mandate. */
+export const chargePromise = "Pay by UPI. We never charge you again by ourselves.";
+
 export const faqs: { q: string; a: string }[] = [
   {
     q: "How is this different from asking ChatGPT?",
@@ -130,7 +133,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "What happens to the text I paste?",
-    a: "It's sent to the AI model to score, question and rewrite it, and isn't stored by us. We don't use it to train models. See the privacy policy.",
+    a: "We don't store it. It goes to Google's Gemini API to write the roast, the questions and the rewrite, along with your answers and any saved facts or example posts the rewrite uses. Google may keep it and use it to improve its products, and people at Google may read it, so leave out anything confidential. The score itself is worked out without AI. See the privacy policy.",
   },
   {
     q: "Do I get an invoice?",
