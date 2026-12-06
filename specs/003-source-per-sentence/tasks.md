@@ -235,7 +235,7 @@ Post and Copy work.
   re-run T016 rates
   **AC**: all rows as expected; rates still pass with the real fixtures; results pasted into
   the PR body.
-- [ ] T026 Push the branch, open the PR (`feat(sources): …`, draft until founder review), and run
+- [x] T026 Push the branch, open the PR (`feat(sources): …`, draft until founder review), and run
   quickstart §3.1–3.8 with Playwright on the deploy preview at 1440 and 390
   **AC**: all pass at both widths, no console errors, results in the PR body; constitution
   check in plan.md re-ticked; T-list ticked.

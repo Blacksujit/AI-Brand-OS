@@ -57,7 +57,8 @@ does.
 
 ## Constitution Check
 
-*GATE: checked before Phase 0 and again after Phase 1 design.*
+*GATE: checked before Phase 0 and again after Phase 1 design. Re-checked against the code after
+implementation (T026, 2026-12-07): every row still holds.*
 
 | Principle | How the plan complies | Status |
 |---|---|---|
