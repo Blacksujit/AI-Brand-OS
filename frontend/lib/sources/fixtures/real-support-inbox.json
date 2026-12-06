@@ -1,0 +1,63 @@
+{
+  "origin": "captured from /api/fix/rewrite on :3125, 2026-12-07",
+  "post": "Super excited to share that our support team has been on an incredible journey of transformation! We reimagined how we serve our customers and the results speak for themselves. Grateful for this amazing team.",
+  "answers": [
+    {
+      "ask": "What did you actually change?",
+      "answer": "We moved support from personal email to one shared inbox in Front."
+    },
+    {
+      "ask": "What happened to response times?",
+      "answer": "First replies dropped from about 2 days to 4 hours."
+    },
+    {
+      "ask": "Who drove it?",
+      "answer": "Meera set up the routing rules over two weekends."
+    }
+  ],
+  "facts": [],
+  "rewrite": "Meera set up our routing rules over two weekends so we could move support from personal email to one shared inbox in Front.\n\nFirst replies dropped from about two days down to four hours.\n\nOur support team is now working out of that shared inbox.",
+  "expect": {
+    "sentences": [
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          },
+          {
+            "kind": "answer",
+            "index": 2
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 1
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          },
+          {
+            "kind": "post"
+          }
+        ]
+      }
+    ],
+    "unsupported": [],
+    "names": [
+      "Meera",
+      "Front"
+    ]
+  }
+}

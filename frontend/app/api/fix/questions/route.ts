@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { gatePost, type NotAPostResponse } from "@/app/api/_shared/gateResponse";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
 import { FixCoach } from "@/lib/fix/coach";
+import { SOURCE_LEXICON } from "@/lib/sources/defaults";
 import { fallbackQuestions } from "@/lib/fix/core";
 import { fixQuestionsRequestSchema, type FixErrorResponse, type FixQuestion, type FixQuestionsResponse } from "@/lib/fix/schema";
 import { FALLBACK_QUESTION_COPY } from "@/lib/prompts/fix";
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixQuesti
   const llm = createLlmFromEnv(LLM_TIMEOUT_MS);
   if (llm) {
     try {
-      questions = await new FixCoach(llm).questions(post, report);
+      questions = await new FixCoach(llm, SOURCE_LEXICON).questions(post, report);
     } catch (error: unknown) {
       console.error(`[fix/questions] model failed: ${error instanceof Error ? error.message : "unknown"}`);
     }

@@ -1,0 +1,39 @@
+{
+  "origin": "hand-written edge case",
+  "post": "Our agency rebuilt a client's checkout flow this quarter.",
+  "answers": [
+    {
+      "ask": "What changed for the client?",
+      "answer": "Checkout completion went from 41% to 58% after we cut the form from 9 fields to 4."
+    }
+  ],
+  "facts": [],
+  "rewrite": "We rebuilt the checkout flow for Zenhaus's online store this quarter. Checkout completion went from 41% to 58% after we cut the form from 9 fields to 4.",
+  "expect": {
+    "sentences": [
+      {
+        "status": "unsourced",
+        "sources": [
+          {
+            "kind": "post"
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          }
+        ]
+      }
+    ],
+    "unsupported": [
+      "Zenhaus"
+    ],
+    "names": [
+      "Zenhaus"
+    ]
+  }
+}

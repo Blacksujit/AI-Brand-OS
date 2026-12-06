@@ -27,7 +27,7 @@ import { useFactVault } from "@/features/vault/useFactVault";
 import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
 import { VaultSheet } from "@/features/vault/components/VaultSheet";
 import { selectFacts, toRewriteFacts } from "@/lib/vault/select";
-import { VAULT_LIMITS } from "@/lib/vault/vault";
+import { VAULT_LIMITS, type Fact } from "@/lib/vault/vault";
 import { VOICE_STOPWORDS } from "@/lib/voice/stopwords";
 
 const LOADING: Record<Exclude<FlowBusy, null>, readonly string[]> = {
@@ -73,6 +73,8 @@ export function RedPenFlow() {
   const vault = useFactVault(accessCode.trim() !== "");
   // The answers sent with the latest successful rewrite: the ones the save prompt keeps.
   const [rewriteAnswers, setRewriteAnswers] = useState<FixAnswer[]>([]);
+  // The facts sent with the last rewrite, in request order: fact chips read their date from here.
+  const [rewriteFacts, setRewriteFacts] = useState<Fact[]>([]);
   const loadingLine = useLoadingLine(busy !== null, busy ? LOADING[busy] : LOADING_LINES, LOADING_LINE_INTERVAL_MS);
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -116,7 +118,8 @@ export function RedPenFlow() {
     if (!questions) return;
     dispatch({ type: "rewriteStarted" });
     const sent = questions.items.map((question) => ({ ...question, answer: (answers[question.id] ?? "").trim() }));
-    const facts = toRewriteFacts(selectFacts(vault.facts, roastedPost, VAULT_LIMITS.perRequest, VOICE_STOPWORDS));
+    const chosen = selectFacts(vault.facts, roastedPost, VAULT_LIMITS.perRequest, VOICE_STOPWORDS);
+    const facts = toRewriteFacts(chosen);
     const outcome = await rewritePost({
       post: roastedPost,
       answers: sent,
@@ -129,6 +132,7 @@ export function RedPenFlow() {
     if (outcome.ok) {
       if (code) saveAccessCode(code);
       setRewriteAnswers(sent);
+      setRewriteFacts(chosen);
       dispatch({ type: "rewriteSucceeded", result: outcome.data, code });
       scrollTo(rewriteRef);
       return;
@@ -288,6 +292,8 @@ export function RedPenFlow() {
                 accessCode={accessCode}
                 onUseCode={applyCode}
                 busy={busy !== null}
+                answers={rewriteAnswers}
+                facts={rewriteFacts}
               />
               {rewriteAnswers.some((item) => item.answer !== "") && (
                 <div className="mt-8">

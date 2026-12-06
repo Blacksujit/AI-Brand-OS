@@ -1,0 +1,49 @@
+{
+  "origin": "hand-written edge case",
+  "post": "We keep hearing that small teams can't do enterprise sales.",
+  "answers": [
+    {
+      "ask": "How many people are on the sales side?",
+      "answer": "Just me and one part-time contractor."
+    }
+  ],
+  "facts": [
+    {
+      "text": "We closed our first hospital contract, worth 18 lakh rupees a year.",
+      "givenAt": "2026-11-20T11:00:00.000Z"
+    }
+  ],
+  "rewrite": "People keep saying small teams can't do enterprise sales. We closed our first hospital contract, worth 18 lakh rupees a year. Our sales side is just me and one part-time contractor.",
+  "expect": {
+    "sentences": [
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "post"
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "fact",
+            "index": 0
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          }
+        ]
+      }
+    ],
+    "unsupported": [],
+    "names": []
+  }
+}

@@ -5,6 +5,8 @@ import { fallbackQuestions, FixParseError, paragraphCount, parseChannelDrafts, p
 import type { GenericnessReport } from "../voice/genericness.ts";
 import type { CompletionRequest, LlmClient } from "../llm/types.ts";
 import { FixCoach } from "./coach.ts";
+import { SOURCE_LEXICON } from "../sources/defaults.ts";
+import { splitSentences } from "../sources/text.ts";
 import { fixRewriteRequestSchema, type FixAnswer } from "./schema.ts";
 import { buildFixRewriteUserPrompt, NO_REWRITE_PROBLEMS, rewritePromptVersion } from "../prompts/fix.ts";
 
@@ -160,10 +162,10 @@ test("saved facts go in their own section after the answers", () => {
 });
 
 test("the prompt version names voice and vault when they were used", () => {
-  assert.equal(rewritePromptVersion({ voiced: false, withFacts: false }), "fix-1");
-  assert.equal(rewritePromptVersion({ voiced: true, withFacts: false }), "fix-1+voice-1");
-  assert.equal(rewritePromptVersion({ voiced: false, withFacts: true }), "fix-1+vault-1");
-  assert.equal(rewritePromptVersion({ voiced: true, withFacts: true }), "fix-1+voice-1+vault-1");
+  assert.equal(rewritePromptVersion({ voiced: false, withFacts: false }), "fix-2");
+  assert.equal(rewritePromptVersion({ voiced: true, withFacts: false }), "fix-2+voice-1");
+  assert.equal(rewritePromptVersion({ voiced: false, withFacts: true }), "fix-2+vault-1");
+  assert.equal(rewritePromptVersion({ voiced: true, withFacts: true }), "fix-2+voice-1+vault-1");
 });
 
 function fakeLlm(reply: string): LlmClient & { calls: CompletionRequest[] } {
@@ -183,7 +185,7 @@ const DRAFT_WITH_30 = JSON.stringify({
 
 test("a number from a sent fact is not flagged and causes no retry (FR-007, SC-003)", async () => {
   const llm = fakeLlm(DRAFT_WITH_30);
-  const outcome = await new FixCoach(llm).rewrite(VAULT_POST, ANSWERS, { facts: [FACT_14] });
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, ANSWERS, { facts: [FACT_14] });
   assert.deepEqual(outcome.unsupported, []);
   assert.equal(llm.calls.length, 1);
   assert.ok(llm.calls[0]?.user.includes("## The author's saved facts"));
@@ -191,7 +193,111 @@ test("a number from a sent fact is not flagged and causes no retry (FR-007, SC-0
 
 test("the same number without that fact is flagged", async () => {
   const llm = fakeLlm(DRAFT_WITH_30);
-  const outcome = await new FixCoach(llm).rewrite(VAULT_POST, ANSWERS);
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, ANSWERS);
   assert.deepEqual(outcome.unsupported, ["30%"]);
   assert.equal(llm.calls.length, 2);
+});
+
+test("the outcome attributes every sentence of the final main post (spec 003 US1)", async () => {
+  const llm = fakeLlm(DRAFT_WITH_30);
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, ANSWERS, { facts: [FACT_14] });
+  assert.deepEqual(
+    outcome.sentences.map((s) => s.text),
+    splitSentences(outcome.post),
+  );
+  assert.deepEqual(outcome.sentences[0]?.sources[0], { kind: "answer", index: 0 });
+  assert.deepEqual(outcome.sentences[1]?.sources[0], { kind: "fact", index: 0 });
+});
+
+// Invented names join the single retry (spec 003 US3: T018)
+
+/** Replies in order (the last repeats); an Error reply makes that call throw. */
+function scriptedLlm(replies: readonly (string | Error)[]): LlmClient & { calls: CompletionRequest[] } {
+  const calls: CompletionRequest[] = [];
+  return {
+    calls,
+    async complete(request) {
+      calls.push(request);
+      const reply = replies[Math.min(calls.length, replies.length) - 1];
+      if (reply instanceof Error) throw reply;
+      return reply ?? "";
+    },
+  };
+}
+
+const NAME_ANSWERS: FixAnswer[] = [
+  { id: "q1", quote: "huge results", ask: "What changed for them?", answer: "Ana saw onboarding go from 14 days to 4" },
+];
+const draftJson = (post: string, extra: Record<string, unknown> = {}): string => JSON.stringify({ post, ...extra });
+const CLEAN = "Onboarding went from 14 days to 4.\n\nThe team shipped it in one go.\n\nThat was the quarter.";
+const INVENTED = draftJson("Onboarding at Brightdesk went from 14 days to 4.\n\nThe team shipped it in one go.\n\nThat was the quarter.");
+
+test("an invented name triggers the one retry and is named in its note (US3 #1)", async () => {
+  const llm = scriptedLlm([INVENTED, draftJson(CLEAN)]);
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, NAME_ANSWERS);
+  assert.equal(llm.calls.length, 2);
+  assert.ok(!llm.calls[0]?.user.includes("Brightdesk"));
+  assert.match(llm.calls[1]?.user ?? "", /named people or companies the author never mentioned: Brightdesk\./);
+  assert.deepEqual(outcome.unsupported, []);
+});
+
+test("a name that survives the retry is listed after the numbers (US3 #2)", async () => {
+  const both = draftJson("Onboarding at Brightdesk went from 14 days to 4.\n\nTickets fell 30%.\n\nThat was the quarter.");
+  const llm = scriptedLlm([both, both]);
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, NAME_ANSWERS);
+  assert.equal(llm.calls.length, 2);
+  assert.deepEqual(outcome.unsupported, ["30%", "Brightdesk"]);
+});
+
+test("a name from an answer, also as a possessive, causes no retry (US3 #3)", async () => {
+  const llm = scriptedLlm([draftJson("Onboarding went from 14 days to 4.\n\nAna's team shipped it in one go.\n\nAna was happy.")]);
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, NAME_ANSWERS);
+  assert.equal(llm.calls.length, 1);
+  assert.deepEqual(outcome.unsupported, []);
+});
+
+test("an invented name only in the X version is flagged (US3 #5)", async () => {
+  const xOnly = draftJson(CLEAN, { x: ["Brightdesk cut onboarding from 14 days to 4."] });
+  const llm = scriptedLlm([xOnly, xOnly]);
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, NAME_ANSWERS, { channels: ["x"] });
+  assert.equal(llm.calls.length, 2);
+  assert.deepEqual(outcome.unsupported, ["Brightdesk"]);
+});
+
+test("a failed first draft uses up the retry, even with an invented name (FR-011)", async () => {
+  const llm = scriptedLlm([new Error("timeout"), INVENTED]);
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, NAME_ANSWERS);
+  assert.equal(llm.calls.length, 2);
+  assert.deepEqual(outcome.unsupported, ["Brightdesk"]);
+});
+
+// Every name in the delivered post, for the name note (spec 003 US4: T021)
+
+test("names lists every name in the main post, sourced or not, deduped, first appearance first (US4 #1)", async () => {
+  const both = draftJson("Ana's team at Brightdesk cut onboarding from 14 days to 4.\n\nAna was happy.\n\nBrightdesk renewed.");
+  const llm = scriptedLlm([both]);
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, [
+    { ...(NAME_ANSWERS[0] as FixAnswer), answer: "Ana at Brightdesk saw onboarding go from 14 days to 4" },
+  ]);
+  assert.deepEqual(outcome.names, ["Ana", "Brightdesk"]);
+});
+
+test("names is empty when the post names no one (US4 #2)", async () => {
+  const outcome = await new FixCoach(scriptedLlm([draftJson(CLEAN)]), SOURCE_LEXICON).rewrite(VAULT_POST, NAME_ANSWERS);
+  assert.deepEqual(outcome.names, []);
+});
+
+test("names is empty for a script without capitals (FR-012)", async () => {
+  const hindi = draftJson("हमने ऑनबोर्डिंग 14 दिन से 4 दिन कर दी।\n\nटीम खुश है।\n\nयही तिमाही थी।");
+  const outcome = await new FixCoach(scriptedLlm([hindi]), SOURCE_LEXICON).rewrite(VAULT_POST, NAME_ANSWERS);
+  assert.deepEqual(outcome.names, []);
+});
+
+test("an empty answer is not a source, and answer indexes stay request indexes", async () => {
+  const llm = fakeLlm(DRAFT_WITH_30);
+  const answers: FixAnswer[] = [{ ...(ANSWERS[1] as FixAnswer) }, { ...(ANSWERS[0] as FixAnswer), id: "q2" }];
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, answers, { facts: [FACT_14] });
+  const refs = outcome.sentences.flatMap((s) => s.sources);
+  assert.ok(!refs.some((r) => r.kind === "answer" && r.index === 0));
+  assert.deepEqual(outcome.sentences[0]?.sources[0], { kind: "answer", index: 1 });
 });

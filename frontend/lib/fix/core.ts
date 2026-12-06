@@ -1,10 +1,11 @@
 /**
  * Pure "Fix it" logic: parse model output, build fallback questions, and check that a rewrite invents no numbers.
- * No value imports (copy is injected) so node:test can run it directly. Spec: docs/mvp/03_FIX_IT_SPEC.md §3.
+ * Copy is injected and the only value import is the pure text helpers, so node:test can run it directly. Spec: docs/mvp/03_FIX_IT_SPEC.md §3.
  */
 import type { GenericnessReport } from "@/lib/voice/genericness";
 import type { FixQuestion } from "@/lib/fix/schema";
 import type { Channel } from "@/lib/channels/limits";
+import { numberKey, numbersIn, splitSentences } from "@/lib/sources/text";
 
 export const FIX_LIMITS = { questions: 3, minQuestions: 2, ask: 140, quote: 80, post: 3000, minParagraphs: 3 } as const;
 
@@ -48,13 +49,6 @@ function findInPost(post: string, phrase: string): string | null {
   return index === -1 ? null : post.slice(index, index + needle.length);
 }
 
-function sentences(post: string): string[] {
-  return post
-    .split(/(?<=[.!?])\s+|\n+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
-}
-
 /** A short exact excerpt of a sentence, cut at a word boundary so it can still be found in the post. */
 function excerpt(sentence: string): string {
   if (sentence.length <= FIX_LIMITS.quote) return sentence;
@@ -96,7 +90,7 @@ export function fallbackQuestions(post: string, report: GenericnessReport, copy:
   const firstCliche = cliches.map((hit) => findInPost(post, hit)).find((quote) => quote !== null) ?? null;
   add(firstCliche, copy.cliche);
 
-  const parts = sentences(post);
+  const parts = splitSentences(post);
   const first = parts[0] ? excerpt(parts[0]) : null;
   const last = parts.length > 1 && parts[parts.length - 1] ? excerpt(parts[parts.length - 1] as string) : null;
   if (report.signals.some((s) => s.label === NO_NUMBERS_LABEL)) add(parts[1] ? excerpt(parts[1]) : first, copy.numbers);
@@ -140,17 +134,6 @@ export function parseChannelDrafts(raw: string, channels: readonly Channel[]): P
 /** Paragraphs are blocks separated by one or more blank lines; whitespace-only blocks don't count. */
 export function paragraphCount(text: string): number {
   return text.split(/\n[ \t]*\n/).filter((block) => block.trim().length > 0).length;
-}
-
-const NUMBER = /\d[\d,]*(?:\.\d+)?%?/g;
-const LIST_MARKER = /^(\s*)\d+[.)]\s/gm;
-
-function numberKey(token: string): string {
-  return token.replace(/[,%]/g, "").replace(/\.0+$/, "");
-}
-
-function numbersIn(text: string): string[] {
-  return text.replace(LIST_MARKER, "$1").match(NUMBER) ?? [];
 }
 
 /**

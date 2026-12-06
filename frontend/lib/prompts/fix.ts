@@ -10,7 +10,7 @@ import { buildVoiceSection, VOICE_PROMPT_VERSION, voiceRetryNote } from "@/lib/p
 import type { RewriteFact } from "@/lib/vault/vault";
 import type { RewriteVoice } from "@/lib/voice/fingerprint";
 
-export const FIX_PROMPT_VERSION = "fix-1";
+export const FIX_PROMPT_VERSION = "fix-2";
 
 /** Echoed in rewrite responses so output can be traced to the prompts that made it: fix-1[+voice-n][+vault-1]. */
 export function rewritePromptVersion({ voiced, withFacts }: { voiced: boolean; withFacts: boolean }): string {
@@ -56,18 +56,25 @@ You get the original post and the author's answers to interview questions. Rules
 export interface RewriteProblems {
   /** Numbers the author never gave. */
   numbers: readonly string[];
+  /** Names of people or companies the author never mentioned. */
+  names: readonly string[];
   /** Paragraph count of the main post when it was below the minimum. */
   paragraphs?: number;
   /** Generic score of the draft vs the author's own baseline, when it read more generic than they write. */
   voice?: { after: number; baseline: number };
 }
 
-export const NO_REWRITE_PROBLEMS: RewriteProblems = { numbers: [] };
+export const NO_REWRITE_PROBLEMS: RewriteProblems = { numbers: [], names: [] };
 
 function retryNotes(problems: RewriteProblems): string {
   const notes: string[] = [];
   if (problems.numbers.length > 0) {
     notes.push(`- It used numbers the author never gave: ${problems.numbers.join(", ")}. Remove them or use only the author's numbers.`);
+  }
+  if (problems.names.length > 0) {
+    notes.push(
+      `- It named people or companies the author never mentioned: ${problems.names.join(", ")}. Remove them or use only names from the author's post, answers and facts.`,
+    );
   }
   if (problems.paragraphs !== undefined) {
     notes.push(

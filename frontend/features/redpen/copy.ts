@@ -33,7 +33,7 @@ export const REDPEN_COPY = {
   afterLabel: "After",
   editHint: "It's yours now. Edit anything before you post.",
   checkTitle: "check these",
-  checkBody: "We couldn't find these numbers in your post or answers. Fix or remove them before posting.",
+  checkBody: "We couldn't find these numbers or names in your post, answers or saved facts. Fix or remove them before posting.",
   postButton: "Post it",
   postNote: "Opens LinkedIn with the text filled in. We copy it too, in case LinkedIn drops it.",
   copyButton: "Copy text",

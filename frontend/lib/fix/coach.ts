@@ -21,6 +21,13 @@ import type { FixAnswer, FixQuestion } from "@/lib/fix/schema";
 import type { GenericnessReport } from "@/lib/voice/genericness";
 import type { RewriteVoice } from "@/lib/voice/fingerprint";
 import type { RewriteFact } from "@/lib/vault/vault";
+import {
+  attributeSentences,
+  type SentenceAttribution,
+  type SourceLexicon,
+  type SourceText,
+} from "@/lib/sources/attribute";
+import { namesIn, unsupportedNames } from "@/lib/sources/names";
 
 const QUESTIONS_TEMPERATURE = 0.5;
 const REWRITE_TEMPERATURE = 0.6;
@@ -40,6 +47,10 @@ export interface RewriteOutcome {
   /** One per requested extra channel, always within that channel's limits. */
   versions: ChannelVersion[];
   unsupported: string[];
+  /** Where each sentence of the main post came from (spec 003). */
+  sentences: SentenceAttribution[];
+  /** Every name in the main post, sourced or not, first appearance first (spec 003 FR-007). */
+  names: string[];
 }
 
 /** What a rewrite may draw on besides the post and answers (plan ADR-005). */
@@ -69,16 +80,31 @@ function allText(draft: Draft): string {
   return [draft.post, ...draft.versions.flatMap((v) => v.parts)].join("\n\n");
 }
 
+/**
+ * The author's own words, labelled: the post, each non-empty answer at its request index, each fact
+ * at its index. Voice exemplars are never sources (spec 003 FR-004).
+ */
+function labelledSources(post: string, answers: readonly FixAnswer[], facts: readonly RewriteFact[]): SourceText[] {
+  return [
+    { ref: { kind: "post" }, text: post },
+    ...answers.flatMap((a, index): SourceText[] => (a.answer.trim() ? [{ ref: { kind: "answer", index }, text: a.answer }] : [])),
+    ...facts.map((f, index): SourceText => ({ ref: { kind: "fact", index }, text: f.text })),
+  ];
+}
+
 /** What a retry should fix, or null when the draft is acceptable. */
-function problemsIn(draft: Draft, sources: readonly string[], voice?: VoiceCheck): RewriteProblems | null {
-  const numbers = unsupportedNumbers(allText(draft), sources);
+function problemsIn(draft: Draft, sources: readonly string[], lexicon: SourceLexicon, voice?: VoiceCheck): RewriteProblems | null {
+  const text = allText(draft);
+  const numbers = unsupportedNumbers(text, sources);
+  const names = unsupportedNames(text, sources, lexicon);
   const paragraphs = paragraphCount(draft.post);
   const short = paragraphs < FIX_LIMITS.minParagraphs;
   const after = voice ? voice.score(draft.post) : 0;
   const tooGeneric = voice !== undefined && after > voice.baseline + VOICE_BASELINE_SLACK;
-  if (numbers.length === 0 && !short && !tooGeneric) return null;
+  if (numbers.length === 0 && names.length === 0 && !short && !tooGeneric) return null;
   return {
     numbers,
+    names,
     ...(short ? { paragraphs } : {}),
     ...(tooGeneric && voice ? { voice: { after, baseline: voice.baseline } } : {}),
   };
@@ -87,9 +113,11 @@ function problemsIn(draft: Draft, sources: readonly string[], voice?: VoiceCheck
 /** Interviews the author about vague phrases, then rewrites with only their facts. Throws LlmError or FixParseError. */
 export class FixCoach {
   private readonly llm: LlmClient;
+  private readonly lexicon: SourceLexicon;
 
-  constructor(llm: LlmClient) {
+  constructor(llm: LlmClient, lexicon: SourceLexicon) {
     this.llm = llm;
+    this.lexicon = lexicon;
   }
 
   async questions(post: string, report: GenericnessReport): Promise<FixQuestion[]> {
@@ -104,16 +132,18 @@ export class FixCoach {
   }
 
   /**
-   * The rewrite, plus versions for `channels`. One retry when any version uses numbers the author never gave,
+   * The rewrite, plus versions for `channels`. One retry when any version uses numbers or names the author never gave,
    * or the main post has too few paragraphs, or (with a voice) it reads more generic than the author's own posts.
-   * Numbers still unsupported after that are returned for the UI to flag. Numbers from saved facts are supported.
+   * Numbers, then names, still unsupported after that are returned for the UI to flag. Numbers from saved facts are supported.
+   * Each sentence of the final main post is attributed to the author's words it came from.
    */
   async rewrite(
     post: string,
     answers: readonly FixAnswer[],
     { channels = [], voice, facts = [] }: RewriteOptions = {},
   ): Promise<RewriteOutcome> {
-    const sources = [post, ...answers.map((a) => a.answer), ...facts.map((f) => f.text)];
+    const labelled = labelledSources(post, answers, facts);
+    const sources = labelled.map((s) => s.text);
     // At most two model calls (route budget 30s, 14s each): a failed first draft uses up the retry.
     let retried = false;
     let draft: Draft;
@@ -123,12 +153,18 @@ export class FixCoach {
       retried = true;
       draft = await this.draft(post, answers, NO_REWRITE_PROBLEMS, channels, voice?.voice, facts);
     }
-    let problems = problemsIn(draft, sources, voice);
+    let problems = problemsIn(draft, sources, this.lexicon, voice);
     if (problems && !retried) {
       draft = await this.draft(post, answers, problems, channels, voice?.voice, facts);
-      problems = problemsIn(draft, sources, voice);
+      problems = problemsIn(draft, sources, this.lexicon, voice);
     }
-    return { post: draft.post, versions: draft.versions, unsupported: problems ? [...problems.numbers] : [] };
+    return {
+      post: draft.post,
+      versions: draft.versions,
+      unsupported: problems ? [...new Set([...problems.numbers, ...problems.names])] : [],
+      sentences: attributeSentences(draft.post, labelled, this.lexicon),
+      names: namesIn(draft.post, this.lexicon),
+    };
   }
 
   private async draft(

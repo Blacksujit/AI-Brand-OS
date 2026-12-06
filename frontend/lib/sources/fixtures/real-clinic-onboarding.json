@@ -1,0 +1,60 @@
+{
+  "origin": "captured from /api/fix/rewrite on :3125, 2026-12-07",
+  "post": "Thrilled to announce that we've revolutionized onboarding for our clinic partners. It's been a game-changer for everyone involved and we couldn't be prouder of what we've built together.",
+  "answers": [
+    {
+      "ask": "How long did onboarding take before and after?",
+      "answer": "It went from 14 days to 5 days."
+    },
+    {
+      "ask": "What made the difference?",
+      "answer": "We replaced the 40-page PDF with a 20-minute video call and a checklist."
+    }
+  ],
+  "facts": [
+    {
+      "text": "We work with 120 clinics across Pune and Nashik.",
+      "givenAt": "2026-12-02T09:30:00.000Z"
+    }
+  ],
+  "rewrite": "Clinic onboarding went from 14 days down to 5 days.\n\nWe work with 120 clinics across Pune and Nashik.\n\nWe replaced the 40-page PDF with a 20-minute video call and a checklist.",
+  "expect": {
+    "sentences": [
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          },
+          {
+            "kind": "post"
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "fact",
+            "index": 0
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 1
+          }
+        ]
+      }
+    ],
+    "unsupported": [],
+    "names": [
+      "Pune",
+      "Nashik"
+    ]
+  }
+}

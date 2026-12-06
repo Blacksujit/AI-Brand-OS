@@ -7,6 +7,10 @@ import { penFont } from "@/features/roast/fonts";
 import { REDPEN_COPY } from "@/features/redpen/copy";
 import { PostActions } from "@/features/redpen/components/PostActions";
 import { ChannelVersions } from "@/features/redpen/components/ChannelVersions";
+import { SentenceSources } from "@/features/sources/components/SentenceSources";
+import { NameNote } from "@/features/sources/components/NameNote";
+import type { FixAnswer } from "@/lib/fix/schema";
+import type { Fact } from "@/lib/vault/vault";
 
 interface RewriteResultProps {
   result: FixRewriteResponse;
@@ -18,6 +22,9 @@ interface RewriteResultProps {
   accessCode: string;
   onUseCode: (code: string) => void;
   busy: boolean;
+  /** The answers and facts sent with this rewrite, in request order, for the source chips. */
+  answers: readonly FixAnswer[];
+  facts: readonly Fact[];
 }
 
 const MIN_ROWS = 8;
@@ -32,7 +39,7 @@ function rowsFor(text: string): number {
  * Before → after score, the rewrite on an editable ruled sheet, "check these" notes, and the post actions.
  * The scores are null when the English-only score can't read the post (spec 002 US4); then no score shows.
  */
-export function RewriteResult({ result, text, onTextChange, paid, accessCode, onUseCode, busy }: RewriteResultProps) {
+export function RewriteResult({ result, text, onTextChange, paid, accessCode, onUseCode, busy, answers, facts }: RewriteResultProps) {
   const { before, after } = result;
 
   return (
@@ -52,6 +59,7 @@ export function RewriteResult({ result, text, onTextChange, paid, accessCode, on
             rows={rowsFor(text)}
             className="ruled-sheet mt-2 block w-full resize-y px-5 py-4 text-[17px] text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pen-red)] focus-visible:ring-offset-2 sm:px-7"
           />
+          <SentenceSources sentences={result.sentences} answers={answers} facts={facts} edited={text !== result.post} />
         </div>
 
         <aside className="flex flex-col gap-4">
@@ -79,6 +87,7 @@ export function RewriteResult({ result, text, onTextChange, paid, accessCode, on
       </div>
 
       <div className="mt-8">
+        <NameNote names={result.names} />
         <PostActions text={text} />
         <p className="mt-2 text-sm text-muted-foreground">{REDPEN_COPY.remaining(result.remaining, paid)}</p>
       </div>

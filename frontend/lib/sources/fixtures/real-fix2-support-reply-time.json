@@ -1,0 +1,44 @@
+{
+  "origin": "captured from /api/fix/rewrite on :3125 (fix-2), 2026-12-07",
+  "post": "Excited to share that our team has completely transformed how we handle customer support. We leveraged cutting-edge tools to create a seamless experience. The results speak for themselves!",
+  "answers": [
+    {
+      "ask": "What changed in how you handle support?",
+      "answer": "We moved every ticket into one shared inbox instead of three email accounts."
+    },
+    {
+      "ask": "What results, in numbers?",
+      "answer": "First reply time dropped from 9 hours to 2 hours."
+    }
+  ],
+  "facts": [],
+  "rewrite": "First reply time dropped from 9 hours to 2 hours.\n\nWe moved every ticket into one shared inbox instead of three email accounts.\n\nCheck it out here.",
+  "expect": {
+    "sentences": [
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 1
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          }
+        ]
+      },
+      {
+        "status": "linking",
+        "sources": []
+      }
+    ],
+    "unsupported": [],
+    "names": []
+  }
+}

@@ -9,9 +9,9 @@ import { DEFAULT_VOICE_METRICS } from "@/lib/voice/metrics";
 import type { ExtraChannel } from "@/lib/prompts/channels";
 import { fixRewriteRequestSchema, type FixErrorResponse, type FixRewriteResponse } from "@/lib/fix/schema";
 import { MemoryQuotaStore, parseAccessCodes, QuotaGuard } from "@/lib/studio/quota";
-import { scoreGenericness } from "@/lib/voice/genericness";
-import { AI_CLICHE_LEXICON } from "@/lib/voice/lexicon";
+import { slopReport } from "@/lib/roast/score";
 import { freeAllowance } from "@/lib/vault/select";
+import { SOURCE_LEXICON } from "@/lib/sources/defaults";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -75,7 +75,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
     voice && baseline !== null ? { voice, baseline, score: DEFAULT_VOICE_METRICS.genericScore } : undefined;
 
   try {
-    const outcome = await new FixCoach(llm).rewrite(post, answers, {
+    const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(post, answers, {
       channels: pro ? PRO_CHANNELS : [],
       voice: voiceCheck,
       facts,
@@ -84,9 +84,11 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
     return NextResponse.json({
       post: outcome.post,
       // No false 0 → 0 for a post the English-only score can't read (spec 002 US4); quota is charged as usual.
-      before: scorable ? scoreGenericness(post, AI_CLICHE_LEXICON).score : null,
-      after: scorable ? scoreGenericness(outcome.post, AI_CLICHE_LEXICON).score : null,
+      before: scorable ? slopReport(post).score : null,
+      after: scorable ? slopReport(outcome.post).score : null,
       unsupported: outcome.unsupported,
+      sentences: outcome.sentences,
+      names: outcome.names,
       remaining,
       versions: outcome.versions,
       locked: pro ? [] : [...PRO_CHANNELS],

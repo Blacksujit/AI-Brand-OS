@@ -1,0 +1,52 @@
+{
+  "origin": "captured from /api/fix/rewrite on :3125, 2026-12-07",
+  "post": "We made a bold move this quarter that changed everything. Sometimes you have to take risks to grow. Excited for what's next!",
+  "answers": [
+    {
+      "ask": "What was the bold move?",
+      "answer": "We removed the free plan and added a 14-day trial instead."
+    },
+    {
+      "ask": "What did it change?",
+      "answer": "Paid conversions doubled, but signups fell by a third."
+    }
+  ],
+  "facts": [],
+  "rewrite": "Paid conversions doubled this quarter.\n\nWe removed the free plan and added a 14-day trial instead.\n\nSignups fell by a third.",
+  "expect": {
+    "sentences": [
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 1
+          },
+          {
+            "kind": "post"
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 1
+          }
+        ]
+      }
+    ],
+    "unsupported": [],
+    "names": []
+  }
+}

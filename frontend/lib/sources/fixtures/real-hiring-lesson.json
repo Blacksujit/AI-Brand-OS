@@ -1,0 +1,54 @@
+{
+  "origin": "captured from /api/fix/rewrite on :3125, 2026-12-07",
+  "post": "Unpopular opinion: hiring is broken. In today's fast-paced world, leaders must embrace a new paradigm. Here's what I learned on my journey.",
+  "answers": [
+    {
+      "ask": "What did you do differently in hiring?",
+      "answer": "We dropped the take-home task and paid candidates for a 3-hour trial day instead."
+    },
+    {
+      "ask": "What happened?",
+      "answer": "Offer acceptance went from 50% to 80% in six months."
+    }
+  ],
+  "facts": [
+    {
+      "text": "Our team is 18 people, all remote.",
+      "givenAt": "2026-11-28T14:00:00.000Z"
+    }
+  ],
+  "rewrite": "We dropped the take-home task and paid candidates for a 3-hour trial day instead.\n\nOffer acceptance went from 50% to 80% in six months.\n\nOur team is 18 people, all remote.",
+  "expect": {
+    "sentences": [
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 0
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "answer",
+            "index": 1
+          }
+        ]
+      },
+      {
+        "status": "sourced",
+        "sources": [
+          {
+            "kind": "fact",
+            "index": 0
+          }
+        ]
+      }
+    ],
+    "unsupported": [],
+    "names": []
+  }
+}
