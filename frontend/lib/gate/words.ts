@@ -19,6 +19,9 @@ export const GATE_INSULTS: readonly string[] = [
   "retard", "retards",
 ];
 
+/** Letter rows of a QWERTY keyboard; tokens typed along a row ("asdf", "poiuy") are mash, not words. */
+export const GATE_KEY_ROWS: readonly string[] = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+
 /** Words that aim a phrase at the reader or a group ("you are …", "people are …"). */
 export const GATE_TARGETS: readonly string[] = [
   "you", "u", "y'all", "yall", "everyone", "everybody", "people", "guys", "folks",

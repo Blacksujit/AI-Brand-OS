@@ -35,6 +35,7 @@ touching logic:
 | `codeMinLines` / `codeLineShare` | 3 / 0.50 |
 | `minLatinShare` | 0.50 |
 | `gibberishMaxCommonShare` / `gibberishMaxPronounceableShare` | 0.05 / 0.50 |
+| `keyRunMinLetters` | 3 |
 | `abuseMinHits` | 3 |
 
 ## GateWords (data)
@@ -44,6 +45,7 @@ touching logic:
 | `common` | short English function words ∪ `VOICE_STOPWORDS` (research R3) |
 | `insults` | short list of insults and slurs (lower case, whole words) |
 | `targets` | words that aim a phrase at the reader or a group ("you", "you're", "u", "y'all", "everyone", "people", "all") |
+| `keyRows` | the three letter rows of a QWERTY keyboard |
 
 ## Fixture
 
