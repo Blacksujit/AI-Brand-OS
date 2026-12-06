@@ -27,6 +27,7 @@ import {
   type SourceLexicon,
   type SourceText,
 } from "@/lib/sources/attribute";
+import { unsupportedNames } from "@/lib/sources/names";
 
 const QUESTIONS_TEMPERATURE = 0.5;
 const REWRITE_TEMPERATURE = 0.6;
@@ -90,15 +91,18 @@ function labelledSources(post: string, answers: readonly FixAnswer[], facts: rea
 }
 
 /** What a retry should fix, or null when the draft is acceptable. */
-function problemsIn(draft: Draft, sources: readonly string[], voice?: VoiceCheck): RewriteProblems | null {
-  const numbers = unsupportedNumbers(allText(draft), sources);
+function problemsIn(draft: Draft, sources: readonly string[], lexicon: SourceLexicon, voice?: VoiceCheck): RewriteProblems | null {
+  const text = allText(draft);
+  const numbers = unsupportedNumbers(text, sources);
+  const names = unsupportedNames(text, sources, lexicon);
   const paragraphs = paragraphCount(draft.post);
   const short = paragraphs < FIX_LIMITS.minParagraphs;
   const after = voice ? voice.score(draft.post) : 0;
   const tooGeneric = voice !== undefined && after > voice.baseline + VOICE_BASELINE_SLACK;
-  if (numbers.length === 0 && !short && !tooGeneric) return null;
+  if (numbers.length === 0 && names.length === 0 && !short && !tooGeneric) return null;
   return {
     numbers,
+    names,
     ...(short ? { paragraphs } : {}),
     ...(tooGeneric && voice ? { voice: { after, baseline: voice.baseline } } : {}),
   };
@@ -126,9 +130,9 @@ export class FixCoach {
   }
 
   /**
-   * The rewrite, plus versions for `channels`. One retry when any version uses numbers the author never gave,
+   * The rewrite, plus versions for `channels`. One retry when any version uses numbers or names the author never gave,
    * or the main post has too few paragraphs, or (with a voice) it reads more generic than the author's own posts.
-   * Numbers still unsupported after that are returned for the UI to flag. Numbers from saved facts are supported.
+   * Numbers, then names, still unsupported after that are returned for the UI to flag. Numbers from saved facts are supported.
    * Each sentence of the final main post is attributed to the author's words it came from.
    */
   async rewrite(
@@ -147,15 +151,15 @@ export class FixCoach {
       retried = true;
       draft = await this.draft(post, answers, NO_REWRITE_PROBLEMS, channels, voice?.voice, facts);
     }
-    let problems = problemsIn(draft, sources, voice);
+    let problems = problemsIn(draft, sources, this.lexicon, voice);
     if (problems && !retried) {
       draft = await this.draft(post, answers, problems, channels, voice?.voice, facts);
-      problems = problemsIn(draft, sources, voice);
+      problems = problemsIn(draft, sources, this.lexicon, voice);
     }
     return {
       post: draft.post,
       versions: draft.versions,
-      unsupported: problems ? [...problems.numbers] : [],
+      unsupported: problems ? [...new Set([...problems.numbers, ...problems.names])] : [],
       sentences: attributeSentences(draft.post, labelled, this.lexicon),
     };
   }
