@@ -207,7 +207,7 @@ edited one shows its new text (quickstart §3.3).
   **AC**: fails first.
 - [x] T020 [US3] Implement `editFact` and `deleteFact` in `lib/vault/vault.ts`
   **AC**: T019 passes. Pure, and returns a new vault.
-- [ ] T021 [US3] Add `edit(id, text)` and `remove(id)` to `features/vault/useFactVault.ts`,
+- [x] T021 [US3] Add `edit(id, text)` and `remove(id)` to `features/vault/useFactVault.ts`,
   each persisting through the store and updating `storageRefused`
   **AC**: an edited or deleted fact survives a reload. The next `selectFacts` call sees the
   change (US3 #1, #2).
