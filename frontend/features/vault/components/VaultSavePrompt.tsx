@@ -4,6 +4,7 @@ import { useState } from "react";
 import { VAULT_COPY } from "@/features/vault/copy";
 import type { VaultSaveCounts } from "@/features/vault/useFactVault";
 import { OUTLINE_BUTTON } from "@/features/redpen/ui";
+import { VaultLimitNotice } from "@/features/vault/components/VaultLimitNotice";
 
 interface VaultSavePromptProps {
   /** The rewrite result being offered for saving; once saved, the prompt shows the outcome for it. */
@@ -20,12 +21,17 @@ export function VaultSavePrompt({ savedFor, onSave, storageRefused }: VaultSaveP
   return (
     <div className="max-w-2xl border-l-4 border-foreground pl-4">
       {counts ? (
-        <p aria-live="polite" className="text-foreground">
-          {counts.added > 0 ? VAULT_COPY.save.saved(counts.added) : VAULT_COPY.save.alreadySaved}
-          {counts.added > 0 && storageRefused && (
-            <span className="mt-1 block text-sm text-muted-foreground">{VAULT_COPY.save.notStored}</span>
+        <>
+          {(counts.added > 0 || counts.notKept === 0) && (
+            <p aria-live="polite" className="text-foreground">
+              {counts.added > 0 ? VAULT_COPY.save.saved(counts.added) : VAULT_COPY.save.alreadySaved}
+              {counts.added > 0 && storageRefused && (
+                <span className="mt-1 block text-sm text-muted-foreground">{VAULT_COPY.save.notStored}</span>
+              )}
+            </p>
           )}
-        </p>
+          {counts.notKept > 0 && <VaultLimitNotice notKept={counts.notKept} from="save" />}
+        </>
       ) : (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <p className="text-foreground">{VAULT_COPY.save.prompt}</p>

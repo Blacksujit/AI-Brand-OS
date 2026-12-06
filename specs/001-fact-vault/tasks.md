@@ -263,7 +263,7 @@ valid code.
 **Independent test**: as a free user with 8 facts, save 3 answers. 2 are saved and the
 paywall says 1 wasn't saved (quickstart §3.5).
 
-- [ ] T027 [US5] Add tests to `lib/vault/vault.test.ts`
+- [x] T027 [US5] Add tests to `lib/vault/vault.test.ts`
   - `addFacts` with `limit: 10`: 8 + 3 gives `added: 2, notKept: 1` and keeps the first 2
     in order (US5 #1). 10 + 1 gives `added: 0, notKept: 1`. Duplicates don't count against
     `notKept`.
@@ -272,15 +272,15 @@ paywall says 1 wasn't saved (quickstart §3.5).
 
   **AC**: `freeAllowance` fails first. The `addFacts` limit cases should already pass from
   T005; if not, fix them.
-- [ ] T028 [US5] Implement `freeAllowance` in `lib/vault/select.ts` and call it in
+- [x] T028 [US5] Implement `freeAllowance` in `lib/vault/select.ts` and call it in
   `app/api/fix/rewrite/route.ts` after the code check, with `pro = codeStatus === "valid"`
   (ADR-004)
   **AC**: T027 passes. The route uses at most 10 facts without a valid code.
-- [ ] T029 [US5] In `features/vault/useFactVault.ts`, pass `limit: pro ? Infinity :
+- [x] T029 [US5] In `features/vault/useFactVault.ts`, pass `limit: pro ? Infinity :
   VAULT_LIMITS.freeFacts` to `addFacts` for both save and import
   **AC**: as a free user with 10 facts, saving more stores nothing new. Pro has no cap
   (US5 #2).
-- [ ] T030 [US5] Show the vault paywall notice when `notKept > 0`, in `VaultSavePrompt.tsx`
+- [x] T030 [US5] Show the vault paywall notice when `notKept > 0`, in `VaultSavePrompt.tsx`
   and `VaultSheet.tsx`
   - It contains the count not kept, a link to `/pricing`, and the "use your code on your
     next rewrite" line.

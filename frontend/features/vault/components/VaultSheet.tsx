@@ -6,6 +6,7 @@ import { OUTLINE_BUTTON, TEXT_LINK } from "@/features/redpen/ui";
 import { VAULT_LIMITS, type EditFactProblem, type Fact } from "@/lib/vault/vault";
 import type { VaultFileProblem } from "@/lib/vault/file";
 import type { VaultSaveCounts } from "@/features/vault/useFactVault";
+import { VaultLimitNotice } from "@/features/vault/components/VaultLimitNotice";
 
 interface VaultSheetProps {
   /** Newest first. */
@@ -36,6 +37,8 @@ function problemText(problem: EditFactProblem): string {
 export function VaultSheet({ facts, onEdit, onRemove, onExport, onImport, storageRefused }: VaultSheetProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [fileNote, setFileNote] = useState<string | null>(null);
+  // Set only by an import that went over the free limit, so the notice never opens on arrival (US5).
+  const [importNotKept, setImportNotKept] = useState(0);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [changed, setChanged] = useState(false);
 
@@ -65,9 +68,11 @@ export function VaultSheet({ facts, onEdit, onRemove, onExport, onImport, storag
     const result = await onImport(file);
     if (typeof result === "string") {
       setFileNote(VAULT_COPY.file.unreadable);
+      setImportNotKept(0);
       return;
     }
     setFileNote(VAULT_COPY.file.imported(result.added, result.duplicates));
+    setImportNotKept(result.notKept);
     if (result.added > 0) setChanged(true);
   }
 
@@ -105,6 +110,7 @@ export function VaultSheet({ facts, onEdit, onRemove, onExport, onImport, storag
           {fileNote}
         </p>
       )}
+      {importNotKept > 0 && <VaultLimitNotice notKept={importNotKept} from="import" />}
       <ul className="mt-6 space-y-5">
         {facts.map((fact) => {
           const isEditing = editing?.id === fact.id;

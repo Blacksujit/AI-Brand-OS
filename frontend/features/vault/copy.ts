@@ -1,4 +1,4 @@
-/** UI copy for the fact vault. Data only. Spec: specs/001-fact-vault/spec.md (US1, US3, US4). */
+/** UI copy for the fact vault. Data only. Spec: specs/001-fact-vault/spec.md (US1, US3, US4, US5). */
 
 function facts(count: number): string {
   return `${count} ${count === 1 ? "fact" : "facts"}`;
@@ -35,5 +35,14 @@ export const VAULT_COPY = {
     imported: (added: number, duplicates: number) =>
       `Added ${facts(added)}, ${duplicates} ${duplicates === 1 ? "was" : "were"} already there.`,
     unreadable: "We couldn't read that file. Use a file you exported from Plainspoke.",
+  },
+  // Shown only after a save or import that went over the free limit (spec 001 US5, ADR-006). No code box.
+  limit: {
+    notSaved: (count: number, max: number) =>
+      `${count} ${count === 1 ? "answer wasn't" : "answers weren't"} saved. Free keeps ${max} facts.`,
+    notImported: (count: number, max: number) =>
+      `${count} ${count === 1 ? "fact wasn't" : "facts weren't"} added. Free keeps ${max} facts.`,
+    link: "Keep every fact with Pro",
+    codeNote: "Already have a code? Use it on your next rewrite, then save again.",
   },
 } as const;
