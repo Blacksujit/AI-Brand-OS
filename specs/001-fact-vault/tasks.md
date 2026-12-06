@@ -196,7 +196,7 @@ later rewrites.
 **Independent test**: with 3 facts, edit one and delete one, then reload. 2 remain, and the
 edited one shows its new text (quickstart §3.3).
 
-- [ ] T019 [US3] Add tests for `editFact(vault, id, text)` and `deleteFact(vault, id)` to
+- [x] T019 [US3] Add tests for `editFact(vault, id, text)` and `deleteFact(vault, id)` to
   `lib/vault/vault.test.ts`
   - An edit trims the text, keeps `Fact.givenAt` and `Fact.question`, and returns
     `{ problem: "empty" }` for blank text (US3 #3), `"tooLong"` over data-model.md
@@ -205,7 +205,7 @@ edited one shows its new text (quickstart §3.3).
   - An edit that matches another fact is allowed (plan, conflict note 3).
 
   **AC**: fails first.
-- [ ] T020 [US3] Implement `editFact` and `deleteFact` in `lib/vault/vault.ts`
+- [x] T020 [US3] Implement `editFact` and `deleteFact` in `lib/vault/vault.ts`
   **AC**: T019 passes. Pure, and returns a new vault.
 - [ ] T021 [US3] Add `edit(id, text)` and `remove(id)` to `features/vault/useFactVault.ts`,
   each persisting through the store and updating `storageRefused`

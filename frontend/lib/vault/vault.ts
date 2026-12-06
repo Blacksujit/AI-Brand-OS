@@ -128,3 +128,25 @@ export function addFacts(vault: Vault, incoming: readonly Fact[], { limit }: { l
   }
   return { vault: { version: 1, facts }, added, duplicates, notKept };
 }
+
+/** Why an edit was refused; the sheet keeps the old text and shows the matching message. */
+export type EditFactProblem = "empty" | "tooLong" | "missing";
+
+/**
+ * Replaces one fact's text, trimmed; the question and date stay (FR-005, US3 #1, #3). An edit that
+ * matches another fact is allowed (plan, conflict note 3).
+ */
+export function editFact(vault: Vault, id: string, text: string): { vault: Vault } | { problem: EditFactProblem } {
+  const trimmed = text.trim();
+  if (trimmed.length === 0) return { problem: "empty" };
+  if (trimmed.length > VAULT_LIMITS.textMax) return { problem: "tooLong" };
+  if (!vault.facts.some((fact) => fact.id === id)) return { problem: "missing" };
+  return {
+    vault: { version: 1, facts: vault.facts.map((fact) => (fact.id === id ? { ...fact, text: trimmed } : fact)) },
+  };
+}
+
+/** The vault without the fact with this id; an unknown id changes nothing (FR-005, US3 #2). */
+export function deleteFact(vault: Vault, id: string): Vault {
+  return { version: 1, facts: vault.facts.filter((fact) => fact.id !== id) };
+}

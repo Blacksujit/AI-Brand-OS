@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import type { FixAnswer } from "@/lib/fix/schema";
 import {
   addFacts,
+  deleteFact,
+  editFact,
   emptyVault,
   factKey,
   factsFromAnswers,
@@ -189,4 +191,39 @@ test("selectFacts returns every fact when there are fewer than the limit", () =>
 
 test("toRewriteFacts sends only text and question", () => {
   assert.deepEqual(toRewriteFacts([FACT]), [{ text: FACT.text, question: FACT.question }]);
+});
+
+const OTHER: Fact = { id: "b2", text: "Saved them 6 hours a week", question: "What did it save?", givenAt: "2026-12-02T09:00:00.000Z" };
+
+test("editFact trims the new text and keeps the question and date (US3 #1)", () => {
+  const vault = vaultOf([FACT, OTHER]);
+  const result = editFact(vault, "a1", "  Cut onboarding from 14 days to 3  ");
+  assert.ok("vault" in result);
+  assert.deepEqual(result.vault.facts, [{ ...FACT, text: "Cut onboarding from 14 days to 3" }, OTHER]);
+  assert.deepEqual(vault.facts, [FACT, OTHER], "the vault it is given is unchanged");
+});
+
+test("editFact refuses blank text and keeps the old fact (US3 #3)", () => {
+  assert.deepEqual(editFact(vaultOf([FACT]), "a1", "   "), { problem: "empty" });
+});
+
+test("editFact refuses text over the limit and unknown ids", () => {
+  assert.deepEqual(editFact(vaultOf([FACT]), "a1", "x".repeat(VAULT_LIMITS.textMax + 1)), { problem: "tooLong" });
+  const atLimit = editFact(vaultOf([FACT]), "a1", "x".repeat(VAULT_LIMITS.textMax));
+  assert.ok("vault" in atLimit);
+  assert.deepEqual(editFact(vaultOf([FACT]), "zz", "new"), { problem: "missing" });
+});
+
+test("editFact allows an edit that matches another fact (plan conflict note 3)", () => {
+  const twin: Fact = { ...OTHER, id: "c3", question: FACT.question };
+  const result = editFact(vaultOf([FACT, twin]), "c3", FACT.text);
+  assert.ok("vault" in result);
+  assert.equal(result.vault.facts.length, 2);
+});
+
+test("deleteFact removes exactly one fact (US3 #2)", () => {
+  const vault = vaultOf([FACT, OTHER]);
+  assert.deepEqual(deleteFact(vault, "a1").facts, [OTHER]);
+  assert.deepEqual(deleteFact(vault, "zz").facts, [FACT, OTHER]);
+  assert.deepEqual(vault.facts, [FACT, OTHER], "the vault it is given is unchanged");
 });
