@@ -202,7 +202,7 @@ Post and Copy work.
   `[]` (US4 #2); Hindi → `[]` (FR-012). Then implement in `lib/fix/coach.ts`, add `names` to
   `FixRewriteResponse` in `lib/fix/schema.ts` and return it from the route
   **AC**: test fails first, then passes; contracts/api.md shape.
-- [ ] T022 [US4] Build `features/sources/components/NameNote.tsx` (copy in
+- [x] T022 [US4] Build `features/sources/components/NameNote.tsx` (copy in
   `features/sources/copy.ts`) and render it in `RewriteResult.tsx` directly above `PostActions`
   when `names.length > 0`; `PostActions.tsx` unchanged
   **AC**: Playwright (quickstart §3.5): note text exact; Post opens LinkedIn and Copy copies

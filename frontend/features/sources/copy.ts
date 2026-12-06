@@ -1,4 +1,4 @@
-/** UI copy for sentence sources (spec 003): chips, the summary line and the edited line. Data and formatters only. */
+/** UI copy for sentence sources (spec 003): chips, the summary line, the edited line and the name note. Data and formatters only. */
 import type { SourceRef } from "@/lib/sources/attribute";
 
 const FACT_DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
@@ -28,4 +28,6 @@ export const SOURCES_COPY = {
       ? "Every sentence was traced to your words."
       : `${toCheck} ${toCheck === 1 ? "sentence" : "sentences"} to check`,
   edited: "Sources show the rewrite as written; your edits aren't checked.",
+  /** The note above Post (FR-007): a reminder, never a block. */
+  nameNote: (names: readonly string[]): string => `Contains a name: ${names.join(", ")}. OK to publish?`,
 } as const;
