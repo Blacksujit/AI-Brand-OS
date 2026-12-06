@@ -160,8 +160,8 @@ Beta ships **10 December 2026**.
 - [x] Fix it: anchored questions and a rewrite from your answers
 - [x] Junk filter ([spec 002](./specs/002-junk-filter))
 - [x] Fact vault in the browser, with export and import ([spec 001](./specs/001-fact-vault))
-- [ ] Source per sentence: every rewritten sentence shows the answer it came from, and unsourced claims are marked in red (spec 003, in progress)
-- [ ] Monday brief: one prompt a week from your own facts
+- [x] Source per sentence: every rewritten sentence shows the answer it came from, and unsourced claims are marked in red ([spec 003](./specs/003-source-per-sentence))
+- [x] Monday brief (Pro): three questions about your week, one post from your answers ([spec 004](./specs/004-monday-brief))
 
 **Coming next, open source:** `plainspoke-lint`, the Slop Score as a CLI (`npx plainspoke-lint post.md`), a GitHub Action, and a README badge. **Not released yet.** Watch the repo to hear when it ships.
 

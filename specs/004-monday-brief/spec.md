@@ -63,7 +63,7 @@ and no model call is made.
 | Case | What happens |
 |---|---|
 | No voice profile | The post is written plainly. The page says so before they spend a fix, and offers the voice sheet. |
-| Thin answers (under 15 words in total) | The button waits and says about how many more words are needed. The server refuses with 422 and makes no model call. |
+| Thin answers (under 25 words in total) | The button waits and says about how many more words are needed. The server refuses with 422 and makes no model call. |
 | A skipped question | Fine, as long as the others hold enough. |
 | Junk or abuse | The spec 002 filter runs on the answers together: 422, no model call, no charge. |
 | Not English | The post is written in their language; no score shows. |
@@ -87,6 +87,9 @@ and no model call is made.
 - **FR-008**: Copy MUST NOT say or imply that anything is sent, scheduled or automatic, and MUST
   say where the answers go (Google's Gemini), as the home page does.
 - **FR-009**: The free roast-to-rewrite flow MUST behave as before, prompts included.
+- **FR-010**: Wording that adds a cause, a moment or a degree ("because", "right when", "only") the
+  author never used MUST use the same single retry. It is a nudge, not a flag: the word lists are
+  too blunt to accuse a sentence with. The result MUST tell the author to read it through.
 - **MUST NOT**: scheduler, email, accounts, database, new dependency or paid service.
 
 ## Success Criteria

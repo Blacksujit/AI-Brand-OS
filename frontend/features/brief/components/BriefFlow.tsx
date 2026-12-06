@@ -1,0 +1,208 @@
+"use client";
+
+import { useEffect, useRef, useState, type RefObject } from "react";
+import Link from "next/link";
+import { pickBriefQuestions, type BriefQuestion } from "@/lib/brief/questions";
+import type { BriefResponse } from "@/lib/brief/schema";
+import { BRIEF_QUESTIONS } from "@/lib/prompts/brief";
+import { selectFacts, toRewriteFacts } from "@/lib/vault/select";
+import { VAULT_LIMITS, type AskedAnswer, type Fact } from "@/lib/vault/vault";
+import { promptExemplars } from "@/lib/voice/fingerprint";
+import { DEFAULT_VOICE_METRICS } from "@/lib/voice/metrics";
+import { VOICE_STOPWORDS } from "@/lib/voice/stopwords";
+import { writeBrief } from "@/features/brief/api";
+import { BRIEF_COPY, BRIEF_LOADING_LINES } from "@/features/brief/copy";
+import { BriefQuestions } from "@/features/brief/components/BriefQuestions";
+import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
+import { Paywall } from "@/features/redpen/components/Paywall";
+import { RewriteResult } from "@/features/redpen/components/RewriteResult";
+import { TEXT_LINK, useLoadingLine } from "@/features/redpen/ui";
+import { LOADING_LINE_INTERVAL_MS } from "@/features/roast/copy";
+import { headlineFont } from "@/features/roast/fonts";
+import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
+import { useFactVault } from "@/features/vault/useFactVault";
+import { VoiceSheet } from "@/features/voice/components/VoiceSheet";
+import { useVoiceProfile } from "@/features/voice/useVoiceProfile";
+
+/** A written post with exactly what was sent for it, so sources and saving don't follow later typing. */
+interface WrittenBrief {
+  result: BriefResponse;
+  text: string;
+  answers: AskedAnswer[];
+  facts: Fact[];
+}
+
+function scrollTo(ref: RefObject<HTMLElement | null>): void {
+  requestAnimationFrame(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+}
+
+function Intro() {
+  return (
+    <div className="max-w-3xl">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <span className="font-bold text-foreground">{BRIEF_COPY.label}</span>
+        <span className="rounded-[4px] border border-[var(--pen-red)] px-2 py-0.5 font-bold text-[var(--pen-red)]">
+          {BRIEF_COPY.proLabel}
+        </span>
+        <Link href="/pricing" className={TEXT_LINK}>
+          {BRIEF_COPY.proLink}
+        </Link>
+      </p>
+      <h1 className={`${headlineFont.className} mt-4 text-[48px] leading-[0.9] tracking-tight text-foreground sm:text-[72px]`}>
+        {BRIEF_COPY.title} <span className="whitespace-nowrap text-[var(--pen-red)]">{BRIEF_COPY.titleRed}</span>
+      </h1>
+      <p className="mt-5 max-w-[60ch] text-lg text-muted-foreground">{BRIEF_COPY.body}</p>
+      <p className="mt-2 max-w-[60ch] text-sm text-muted-foreground">{BRIEF_COPY.anyDay}</p>
+    </div>
+  );
+}
+
+/** The Monday brief: three questions, then one post (spec 004). The server decides who has Pro; this only asks for the code. */
+export function BriefFlow() {
+  const [accessCode, setAccessCode] = useState("");
+  const [questions, setQuestions] = useState<BriefQuestion[] | null>(null);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [written, setWritten] = useState<WrittenBrief | null>(null);
+  const [paywall, setPaywall] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const vault = useFactVault(accessCode !== "");
+  const voice = useVoiceProfile(accessCode !== "");
+  const loadingLine = useLoadingLine(busy, BRIEF_LOADING_LINES, LOADING_LINE_INTERVAL_MS);
+  const topRef = useRef<HTMLDivElement>(null);
+  const paywallRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => setAccessCode(loadAccessCode().trim()), []);
+
+  // Picked once, when the saved facts are known: saving answers later must not swap the questions on screen (US3 #2).
+  useEffect(() => {
+    if (vault.loaded) setQuestions((current) => current ?? pickBriefQuestions(BRIEF_QUESTIONS, vault.facts));
+  }, [vault.loaded, vault.facts]);
+
+  function openPaywall(message: string | null): void {
+    setError(message);
+    setPaywall(true);
+    scrollTo(paywallRef);
+  }
+
+  async function write(code: string): Promise<void> {
+    if (!questions || busy) return;
+    if (!code) return openPaywall(null);
+    const asked = questions.map(({ id, ask }) => ({ id, ask, answer: (answers[id] ?? "").trim() }));
+    const facts = selectFacts(vault.facts, asked.map((a) => a.answer).join("\n"), VAULT_LIMITS.perRequest, VOICE_STOPWORDS);
+    setBusy(true);
+    setError(null);
+    const outcome = await writeBrief({
+      answers: asked.map(({ id, answer }) => ({ id, answer })),
+      accessCode: code,
+      voice: voice.profile
+        ? { exemplars: promptExemplars(voice.profile, DEFAULT_VOICE_METRICS), stats: voice.profile.stats }
+        : undefined,
+      facts: facts.length > 0 ? toRewriteFacts(facts) : undefined,
+    });
+    setBusy(false);
+    if (!outcome.ok) {
+      if (outcome.error === "pro" || outcome.error === "quota") openPaywall(outcome.message);
+      else setError(outcome.message);
+      return;
+    }
+    saveAccessCode(code);
+    setAccessCode(code);
+    setPaywall(false);
+    setWritten({ result: outcome.data, text: outcome.data.post, answers: asked, facts });
+    scrollTo(resultRef);
+  }
+
+  function startAnother(): void {
+    setQuestions(pickBriefQuestions(BRIEF_QUESTIONS, vault.facts));
+    setAnswers({});
+    setWritten(null);
+    setPaywall(false);
+    setError(null);
+    scrollTo(topRef);
+  }
+
+  return (
+    <section className="theme-paper bg-background text-foreground">
+      <div ref={topRef} className="mx-auto max-w-5xl scroll-mt-8 px-6 pb-20 pt-10 sm:pt-16">
+        <Intro />
+
+        {/* Holds the space while the saved facts are read, so nothing below jumps. */}
+        <div className="mt-10 min-h-[480px]">
+          {questions && (
+            <BriefQuestions
+              questions={questions}
+              answers={answers}
+              onAnswer={(id, answer) => setAnswers((current) => ({ ...current, [id]: answer }))}
+              onSubmit={() => void write(accessCode)}
+              busy={busy}
+              hasVoice={voice.profile !== null}
+            />
+          )}
+
+          {paywall && (
+            <div ref={paywallRef} className="mt-10 scroll-mt-6">
+              <Paywall
+                initialCode={accessCode}
+                onUseCode={(code) => void write(code)}
+                busy={busy}
+                copy={BRIEF_COPY.paywall}
+              />
+            </div>
+          )}
+          <p aria-live="polite" className="mt-4 min-h-6 text-muted-foreground">
+            {loadingLine}
+          </p>
+          {error && (
+            <p role="alert" className="max-w-3xl border border-[var(--pen-red)] px-4 py-3 text-sm text-[var(--pen-red)]">
+              {error}
+            </p>
+          )}
+        </div>
+
+        <div ref={resultRef} className="scroll-mt-8">
+          {written && (
+            <div className="mt-10">
+              <RewriteResult
+                result={written.result}
+                text={written.text}
+                onTextChange={(text) => setWritten((current) => current && { ...current, text })}
+                paid
+                accessCode={accessCode}
+                onUseCode={(code) => void write(code)}
+                busy={busy}
+                answers={written.answers}
+                facts={written.facts}
+                copy={BRIEF_COPY.result}
+              />
+              <div className="mt-8">
+                <VaultSavePrompt
+                  savedFor={written.result}
+                  onSave={() => vault.saveAnswers(written.answers)}
+                  storageRefused={vault.storageRefused}
+                />
+              </div>
+              <button type="button" onClick={startAnother} disabled={busy} className={`${TEXT_LINK} mt-8`}>
+                {BRIEF_COPY.again}
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="mt-14">
+          <VoiceSheet
+            profile={voice.profile}
+            maxPosts={voice.maxPosts}
+            onSave={voice.save}
+            onRemove={voice.clear}
+            onRewriteInVoice={
+              written && voice.profile && !written.result.voiced ? () => void write(accessCode) : undefined
+            }
+            busy={busy}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}

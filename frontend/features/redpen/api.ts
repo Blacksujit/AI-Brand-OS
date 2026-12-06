@@ -5,7 +5,7 @@ import type {
   FixRewriteResponse,
 } from "@/lib/fix/schema";
 
-const NETWORK_MESSAGE = "Couldn't reach the editor. Check your connection and try again.";
+export const NETWORK_MESSAGE = "Couldn't reach the editor. Check your connection and try again.";
 
 export type QuestionsResult = { ok: true; data: FixQuestionsResponse } | { ok: false; message: string };
 
@@ -13,7 +13,7 @@ export type RewriteResult =
   | { ok: true; data: FixRewriteResponse }
   | { ok: false; status: number; message: string };
 
-async function postJson(path: string, payload: unknown): Promise<{ status: number; body: unknown }> {
+export async function postJson(path: string, payload: unknown): Promise<{ status: number; body: unknown }> {
   const response = await fetch(path, {
     method: "POST",
     headers: { "content-type": "application/json" },

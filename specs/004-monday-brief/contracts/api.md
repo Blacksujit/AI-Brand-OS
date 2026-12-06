@@ -15,8 +15,8 @@
 
 1. Schema → 400.
 2. Code missing, unknown or expired → 402 `pro`.
-3. Junk filter on the non-empty answers joined by line breaks → 422 `answers`.
-4. Fewer than 15 words in total → 422 `answers`.
+3. Fewer than 25 words in total → 422 `answers`.
+4. Junk filter on the non-empty answers joined by line breaks → 422 `answers`.
 5. Allowance used up → 402 `quota`.
 6. No model key → 503 `unavailable`.
 7. Write: at most two model calls. Failure → 503 `unavailable`.

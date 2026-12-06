@@ -93,8 +93,11 @@ export function parseVault(raw: unknown): Vault | null {
   return { version: 1, facts };
 }
 
+/** The part of an interview answer a fact keeps. */
+export type AskedAnswer = Pick<FixAnswer, "ask" | "answer">;
+
 /** Answered interview questions → facts; empty answers are skipped (FR-002, US1 #3). */
-export function factsFromAnswers(answers: readonly FixAnswer[], now: string, newId: () => string): Fact[] {
+export function factsFromAnswers(answers: readonly AskedAnswer[], now: string, newId: () => string): Fact[] {
   const facts: Fact[] = [];
   for (const { ask, answer } of answers) {
     const text = answer.trim();

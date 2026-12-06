@@ -1,0 +1,33 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { fixQuota } from "@/app/api/_shared/fixQuota";
+import { briefRequestSchema, type BriefErrorResponse, type BriefResponse } from "@/lib/brief/schema";
+import { BriefService } from "@/lib/brief/service";
+import { clientIp } from "@/lib/http/clientIp";
+import { createLlmFromEnv } from "@/lib/llm/fromEnv";
+import { SOURCE_LEXICON } from "@/lib/sources/defaults";
+
+export const runtime = "nodejs";
+export const maxDuration = 30;
+
+// Two calls at most (see writeGrounded) must fit in maxDuration.
+const LLM_TIMEOUT_MS = 14_000;
+
+/** The Monday brief (Pro): answers about the author's week become one post. Contract: specs/004-monday-brief/contracts/api.md. */
+export async function POST(request: NextRequest): Promise<NextResponse<BriefResponse | BriefErrorResponse>> {
+  const body: unknown = await request.json().catch(() => null);
+  const parsed = briefRequestSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "validation", message: parsed.error.issues[0]?.message ?? "Invalid request." },
+      { status: 400 },
+    );
+  }
+  const service = new BriefService({
+    quota: fixQuota,
+    llm: createLlmFromEnv(LLM_TIMEOUT_MS),
+    lexicon: SOURCE_LEXICON,
+    onModelError: (reason) => console.error(`[brief] model failed: ${reason}`),
+  });
+  const result = await service.run(parsed.data, clientIp(request));
+  return NextResponse.json(result.body, { status: result.status });
+}

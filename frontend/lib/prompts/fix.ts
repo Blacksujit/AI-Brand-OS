@@ -12,9 +12,14 @@ import type { RewriteVoice } from "@/lib/voice/fingerprint";
 
 export const FIX_PROMPT_VERSION = "fix-2";
 
-/** Echoed in rewrite responses so output can be traced to the prompts that made it: fix-1[+voice-n][+vault-1]. */
-export function rewritePromptVersion({ voiced, withFacts }: { voiced: boolean; withFacts: boolean }): string {
-  return [FIX_PROMPT_VERSION, ...(voiced ? [VOICE_PROMPT_VERSION] : []), ...(withFacts ? [VAULT_PROMPT_VERSION] : [])].join("+");
+/** A prompt's version plus the shared sections it was sent with: base[+voice-n][+vault-n]. */
+export function composePromptVersion(base: string, { voiced, withFacts }: { voiced: boolean; withFacts: boolean }): string {
+  return [base, ...(voiced ? [VOICE_PROMPT_VERSION] : []), ...(withFacts ? [VAULT_PROMPT_VERSION] : [])].join("+");
+}
+
+/** Echoed in rewrite responses so output can be traced to the prompts that made it. */
+export function rewritePromptVersion(used: { voiced: boolean; withFacts: boolean }): string {
+  return composePromptVersion(FIX_PROMPT_VERSION, used);
 }
 
 export const FIX_QUESTIONS_SYSTEM_PROMPT = `You are a ghostwriter interviewing the author of a social post before you rewrite it.
@@ -60,13 +65,16 @@ export interface RewriteProblems {
   names: readonly string[];
   /** Paragraph count of the main post when it was below the minimum. */
   paragraphs?: number;
+  /** Watched wording (causes, moments, degrees) the author never used; only the brief watches for it. */
+  added?: readonly string[];
   /** Generic score of the draft vs the author's own baseline, when it read more generic than they write. */
   voice?: { after: number; baseline: number };
 }
 
 export const NO_REWRITE_PROBLEMS: RewriteProblems = { numbers: [], names: [] };
 
-function retryNotes(problems: RewriteProblems): string {
+/** What to fix in the last draft, as a prompt section; empty on the first attempt. Also sent by the brief. */
+export function retryNotes(problems: RewriteProblems): string {
   const notes: string[] = [];
   if (problems.numbers.length > 0) {
     notes.push(`- It used numbers the author never gave: ${problems.numbers.join(", ")}. Remove them or use only the author's numbers.`);
@@ -79,6 +87,11 @@ function retryNotes(problems: RewriteProblems): string {
   if (problems.paragraphs !== undefined) {
     notes.push(
       `- "post" had ${problems.paragraphs} paragraph(s). Write at least 3 short paragraphs separated by "\\n\\n", using only the author's facts.`,
+    );
+  }
+  if (problems.added !== undefined) {
+    notes.push(
+      `- It added wording the author never used: ${problems.added.map((w) => `"${w}"`).join(", ")}. That puts in a cause, a moment or a degree they didn't give. Rewrite those sentences with only what they said.`,
     );
   }
   if (problems.voice) notes.push(voiceRetryNote(problems.voice.after, problems.voice.baseline));

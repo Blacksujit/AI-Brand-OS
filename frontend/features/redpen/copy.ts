@@ -31,6 +31,7 @@ export const REDPEN_COPY = {
     baseline === null ? "Written in your voice." : `Written in your voice. Your own posts score ${baseline}.`,
   beforeLabel: "Before",
   afterLabel: "After",
+  scoreLabel: "Slop score",
   editHint: "It's yours now. Edit anything before you post.",
   checkTitle: "check these",
   checkBody: "We couldn't find these numbers or names in your post, answers or saved facts. Fix or remove them before posting.",

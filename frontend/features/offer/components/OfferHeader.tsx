@@ -9,6 +9,9 @@ export function OfferHeader() {
         <span className="hidden text-sm text-muted-foreground sm:inline">{siteConfig.tagline}</span>
       </Link>
       <nav className="flex items-center gap-6 text-sm text-muted-foreground">
+        <Link href="/brief" className="hover:text-foreground">
+          Monday brief
+        </Link>
         <Link href="/pricing" className="hover:text-foreground">
           Pricing
         </Link>

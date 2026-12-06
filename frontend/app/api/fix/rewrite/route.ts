@@ -2,13 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { clientIp } from "@/lib/http/clientIp";
 import { gatePost, type NotAPostResponse } from "@/app/api/_shared/gateResponse";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
-import { FixCoach, type VoiceCheck } from "@/lib/fix/coach";
+import { fixQuota } from "@/app/api/_shared/fixQuota";
+import { FixCoach } from "@/lib/fix/coach";
+import { voiceCheckFor } from "@/lib/fix/voiceCheck";
 import { rewritePromptVersion } from "@/lib/prompts/fix";
-import { voiceBaseline } from "@/lib/voice/fingerprint";
-import { DEFAULT_VOICE_METRICS } from "@/lib/voice/metrics";
-import type { ExtraChannel } from "@/lib/prompts/channels";
+import { PRO_CHANNELS } from "@/lib/prompts/channels";
 import { fixRewriteRequestSchema, type FixErrorResponse, type FixRewriteResponse } from "@/lib/fix/schema";
-import { MemoryQuotaStore, parseAccessCodes, QuotaGuard } from "@/lib/studio/quota";
 import { slopReport } from "@/lib/roast/score";
 import { freeAllowance } from "@/lib/vault/select";
 import { SOURCE_LEXICON } from "@/lib/sources/defaults";
@@ -18,16 +17,6 @@ export const maxDuration = 30;
 
 // Two calls at most (see FixCoach.rewrite) must fit in maxDuration; three channel versions take longer than one.
 const LLM_TIMEOUT_MS = 14_000;
-const DEFAULT_FREE_DAILY = 3;
-/** Versions a paid code unlocks (spec 04 F1, F2). */
-const PRO_CHANNELS: readonly ExtraChannel[] = ["x", "threads"];
-
-// Composition root. Pro subscriptions and done-for-you orders issue access codes (STUDIO_ACCESS_CODES) that raise the limit;
-// a Pro code carries an expiry date (spec 04 Phase A). Accounts replace codes in Phase B.
-const fixQuota = new QuotaGuard(new MemoryQuotaStore(), {
-  freeDailyLimit: Number(process.env.FIX_FREE_DAILY) || DEFAULT_FREE_DAILY,
-  accessCodes: parseAccessCodes(process.env.STUDIO_ACCESS_CODES),
-});
 
 function fail(status: number, body: FixErrorResponse): NextResponse<FixErrorResponse> {
   return NextResponse.json(body, { status });
@@ -69,10 +58,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
   const llm = createLlmFromEnv(LLM_TIMEOUT_MS);
   if (!llm) return fail(503, { error: "unavailable", message: "The rewriter is offline right now. Try again soon." });
 
-  // Baseline from the exemplars the server received, never from a client-sent number.
-  const baseline = voice ? voiceBaseline(voice.exemplars, DEFAULT_VOICE_METRICS) : null;
-  const voiceCheck: VoiceCheck | undefined =
-    voice && baseline !== null ? { voice, baseline, score: DEFAULT_VOICE_METRICS.genericScore } : undefined;
+  const voiceCheck = voiceCheckFor(voice);
 
   try {
     const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(post, answers, {
@@ -93,7 +79,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
       versions: outcome.versions,
       locked: pro ? [] : [...PRO_CHANNELS],
       voiced: voiceCheck !== undefined,
-      baseline,
+      baseline: voiceCheck?.baseline ?? null,
       promptVersion: rewritePromptVersion({ voiced: voiceCheck !== undefined, withFacts: facts.length > 0 }),
     });
   } catch (error: unknown) {

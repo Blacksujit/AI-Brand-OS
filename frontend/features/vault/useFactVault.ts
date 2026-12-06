@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { FixAnswer } from "@/lib/fix/schema";
 import { LocalJsonStore, type JsonStore } from "@/lib/storage/local";
 import {
   addFacts,
@@ -12,6 +11,7 @@ import {
   parseVault,
   VAULT_LIMITS,
   type AddFactsResult,
+  type AskedAnswer,
   type EditFactProblem,
   type Fact,
   type Vault,
@@ -26,8 +26,10 @@ export type VaultSaveCounts = Omit<AddFactsResult, "vault">;
 export interface FactVaultState {
   /** Newest first. */
   facts: Fact[];
+  /** False until the browser's saved facts have been read. */
+  loaded: boolean;
   /** Saves the answered questions as facts; free keeps up to VAULT_LIMITS.freeFacts. */
-  saveAnswers(answers: readonly FixAnswer[]): VaultSaveCounts;
+  saveAnswers(answers: readonly AskedAnswer[]): VaultSaveCounts;
   /** Replaces a fact's text; returns why it was refused, or null when saved (US3 #1, #3). */
   edit(id: string, text: string): EditFactProblem | null;
   /** Deletes a fact (US3 #2). */
@@ -45,6 +47,7 @@ export interface FactVaultState {
 export function useFactVault(pro: boolean): FactVaultState {
   const storeRef = useRef<JsonStore<Vault> | null>(null);
   const [vault, setVault] = useState<Vault>(emptyVault);
+  const [loaded, setLoaded] = useState(false);
   const [storageRefused, setStorageRefused] = useState(false);
   const [lastSave, setLastSave] = useState<VaultSaveCounts | null>(null);
   const limit = pro ? Infinity : VAULT_LIMITS.freeFacts;
@@ -53,10 +56,11 @@ export function useFactVault(pro: boolean): FactVaultState {
   useEffect(() => {
     storeRef.current = new LocalJsonStore(window.localStorage, VAULT_STORAGE_KEY, parseVault);
     setVault(storeRef.current.load() ?? emptyVault());
+    setLoaded(true);
   }, []);
 
   const saveAnswers = useCallback(
-    (answers: readonly FixAnswer[]): VaultSaveCounts => {
+    (answers: readonly AskedAnswer[]): VaultSaveCounts => {
       const incoming = factsFromAnswers(answers, new Date().toISOString(), () => crypto.randomUUID());
       const { vault: next, ...counts } = addFacts(vault, incoming, { limit });
       setVault(next);
@@ -112,5 +116,5 @@ export function useFactVault(pro: boolean): FactVaultState {
 
   const facts = useMemo(() => [...vault.facts].reverse(), [vault]);
 
-  return { facts, saveAnswers, edit, remove, exportFile, importFile, storageRefused, lastSave };
+  return { facts, loaded, saveAnswers, edit, remove, exportFile, importFile, storageRefused, lastSave };
 }

@@ -88,6 +88,17 @@ Two calls of 14 s at most fit the route's 30 s, as in the rewrite route. The req
   `Paywall` takes optional copy. `SentenceSources` and the vault save need only `ask` and `answer`,
   so their prop types narrow to that. Defaults keep the home page as it is.
 
+### ADR-007: A watch list for invented drama
+
+- **Context**: Real runs passed the number and name checks and still added things: "I lost the pitch
+  because…", "the projector died right when I started", "only 3 customers". Prompt rules alone did not
+  stop it (about one run in three), and quoting the bad phrase in the prompt made it more common.
+- **Decision**: `BRIEF_WATCHED_PHRASES` in the prompt file. `writeGrounded` takes an optional
+  `watched` list; a phrase in the draft and in no source joins the one retry. "Fix it" passes none,
+  so its behaviour and prompts stay the same. The brief also runs at temperature 0.3, not 0.6.
+- **Guard**: if wording is the only problem and the second draft fails or is worse, the first is kept.
+- **Consequence**: more briefs take the second call (about 3 s instead of 1.5 s). English only.
+
 ## Files
 
 ```
