@@ -169,7 +169,7 @@ that names a source holding its details (quickstart §3.1–3.2).
 **Independent test**: model mocked to name "Brightdesk" with no source: one retry naming it;
 if it stays, it is flagged.
 
-- [ ] T018 [US3] Tests in `lib/fix/fix.test.ts` with a mocked `LlmClient`
+- [x] T018 [US3] Tests in `lib/fix/fix.test.ts` with a mocked `LlmClient`
   - First draft names "Brightdesk" → exactly 2 calls; the second prompt contains "Brightdesk"
     in the retry note (US3 #1).
   - Retry still names it → `unsupported` contains it after the numbers (US3 #2).
@@ -179,12 +179,12 @@ if it stays, it is flagged.
   - `rewritePromptVersion` gives `fix-2…` (ADR-005).
 
   **AC**: fails first.
-- [ ] T019 [US3] `lib/prompts/fix.ts`: data-model.md `RewriteProblems.names`,
+- [x] T019 [US3] `lib/prompts/fix.ts`: data-model.md `RewriteProblems.names`,
   `NO_REWRITE_PROBLEMS.names = []`, the names note in `retryNotes` (ADR-005 text),
   `FIX_PROMPT_VERSION = "fix-2"`; `lib/fix/coach.ts`: `problemsIn` adds
   `unsupportedNames(allText(draft), …)`; outcome `unsupported` = numbers then names, deduped
   **AC**: T018 passes; a first-draft prompt is byte-identical to before (existing prompt test).
-- [ ] T020 [P] [US3] Update `REDPEN_COPY.checkBody` in `features/redpen/copy.ts` to mention names
+- [x] T020 [P] [US3] Update `REDPEN_COPY.checkBody` in `features/redpen/copy.ts` to mention names
   (ADR-006 text)
   **AC**: "check these" shows numbers and names together, same place and look.
 
