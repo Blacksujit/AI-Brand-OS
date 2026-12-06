@@ -5,6 +5,8 @@ import { fallbackQuestions, FixParseError, paragraphCount, parseChannelDrafts, p
 import type { GenericnessReport } from "../voice/genericness.ts";
 import type { CompletionRequest, LlmClient } from "../llm/types.ts";
 import { FixCoach } from "./coach.ts";
+import { SOURCE_LEXICON } from "../sources/defaults.ts";
+import { splitSentences } from "../sources/text.ts";
 import { fixRewriteRequestSchema, type FixAnswer } from "./schema.ts";
 import { buildFixRewriteUserPrompt, NO_REWRITE_PROBLEMS, rewritePromptVersion } from "../prompts/fix.ts";
 
@@ -183,7 +185,7 @@ const DRAFT_WITH_30 = JSON.stringify({
 
 test("a number from a sent fact is not flagged and causes no retry (FR-007, SC-003)", async () => {
   const llm = fakeLlm(DRAFT_WITH_30);
-  const outcome = await new FixCoach(llm).rewrite(VAULT_POST, ANSWERS, { facts: [FACT_14] });
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, ANSWERS, { facts: [FACT_14] });
   assert.deepEqual(outcome.unsupported, []);
   assert.equal(llm.calls.length, 1);
   assert.ok(llm.calls[0]?.user.includes("## The author's saved facts"));
@@ -191,7 +193,27 @@ test("a number from a sent fact is not flagged and causes no retry (FR-007, SC-0
 
 test("the same number without that fact is flagged", async () => {
   const llm = fakeLlm(DRAFT_WITH_30);
-  const outcome = await new FixCoach(llm).rewrite(VAULT_POST, ANSWERS);
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, ANSWERS);
   assert.deepEqual(outcome.unsupported, ["30%"]);
   assert.equal(llm.calls.length, 2);
+});
+
+test("the outcome attributes every sentence of the final main post (spec 003 US1)", async () => {
+  const llm = fakeLlm(DRAFT_WITH_30);
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, ANSWERS, { facts: [FACT_14] });
+  assert.deepEqual(
+    outcome.sentences.map((s) => s.text),
+    splitSentences(outcome.post),
+  );
+  assert.deepEqual(outcome.sentences[0]?.sources[0], { kind: "answer", index: 0 });
+  assert.deepEqual(outcome.sentences[1]?.sources[0], { kind: "fact", index: 0 });
+});
+
+test("an empty answer is not a source, and answer indexes stay request indexes", async () => {
+  const llm = fakeLlm(DRAFT_WITH_30);
+  const answers: FixAnswer[] = [{ ...(ANSWERS[1] as FixAnswer) }, { ...(ANSWERS[0] as FixAnswer), id: "q2" }];
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, answers, { facts: [FACT_14] });
+  const refs = outcome.sentences.flatMap((s) => s.sources);
+  assert.ok(!refs.some((r) => r.kind === "answer" && r.index === 0));
+  assert.deepEqual(outcome.sentences[0]?.sources[0], { kind: "answer", index: 1 });
 });

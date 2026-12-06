@@ -12,6 +12,7 @@ import { MemoryQuotaStore, parseAccessCodes, QuotaGuard } from "@/lib/studio/quo
 import { scoreGenericness } from "@/lib/voice/genericness";
 import { AI_CLICHE_LEXICON } from "@/lib/voice/lexicon";
 import { freeAllowance } from "@/lib/vault/select";
+import { SOURCE_LEXICON } from "@/lib/sources/defaults";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -75,7 +76,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
     voice && baseline !== null ? { voice, baseline, score: DEFAULT_VOICE_METRICS.genericScore } : undefined;
 
   try {
-    const outcome = await new FixCoach(llm).rewrite(post, answers, {
+    const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(post, answers, {
       channels: pro ? PRO_CHANNELS : [],
       voice: voiceCheck,
       facts,
@@ -87,6 +88,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
       before: scorable ? scoreGenericness(post, AI_CLICHE_LEXICON).score : null,
       after: scorable ? scoreGenericness(outcome.post, AI_CLICHE_LEXICON).score : null,
       unsupported: outcome.unsupported,
+      sentences: outcome.sentences,
       remaining,
       versions: outcome.versions,
       locked: pro ? [] : [...PRO_CHANNELS],

@@ -94,7 +94,7 @@ that names a source holding its details (quickstart §3.1–3.2).
   `lib/sources/attribute.ts` per research R3 steps 2–5 (support, linking, best and second
   source); claims (step 1) come in US2, so `unsourced` stays `[]` here
   **AC**: T007 passes; detail sets are built once per source.
-- [ ] T009 [US1] Coach: labelled sources and attributed outcome, tests first in
+- [x] T009 [US1] Coach: labelled sources and attributed outcome, tests first in
   `lib/fix/fix.test.ts`, then `lib/fix/coach.ts`
   - `FixCoach` constructor takes `(llm, lexicon: SourceLexicon)` (ADR-003).
   - Sources are `SourceText[]`: post, each non-empty answer with its request index, each fact
@@ -104,7 +104,7 @@ that names a source holding its details (quickstart §3.1–3.2).
     final main post.
 
   **AC**: new tests fail first; existing coach tests pass with the new constructor.
-- [ ] T010 [US1] Add `sentences` to data-model.md `FixRewriteResponse` in `lib/fix/schema.ts`
+- [x] T010 [US1] Add `sentences` to data-model.md `FixRewriteResponse` in `lib/fix/schema.ts`
   (type-only import) and return it from `app/api/fix/rewrite/route.ts`, constructing
   `new FixCoach(llm, SOURCE_LEXICON)`
   **AC**: contracts/api.md shape; errors carry no `sentences`; tsc clean.

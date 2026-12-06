@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { SentenceAttribution } from "@/lib/sources/attribute";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
 import type { ChannelVersion } from "@/lib/channels/limits";
 import type { ExtraChannel } from "@/lib/prompts/channels";
@@ -81,6 +82,8 @@ export interface FixRewriteResponse {
   after: number | null;
   /** Numbers in the rewrite that the user never gave. Shown as "check this". */
   unsupported: string[];
+  /** Where each sentence of `post` came from, in order (spec 003). */
+  sentences: SentenceAttribution[];
   remaining: number;
   /** X and Threads versions, for paid codes only. */
   versions: ChannelVersion[];
