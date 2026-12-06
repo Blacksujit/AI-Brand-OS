@@ -43,6 +43,7 @@ export interface GateWords {
 }
 
 const POST: Verdict = { kind: "post" };
+const NOT_ENGLISH: Verdict = { kind: "not-english" };
 const refuse = (reason: RefusalReason): Verdict => ({ kind: "refused", reason });
 
 // Letters include combining marks: Devanagari vowel signs are \p{M} (research R2).
@@ -164,7 +165,9 @@ export function classifyPost(text: string, rules: GateRules, words: GateWords): 
   if (isRepetition(text, tokens, rules)) return refuse("repetition");
   if (isBareLink(text, rules)) return refuse("bare-link");
   if (isCode(text, rules)) return refuse("code");
-  if (isLatin(text, rules) && isGibberish(tokens, rules, words)) return refuse("gibberish");
+  // Not a refusal: questions and a rewrite still work in the post's language; only the score is English-only.
+  if (!isLatin(text, rules)) return NOT_ENGLISH;
+  if (isGibberish(tokens, rules, words)) return refuse("gibberish");
   if (isAbuse(text, tokens, rules, words)) return refuse("abuse");
   return POST;
 }

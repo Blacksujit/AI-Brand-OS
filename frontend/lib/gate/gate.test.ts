@@ -112,3 +112,12 @@ test("abuse: being called an insult is a post", () => {
 test("abuse: a negated insult aimed at a group is a post", () => {
   assert.equal(label(classify("People are not idiots. Write like your reader is smart and busy.")), "post");
 });
+
+// Script: mostly non-Latin letters means the English-only score can't read it (research R2).
+test("not-english: a Hindi post is not-english", () => {
+  assert.equal(label(classify(HINDI)), "not-english");
+});
+
+test("not-english: a mostly English post with a few Hindi words is a post", () => {
+  assert.equal(label(classify("Shipped our first paid plan today. Bahut mushkil tha, lekin done. शुक्रिया to every early user.")), "post");
+});

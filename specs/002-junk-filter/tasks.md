@@ -162,11 +162,11 @@ the rewrite shows no before/after score.
 **Independent test**: paste the Hindi fixture: the note shows instead of a score; questions
 and rewrite work; no score anywhere (spec US4).
 
-- [ ] T022 [P] [US4] Add the Hindi probe fixture (`# Expect: not-english`) in
+- [x] T022 [P] [US4] Add the Hindi probe fixture (`# Expect: not-english`) in
   `lib/gate/fixtures/` and tests in `lib/gate/gate.test.ts`: Hindi → `not-english`; Hinglish
   (T008) stays `post`
   **AC**: Hindi fails before T023.
-- [ ] T023 [US4] Implement the script check (`GateRules.minLatinShare`, data-model.md),
+- [x] T023 [US4] Implement the script check (`GateRules.minLatinShare`, data-model.md),
   placed after `code` and before `gibberish`, in `lib/gate/classify.ts` (ADR-001)
   **AC**: T022 passes; the earlier fixtures keep their verdicts.
 - [ ] T024 [US4] Make `RoastResponse` a union on `scored` (`true` = today's body; `false` =
