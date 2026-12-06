@@ -3,6 +3,7 @@ import { ROAST_LIMITS } from "@/lib/roast/schema";
 import type { ChannelVersion } from "@/lib/channels/limits";
 import type { ExtraChannel } from "@/lib/prompts/channels";
 import { VOICE_LIMITS } from "@/lib/voice/fingerprint";
+import { VAULT_LIMITS } from "@/lib/vault/vault";
 
 export const FIX_ANSWER_MAX = 400;
 
@@ -48,6 +49,12 @@ export const rewriteVoiceSchema = z.object({
   }),
 });
 
+/** A saved fact as one rewrite request carries it (spec 001, data-model.md `RewriteFact`). */
+export const rewriteFactSchema = z.object({
+  text: z.string().trim().min(1).max(VAULT_LIMITS.textMax),
+  question: z.string().trim().min(1).max(VAULT_LIMITS.questionMax),
+});
+
 export const fixRewriteRequestSchema = z.object({
   post: postField,
   answers: z
@@ -56,6 +63,7 @@ export const fixRewriteRequestSchema = z.object({
     .refine((answers) => answers.some((a) => a.answer.length > 0), "Answer at least one question, even in a few words."),
   accessCode: z.string().trim().max(64).optional(),
   voice: rewriteVoiceSchema.optional(),
+  facts: z.array(rewriteFactSchema).max(VAULT_LIMITS.perRequest, "Too many saved facts in one rewrite.").optional(),
 });
 
 export type FixAnswer = z.infer<typeof fixAnswerSchema>;

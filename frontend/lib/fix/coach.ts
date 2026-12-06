@@ -20,6 +20,7 @@ import type { ExtraChannel } from "@/lib/prompts/channels";
 import type { FixAnswer, FixQuestion } from "@/lib/fix/schema";
 import type { GenericnessReport } from "@/lib/voice/genericness";
 import type { RewriteVoice } from "@/lib/voice/fingerprint";
+import type { RewriteFact } from "@/lib/vault/vault";
 
 const QUESTIONS_TEMPERATURE = 0.5;
 const REWRITE_TEMPERATURE = 0.6;
@@ -39,6 +40,15 @@ export interface RewriteOutcome {
   /** One per requested extra channel, always within that channel's limits. */
   versions: ChannelVersion[];
   unsupported: string[];
+}
+
+/** What a rewrite may draw on besides the post and answers (plan ADR-005). */
+export interface RewriteOptions {
+  /** Extra channels to write versions for. */
+  channels?: readonly ExtraChannel[];
+  voice?: VoiceCheck;
+  /** Saved facts from earlier posts; their numbers count as the author's. */
+  facts?: readonly RewriteFact[];
 }
 
 interface Draft {
@@ -76,7 +86,11 @@ function problemsIn(draft: Draft, sources: readonly string[], voice?: VoiceCheck
 
 /** Interviews the author about vague phrases, then rewrites with only their facts. Throws LlmError or FixParseError. */
 export class FixCoach {
-  constructor(private readonly llm: LlmClient) {}
+  private readonly llm: LlmClient;
+
+  constructor(llm: LlmClient) {
+    this.llm = llm;
+  }
 
   async questions(post: string, report: GenericnessReport): Promise<FixQuestion[]> {
     const signals = report.signals.map((s) => (s.hits.length ? `${s.label} (${s.hits.join(", ")})` : s.label));
@@ -92,27 +106,26 @@ export class FixCoach {
   /**
    * The rewrite, plus versions for `channels`. One retry when any version uses numbers the author never gave,
    * or the main post has too few paragraphs, or (with a voice) it reads more generic than the author's own posts.
-   * Numbers still unsupported after that are returned for the UI to flag.
+   * Numbers still unsupported after that are returned for the UI to flag. Numbers from saved facts are supported.
    */
   async rewrite(
     post: string,
     answers: readonly FixAnswer[],
-    channels: readonly ExtraChannel[] = [],
-    voice?: VoiceCheck,
+    { channels = [], voice, facts = [] }: RewriteOptions = {},
   ): Promise<RewriteOutcome> {
-    const sources = [post, ...answers.map((a) => a.answer)];
+    const sources = [post, ...answers.map((a) => a.answer), ...facts.map((f) => f.text)];
     // At most two model calls (route budget 30s, 14s each): a failed first draft uses up the retry.
     let retried = false;
     let draft: Draft;
     try {
-      draft = await this.draft(post, answers, NO_REWRITE_PROBLEMS, channels, voice?.voice);
+      draft = await this.draft(post, answers, NO_REWRITE_PROBLEMS, channels, voice?.voice, facts);
     } catch {
       retried = true;
-      draft = await this.draft(post, answers, NO_REWRITE_PROBLEMS, channels, voice?.voice);
+      draft = await this.draft(post, answers, NO_REWRITE_PROBLEMS, channels, voice?.voice, facts);
     }
     let problems = problemsIn(draft, sources, voice);
     if (problems && !retried) {
-      draft = await this.draft(post, answers, problems, channels, voice?.voice);
+      draft = await this.draft(post, answers, problems, channels, voice?.voice, facts);
       problems = problemsIn(draft, sources, voice);
     }
     return { post: draft.post, versions: draft.versions, unsupported: problems ? [...problems.numbers] : [] };
@@ -123,11 +136,12 @@ export class FixCoach {
     answers: readonly FixAnswer[],
     problems: RewriteProblems,
     channels: readonly ExtraChannel[],
-    voice?: RewriteVoice,
+    voice: RewriteVoice | undefined,
+    facts: readonly RewriteFact[],
   ): Promise<Draft> {
     const raw = await this.llm.complete({
       system: FIX_REWRITE_SYSTEM_PROMPT,
-      user: buildFixRewriteUserPrompt(post, answers, problems, channels, voice),
+      user: buildFixRewriteUserPrompt(post, answers, problems, channels, voice, facts),
       json: true,
       temperature: REWRITE_TEMPERATURE,
     });
