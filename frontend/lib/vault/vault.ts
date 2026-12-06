@@ -1,0 +1,81 @@
+/**
+ * The fact vault (spec 001): answers the author gave, kept in their browser as facts.
+ * Pure: no window, Date or crypto. Clock and ids are passed in (plan ADR-002).
+ */
+
+/** One thing the author said happened (data-model.md `Fact`). */
+export interface Fact {
+  id: string;
+  /** The answer as given; editable. */
+  text: string;
+  /** The interview question it answered; not editable. */
+  question: string;
+  /** ISO time the answer was saved; unchanged by edits. */
+  givenAt: string;
+}
+
+/** Everything stored under one localStorage key (data-model.md `Vault`). */
+export interface Vault {
+  version: 1;
+  facts: Fact[];
+}
+
+/** A fact as one rewrite request carries it: no id, no date. */
+export interface RewriteFact {
+  text: string;
+  question: string;
+}
+
+// textMax mirrors FIX_ANSWER_MAX and questionMax the `ask` max in lib/fix/schema.ts (no value imports here).
+export const VAULT_LIMITS = {
+  freeFacts: 10,
+  perRequest: 12,
+  textMax: 400,
+  questionMax: 300,
+  fileBytesMax: 1_000_000,
+} as const;
+
+export function emptyVault(): Vault {
+  return { version: 1, facts: [] };
+}
+
+function norm(text: string): string {
+  return text.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+/** Duplicate identity: same answer to the same question, ignoring case and spacing (research R3). */
+export function factKey(fact: Pick<Fact, "text" | "question">): string {
+  return `${norm(fact.question)}\u0000${norm(fact.text)}`;
+}
+
+function boundedText(value: unknown, max: number): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  return text.length >= 1 && text.length <= max ? text : null;
+}
+
+/** One stored fact, or null if any field breaks its rule. Unknown fields are dropped. */
+export function parseFact(raw: unknown): Fact | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const fact = raw as Record<string, unknown>;
+  const text = boundedText(fact.text, VAULT_LIMITS.textMax);
+  const question = boundedText(fact.question, VAULT_LIMITS.questionMax);
+  const givenAt = typeof fact.givenAt === "string" && !Number.isNaN(Date.parse(fact.givenAt)) ? fact.givenAt : null;
+  const id = typeof fact.id === "string" && fact.id.length > 0 ? fact.id : null;
+  if (text === null || question === null || givenAt === null || id === null) return null;
+  return { id, text, question, givenAt };
+}
+
+/** Stored JSON → Vault; damaged data, an unknown version or any invalid fact is null (loads as empty). */
+export function parseVault(raw: unknown): Vault | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const vault = raw as Record<string, unknown>;
+  if (vault.version !== 1 || !Array.isArray(vault.facts)) return null;
+  const facts: Fact[] = [];
+  for (const item of vault.facts) {
+    const fact = parseFact(item);
+    if (fact === null) return null;
+    facts.push(fact);
+  }
+  return { version: 1, facts };
+}

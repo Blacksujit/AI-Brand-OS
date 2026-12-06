@@ -32,7 +32,7 @@ gates: `NODE_OPTIONS=--max-old-space-size=3072 npx tsc --noEmit` clean and `npm 
 **Purpose**: the vault's types, limits, parser and test harness. After this phase nothing
 behaves differently, but every story has types to build on and a test file to extend.
 
-- [ ] T002 Define `Fact`, `Vault`, `RewriteFact`, `VAULT_LIMITS`, `emptyVault()`,
+- [x] T002 Define `Fact`, `Vault`, `RewriteFact`, `VAULT_LIMITS`, `emptyVault()`,
   `factKey(fact)` and `parseVault(raw)` in `lib/vault/vault.ts`
   - Fields and limits come from data-model.md: `Fact.id`, `Fact.text`, `Fact.question`,
     `Fact.givenAt`, `Vault.version`, `Vault.facts` and the Limits table.
@@ -44,12 +44,12 @@ behaves differently, but every story has types to build on and a test file to ex
   **AC**: only `import type` from `@/`. `parseVault` returns `null` for a non-object, wrong
   `version`, a non-array `facts`, or any fact that breaks a field rule. Unknown fields are
   dropped.
-- [ ] T003 Write `lib/vault/vault.test.ts`, covering `parseVault`, `factKey` and the limits
+- [x] T003 Write `lib/vault/vault.test.ts`, covering `parseVault`, `factKey` and the limits
   check, and add it to the `test` script in `package.json`
   - `parseVault`: valid passes; damaged, unknown version and an over-long fact give `null`.
   - `factKey`: case, surrounding spaces and inner double spaces are equal; a different
     question gives a different key.
-  - limits: `textMax === FIX_ANSWER_MAX`.
+  - limits: moved to T013 (schema.ts is the one place that sees both values; node --test cannot load it).
 
   **AC**: fails before T002, passes after. `npm test` runs it.
 
