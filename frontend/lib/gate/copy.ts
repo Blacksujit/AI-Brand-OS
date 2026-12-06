@@ -7,7 +7,7 @@ export const GATE_COPY: Record<RefusalReason | "not-english", string> = {
   "no-words": "There are no words here to read, only emoji or symbols. Paste the text of a post.",
   "bare-link": "We can't open links. Paste the post's text, not the link to it.",
   code: "This looks like code, not a post. Paste the text of a post.",
-  abuse: "We don't score or rewrite posts that attack people.",
+  abuse: "We don't score or rewrite posts that attack people. Paste the post you want to fix.",
   "not-english":
     "The score reads English only, so we can't score this one. You can still get questions and a rewrite.",
 };

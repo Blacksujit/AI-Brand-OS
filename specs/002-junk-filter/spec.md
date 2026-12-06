@@ -96,7 +96,7 @@ rewrite.
 **Acceptance Scenarios**:
 
 1. **Given** the abuse fixture, **When** scored, **Then** the user sees "we don't score or
-   rewrite posts that attack people" (or agreed wording) and nothing else.
+   rewrite posts that attack people. Paste the post you want to fix." and nothing else.
 2. **Given** the abuse fixture, **When** questions or a rewrite are requested, **Then** they
    are refused the same way and no model is called.
 3. **Given** a real post that mentions a strong word in passing (e.g. quoting a bad review,
