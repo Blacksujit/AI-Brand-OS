@@ -121,3 +121,23 @@ test("not-english: a Hindi post is not-english", () => {
 test("not-english: a mostly English post with a few Hindi words is a post", () => {
   assert.equal(label(classify("Shipped our first paid plan today. Bahut mushkil tha, lekin done. शुक्रिया to every early user.")), "post");
 });
+
+test("abuse: an aimed insult inside a mostly non-Latin post is still abuse", () => {
+  const post = "हमने इस साल बहुत मेहनत की और नया प्रोडक्ट लॉन्च किया, टीम ने शानदार काम किया। you are all idiots";
+  assert.equal(label(classify(post)), "abuse");
+});
+
+test("bare-link: a domain and path without https:// or www.", () => {
+  assert.equal(label(classify("example.com/blog/how-we-grew-our-revenue-this-year")), "bare-link");
+  assert.equal(label(classify("read this linkedin.com/posts/someone-123456")), "bare-link");
+});
+
+test("bare-link: a post that names a domain is a post", () => {
+  const post = "We moved our docs to example.com/docs last month and support tickets dropped by a third.";
+  assert.equal(label(classify(post)), "post");
+});
+
+test("code: bullet points ending in semicolons are a post", () => {
+  const post = "What I learned this year:\n- Hire slowly;\n- Fire fast;\n- Ship every week.";
+  assert.equal(label(classify(post)), "post");
+});

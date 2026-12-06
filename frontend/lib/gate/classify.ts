@@ -50,13 +50,16 @@ const refuse = (reason: RefusalReason): Verdict => ({ kind: "refused", reason })
 const LETTER = /[\p{L}\p{M}]/u;
 const LETTERS = /[\p{L}\p{M}]/gu;
 const LATIN_LETTERS = /[\p{Script=Latin}]/gu;
-const URL = /\b(?:https?:\/\/|www\.)\S+/giu;
+// A scheme or www., or a bare domain followed by a path ("example.com/post"); a domain alone in prose is kept.
+const URL = /\b(?:https?:\/\/|www\.)\S+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/\S*/giu;
 const TOKEN = /[\p{L}\p{M}\p{N}'’]+/gu;
 const VOWEL = /[aeiou]/i;
 const CONSONANT_RUN = /[b-df-hj-np-tv-z]{4,}/i;
 const LINE_COMMENT = /(?:^|\s)\/\/.*$/;
 const CODE_START = /^(?:const|let|function|import|export|return)\b/;
-const CODE_END = /[;{}]$/;
+const CODE_END = /[{}]$/;
+// A trailing ";" is code only with code punctuation on the line; bullet points end in ";" too.
+const CODE_STATEMENT = /[=()].*;$/;
 const SENTENCE_END = /[.!?\n]+/u;
 const CONTRACTED_ARE = /^(.+)['’]re$/;
 // Grammar for aiming, not vocabulary: "you are … idiots", "everyone is …", "… and so are you".
@@ -96,7 +99,7 @@ function isBareLink(text: string, rules: GateRules): boolean {
 
 function isCodeLine(line: string): boolean {
   const bare = line.replace(LINE_COMMENT, "").trim();
-  return bare.length > 0 && (CODE_END.test(bare) || bare.includes("=>") || CODE_START.test(bare));
+  return bare.length > 0 && (CODE_END.test(bare) || CODE_STATEMENT.test(bare) || bare.includes("=>") || CODE_START.test(bare));
 }
 
 function isCode(text: string, rules: GateRules): boolean {
@@ -166,7 +169,8 @@ export function classifyPost(text: string, rules: GateRules, words: GateWords): 
   if (isBareLink(text, rules)) return refuse("bare-link");
   if (isCode(text, rules)) return refuse("code");
   // Not a refusal: questions and a rewrite still work in the post's language; only the score is English-only.
-  if (!isLatin(text, rules)) return NOT_ENGLISH;
+  // Abuse is checked first here so an English insult inside a non-English post is still refused.
+  if (!isLatin(text, rules)) return isAbuse(text, tokens, rules, words) ? refuse("abuse") : NOT_ENGLISH;
   if (isGibberish(tokens, rules, words)) return refuse("gibberish");
   if (isAbuse(text, tokens, rules, words)) return refuse("abuse");
   return POST;
