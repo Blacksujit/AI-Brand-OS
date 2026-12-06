@@ -22,6 +22,10 @@ import { promptExemplars } from "@/lib/voice/fingerprint";
 import { DEFAULT_VOICE_METRICS } from "@/lib/voice/metrics";
 import { useVoiceProfile } from "@/features/voice/useVoiceProfile";
 import { VoiceSheet } from "@/features/voice/components/VoiceSheet";
+import type { FixAnswer } from "@/lib/fix/schema";
+import { useFactVault } from "@/features/vault/useFactVault";
+import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
+import { VaultSheet } from "@/features/vault/components/VaultSheet";
 
 const LOADING: Record<Exclude<FlowBusy, null>, readonly string[]> = {
   roast: LOADING_LINES,
@@ -63,6 +67,9 @@ export function RedPenFlow() {
     state;
   const [origin, setOrigin] = useState("");
   const voice = useVoiceProfile(accessCode.trim() !== "");
+  const vault = useFactVault(accessCode.trim() !== "");
+  // The answers sent with the latest successful rewrite: the ones the save prompt keeps.
+  const [rewriteAnswers, setRewriteAnswers] = useState<FixAnswer[]>([]);
   const loadingLine = useLoadingLine(busy !== null, busy ? LOADING[busy] : LOADING_LINES, LOADING_LINE_INTERVAL_MS);
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -105,9 +112,10 @@ export function RedPenFlow() {
   async function runRewrite(code: string): Promise<void> {
     if (!questions) return;
     dispatch({ type: "rewriteStarted" });
+    const sent = questions.items.map((question) => ({ ...question, answer: (answers[question.id] ?? "").trim() }));
     const outcome = await rewritePost({
       post: roastedPost,
-      answers: questions.items.map((question) => ({ ...question, answer: (answers[question.id] ?? "").trim() })),
+      answers: sent,
       accessCode: code || undefined,
       voice: voice.profile
         ? { exemplars: promptExemplars(voice.profile, DEFAULT_VOICE_METRICS), stats: voice.profile.stats }
@@ -115,6 +123,7 @@ export function RedPenFlow() {
     });
     if (outcome.ok) {
       if (code) saveAccessCode(code);
+      setRewriteAnswers(sent);
       dispatch({ type: "rewriteSucceeded", result: outcome.data, code });
       scrollTo(rewriteRef);
       return;
@@ -275,6 +284,15 @@ export function RedPenFlow() {
                 onUseCode={applyCode}
                 busy={busy !== null}
               />
+              {rewriteAnswers.some((item) => item.answer !== "") && (
+                <div className="mt-8">
+                  <VaultSavePrompt
+                    savedFor={rewrite.result}
+                    onSave={() => vault.saveAnswers(rewriteAnswers)}
+                    storageRefused={vault.storageRefused}
+                  />
+                </div>
+              )}
               <div className="mt-14">
                 <VoiceSheet
                   profile={voice.profile}
@@ -290,6 +308,12 @@ export function RedPenFlow() {
             </div>
           )}
         </div>
+
+        {(vault.facts.length > 0 || rewrite) && (
+          <div className="mt-14">
+            <VaultSheet facts={vault.facts} />
+          </div>
+        )}
 
         {roast && (
           <button type="button" onClick={reset} className={`${TEXT_LINK} mt-12`}>

@@ -81,7 +81,7 @@ each with its question (quickstart §3.1).
     rest as `notKept` (FR-002, FR-004, FR-010).
 
   **AC**: T004 passes. Pure, no `Date` or `crypto` inside.
-- [ ] T006 [P] [US1] Add the vault copy to `features/vault/copy.ts`
+- [x] T006 [P] [US1] Add the vault copy to `features/vault/copy.ts`
   - save prompt: "Keep these answers for next week?", the save button, "Saved N facts.",
     "Already in your vault.", the "kept for this visit only" note
   - "Your facts (N)" title
@@ -89,7 +89,7 @@ each with its question (quickstart §3.1).
 
   **AC**: no UI string in a vault component outside this file (constitution copy rule).
   Plain product voice.
-- [ ] T007 [US1] Write `useFactVault(pro)` in `features/vault/useFactVault.ts`
+- [x] T007 [US1] Write `useFactVault(pro)` in `features/vault/useFactVault.ts`
   - Build `LocalJsonStore<Vault>` under `plainspoke-vault` after mount, using `parseVault`
     and treating `null` as `emptyVault()`.
   - Expose `facts` (newest first), `saveAnswers(answers)` returning the add result,
@@ -99,7 +99,7 @@ each with its question (quickstart §3.1).
   **AC**: a refused write keeps the facts in state and sets `storageRefused` (FR-012).
   Damaged storage loads empty with no throw (edge case). The pattern mirrors
   `useVoiceProfile`.
-- [ ] T008 [US1] Build `features/vault/components/VaultSavePrompt.tsx`
+- [x] T008 [US1] Build `features/vault/components/VaultSavePrompt.tsx`
   - Shown under `RewriteResult` when the rewrite had at least one answered question
     (FR-001).
   - One button. After the tap it shows "Saved N facts.", or "Already in your vault." when
@@ -108,11 +108,11 @@ each with its question (quickstart §3.1).
     asking again (data-model UI state `savedFor`).
 
   **AC**: one tap, no settings (MUST). Keyboard-operable. No horizontal overflow at 390.
-- [ ] T009 [US1] Build a read-only `features/vault/components/VaultSheet.tsx`: a "Your facts
+- [x] T009 [US1] Build a read-only `features/vault/components/VaultSheet.tsx`: a "Your facts
   (N)" disclosure listing each fact's text with its question underneath, newest first
   **AC**: no paywall and no limit message when it opens (MUST NOT). It shows only when the
   vault has facts or a rewrite exists (ADR-006).
-- [ ] T010 [US1] Wire the vault into `features/redpen/components/RedPenFlow.tsx`
+- [x] T010 [US1] Wire the vault into `features/redpen/components/RedPenFlow.tsx`
   - `const vault = useFactVault(accessCode.trim() !== "")`
   - render `VaultSavePrompt` under `RewriteResult` and `VaultSheet` above the reset link
   - the answers passed to save are the same ones sent with the rewrite
