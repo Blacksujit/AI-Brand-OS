@@ -21,8 +21,7 @@ import {
   type ScoredRoastResponse,
 } from "@/lib/roast/schema";
 import { MemoryQuotaStore, QuotaGuard } from "@/lib/studio/quota";
-import { scoreGenericness } from "@/lib/voice/genericness";
-import { AI_CLICHE_LEXICON } from "@/lib/voice/lexicon";
+import { slopReport } from "@/lib/roast/score";
 
 export const runtime = "nodejs";
 export const maxDuration = 20;
@@ -60,7 +59,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<RoastResp
   // The score reads English only: say so instead of a false 0. No model call, no roast quota (spec 002 US4).
   if (!scorable) return NextResponse.json({ scored: false, reason: "not-english", message: GATE_COPY["not-english"] });
 
-  const report = scoreGenericness(post, AI_CLICHE_LEXICON);
+  const report = slopReport(post);
   const band = scoreBand(report.score);
 
   let roast: Roast | null = null;

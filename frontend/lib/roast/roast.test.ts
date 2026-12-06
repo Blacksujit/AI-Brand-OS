@@ -4,6 +4,10 @@ import assert from "node:assert/strict";
 import { scoreBand, clampScore } from "./band.ts";
 import { CardSigner } from "./card.ts";
 import { fallbackRoast, parseRoast, RoastParseError } from "./core.ts";
+import { roastRequestSchema } from "./schema.ts";
+import { slopReport } from "./score.ts";
+import { fixRewriteRequestSchema } from "../fix/schema.ts";
+import { parseRewrite } from "../fix/core.ts";
 
 const SECRET = "test-secret-at-least-16-chars";
 
@@ -83,4 +87,27 @@ test("fallbackRoast praises a clean post", () => {
   const roast = fallbackRoast({ score: 0, verdict: "human", signals: [] }, "human", COPY);
   assert.deepEqual(roast.lines, ["clean 1", "clean 2", "clean 3"]);
   assert.equal(roast.headline, "H");
+});
+
+// One score for the roast and the rewrite (spec 003 US5: T023, research R8)
+
+const SLOPPY =
+  "Thrilled to announce our game-changer! We leveraged synergy to unlock value across the ecosystem. Excited for what comes next.";
+
+test("a padded post scores the same through the roast and rewrite schemas (FR-008)", () => {
+  const padded = `  \n${SLOPPY}\n\n  `;
+  const roasted = roastRequestSchema.parse({ post: padded }).post;
+  const answers = [{ id: "q1", quote: "game-changer", ask: "What changed?", answer: "Setup went from 3 days to 1" }];
+  const rewritten = fixRewriteRequestSchema.parse({ post: padded, answers }).post;
+  assert.equal(roasted, rewritten);
+  assert.equal(slopReport(roasted).score, slopReport(rewritten).score);
+  assert.ok(slopReport(roasted).score > 0);
+});
+
+test("a 3,000-char rewrite scores the same as roasting the delivered post (SC-006)", () => {
+  const long = `${SLOPPY} `.repeat(30);
+  const delivered = parseRewrite(JSON.stringify({ post: `  ${long}  ` }));
+  assert.ok(delivered.length <= 3000);
+  const roasted = roastRequestSchema.parse({ post: delivered }).post;
+  assert.equal(slopReport(delivered).score, slopReport(roasted).score);
 });

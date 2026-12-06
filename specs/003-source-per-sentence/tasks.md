@@ -216,12 +216,12 @@ Post and Copy work.
 
 **Independent test**: for fixture pairs, before = roast(original), after = roast(rewrite).
 
-- [ ] T023 [US5] Test in `lib/roast/roast.test.ts`: posts with leading/trailing whitespace parsed
+- [x] T023 [US5] Test in `lib/roast/roast.test.ts`: posts with leading/trailing whitespace parsed
   through `roastRequestSchema` and `fixRewriteRequestSchema` give the same `slopReport` score;
   a 3,000-char rewrite after `parseRewrite` scores the same through the roast schema (research
   R8)
   **AC**: fails first (missing `slopReport`).
-- [ ] T024 [US5] Add `lib/roast/score.ts` `slopReport(post)`; use it in
+- [x] T024 [US5] Add `lib/roast/score.ts` `slopReport(post)`; use it in
   `app/api/roast/route.ts` and for `before`/`after` in `app/api/fix/rewrite/route.ts` (ADR-007)
   **AC**: T023 passes; no other `scoreGenericness(…, AI_CLICHE_LEXICON)` call remains in the
   two routes.
