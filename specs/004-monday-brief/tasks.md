@@ -19,4 +19,4 @@
 - [x] T008 Header link, pricing list and FAQ, README line
   **AC**: every sentence is true of the code
 - [x] T009 Real-model runs read against SC-003; fix the prompt where they fall short
-- [ ] T010 Gates, quickstart §3 locally and on the deploy preview, self-review of the whole diff
+- [x] T010 Gates, quickstart §3 locally and on the deploy preview, self-review of the whole diff
