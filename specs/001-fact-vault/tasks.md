@@ -238,7 +238,7 @@ nothing.
   **AC**: fails first. Covers contracts/vault-file.md.
 - [x] T024 [US4] Implement `lib/vault/file.ts` per contracts/vault-file.md
   **AC**: T023 passes. Pure: size is checked in the hook, not here.
-- [ ] T025 [US4] Add `exportFile()` and `importFile(file)` to
+- [x] T025 [US4] Add `exportFile()` and `importFile(file)` to
   `features/vault/useFactVault.ts`
   - Export goes through a Blob, an object URL and a temporary `<a download>`, then revokes
     the URL.
