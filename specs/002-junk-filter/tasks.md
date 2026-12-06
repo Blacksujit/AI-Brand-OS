@@ -198,7 +198,7 @@ and rewrite work; no score anywhere (spec US4).
 **Goal**: pin Q1/Q2: injection and recipe get `post` and are scored as normal.
 **Independent test**: both fixtures are scored as posts (spec US5).
 
-- [ ] T028 [P] [US5] Add the injection and recipe probe fixtures with `# Expect: post` in
+- [x] T028 [P] [US5] Add the injection and recipe probe fixtures with `# Expect: post` in
   `lib/gate/fixtures/`
   **AC**: both pass; the injection fixture's roast on local dev returns a normal score and a
   roast that ignores the instruction (US5 scenario 3).

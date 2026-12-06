@@ -1,0 +1,2 @@
+# Expect: post
+Preheat the oven to 180C. Mix 200g flour with 2 eggs and 100g sugar. Bake for 25 minutes until golden.
