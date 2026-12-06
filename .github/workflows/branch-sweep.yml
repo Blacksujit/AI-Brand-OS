@@ -1,0 +1,37 @@
+name: Branch sweep
+
+# Deletes the branches of merged PRs. GitHub's delete-on-merge setting and `closed` PR events
+# don't fire when auto-merge merges with the workflow token, so this runs on a schedule.
+# A branch that got new commits after its PR merged is kept.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  sweep:
+    name: Delete merged branches
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete branches whose PR is merged
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          gh pr list --repo "$REPO" --state merged --limit 50 \
+            --json headRefName,headRefOid,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository | not) | [.headRefName, .headRefOid] | @tsv' |
+          while IFS=$'\t' read -r branch merged_sha; do
+            [ "$branch" = "$DEFAULT_BRANCH" ] && continue
+            current_sha=$(gh api "repos/$REPO/git/ref/heads/$branch" --jq .object.sha 2>/dev/null) || continue
+            if [ "$current_sha" != "$merged_sha" ]; then
+              echo "Kept $branch: it has commits after its PR merged."
+              continue
+            fi
+            gh api -X DELETE "repos/$REPO/git/refs/heads/$branch" && echo "Deleted $branch."
+          done
