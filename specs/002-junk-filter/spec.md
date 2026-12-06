@@ -51,6 +51,10 @@ code) into the roast: each shows its reason message, no score, no score card, no
    code" message and no score.
 6. **Given** any refused paste, **When** the user edits the text into a real post and scores
    again, **Then** it is scored as normal (the refusal is not sticky).
+7. **Given** a real post was scored and its result is on screen, **When** the user pastes junk
+   and scores again, **Then** only the refusal message shows: the previous score, card, share
+   links and fix are cleared (founder, 2026-12-06). A network failure still keeps the previous
+   result.
 
 ---
 

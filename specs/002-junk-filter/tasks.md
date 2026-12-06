@@ -101,7 +101,7 @@ and no score (spec US1).
   before `scoreGenericness`, quota and the LLM; on `refused` return `gateResponse(…, "roast")`
   **AC**: the 5 fixtures get 422 with their reason; a real post's response is unchanged
   (FR-012); no model call and no quota check on refusal (FR-007).
-- [ ] T015 [US1] Check the UI path: a 422 from roast shows its `message` as the flow error,
+- [x] T015 [US1] Check the UI path: a 422 from roast shows its `message` as the flow error,
   with no `PenScore`, card or share bar, and editing then re-scoring works; fix only if it
   doesn't, in `features/redpen/components/RedPenFlow.tsx`
   **AC**: spec US1 scenarios 1–6 pass by hand on local dev.

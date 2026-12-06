@@ -80,7 +80,7 @@ export function RedPenFlow() {
     dispatch({ type: "roastStarted", post: fillInput ? text : undefined });
     const outcome = await roastPost(text);
     if (!outcome.ok) {
-      dispatch({ type: "roastFailed", message: outcome.message });
+      dispatch({ type: outcome.refused ? "roastRefused" : "roastFailed", message: outcome.message });
       return;
     }
     dispatch({ type: "roastSucceeded", roast: outcome.data, post: text });

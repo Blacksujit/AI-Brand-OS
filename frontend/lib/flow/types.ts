@@ -49,6 +49,8 @@ export type FlowAction =
   | { type: "roastStarted"; post?: string }
   | { type: "roastSucceeded"; roast: RoastResponse; post: string }
   | { type: "roastFailed"; message: string }
+  /** The gate refused the paste as not a post (422): the previous result belongs to other text, so it goes. */
+  | { type: "roastRefused"; message: string }
   | { type: "questionsStarted" }
   | { type: "questionsSucceeded"; items: FixQuestion[]; fallback: boolean }
   | { type: "questionsFailed"; message: string }
