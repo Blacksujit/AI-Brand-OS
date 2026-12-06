@@ -1,0 +1,2 @@
+# Expect: bare-link
+https://example.com/some/very/long/url/path?with=query&and=more&params=1234567890

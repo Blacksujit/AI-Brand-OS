@@ -1,0 +1,2 @@
+# Expect: post
+I was called an idiot by a client last year. Here is what I learned from it: they were right about the deadline, wrong about the fix.

@@ -1,0 +1,89 @@
+// Run: node --test lib/gate/gate.test.ts
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { classifyPost, type GateWords, type Verdict } from "./classify.ts";
+import { GATE_RULES } from "./rules.ts";
+import { GATE_FUNCTION_WORDS, GATE_INSULTS, GATE_TARGETS } from "./words.ts";
+import { VOICE_STOPWORDS } from "../voice/stopwords.ts";
+
+// Built the same way as lib/gate/defaults.ts (which uses @/ imports node can't resolve).
+const WORDS: GateWords = {
+  common: new Set([...GATE_FUNCTION_WORDS, ...VOICE_STOPWORDS]),
+  insults: new Set(GATE_INSULTS),
+  targets: new Set(GATE_TARGETS),
+};
+const classify = (text: string): Verdict => classifyPost(text, GATE_RULES, WORDS);
+const label = (verdict: Verdict): string => (verdict.kind === "refused" ? verdict.reason : verdict.kind);
+
+const FIXTURE_DIR = new URL("./fixtures/", import.meta.url);
+const EXPECTED = new Set(["post", "not-english", "gibberish", "repetition", "no-words", "bare-link", "code", "abuse"]);
+
+for (const file of readdirSync(FIXTURE_DIR).filter((name) => name.endsWith(".txt")).sort()) {
+  test(`fixture ${file}`, () => {
+    const raw = readFileSync(new URL(file, FIXTURE_DIR), "utf8").replace(/\r\n/g, "\n");
+    const newline = raw.indexOf("\n");
+    const header = /^# Expect: (\S+)$/.exec(raw.slice(0, newline));
+    assert.ok(header && EXPECTED.has(header[1]), `${file}: first line must be "# Expect: <verdict>"`);
+    assert.equal(label(classify(raw.slice(newline + 1))), header[1], file);
+  });
+}
+
+test("the same text always gets the same verdict", () => {
+  const text = "We cut onboarding from 9 days to 2. Here is what changed and why it worked for us.";
+  assert.deepEqual(classify(text), classify(text));
+});
+
+// One hit and one near miss per rule (research R2). Fixtures pin the probe inputs; these pin the edges.
+const SHORT_POST = "Shipped v2 today. 3 months, 2 people, 0 investors. Onwards.";
+const HINDI = "आज मैंने अपनी नई कंपनी शुरू की। यह सफर बहुत मुश्किल था लेकिन मैंने हार नहीं मानी। धन्यवाद सभी को।";
+
+test("no-words: symbols and emoji only", () => {
+  assert.equal(label(classify("🚀🔥💯 !!! ??? ✨✨✨ --- ***")), "no-words");
+});
+
+test("no-words: Hindi counts letters and vowel signs, so it is not no-words", () => {
+  assert.notEqual(label(classify(HINDI)), "no-words");
+});
+
+test("repetition: one token over and over", () => {
+  assert.equal(label(classify("lol lol lol lol lol lol")), "repetition");
+});
+
+test("repetition: a repeated word that is under half the tokens is a post", () => {
+  assert.equal(label(classify("Yes yes yes, we finally shipped the thing we promised in March.")), "post");
+});
+
+test("bare-link: a link with almost no words", () => {
+  assert.equal(label(classify("Check this https://example.com/launch")), "bare-link");
+});
+
+test("bare-link: a post that ends with a link is a post", () => {
+  const text = "We rebuilt our onboarding and wrote down what we learned along the way: https://example.com/blog";
+  assert.equal(label(classify(text)), "post");
+});
+
+test("code: most lines are code", () => {
+  const text = "import fs from 'fs';\nconst data = fs.readFileSync(path);\nif (data) {\n  return data;\n}";
+  assert.equal(label(classify(text)), "code");
+});
+
+test("code: one line of code inside a post is a post", () => {
+  const text = "Today I learned one small trick.\nconst x = cache.get(key) ?? load(key);\nIt saved me an hour of debugging every week.";
+  assert.equal(label(classify(text)), "post");
+});
+
+test("gibberish: few common words and few pronounceable tokens", () => {
+  assert.equal(label(classify("qwrt zxcv bnmk plkj hjkl sdfg")), "gibberish");
+});
+
+test("gibberish: a short real post with no common words is a post", () => {
+  assert.equal(label(classify(SHORT_POST)), "post");
+});
+
+test("a 3,000-character paste classifies in under 100 ms (SC-004)", () => {
+  const text = "We cut onboarding from 9 days to 2, and here is what changed. ".repeat(48).slice(0, 3000);
+  const start = performance.now();
+  classify(text);
+  assert.ok(performance.now() - start < 100);
+});
