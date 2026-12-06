@@ -27,7 +27,7 @@ function withMarks(text: string, marks: readonly string[]): ReactNode {
   const wanted = marks.filter((mark) => mark.length > 0);
   if (wanted.length === 0) return text;
   // Whole tokens only: the "4" in "14" is not the unsourced "4".
-  const pattern = new RegExp(`(?<![\p{L}\p{N}])(${wanted.map(escapeRegExp).join("|")})(?![\p{L}\p{N}])`, "gu");
+  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])(${wanted.map(escapeRegExp).join("|")})(?![\\p{L}\\p{N}])`, "gu");
   return text.split(pattern).map((part, i) =>
     wanted.includes(part) ? (
       <span key={i} className="underline decoration-[var(--pen-red)] decoration-2 underline-offset-4">

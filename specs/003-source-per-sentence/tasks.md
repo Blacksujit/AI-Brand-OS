@@ -117,7 +117,7 @@ that names a source holding its details (quickstart §3.1–3.2).
   hover; linking rows plain; the edited line when `text !== result.post`
   **AC**: keyboard opens the answer chip; an index with no matching answer or fact shows the
   bare kind (data-model.md browser state note).
-- [ ] T013 [US1] Wire it: `RedPenFlow.tsx` keeps `rewriteFacts: Fact[]` (the facts sent, request
+- [x] T013 [US1] Wire it: `RedPenFlow.tsx` keeps `rewriteFacts: Fact[]` (the facts sent, request
   order) beside `rewriteAnswers` and passes both to `RewriteResult.tsx`, which renders
   `SentenceSources` under the text box
   **AC**: Playwright on :3125 (rewrite mocked with `page.route` if free rewrites are used up):
