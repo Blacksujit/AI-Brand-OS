@@ -63,7 +63,7 @@ across reloads and visits.
 **Independent test**: do one rewrite with 2 answers, tap save and reload. 2 facts are listed,
 each with its question (quickstart §3.1).
 
-- [ ] T004 [US1] Add tests for `factsFromAnswers(answers, now, newId)` and `addFacts(vault,
+- [x] T004 [US1] Add tests for `factsFromAnswers(answers, now, newId)` and `addFacts(vault,
   incoming, { limit })` to `lib/vault/vault.test.ts`
   - 2 answered + 1 skipped give 2 facts (US1 #3).
   - Saving the same answers twice adds 0 the second time and reports `duplicates: 2`
@@ -73,7 +73,7 @@ each with its question (quickstart §3.1).
   - The result is `{ vault, added, duplicates, notKept }` (research R7).
 
   **AC**: the tests fail first.
-- [ ] T005 [US1] Implement `factsFromAnswers` and `addFacts` in `lib/vault/vault.ts`
+- [x] T005 [US1] Implement `factsFromAnswers` and `addFacts` in `lib/vault/vault.ts`
   - `factsFromAnswers` maps `FixAnswer.answer` to data-model.md `Fact.text` and
     `FixAnswer.ask` to `Fact.question`, sets `Fact.givenAt = now` and `Fact.id = newId()`,
     and skips empty answers.

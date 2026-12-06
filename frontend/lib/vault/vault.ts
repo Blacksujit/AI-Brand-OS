@@ -3,6 +3,8 @@
  * Pure: no window, Date or crypto. Clock and ids are passed in (plan ADR-002).
  */
 
+import type { FixAnswer } from "@/lib/fix/schema";
+
 /** One thing the author said happened (data-model.md `Fact`). */
 export interface Fact {
   id: string;
@@ -78,4 +80,51 @@ export function parseVault(raw: unknown): Vault | null {
     facts.push(fact);
   }
   return { version: 1, facts };
+}
+
+/** Answered interview questions → facts; empty answers are skipped (FR-002, US1 #3). */
+export function factsFromAnswers(answers: readonly FixAnswer[], now: string, newId: () => string): Fact[] {
+  const facts: Fact[] = [];
+  for (const { ask, answer } of answers) {
+    const text = answer.trim();
+    if (text.length === 0) continue;
+    facts.push({ id: newId(), text, question: ask.trim(), givenAt: now });
+  }
+  return facts;
+}
+
+/** What one save or import did; the UI shows these counts and opens the paywall when `notKept > 0`. */
+export interface AddFactsResult {
+  vault: Vault;
+  added: number;
+  duplicates: number;
+  notKept: number;
+}
+
+/**
+ * Adds facts in the order given. Duplicates of the vault or of earlier ones in the batch are skipped
+ * first; new facts then fill the vault up to `limit` facts, and the rest count as `notKept`
+ * (FR-004, FR-010, research R7). Pro passes `limit: Infinity`.
+ */
+export function addFacts(vault: Vault, incoming: readonly Fact[], { limit }: { limit: number }): AddFactsResult {
+  const seen = new Set(vault.facts.map(factKey));
+  const facts = [...vault.facts];
+  let added = 0;
+  let duplicates = 0;
+  let notKept = 0;
+  for (const fact of incoming) {
+    const key = factKey(fact);
+    if (seen.has(key)) {
+      duplicates++;
+      continue;
+    }
+    seen.add(key);
+    if (facts.length >= limit) {
+      notKept++;
+      continue;
+    }
+    facts.push(fact);
+    added++;
+  }
+  return { vault: { version: 1, facts }, added, duplicates, notKept };
 }
