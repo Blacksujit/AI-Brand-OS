@@ -7,7 +7,7 @@
 <p align="center">
   <b>A red pen for LinkedIn and X posts.</b><br />
   Paste a post. Plainspoke marks the AI slop in red, asks what really happened,<br />
-  and rewrites it with only your facts. No invented numbers. No fake stories.
+  and rewrites it from your answers. Any number you never gave is flagged.
 </p>
 
 <p align="center">
@@ -50,12 +50,12 @@ Plainspoke goes the other way. It doesn't make up a better story for you. It fin
 | **Red pen** | Every cliché in the post is struck through. A short roast says what each one costs you, and a single line gives the post's actual content: *"We launched a software thing with AI features."* |
 | **Fix it** | Two or three questions, each tied to a vague phrase in your post (*"what did the team actually build?"*). The rewrite uses only your answers. |
 | **Invented-number check** | A number in the rewrite that you never gave sends the draft back for another try. If it survives, it's flagged in red, never quietly kept. |
-| **Fact vault** | Your answers are kept as facts **in your browser** and reused in later posts, so you never answer the same question twice. You can export and import them as a file. |
+| **Fact vault** | Your answers are kept as facts **in your browser** and reused in later rewrites. You can export and import them as a file. |
 | **Junk filter** | Gibberish, code, abuse or a lone emoji is turned away before anything is scored or sent to a model. |
-| **One post, three channels** | The rewrite is fitted to LinkedIn, X and Threads, each counted the way that network counts characters (X weights links and wide characters). |
+| **One post, three channels** | The rewrite is fitted to LinkedIn, plus X and Threads on Pro, each counted the way that network counts characters (X weights links and wide characters). |
 | **Share card** | Share your score on X or LinkedIn with a signed image card. |
 
-It's free with no signup, and the server stores nothing. [Pro](https://plainspoke.sujit.top/pricing) raises the daily fix limit for people who post every week.
+It's free with no signup. Posts and facts aren't saved on the server; it only keeps per-visitor usage counters in memory to enforce the free limits. [Pro](https://plainspoke.sujit.top/pricing) gives 200 fixes a month and the X and Threads versions.
 
 ## How it works
 
@@ -79,7 +79,7 @@ Plainspoke is designed so that a model's mistake can't reach your post silently:
 - **The score never comes from a model.** `lib/voice/genericness.ts` is a pure function over the text. Same input, same score.
 - **Questions must quote your post.** A model question whose quote isn't in your text is dropped. If the model fails, deterministic questions built from the score's signals are used instead.
 - **Rewrites are checked, not trusted.** A draft with numbers that aren't in your post, answers or saved facts is sent back once. Any that remain are flagged in red.
-- **The app keeps working without a model.** With no API key, or when the model is down, roasts and questions fall back to deterministic versions. You get a plainer verdict, and the score stays the same.
+- **The roast keeps working without a model.** With no API key, or when the model is down, roasts and questions fall back to deterministic versions. The score stays the same. Rewrites do need the model.
 
 ## What we promise, and what we don't
 
@@ -100,9 +100,9 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and paste a post. Without a key, roasts and questions use the deterministic fallback.
+Open http://localhost:3000 and paste a post. Without a key, roasts and questions use the deterministic fallback, and Fix it stops at the questions.
 
-To turn on the model-written roasts and rewrites, create `frontend/.env.local`:
+To turn on rewrites and model-written roasts, create `frontend/.env.local`:
 
 ```bash
 GEMINI_API_KEY=your-key        # free key from Google AI Studio
@@ -112,10 +112,10 @@ GEMINI_API_KEY=your-key        # free key from Google AI Studio
 
 | Variable | Needed for | Default |
 |---|---|---|
-| `GEMINI_API_KEY` | Model-written roasts, questions and rewrites | unset (deterministic fallback) |
+| `GEMINI_API_KEY` | Rewrites (required), model-written roasts and questions | unset: no rewrites, deterministic roasts |
 | `GEMINI_MODEL` | Picking a different Gemini model | `gemini-3.5-flash-lite` |
 | `ROAST_CARD_SECRET` | Signing share-card URLs | unset |
-| `FIX_FREE_DAILY` / `ROAST_FREE_DAILY` | Free daily limits per visitor | see `lib/studio` |
+| `FIX_FREE_DAILY` / `ROAST_FREE_DAILY` | Free daily limits per visitor. Best effort: counters are in memory and reset on restart | see `lib/studio` |
 | `STUDIO_ACCESS_CODES` | Pro codes, as `CODE:limit[:YYYY-MM-DD],...` | unset |
 | `NEXT_PUBLIC_SITE_URL` | Absolute links and share cards | `http://localhost:3000` |
 | `NEXT_PUBLIC_SUPPORT_EMAIL`, `NEXT_PUBLIC_SELLER_NAME`, `NEXT_PUBLIC_UPI_ID` | Contact, legal and payment pages on a hosted copy | unset |
