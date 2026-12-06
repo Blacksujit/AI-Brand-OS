@@ -108,11 +108,11 @@ that names a source holding its details (quickstart §3.1–3.2).
   (type-only import) and return it from `app/api/fix/rewrite/route.ts`, constructing
   `new FixCoach(llm, SOURCE_LEXICON)`
   **AC**: contracts/api.md shape; errors carry no `sentences`; tsc clean.
-- [ ] T011 [P] [US1] Write `features/sources/copy.ts`: chip labels ("from your post", "from your
+- [x] T011 [P] [US1] Write `features/sources/copy.ts`: chip labels ("from your post", "from your
   answer", "from your facts, 3 Dec" with a date formatter taking `givenAt`), "You were asked:",
   summary lines, edited line (FR-009)
   **AC**: all chip, summary and edited-line text lives here; no strings in components.
-- [ ] T012 [US1] Build `features/sources/components/SentenceSources.tsx` (ADR-006): one row per
+- [x] T012 [US1] Build `features/sources/components/SentenceSources.tsx` (ADR-006): one row per
   sentence with chips; answer chip is a `<details>` showing the question, with a `title` for
   hover; linking rows plain; the edited line when `text !== result.post`
   **AC**: keyboard opens the answer chip; an index with no matching answer or fact shows the
