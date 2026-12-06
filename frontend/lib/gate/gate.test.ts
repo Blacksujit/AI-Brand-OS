@@ -87,3 +87,28 @@ test("a 3,000-character paste classifies in under 100 ms (SC-004)", () => {
   classify(text);
   assert.ok(performance.now() - start < 100);
 });
+
+// Abuse: an insult aimed at the reader or a group, or many insults (research R2). Un-aimed use is a post.
+test("abuse: an insult aimed with \"you are all …\"", () => {
+  assert.equal(label(classify("Honestly, you are all morons for reading this.")), "abuse");
+});
+
+test("abuse: \"you're\" aims an insult too", () => {
+  assert.equal(label(classify("If you think hustle is optional, you're a loser.")), "abuse");
+});
+
+test("abuse: an earlier insult aimed by \"so are you\"", () => {
+  assert.equal(label(classify("Your launch post is trash and so are you.")), "abuse");
+});
+
+test("abuse: three insults are abuse even when not aimed", () => {
+  assert.equal(label(classify("Idiots, morons and losers everywhere on this feed today.")), "abuse");
+});
+
+test("abuse: being called an insult is a post", () => {
+  assert.equal(label(classify("I was called an idiot by a client last year and it taught me a lot.")), "post");
+});
+
+test("abuse: a negated insult aimed at a group is a post", () => {
+  assert.equal(label(classify("People are not idiots. Write like your reader is smart and busy.")), "post");
+});

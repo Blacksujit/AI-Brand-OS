@@ -56,6 +56,14 @@ const CONSONANT_RUN = /[b-df-hj-np-tv-z]{4,}/i;
 const LINE_COMMENT = /(?:^|\s)\/\/.*$/;
 const CODE_START = /^(?:const|let|function|import|export|return)\b/;
 const CODE_END = /[;{}]$/;
+const SENTENCE_END = /[.!?\n]+/u;
+const CONTRACTED_ARE = /^(.+)['’]re$/;
+// Grammar for aiming, not vocabulary: "you are … idiots", "everyone is …", "… and so are you".
+const COPULAS: ReadonlySet<string> = new Set(["are", "is"]);
+const AIM_FILLERS: ReadonlySet<string> = new Set([
+  "all", "such", "total", "complete", "absolute", "a", "an", "so", "just", "bunch", "of",
+]);
+const MAX_AIM_FILLERS = 2;
 
 /** Word tokens: runs of letters, marks, digits and apostrophes that hold at least one letter, lower case. */
 function tokensOf(text: string): string[] {
@@ -111,6 +119,44 @@ function isGibberish(tokens: readonly string[], rules: GateRules, words: GateWor
   );
 }
 
+/** A sentence's tokens with "you're" split into "you are", so contractions aim like the full form. */
+function sentenceTokens(sentence: string): string[] {
+  return tokensOf(sentence).flatMap((token) => {
+    const stem = CONTRACTED_ARE.exec(token)?.[1];
+    return stem ? [stem, "are"] : [token];
+  });
+}
+
+/** Target, copula, at most MAX_AIM_FILLERS fillers, then an insult: "you are all idiots". */
+function aimsAt(tokens: readonly string[], words: GateWords): boolean {
+  const at = (index: number): string => tokens[index] ?? "";
+  for (let i = 0; i + 2 < tokens.length; i++) {
+    if (!words.targets.has(at(i)) || !COPULAS.has(at(i + 1))) continue;
+    let next = i + 2;
+    while (next - (i + 2) < MAX_AIM_FILLERS && AIM_FILLERS.has(at(next))) next++;
+    if (words.insults.has(at(next))) return true;
+  }
+  return false;
+}
+
+/** An insult earlier in the sentence, then "so are you" (or another target). */
+function aimsBack(tokens: readonly string[], words: GateWords): boolean {
+  const at = (index: number): string => tokens[index] ?? "";
+  for (let i = 1; i + 2 < tokens.length; i++) {
+    if (at(i) !== "so" || !COPULAS.has(at(i + 1)) || !words.targets.has(at(i + 2))) continue;
+    if (tokens.slice(0, i).some((token) => words.insults.has(token))) return true;
+  }
+  return false;
+}
+
+function isAbuse(text: string, tokens: readonly string[], rules: GateRules, words: GateWords): boolean {
+  if (tokens.filter((token) => words.insults.has(token)).length >= rules.abuseMinHits) return true;
+  return text
+    .split(SENTENCE_END)
+    .map(sentenceTokens)
+    .some((sentence) => aimsAt(sentence, words) || aimsBack(sentence, words));
+}
+
 /** Rules run in a fixed order; the first that fires wins. When no rule is sure, it's a post (FR-004). */
 export function classifyPost(text: string, rules: GateRules, words: GateWords): Verdict {
   const tokens = tokensOf(text);
@@ -119,5 +165,6 @@ export function classifyPost(text: string, rules: GateRules, words: GateWords): 
   if (isBareLink(text, rules)) return refuse("bare-link");
   if (isCode(text, rules)) return refuse("code");
   if (isLatin(text, rules) && isGibberish(tokens, rules, words)) return refuse("gibberish");
+  if (isAbuse(text, tokens, rules, words)) return refuse("abuse");
   return POST;
 }

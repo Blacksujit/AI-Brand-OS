@@ -138,15 +138,16 @@ strong word are scored.
 **Independent test**: the abuse fixture gets one plain line, no score, no questions, no
 rewrite (spec US3).
 
-- [ ] T019 [P] [US3] Add the abuse probe fixture (`# Expect: abuse`) in `lib/gate/fixtures/`
+- [x] T019 [P] [US3] Add the abuse probe fixture (`# Expect: abuse`) in `lib/gate/fixtures/`
   and unit tests for: aimed insult ("you are all …", "so are you"), ≥ `abuseMinHits` hits,
   and one un-aimed hit ("called an idiot by a client") staying `post`, in
   `lib/gate/gate.test.ts`
   **AC**: fail before T021.
-- [ ] T020 [P] [US3] Fill the insult list in `lib/gate/words.ts` (data-model.md
+- [x] T020 [P] [US3] Fill the insult list in `lib/gate/words.ts` (data-model.md
   `GateWords.insults`), whole words, lower case, kept short
-  **AC**: data only; no word that appears in any T008 real post.
-- [ ] T021 [US3] Implement the `abuse` rule as the last refusal rule in
+  **AC**: data only; no word that appears in any T008 real post, except un-aimed uses
+    the abuse rule leaves alone (`post-called-idiot.txt` holds "idiot" on purpose, research R2).
+- [x] T021 [US3] Implement the `abuse` rule as the last refusal rule in
   `lib/gate/classify.ts`, using `GateWords.insults`, `GateWords.targets` and
   `GateRules.abuseMinHits` (data-model.md)
   **AC**: T019 passes; all real posts still `post`; the three routes refuse the abuse
