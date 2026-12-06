@@ -1,9 +1,9 @@
 /**
  * Which saved facts go with one rewrite (spec 001 FR-006, research R2): word overlap with the
- * post, no model call. Pure; stopwords are passed in so this module has no value imports.
+ * post, no model call. Pure: stopwords are passed in, and the only value import is VAULT_LIMITS.
  */
 
-import type { Fact, RewriteFact } from "./vault.ts";
+import { VAULT_LIMITS, type Fact, type RewriteFact } from "@/lib/vault/vault";
 
 const WORD = /[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu;
 const MIN_WORD_LENGTH = 3;
@@ -40,6 +40,14 @@ export function selectFacts(
       (a.fact.id < b.fact.id ? -1 : a.fact.id > b.fact.id ? 1 : 0),
   );
   return scored.slice(0, limit).map(({ fact }) => fact);
+}
+
+/**
+ * The facts a rewrite may use: the first `VAULT_LIMITS.freeFacts` without Pro, all with Pro
+ * (FR-011, ADR-004). The server applies it whatever the browser sent.
+ */
+export function freeAllowance<T>(facts: readonly T[], pro: boolean): T[] {
+  return pro ? [...facts] : facts.slice(0, VAULT_LIMITS.freeFacts);
 }
 
 /** What a rewrite request carries: no ids or dates (data-model.md `RewriteFact`). */

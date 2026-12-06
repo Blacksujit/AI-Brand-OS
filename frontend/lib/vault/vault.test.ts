@@ -14,7 +14,7 @@ import {
   type Fact,
   type Vault,
 } from "./vault.ts";
-import { selectFacts, toRewriteFacts } from "./select.ts";
+import { freeAllowance, selectFacts, toRewriteFacts } from "./select.ts";
 import { buildVaultFile, exportFileName, parseVaultFile } from "./file.ts";
 
 const FACT: Fact = {
@@ -118,6 +118,36 @@ test("addFacts adds in order up to the limit and counts the rest as not kept (FR
     duplicates: 1,
     notKept: 2,
   });
+});
+
+function numbered(prefix: string, count: number): Fact[] {
+  return Array.from({ length: count }, (_, i) => ({ ...FACT, id: `${prefix}${i}`, text: `${prefix} fact ${i}` }));
+}
+
+test("addFacts at the free limit: 8 + 3 keeps the first 2 in order, 1 not kept (US5 #1)", () => {
+  const existing = vaultOf(numbered("old", 8));
+  const incoming = numbered("new", 3);
+  const result = addFacts(existing, incoming, { limit: VAULT_LIMITS.freeFacts });
+  assert.deepEqual(result, {
+    vault: vaultOf([...existing.facts, incoming[0], incoming[1]]),
+    added: 2,
+    duplicates: 0,
+    notKept: 1,
+  });
+});
+
+test("addFacts with a full free vault keeps nothing new, and duplicates are not counted as not kept", () => {
+  const existing = vaultOf(numbered("old", VAULT_LIMITS.freeFacts));
+  const incoming = [{ ...existing.facts[3], id: "again" }, ...numbered("new", 1)];
+  const result = addFacts(existing, incoming, { limit: VAULT_LIMITS.freeFacts });
+  assert.deepEqual(result, { vault: existing, added: 0, duplicates: 1, notKept: 1 });
+});
+
+test("freeAllowance gives the first 10 without Pro and all with Pro (FR-011, US5 #3)", () => {
+  const twelve = numbered("f", 12);
+  assert.deepEqual(freeAllowance(twelve, false), twelve.slice(0, VAULT_LIMITS.freeFacts));
+  assert.deepEqual(freeAllowance(twelve, true), twelve);
+  assert.deepEqual(freeAllowance(twelve.slice(0, 3), false), twelve.slice(0, 3));
 });
 
 test("addFacts with limit Infinity keeps everything", () => {
