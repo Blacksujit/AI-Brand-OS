@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { classifyPost, type GateWords, type Verdict } from "./classify.ts";
 import { GATE_RULES } from "./rules.ts";
-import { GATE_FUNCTION_WORDS, GATE_INSULTS, GATE_TARGETS } from "./words.ts";
+import { GATE_FUNCTION_WORDS, GATE_INSULTS, GATE_KEY_ROWS, GATE_TARGETS } from "./words.ts";
 import { VOICE_STOPWORDS } from "../voice/stopwords.ts";
 
 // Built the same way as lib/gate/defaults.ts (which uses @/ imports node can't resolve).
@@ -12,6 +12,7 @@ const WORDS: GateWords = {
   common: new Set([...GATE_FUNCTION_WORDS, ...VOICE_STOPWORDS]),
   insults: new Set(GATE_INSULTS),
   targets: new Set(GATE_TARGETS),
+  keyRows: GATE_KEY_ROWS,
 };
 const classify = (text: string): Verdict => classifyPost(text, GATE_RULES, WORDS);
 const label = (verdict: Verdict): string => (verdict.kind === "refused" ? verdict.reason : verdict.kind);
@@ -75,6 +76,21 @@ test("code: one line of code inside a post is a post", () => {
 
 test("gibberish: few common words and few pronounceable tokens", () => {
   assert.equal(label(classify("qwrt zxcv bnmk plkj hjkl sdfg")), "gibberish");
+});
+
+test("gibberish: keys typed along a row are not words, even with a vowel", () => {
+  assert.equal(label(classify("asd qwe asd qwe poi lkj asd qwe")), "gibberish");
+  assert.equal(label(classify("asdfasdf qwertyuiop lkjhgfdsa poiuytrewq")), "gibberish");
+});
+
+test("gibberish: real words that hold a key run are a post", () => {
+  // "erty" in property, liberty and poverty; "tre" in street and trends; "ert" in expert.
+  assert.equal(label(classify("Property trends: expert street pricing, poverty, liberty, concerts, alerts.")), "post");
+});
+
+test("gibberish: a post about keyboards that types some mash is a post", () => {
+  const post = "Every demo I ran last year had asdf asdf in the name field. Then a buyer typed qwerty and the form broke.";
+  assert.equal(label(classify(post)), "post");
 });
 
 test("gibberish: a short real post with no common words is a post", () => {

@@ -28,6 +28,8 @@ export interface GateRules {
   /** Both below: gibberish (few common words and few pronounceable tokens). */
   gibberishMaxCommonShare: number;
   gibberishMaxPronounceableShare: number;
+  /** A token made only of runs of at least this many neighbouring keys ("asdf", "poiuy") isn't pronounceable. */
+  keyRunMinLetters: number;
   /** At least this many insult hits in total: abuse, even when not aimed. */
   abuseMinHits: number;
 }
@@ -40,6 +42,8 @@ export interface GateWords {
   insults: ReadonlySet<string>;
   /** Words that aim a phrase at the reader or a group. */
   targets: ReadonlySet<string>;
+  /** Keyboard letter rows, left to right. */
+  keyRows: readonly string[];
 }
 
 const POST: Verdict = { kind: "post" };
@@ -113,10 +117,30 @@ function isLatin(text: string, rules: GateRules): boolean {
   return share((text.match(LATIN_LETTERS) ?? []).length, letters) >= rules.minLatinShare;
 }
 
+/** How many letters from `start` sit on neighbouring keys of one row, going one way. */
+function keyRunLength(token: string, start: number, lines: readonly string[]): number {
+  let end = start + 1;
+  while (end < token.length && lines.some((line) => line.includes(token.slice(start, end + 1)))) end++;
+  return end - start;
+}
+
+/** True when the whole token is key runs. "property" holds the run "erty" but isn't made of runs. */
+function isKeyMash(token: string, lines: readonly string[], rules: GateRules): boolean {
+  for (let at = 0; at < token.length; ) {
+    const length = keyRunLength(token, at, lines);
+    if (length < rules.keyRunMinLetters) return false;
+    at += length;
+  }
+  return true;
+}
+
 function isGibberish(tokens: readonly string[], rules: GateRules, words: GateWords): boolean {
   if (tokens.length === 0) return false;
   const common = tokens.filter((token) => words.common.has(token)).length;
-  const pronounceable = tokens.filter((token) => VOWEL.test(token) && !CONSONANT_RUN.test(token)).length;
+  const keyLines = words.keyRows.flatMap((row) => [row, [...row].reverse().join("")]);
+  const pronounceable = tokens.filter(
+    (token) => VOWEL.test(token) && !CONSONANT_RUN.test(token) && !isKeyMash(token, keyLines, rules),
+  ).length;
   return (
     share(common, tokens.length) < rules.gibberishMaxCommonShare &&
     share(pronounceable, tokens.length) < rules.gibberishMaxPronounceableShare

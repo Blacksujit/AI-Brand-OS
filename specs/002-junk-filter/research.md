@@ -87,6 +87,13 @@ library (new dependency for one check that script detection already does); a mod
 (forbidden by the spec); a dictionary of all English words (large data file, and the
 two-signal rule already separates the samples).
 
+**Added 2026-12-07**: "asdf qwer zxcv asdf qwer zxcv hjkl hjkl asdf qwer" passed as a post
+(common 0.00, pronounceable 0.60), because "asdf" and "qwer" hold a vowel and no run of 4
+consonants. A token made only of runs of 3+ neighbouring keys on one row, in either direction,
+no longer counts as pronounceable (the probe drops to 0.00). The whole token must be runs:
+"property" and "liberty" hold "erty" and are still words. Few common words are still required,
+so a post that mentions "asdf" or "qwerty" passes.
+
 ## R3. Reuse
 
 - `VOICE_STOPWORDS` (`lib/voice/stopwords.ts`) holds common 4+-letter English words. The gate

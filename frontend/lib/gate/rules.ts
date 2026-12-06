@@ -12,5 +12,6 @@ export const GATE_RULES: GateRules = {
   minLatinShare: 0.5,
   gibberishMaxCommonShare: 0.05,
   gibberishMaxPronounceableShare: 0.5,
+  keyRunMinLetters: 3,
   abuseMinHits: 3,
 };
