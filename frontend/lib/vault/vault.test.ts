@@ -15,6 +15,7 @@ import {
   type Vault,
 } from "./vault.ts";
 import { selectFacts, toRewriteFacts } from "./select.ts";
+import { buildVaultFile, exportFileName, parseVaultFile } from "./file.ts";
 
 const FACT: Fact = {
   id: "a1",
@@ -226,4 +227,49 @@ test("deleteFact removes exactly one fact (US3 #2)", () => {
   assert.deepEqual(deleteFact(vault, "a1").facts, [OTHER]);
   assert.deepEqual(deleteFact(vault, "zz").facts, [FACT, OTHER]);
   assert.deepEqual(vault.facts, [FACT, OTHER], "the vault it is given is unchanged");
+});
+
+const EXPORTED_AT = "2026-12-06T10:15:00.000Z";
+
+function fileWith(overrides: Record<string, unknown>): string {
+  return JSON.stringify({ app: "plainspoke", kind: "fact-vault", version: 1, exportedAt: EXPORTED_AT, facts: [FACT], ...overrides });
+}
+
+test("buildVaultFile writes the contract header, pretty-printed (contracts/vault-file.md)", () => {
+  const text = buildVaultFile(vaultOf([FACT]), EXPORTED_AT);
+  assert.deepEqual(JSON.parse(text), { app: "plainspoke", kind: "fact-vault", version: 1, exportedAt: EXPORTED_AT, facts: [FACT] });
+  assert.equal(text, JSON.stringify(JSON.parse(text), null, 2), "2-space indents");
+});
+
+test("an exported file reads back with every fact's text, question and date (SC-004)", () => {
+  const result = parseVaultFile(buildVaultFile(vaultOf([FACT, OTHER]), EXPORTED_AT));
+  assert.ok("facts" in result);
+  assert.deepEqual(result.facts, [FACT, OTHER].map(({ text, question, givenAt }) => ({ text, question, givenAt })));
+});
+
+test("parseVaultFile trims fields, ignores ids and accepts an empty list", () => {
+  const result = parseVaultFile(fileWith({ facts: [{ text: "  Saved 6 hours  ", question: " What? ", givenAt: EXPORTED_AT }] }));
+  assert.deepEqual(result, { facts: [{ text: "Saved 6 hours", question: "What?", givenAt: EXPORTED_AT }] });
+  assert.deepEqual(parseVaultFile(fileWith({ facts: [] })), { facts: [] });
+});
+
+test("parseVaultFile refuses anything that is not a valid vault export (US4 #3, ADR-007)", () => {
+  const bad: Array<[string, string]> = [
+    ["invalid JSON", "{ not json"],
+    ["not an object", "[1, 2]"],
+    ["wrong app", fileWith({ app: "other" })],
+    ["wrong kind", fileWith({ kind: "voice" })],
+    ["wrong version", fileWith({ version: 2 })],
+    ["facts not an array", fileWith({ facts: {} })],
+    ["empty text", fileWith({ facts: [{ ...FACT, text: "  " }] })],
+    ["text over the limit", fileWith({ facts: [{ ...FACT, text: "x".repeat(VAULT_LIMITS.textMax + 1) }] })],
+    ["bad givenAt", fileWith({ facts: [{ ...FACT, givenAt: "yesterday" }] })],
+    ["fact not an object", fileWith({ facts: ["just text"] })],
+  ];
+  for (const [label, text] of bad) assert.deepEqual(parseVaultFile(text), { problem: "unreadable" }, label);
+});
+
+test("exportFileName uses the local date", () => {
+  assert.equal(exportFileName(new Date(2026, 11, 6, 23, 30)), "plainspoke-facts-2026-12-06.json");
+  assert.equal(exportFileName(new Date(2027, 0, 9, 0, 5)), "plainspoke-facts-2027-01-09.json");
 });

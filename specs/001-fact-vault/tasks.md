@@ -227,7 +227,7 @@ nothing.
 **Independent test**: export with 3 facts, delete all, import: all 3 are back. Import again:
 0 added (quickstart §3.4).
 
-- [ ] T023 [P] [US4] Add tests for `buildVaultFile(vault, now)`, `parseVaultFile(text)` and
+- [x] T023 [P] [US4] Add tests for `buildVaultFile(vault, now)`, `parseVaultFile(text)` and
   `exportFileName(date)` to `lib/vault/vault.test.ts`
   - A round trip keeps every fact's text (SC-004).
   - A wrong `app`, `kind` or `version`, invalid JSON, a non-array `facts`, an empty or
@@ -236,7 +236,7 @@ nothing.
   - The name looks like `plainspoke-facts-2026-12-06.json`.
 
   **AC**: fails first. Covers contracts/vault-file.md.
-- [ ] T024 [US4] Implement `lib/vault/file.ts` per contracts/vault-file.md
+- [x] T024 [US4] Implement `lib/vault/file.ts` per contracts/vault-file.md
   **AC**: T023 passes. Pure: size is checked in the hook, not here.
 - [ ] T025 [US4] Add `exportFile()` and `importFile(file)` to
   `features/vault/useFactVault.ts`

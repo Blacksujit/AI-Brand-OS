@@ -56,16 +56,27 @@ function boundedText(value: unknown, max: number): string | null {
   return text.length >= 1 && text.length <= max ? text : null;
 }
 
-/** One stored fact, or null if any field breaks its rule. Unknown fields are dropped. */
-export function parseFact(raw: unknown): Fact | null {
+/** A fact without its id: what an export file carries back in (contracts/vault-file.md). */
+export type FactFields = Omit<Fact, "id">;
+
+/** Text, question and date of one fact, trimmed, or null if any breaks its rule. Shared by storage and import. */
+export function parseFactFields(raw: unknown): FactFields | null {
   if (typeof raw !== "object" || raw === null) return null;
   const fact = raw as Record<string, unknown>;
   const text = boundedText(fact.text, VAULT_LIMITS.textMax);
   const question = boundedText(fact.question, VAULT_LIMITS.questionMax);
   const givenAt = typeof fact.givenAt === "string" && !Number.isNaN(Date.parse(fact.givenAt)) ? fact.givenAt : null;
-  const id = typeof fact.id === "string" && fact.id.length > 0 ? fact.id : null;
-  if (text === null || question === null || givenAt === null || id === null) return null;
-  return { id, text, question, givenAt };
+  if (text === null || question === null || givenAt === null) return null;
+  return { text, question, givenAt };
+}
+
+/** One stored fact, or null if any field breaks its rule. Unknown fields are dropped. */
+export function parseFact(raw: unknown): Fact | null {
+  const fields = parseFactFields(raw);
+  if (fields === null) return null;
+  const id = (raw as Record<string, unknown>).id;
+  if (typeof id !== "string" || id.length === 0) return null;
+  return { id, ...fields };
 }
 
 /** Stored JSON → Vault; damaged data, an unknown version or any invalid fact is null (loads as empty). */
