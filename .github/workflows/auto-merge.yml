@@ -3,11 +3,12 @@ name: Auto-merge
 # Turns on GitHub auto-merge (squash) for the owner's own PRs. GitHub then merges the PR
 # by itself once the checks the main-branch ruleset requires (PR Title, Lint Frontend,
 # Test Frontend) pass. Fork PRs, other authors' PRs, drafts and PRs labelled
-# `no-automerge` are left for a manual merge.
+# `no-automerge` are left for a manual merge. After a merge, the PR's branch is deleted:
+# GitHub skips the repo's delete-on-merge setting when a workflow token did the merge.
 on:
   pull_request:
     branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review, unlabeled]
+    types: [opened, reopened, synchronize, ready_for_review, unlabeled, closed]
 
 permissions:
   contents: write
@@ -17,6 +18,7 @@ jobs:
   enable:
     name: Enable auto-merge
     if: >-
+      github.event.action != 'closed' &&
       github.event.pull_request.draft == false &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login == github.repository_owner &&
@@ -28,3 +30,18 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: gh pr merge --auto --squash --delete-branch "$PR_URL"
+
+  delete-branch:
+    name: Delete merged branch
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete the head branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" || echo "Branch $BRANCH is already gone."
