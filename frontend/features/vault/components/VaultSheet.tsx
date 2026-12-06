@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { VAULT_COPY } from "@/features/vault/copy";
 import { OUTLINE_BUTTON, TEXT_LINK } from "@/features/redpen/ui";
 import { VAULT_LIMITS, type EditFactProblem, type Fact } from "@/lib/vault/vault";
+import type { VaultFileProblem } from "@/lib/vault/file";
+import type { VaultSaveCounts } from "@/features/vault/useFactVault";
 
 interface VaultSheetProps {
   /** Newest first. */
@@ -11,6 +13,8 @@ interface VaultSheetProps {
   /** Saves new text; returns why it was refused, or null. */
   onEdit(id: string, text: string): EditFactProblem | null;
   onRemove(id: string): void;
+  onExport(): void;
+  onImport(file: File): Promise<VaultSaveCounts | VaultFileProblem>;
   storageRefused: boolean;
 }
 
@@ -29,7 +33,9 @@ function problemText(problem: EditFactProblem): string {
  * "Your facts (N)": what the author has told us, each with the question it answered. Each fact can
  * be edited in place or deleted (spec 001 US1, US3). A refused edit keeps the old text.
  */
-export function VaultSheet({ facts, onEdit, onRemove, storageRefused }: VaultSheetProps) {
+export function VaultSheet({ facts, onEdit, onRemove, onExport, onImport, storageRefused }: VaultSheetProps) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [fileNote, setFileNote] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [changed, setChanged] = useState(false);
 
@@ -51,6 +57,20 @@ export function VaultSheet({ facts, onEdit, onRemove, storageRefused }: VaultShe
     setChanged(true);
   }
 
+  async function importChosen(event: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    const result = await onImport(file);
+    if (typeof result === "string") {
+      setFileNote(VAULT_COPY.file.unreadable);
+      return;
+    }
+    setFileNote(VAULT_COPY.file.imported(result.added, result.duplicates));
+    if (result.added > 0) setChanged(true);
+  }
+
   return (
     <details className="max-w-3xl border border-foreground bg-[var(--paper-sheet)] p-6 sm:p-8">
       <summary className="cursor-pointer text-2xl font-extrabold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pen-red)] focus-visible:ring-offset-2">
@@ -59,6 +79,30 @@ export function VaultSheet({ facts, onEdit, onRemove, storageRefused }: VaultShe
       {changed && storageRefused && (
         <p aria-live="polite" className="mt-4 text-sm text-muted-foreground">
           {VAULT_COPY.sheet.notStored}
+        </p>
+      )}
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+        {facts.length > 0 && (
+          <button type="button" onClick={onExport} className={TEXT_LINK}>
+            {VAULT_COPY.file.export}
+          </button>
+        )}
+        <button type="button" onClick={() => fileRef.current?.click()} className={TEXT_LINK}>
+          {VAULT_COPY.file.import}
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".json,application/json"
+          onChange={(event) => void importChosen(event)}
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+      </div>
+      {fileNote && (
+        <p aria-live="polite" className="mt-2 text-sm text-foreground">
+          {fileNote}
         </p>
       )}
       <ul className="mt-6 space-y-5">

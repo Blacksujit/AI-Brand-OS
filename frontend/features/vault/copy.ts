@@ -1,4 +1,4 @@
-/** UI copy for the fact vault. Data only. Spec: specs/001-fact-vault/spec.md (US1, US3). */
+/** UI copy for the fact vault. Data only. Spec: specs/001-fact-vault/spec.md (US1, US3, US4). */
 
 function facts(count: number): string {
   return `${count} ${count === 1 ? "fact" : "facts"}`;
@@ -28,5 +28,12 @@ export const VAULT_COPY = {
       missing: "This fact is no longer in your vault.",
     },
     notStored: "Changed for this visit only: this browser won't let us store it.",
+  },
+  file: {
+    export: "Download my facts",
+    import: "Load a facts file",
+    imported: (added: number, duplicates: number) =>
+      `Added ${facts(added)}, ${duplicates} ${duplicates === 1 ? "was" : "were"} already there.`,
+    unreadable: "We couldn't read that file. Use a file you exported from Plainspoke.",
   },
 } as const;

@@ -247,7 +247,7 @@ nothing.
     or a problem.
 
   **AC**: a bad file leaves the vault unchanged (FR-009). Duplicates are skipped (US4 #4).
-- [ ] T026 [US4] Add Export and Import controls (a hidden file input, accept `.json`) and the
+- [x] T026 [US4] Add Export and Import controls (a hidden file input, accept `.json`) and the
   result lines ("Added N facts, M were already there.", "We couldn't read that file…") to
   `features/vault/components/VaultSheet.tsx`, with the copy in `features/vault/copy.ts`
   **AC**: works on mobile Safari's Files picker (checked in T032). Keyboard-operable.

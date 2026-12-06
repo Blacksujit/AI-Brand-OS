@@ -314,16 +314,17 @@ export function RedPenFlow() {
           )}
         </div>
 
-        {(vault.facts.length > 0 || rewrite) && (
-          <div className="mt-14">
-            <VaultSheet
-              facts={vault.facts}
-              onEdit={vault.edit}
-              onRemove={vault.remove}
-              storageRefused={vault.storageRefused}
-            />
-          </div>
-        )}
+        {/* Always shown: on a new browser the vault is empty and import is how facts come back (US4 #2). */}
+        <div className="mt-14">
+          <VaultSheet
+            facts={vault.facts}
+            onEdit={vault.edit}
+            onRemove={vault.remove}
+            onExport={vault.exportFile}
+            onImport={vault.importFile}
+            storageRefused={vault.storageRefused}
+          />
+        </div>
 
         {roast && (
           <button type="button" onClick={reset} className={`${TEXT_LINK} mt-12`}>
