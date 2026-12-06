@@ -1,0 +1,23 @@
+name: Wrong score
+description: A post got a Slop Score that doesn't match how it reads
+labels: ["scoring"]
+body:
+  - type: textarea
+    id: post
+    attributes:
+      label: The post
+      description: Paste the full text. Remove anything private.
+    validations:
+      required: true
+  - type: input
+    id: got
+    attributes:
+      label: Score you got
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: Score you expected, and why
+    validations:
+      required: true
