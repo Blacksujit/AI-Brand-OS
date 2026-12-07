@@ -61,6 +61,10 @@ export const REDPEN_COPY = {
     paywallBody:
       "Pro writes every fix for X and Threads too, each within the limit, 200 fixes a month. Paid by UPI, never renews by itself.",
   },
+  savedCodeDropped: {
+    expired: "Your Pro period has ended, so you're back on Free. Pay again to get Pro back.",
+    unknown: "Your saved Pro code isn't working, so you're on Free for now. Check the code in the email we sent you.",
+  },
   codeLabel: "Have an access code?",
   codeSummary: "Already paid? Enter your Pro code",
   codeButton: "Use code",

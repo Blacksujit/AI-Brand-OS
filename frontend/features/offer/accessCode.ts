@@ -17,3 +17,11 @@ export function saveAccessCode(code: string): void {
     // Storage blocked (private mode): the code still works for this page view.
   }
 }
+
+export function forgetAccessCode(): void {
+  try {
+    window.localStorage.removeItem(ACCESS_CODE_STORAGE_KEY);
+  } catch {
+    // Storage blocked: nothing was saved.
+  }
+}

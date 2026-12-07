@@ -98,7 +98,11 @@ export interface FixRewriteResponse {
   promptVersion: string;
 }
 
+/** Why an access code was refused. */
+export type CodeProblem = "expired" | "unknown";
+
 export type FixErrorResponse =
   | { error: "validation"; message: string }
+  | { error: "code"; reason: CodeProblem; message: string }
   | { error: "quota"; message: string; remaining: 0 }
   | { error: "unavailable"; message: string };

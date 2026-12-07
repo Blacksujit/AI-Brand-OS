@@ -254,3 +254,34 @@ test("starting another roast closes the paywall, so a failed roast shows its own
   assert.equal(state.paywall, null);
   assert.equal(state.error, "down");
 });
+
+// A saved code that has ended (spec 03 F5b): back on Free, and told so.
+
+test("a dropped saved code stops counting as Pro, and the notice stays with the free result", () => {
+  const state = run([
+    ...ASKED,
+    { type: "codeLoaded", code: "OLD" },
+    { type: "rewriteStarted" },
+    { type: "savedCodeDropped", notice: "ended" },
+    { type: "rewriteSucceeded", result: FREE_RESULT, code: "" },
+  ]);
+  assert.equal(state.accessCode, "");
+  assert.equal(state.codeNotice, "ended");
+  assert.equal(state.rewrite?.paid, false);
+  assert.equal(state.paywall, null);
+});
+
+test("the notice also shows when the free fixes are used up, and goes with the next request or a reset", () => {
+  const state = run([
+    ...ASKED,
+    { type: "codeLoaded", code: "OLD" },
+    { type: "rewriteStarted" },
+    { type: "savedCodeDropped", notice: "ended" },
+    { type: "rewriteFailed", message: "quota", status: 402, code: "", from: "fixes" },
+  ]);
+  assert.equal(state.paywall, "fixes");
+  assert.equal(state.codeNotice, "ended");
+  for (const next of [{ type: "rewriteStarted" }, { type: "roastStarted" }, { type: "reset" }] as FlowAction[]) {
+    assert.equal(flowReducer(state, next).codeNotice, null, next.type);
+  }
+});
