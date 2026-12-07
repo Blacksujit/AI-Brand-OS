@@ -50,10 +50,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <ThemeScript />
-      </head>
       <body className={sofiaSans.className}>
+        {/* In the body, not <head>: Netlify adds a line break inside <head>, and React can't hydrate an element after it. */}
+        <ThemeScript />
         <ThemeProvider>
           <Providers>
             <ErrorBoundary>{children}</ErrorBoundary>
