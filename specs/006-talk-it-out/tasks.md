@@ -22,10 +22,10 @@ Found in step 1 (real model, synthetic voices, 2026-12-07):
 - Quick repeated calls got 429 from Gemini; about 12 a minute did not. This is for T018, and applies to the typed flow too.
 
 ## Step 2: Record (ADR-006, AC1, AC5)
-- [ ] T006 Tests with a fake recorder and clock: stop at 2 minutes, refused, no microphone, failed then "Try again" with the
+- [x] T006 Tests with a fake recorder and clock: stop at 2 minutes, refused, no microphone, failed then "Try again" with the
       same audio, microphone released on stop, error and leaving
-- [ ] T007 `lib/talk/recorder.ts`, then `features/talk/useRecorder.ts`
-- [ ] T008 `features/talk/{api,copy}.ts` and `TalkButton.tsx`: notice before the first recording, time left, stop by keyboard,
+- [x] T007 `lib/talk/recorder.ts`, then `features/talk/useRecorder.ts`
+- [x] T008 `features/talk/{api,copy}.ts` and `TalkButton.tsx`: notice before the first recording, time left, stop by keyboard,
       state announced to screen readers, no button without recorder support
 
 ## Step 3: Spoken post (ADR-003, AC2 to AC4, AC6, AC7)
