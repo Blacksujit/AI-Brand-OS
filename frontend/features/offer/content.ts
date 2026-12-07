@@ -1,6 +1,6 @@
 /**
  * Offer content: one source for the pricing page, paywall and legal pages.
- * Prices are product decisions (docs/mvp/04_PREMIUM_SPEC.md §8, decision 7: INR only, paid by UPI).
+ * Prices are product decisions (docs/mvp/04_PREMIUM_SPEC.md §8, decisions 7 and 8: INR only, paid by UPI).
  */
 
 export type BillingInterval = "month" | "year";
@@ -20,13 +20,13 @@ export interface PayableItem {
 export const payableItems: Record<PayableItemId, PayableItem> = {
   "pro-month": {
     name: "Plainspoke Pro, monthly",
-    amountInr: 999,
+    amountInr: 499,
     covers: "Pro for one month from the day we confirm your payment. It doesn't renew by itself.",
     afterPayment: "We match the UTR to the payment and email you a Pro code.",
   },
   "pro-year": {
     name: "Plainspoke Pro, yearly",
-    amountInr: 9990,
+    amountInr: 4990,
     covers: "Pro for one year from the day we confirm your payment. It doesn't renew by itself.",
     afterPayment: "We match the UTR to the payment and email you a Pro code.",
   },
