@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { REDPEN_COPY } from "@/features/redpen/copy";
-import { OUTLINE_BUTTON, SOLID_BUTTON } from "@/features/redpen/ui";
+import { OUTLINE_BUTTON, SOLID_BUTTON } from "@/features/redpen/styles";
 
 interface PostActionsProps {
   text: string;

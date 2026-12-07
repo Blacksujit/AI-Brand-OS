@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { parseBriefDraft, toBriefDraft, type BriefDraft } from "@/lib/brief/draft";
 import { pickBriefQuestions, type BriefQuestion } from "@/lib/brief/questions";
@@ -18,7 +18,8 @@ import { BriefQuestions } from "@/features/brief/components/BriefQuestions";
 import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
 import { Paywall } from "@/features/redpen/components/Paywall";
 import { RewriteResult } from "@/features/redpen/components/RewriteResult";
-import { TEXT_LINK, useLoadingLine } from "@/features/redpen/ui";
+import { LABEL, TEXT_BUTTON } from "@/features/redpen/styles";
+import { scrollToRef, useLoadingLine } from "@/features/redpen/ui";
 import { LOADING_LINE_INTERVAL_MS } from "@/features/roast/copy";
 import { headlineFont } from "@/features/roast/fonts";
 import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
@@ -45,24 +46,20 @@ function openDraftStore(): JsonStore<BriefDraft> | null {
   }
 }
 
-function scrollTo(ref: RefObject<HTMLElement | null>): void {
-  requestAnimationFrame(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
-}
-
 function Intro() {
   return (
     <div className="max-w-3xl">
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <span className="font-bold text-foreground">{BRIEF_COPY.label}</span>
-        <span className="rounded-[4px] border border-[var(--pen-red)] px-2 py-0.5 font-bold text-[var(--pen-red)]">
+        <span className={LABEL}>
           {BRIEF_COPY.proLabel}
         </span>
-        <Link href="/pricing" className={TEXT_LINK}>
+        <Link href="/pricing" className={TEXT_BUTTON}>
           {BRIEF_COPY.proLink}
         </Link>
       </p>
       <h1 className={`${headlineFont.className} mt-4 text-[48px] leading-[0.9] tracking-tight text-foreground sm:text-[72px]`}>
-        {BRIEF_COPY.title} <span className="whitespace-nowrap text-[var(--pen-red)]">{BRIEF_COPY.titleRed}</span>
+        {BRIEF_COPY.title} <span className="whitespace-nowrap">{BRIEF_COPY.titleEnd}</span>
       </h1>
       <p className="mt-5 max-w-[60ch] text-lg text-muted-foreground">{BRIEF_COPY.body}</p>
       <p className="mt-2 max-w-[60ch] text-sm text-muted-foreground">{BRIEF_COPY.anyDay}</p>
@@ -113,7 +110,7 @@ export function BriefFlow() {
   function openPaywall(message: string | null): void {
     setError(message);
     setPaywall(true);
-    scrollTo(paywallRef);
+    scrollToRef(paywallRef);
   }
 
   async function write(code: string): Promise<void> {
@@ -142,7 +139,7 @@ export function BriefFlow() {
     setAccessCode(code);
     setPaywall(false);
     setWritten({ result: outcome.data, text: outcome.data.post, answers: asked, facts });
-    scrollTo(resultRef);
+    scrollToRef(resultRef);
   }
 
   function startAnother(): void {
@@ -152,7 +149,7 @@ export function BriefFlow() {
     setWritten(null);
     setPaywall(false);
     setError(null);
-    scrollTo(topRef);
+    scrollToRef(topRef);
   }
 
   return (
@@ -170,6 +167,7 @@ export function BriefFlow() {
               onSubmit={() => void write(accessCode)}
               busy={busy}
               hasVoice={voice.profile !== null}
+              quiet={written !== null || paywall}
             />
           )}
 
@@ -179,6 +177,7 @@ export function BriefFlow() {
                 initialCode={accessCode}
                 onUseCode={(code) => void write(code)}
                 busy={busy}
+                error={error}
                 copy={BRIEF_COPY.paywall}
               />
             </div>
@@ -186,8 +185,8 @@ export function BriefFlow() {
           <p aria-live="polite" className="mt-4 min-h-6 text-muted-foreground">
             {loadingLine}
           </p>
-          {error && (
-            <p role="alert" className="max-w-3xl border border-[var(--pen-red)] px-4 py-3 text-sm text-[var(--pen-red)]">
+          {error && !paywall && (
+            <p role="alert" className="max-w-3xl border border-[var(--pen)] px-4 py-3 text-sm text-[var(--pen)]">
               {error}
             </p>
           )}
@@ -201,9 +200,6 @@ export function BriefFlow() {
                 text={written.text}
                 onTextChange={(text) => setWritten((current) => current && { ...current, text })}
                 paid
-                accessCode={accessCode}
-                onUseCode={(code) => void write(code)}
-                busy={busy}
                 answers={written.answers}
                 facts={written.facts}
                 copy={BRIEF_COPY.result}
@@ -215,7 +211,7 @@ export function BriefFlow() {
                   storageRefused={vault.storageRefused}
                 />
               </div>
-              <button type="button" onClick={startAnother} disabled={busy} className={`${TEXT_LINK} mt-8`}>
+              <button type="button" onClick={startAnother} disabled={busy} className={`${TEXT_BUTTON} mt-8`}>
                 {BRIEF_COPY.again}
               </button>
             </div>

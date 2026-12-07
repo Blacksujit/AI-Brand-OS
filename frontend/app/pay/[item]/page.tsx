@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { isPayableItemId, payableItems, type PayableItemId } from "@/features/offer/content";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { UpiPayment } from "@/features/offer/components/UpiPayment";
+import { SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
+import { headlineFont } from "@/features/roast/fonts";
 import { siteConfig } from "@/lib/config/site";
 import { isValidUpiId } from "@/lib/payments/upi";
 
@@ -37,11 +39,11 @@ export default function PayPage({ params }: PayPageProps) {
 
   return (
     <OfferShell>
-      <section className="mx-auto max-w-3xl px-6 py-16">
-        <Link href="/pricing" className="text-sm text-muted-foreground underline underline-offset-4">
+      <section className="mx-auto max-w-3xl px-6 pb-16 pt-10 sm:pt-16">
+        <Link href="/pricing" className={TEXT_BUTTON}>
           Back to pricing
         </Link>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">{item.name}</h1>
+        <h1 className={`${headlineFont.className} mt-4 text-[48px] leading-[0.9] tracking-tight sm:text-[72px]`}>{item.name}</h1>
         <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{item.covers}</p>
 
         <div className="mt-10">
@@ -50,7 +52,7 @@ export default function PayPage({ params }: PayPageProps) {
           ) : email ? (
             <a
               href={`mailto:${email}?subject=${encodeURIComponent(`I want to buy ${item.name}`)}`}
-              className="inline-flex items-center justify-center rounded-[4px] border border-foreground px-7 py-3 font-bold"
+              className={SOLID_BUTTON}
             >
               Buy by email
             </a>

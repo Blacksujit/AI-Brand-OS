@@ -15,9 +15,9 @@ export function OfferFooter() {
         <p>
           © {new Date().getFullYear()} {siteConfig.sellerName ?? siteConfig.name}. Made in {siteConfig.sellerLocation}.
         </p>
-        <nav className="flex flex-wrap gap-5">
+        <nav className="flex flex-wrap gap-x-5">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="hover:text-foreground">
+            <Link key={link.href} href={link.href} className="inline-flex min-h-[44px] items-center hover:text-foreground">
               {link.label}
             </Link>
           ))}

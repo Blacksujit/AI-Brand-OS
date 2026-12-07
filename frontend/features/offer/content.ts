@@ -110,11 +110,11 @@ export const chargePromise = "Pay by UPI. We never charge you again by ourselves
 export const faqs: { q: string; a: string }[] = [
   {
     q: "How is this different from asking ChatGPT?",
-    a: "ChatGPT fills the gaps with stock phrases. We ask you two or three questions about the vague parts, like a ghostwriter would, and rewrites the post with only your answers. Any number you didn't give us gets flagged before you post.",
+    a: "ChatGPT fills the gaps with stock phrases. We ask you two or three questions about the vague parts, like a ghostwriter would, and rewrite the post with only your answers. Any number you didn't give us gets flagged before you post.",
   },
   {
     q: "How do I get Pro after paying?",
-    a: 'Email us the UTR (the transaction ID your UPI app shows). We match it to the payment and email you a Pro code. After any fix, open "Already paid? Enter your Pro code" under the X and Threads cards and paste it. From then on, every fix comes with X and Threads versions, and the Monday brief works in that browser. Sign-in with your email replaces codes soon; your plan carries over.',
+    a: 'Email us the UTR (the transaction ID your UPI app shows). We match it to the payment and email you a Pro code. After any fix, tap "Already paid? Enter your Pro code" under the X and Threads buttons and paste it. From then on, every fix comes with X and Threads versions, and the Monday brief works in that browser. Sign-in with your email replaces codes soon; your plan carries over.',
   },
   {
     q: "Does it renew automatically? How do I cancel?",

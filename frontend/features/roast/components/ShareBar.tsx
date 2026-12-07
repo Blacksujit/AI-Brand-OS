@@ -15,7 +15,7 @@ function shareText(score: number, headline: string): string {
 
 const BUTTON =
   "inline-flex items-center justify-center gap-2 rounded-[4px] border border-foreground px-5 py-3 text-sm font-bold transition-colors";
-const OUTLINE = `${BUTTON} bg-transparent text-foreground hover:bg-[var(--paper-sheet)]`;
+const OUTLINE = `${BUTTON} bg-transparent text-foreground hover:bg-[var(--sheet)]`;
 
 /** X, LinkedIn, native share and copy-link for a score card. All secondary: the flow owns the one primary button. */
 export function ShareBar({ score, headline, url }: ShareBarProps) {

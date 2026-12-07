@@ -1,15 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type RefObject } from "react";
 
-/** Shared red-pen class names (DESIGN.md "Components"). */
-export const SOLID_BUTTON =
-  "inline-flex items-center justify-center rounded-[4px] border border-foreground bg-foreground px-7 py-3 font-bold text-background transition-opacity hover:opacity-90 disabled:opacity-60";
-export const OUTLINE_BUTTON =
-  "inline-flex items-center justify-center gap-2 rounded-[4px] border border-foreground bg-transparent px-5 py-3 text-sm font-bold text-foreground transition-colors hover:bg-[var(--paper-sheet)] disabled:opacity-60";
-export const CHIP_BUTTON =
-  "rounded-[4px] border border-muted-foreground px-3 py-1.5 text-sm text-foreground transition-colors hover:border-[var(--pen-red)] hover:text-[var(--pen-red)] disabled:opacity-50";
-export const TEXT_LINK = "text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground";
+/** Scrolls to a part that just appeared; jumps instead when the visitor asked for less motion. */
+export function scrollToRef(ref: RefObject<HTMLElement | null>): void {
+  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  requestAnimationFrame(() => ref.current?.scrollIntoView({ behavior, block: "start" }));
+}
 
 /** Cycles through `lines` while `active` is true; empty string otherwise. */
 export function useLoadingLine(active: boolean, lines: readonly string[], intervalMs: number): string {

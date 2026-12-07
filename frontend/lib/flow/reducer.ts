@@ -9,7 +9,7 @@ export const INITIAL_FLOW_STATE: FlowState = {
   questions: null,
   answers: {},
   rewrite: null,
-  paywall: false,
+  paywall: null,
   accessCode: "",
   rejectedCode: "",
   busy: null,
@@ -21,7 +21,7 @@ const CLEARED_FIX = {
   questions: null,
   answers: {},
   rewrite: null,
-  paywall: false,
+  paywall: null,
   rejectedCode: "",
 } satisfies Partial<FlowState>;
 
@@ -47,7 +47,7 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     case "codeLoaded":
       return { ...state, accessCode: action.code };
     case "roastStarted":
-      return { ...state, post: action.post ?? state.post, busy: "roast", error: null };
+      return { ...state, post: action.post ?? state.post, paywall: null, rejectedCode: "", busy: "roast", error: null };
     case "roastSucceeded":
       return { ...state, ...CLEARED_FIX, roast: action.roast, roastedPost: action.post, busy: null };
     case "questionsStarted":
@@ -68,15 +68,19 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
         ...state,
         accessCode: action.code || state.accessCode,
         rejectedCode: "",
-        paywall: false,
+        paywall: null,
         rewrite: { result: action.result, text: action.result.post, paid: action.code !== "" },
         busy: null,
       };
     case "rewriteFailed": {
       const failed = { ...state, busy: null, error: action.message };
-      if (!opensPaywall(action.status, action.code)) return failed;
-      return { ...failed, paywall: true, rejectedCode: action.status === 400 ? action.code : "" };
+      if (opensPaywall(action.status, action.code)) {
+        return { ...failed, paywall: action.from, rejectedCode: action.status === 400 ? action.code : "" };
+      }
+      return { ...failed, paywall: state.paywall === action.from ? action.from : null };
     }
+    case "lockedTapped":
+      return state.rewrite?.result.locked.length ? { ...state, paywall: "channels", error: null } : state;
     case "editRewrite":
       return state.rewrite ? { ...state, rewrite: { ...state.rewrite, text: action.text } } : state;
     case "reset":

@@ -1,24 +1,41 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { REDPEN_COPY } from "@/features/redpen/copy";
-import { SOLID_BUTTON } from "@/features/redpen/ui";
+import { SOLID_BUTTON } from "@/features/redpen/styles";
 import { AccessCodeForm } from "@/features/redpen/components/AccessCodeForm";
+
+export interface PaywallCopy {
+  paywallTitle: string;
+  paywallBody: string;
+}
 
 interface PaywallProps {
   initialCode: string;
   /** Retries the rewrite with this code. */
   onUseCode: (code: string) => void;
   busy: boolean;
+  /** What the server said about the last try: out of fixes, a wrong code, an outage. */
+  error: string | null;
   /** Why Pro is needed here; the used-up free fixes by default. */
-  copy?: { paywallTitle: string; paywallBody: string };
+  copy?: PaywallCopy;
 }
 
-/** Shown on a 402: link to Pro, plus a place to paste the access code we email after payment. */
-export function Paywall({ initialCode, onUseCode, busy, copy = REDPEN_COPY }: PaywallProps) {
+/**
+ * Why this needs Pro, a link to pricing, and the field for the code we email after payment.
+ * Render it only after a tap the visitor can't finish without Pro (spec 005 US2): it takes focus when it opens.
+ */
+export function Paywall({ initialCode, onUseCode, busy, error, copy = REDPEN_COPY }: PaywallProps) {
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  // The caller scrolls; focus alone would jump.
+  useEffect(() => titleRef.current?.focus({ preventScroll: true }), []);
+
   return (
-    <div role="alert" className="max-w-2xl border border-foreground bg-[var(--paper-sheet)] p-6 sm:p-8">
-      <h3 className="text-2xl font-extrabold text-foreground">{copy.paywallTitle}</h3>
+    <section aria-label={copy.paywallTitle} className="max-w-2xl border border-foreground bg-[var(--sheet)] p-6 sm:p-8">
+      <h3 ref={titleRef} tabIndex={-1} className="text-2xl font-extrabold text-foreground focus:outline-none">
+        {copy.paywallTitle}
+      </h3>
       <p className="mt-2 text-muted-foreground">{copy.paywallBody}</p>
       <Link href="/pricing" className={`${SOLID_BUTTON} mt-5`}>
         {REDPEN_COPY.paywallLink}
@@ -27,6 +44,14 @@ export function Paywall({ initialCode, onUseCode, busy, copy = REDPEN_COPY }: Pa
       <div className="mt-6">
         <AccessCodeForm id="fix-access-code" initialCode={initialCode} onUseCode={onUseCode} busy={busy} />
       </div>
-    </div>
+      <p aria-live="polite" className="mt-3 text-sm text-muted-foreground empty:hidden">
+        {busy ? REDPEN_COPY.codeBusy : ""}
+      </p>
+      {error && (
+        <p role="alert" className="mt-3 text-sm text-[var(--pen)]">
+          {error}
+        </p>
+      )}
+    </section>
   );
 }

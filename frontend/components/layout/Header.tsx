@@ -14,7 +14,7 @@ export function Header() {
   const { setCommandPaletteOpen, setNotificationPanelOpen } = useUIStore();
 
   return (
-    <header className="fixed top-6 left-1/2 -translate-x-1/2 z-30 flex h-14 items-center gap-2 bg-[hsl(var(--card))] px-6 lg:px-8 shadow-mc-1 rounded-[999px] w-[calc(100%-2rem)] lg:w-[calc(100%-4rem)] max-w-7xl">
+    <header className="fixed top-6 left-1/2 -translate-x-1/2 z-30 flex h-14 items-center gap-2 bg-[var(--card)] px-6 lg:px-8 shadow-mc-1 rounded-[999px] w-[calc(100%-2rem)] lg:w-[calc(100%-4rem)] max-w-7xl">
       <MobileNav />
 
       <div className="flex-1" />

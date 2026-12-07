@@ -80,15 +80,15 @@ test("a new roast clears the whole fix (questions, answers, rewrite, paywall, re
     ...ASKED,
     { type: "answer", id: "q1", answer: "x" },
     { type: "rewriteStarted" },
-    { type: "rewriteFailed", message: "bad code", status: 400, code: "TYPO" },
+    { type: "rewriteFailed", message: "bad code", status: 400, code: "TYPO", from: "fixes" },
   ]);
-  assert.equal(messy.paywall, true);
+  assert.equal(messy.paywall, "fixes");
   const state = run([{ type: "roastStarted" }, { type: "roastSucceeded", roast: ROAST, post: "other" }], messy);
   assert.equal(state.roastedPost, "other");
   assert.equal(state.questions, null);
   assert.deepEqual(state.answers, {});
   assert.equal(state.rewrite, null);
-  assert.equal(state.paywall, false);
+  assert.equal(state.paywall, null);
   assert.equal(state.rejectedCode, "");
 });
 
@@ -115,9 +115,9 @@ test("a rejected code opens the paywall and never becomes the active code", () =
     ...ASKED,
     { type: "codeLoaded", code: "GOOD" },
     { type: "rewriteStarted" },
-    { type: "rewriteFailed", message: "isn't valid", status: 400, code: "TYPO" },
+    { type: "rewriteFailed", message: "isn't valid", status: 400, code: "TYPO", from: "fixes" },
   ]);
-  assert.equal(state.paywall, true);
+  assert.equal(state.paywall, "fixes");
   assert.equal(state.rejectedCode, "TYPO");
   assert.equal(state.accessCode, "GOOD");
   assert.equal(state.error, "isn't valid");
@@ -128,16 +128,16 @@ test("402 opens the paywall without a rejected code; other failures only set the
   const quota = run([
     ...ASKED,
     { type: "rewriteStarted" },
-    { type: "rewriteFailed", message: "quota", status: 402, code: "" },
+    { type: "rewriteFailed", message: "quota", status: 402, code: "", from: "fixes" },
   ]);
-  assert.equal(quota.paywall, true);
+  assert.equal(quota.paywall, "fixes");
   assert.equal(quota.rejectedCode, "");
   const outage = run([
     ...ASKED,
     { type: "rewriteStarted" },
-    { type: "rewriteFailed", message: "down", status: 503, code: "" },
+    { type: "rewriteFailed", message: "down", status: 503, code: "", from: "fixes" },
   ]);
-  assert.equal(outage.paywall, false);
+  assert.equal(outage.paywall, null);
   assert.equal(outage.error, "down");
 });
 
@@ -145,13 +145,13 @@ test("an accepted code becomes active, marks the rewrite paid and closes the pay
   const state = run([
     ...ASKED,
     { type: "rewriteStarted" },
-    { type: "rewriteFailed", message: "quota", status: 402, code: "" },
+    { type: "rewriteFailed", message: "quota", status: 402, code: "", from: "fixes" },
     { type: "rewriteStarted" },
     { type: "rewriteSucceeded", result: RESULT, code: "PRO" },
   ]);
   assert.equal(state.accessCode, "PRO");
   assert.equal(state.rewrite?.paid, true);
-  assert.equal(state.paywall, false);
+  assert.equal(state.paywall, null);
   assert.equal(state.rejectedCode, "");
 });
 
@@ -188,4 +188,69 @@ test("an unscored roast (not English) still opens the marked phase, so questions
   const rescored = run([{ type: "roastStarted" }, { type: "roastSucceeded", roast: ROAST, post: "cursed" }], marked);
   assert.equal(rescored.roast, ROAST);
   assert.equal(run([{ type: "reset" }], marked).roast, null);
+});
+
+// Paywall (spec 005 US2, FR-003): it opens on a tap the visitor can't finish without Pro, never by itself.
+
+const FREE_RESULT = { ...RESULT, locked: ["x", "threads"] } as FixRewriteResponse;
+const PRO_RESULT = { ...RESULT, locked: [] as string[] } as FixRewriteResponse;
+const FREE_DONE: FlowAction[] = [...ASKED, { type: "rewriteStarted" }, { type: "rewriteSucceeded", result: FREE_RESULT, code: "" }];
+
+test("arriving, with or without a saved code, opens no paywall", () => {
+  assert.equal(INITIAL_FLOW_STATE.paywall, null);
+  assert.equal(run([{ type: "codeLoaded", code: "" }]).paywall, null);
+  assert.equal(run([{ type: "codeLoaded", code: "EXPIRED" }]).paywall, null);
+});
+
+test("no step of a free fix opens the paywall, the result with locked channels included", () => {
+  let state = INITIAL_FLOW_STATE;
+  for (const action of [...FREE_DONE, { type: "editRewrite", text: "mine" }, { type: "edit", post: "next" }] as FlowAction[]) {
+    state = flowReducer(state, action);
+    assert.equal(state.paywall, null, action.type);
+  }
+});
+
+test("tapping a locked channel opens the paywall there and clears an old error", () => {
+  const state = run([
+    ...FREE_DONE,
+    { type: "rewriteStarted" },
+    { type: "rewriteFailed", message: "down", status: 503, code: "", from: "fixes" },
+    { type: "lockedTapped" },
+  ]);
+  assert.equal(state.paywall, "channels");
+  assert.equal(state.error, null);
+  assert.equal(state.rewrite?.result, FREE_RESULT);
+});
+
+test("lockedTapped does nothing when no channel is locked", () => {
+  assert.equal(run([{ type: "lockedTapped" }]).paywall, null);
+  assert.equal(run([...ASKED, { type: "rewriteStarted" }, { type: "rewriteSucceeded", result: PRO_RESULT, code: "PRO" }, { type: "lockedTapped" }]).paywall, null);
+});
+
+test("a code typed under the channels fails there, and an accepted one closes the paywall", () => {
+  const rejected = run([
+    ...FREE_DONE,
+    { type: "lockedTapped" },
+    { type: "rewriteStarted" },
+    { type: "rewriteFailed", message: "isn't valid", status: 400, code: "TYPO", from: "channels" },
+  ]);
+  assert.equal(rejected.paywall, "channels");
+  assert.equal(rejected.rejectedCode, "TYPO");
+  const outage = run([{ type: "rewriteStarted" }, { type: "rewriteFailed", message: "down", status: 503, code: "PRO", from: "channels" }], rejected);
+  assert.equal(outage.paywall, "channels", "an outage keeps the code field open to try again");
+  const accepted = run([{ type: "rewriteStarted" }, { type: "rewriteSucceeded", result: PRO_RESULT, code: "PRO" }], outage);
+  assert.equal(accepted.paywall, null);
+});
+
+test("running out from the Rewrite button moves the paywall up to the questions: never two", () => {
+  const channels = run([...FREE_DONE, { type: "lockedTapped" }, { type: "rewriteStarted" }]);
+  assert.equal(run([{ type: "rewriteFailed", message: "quota", status: 402, code: "", from: "fixes" }], channels).paywall, "fixes");
+  // An outage there closes it, so the error shows next to the button that was pressed.
+  assert.equal(run([{ type: "rewriteFailed", message: "down", status: 503, code: "", from: "fixes" }], channels).paywall, null);
+});
+
+test("starting another roast closes the paywall, so a failed roast shows its own error", () => {
+  const state = run([...FREE_DONE, { type: "lockedTapped" }, { type: "roastStarted" }, { type: "roastFailed", message: "down" }]);
+  assert.equal(state.paywall, null);
+  assert.equal(state.error, "down");
 });
