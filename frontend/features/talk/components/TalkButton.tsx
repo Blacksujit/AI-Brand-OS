@@ -14,7 +14,12 @@ interface TalkButtonProps {
   maxSeconds: number;
   onText: (text: string) => void;
   disabled?: boolean;
-  /** Told when recording or sending starts and ends, so the page can hold back other requests meanwhile. */
+  /** The id of the text this button belongs to, when a page has several. */
+  describedBy?: string;
+  /**
+   * Told when recording or sending starts and ends, so the page can hold back other requests meanwhile. Also told
+   * when the button goes away while talking. Must be stable (useCallback).
+   */
   onBusyChange?: (busy: boolean) => void;
 }
 
@@ -31,7 +36,7 @@ function announcement(state: RecorderState): string {
  * Records a voice note and returns it as text. One main button starts and stops, so keyboard focus never moves
  * while talking. Shows nothing in a browser that can't record.
  */
-export function TalkButton({ label, maxSeconds, onText, disabled = false, onBusyChange }: TalkButtonProps) {
+export function TalkButton({ label, maxSeconds, onText, disabled = false, describedBy, onBusyChange }: TalkButtonProps) {
   const { supported, state, noticeAccepted, acceptNotice, start, stop, resend, cancel } = useRecorder(maxSeconds, onText);
   const [noticeOpen, setNoticeOpen] = useState(false);
   const mainRef = useRef<HTMLButtonElement | null>(null);
@@ -47,7 +52,9 @@ export function TalkButton({ label, maxSeconds, onText, disabled = false, onBusy
   const talking = recording || waiting;
 
   useEffect(() => {
-    onBusyChange?.(talking);
+    if (!talking) return;
+    onBusyChange?.(true);
+    return () => onBusyChange?.(false);
   }, [talking, onBusyChange]);
 
   if (!supported) return null;
@@ -78,6 +85,7 @@ export function TalkButton({ label, maxSeconds, onText, disabled = false, onBusy
           disabled={disabled && !talking}
           // Not `disabled` while waiting: that would drop keyboard focus.
           aria-disabled={waiting || undefined}
+          aria-describedby={describedBy}
           className={`${OUTLINE_BUTTON} aria-disabled:opacity-60`}
         >
           {recording ? <Square aria-hidden="true" className="h-4 w-4 fill-current" /> : <Mic aria-hidden="true" className="h-4 w-4" />}

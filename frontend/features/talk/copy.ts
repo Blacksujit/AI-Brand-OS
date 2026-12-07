@@ -10,6 +10,10 @@ export const TALK_COPY = {
   /** Above the box once it holds a transcript: a Hindi speaker is checking a translation (ADR-002). */
   transcriptLabel: "What we heard, in English. Correct anything that's wrong, names and numbers first.",
   confirm: "That's right, go on",
+  answerButton: "Answer by talking",
+  answerHeard: "Check what we heard, names and numbers first.",
+  answerTooLong: (length: number, max: number) => `${length} of ${max} characters. Shorten this answer to go on.`,
+  answersTooLong: "One of your answers is too long. Shorten it, then try again.",
   startAgain: "Start again",
   result: {
     resultTitle: "What you said, as a post",

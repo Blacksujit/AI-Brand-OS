@@ -1,3 +1,4 @@
+import { FIX_ANSWER_MAX } from "@/lib/fix/schema";
 import type { FlowAction, FlowPhase, FlowState } from "./types";
 
 /** Pure state machine for the homepage red-pen flow (spec 05 §6). Side effects (fetch, scroll, storage) stay in the component. */
@@ -50,6 +51,20 @@ export function isSpokenPost(state: Pick<FlowState, "questions" | "roast">): boo
   return state.questions !== null && state.roast === null;
 }
 
+/** An answer the server would refuse. Typing can't make one, talking can (spec 006 T014). */
+export function isLongAnswer(answer: string): boolean {
+  return answer.trim().length > FIX_ANSWER_MAX;
+}
+
+export function hasLongAnswer(answers: FlowState["answers"]): boolean {
+  return Object.values(answers).some(isLongAnswer);
+}
+
+/** What was typed stays, with the spoken text after it on the same line. */
+function addSpoken(typed: string, text: string): string {
+  return [typed.trim(), text.trim().replace(/\s+/g, " ")].filter(Boolean).join(" ");
+}
+
 export function flowReducer(state: FlowState, action: FlowAction): FlowState {
   switch (action.type) {
     case "edit":
@@ -89,6 +104,11 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
       return { ...state, busy: null, error: action.message };
     case "answer":
       return { ...state, answers: { ...state.answers, [action.id]: action.answer } };
+    case "answerSpoken":
+      return {
+        ...state,
+        answers: { ...state.answers, [action.id]: addSpoken(state.answers[action.id] ?? "", action.text) },
+      };
     case "rewriteStarted":
       return { ...state, codeNotice: null, busy: "rewrite", error: null };
     case "savedCodeDropped":

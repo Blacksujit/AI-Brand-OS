@@ -68,6 +68,8 @@ export type FlowAction =
   | { type: "questionsSucceeded"; items: FixQuestion[]; fallback: boolean; post?: string }
   | { type: "questionsFailed"; message: string }
   | { type: "answer"; id: string; answer: string }
+  /** A recorded answer came back as text. */
+  | { type: "answerSpoken"; id: string; text: string }
   | { type: "rewriteStarted" }
   /** The server refused the saved code, so the rewrite in flight is a free one. */
   | { type: "savedCodeDropped"; notice: string }

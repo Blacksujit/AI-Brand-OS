@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { RoastResponse } from "@/lib/roast/schema";
 import type { FixQuestion, FixRewriteResponse } from "@/lib/fix/schema";
-import { flowReducer, INITIAL_FLOW_STATE, isSpokenPost, opensPaywall, phaseOf } from "./reducer.ts";
+import { flowReducer, hasLongAnswer, INITIAL_FLOW_STATE, isSpokenPost, opensPaywall, phaseOf } from "./reducer.ts";
 import type { FlowAction, FlowState } from "./types.ts";
 
 const ROAST = { score: 64 } as unknown as RoastResponse;
@@ -385,4 +385,25 @@ test("a typed post is never a spoken one", () => {
   assert.equal(isSpokenPost(INITIAL_FLOW_STATE), false);
   assert.equal(isSpokenPost(run(ROASTED)), false);
   assert.equal(isSpokenPost(run(ASKED)), false);
+});
+
+test("a spoken answer fills an empty field and is added after what is already typed", () => {
+  const empty = run([...ASKED, { type: "answerSpoken", id: "q1", text: " About 400\nrecords. " }]);
+  assert.equal(empty.answers.q1, "About 400 records.");
+
+  const typed = run([{ type: "answerSpoken", id: "q1", text: "About 400." }], { ...empty, answers: { q1: "In March. ", q2: "Meera" } });
+  assert.deepEqual(typed.answers, { q1: "In March. About 400.", q2: "Meera" });
+});
+
+test("a spoken answer over the limit is kept whole for the visitor to shorten", () => {
+  const long = "word ".repeat(120).trim();
+  const state = run([...ASKED, { type: "answerSpoken", id: "q1", text: long }]);
+  assert.equal(state.answers.q1, long);
+  assert.equal(hasLongAnswer(state.answers), true);
+});
+
+test("the answer limit counts what is sent: 400 characters fit, spaces around them don't count", () => {
+  assert.equal(hasLongAnswer({ q1: ` ${"a".repeat(400)} ` }), false);
+  assert.equal(hasLongAnswer({ q1: "short", q2: "a".repeat(401) }), true);
+  assert.equal(hasLongAnswer({}), false);
 });

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
-import { flowReducer, INITIAL_FLOW_STATE, isSpokenPost, opensPaywall } from "@/lib/flow/reducer";
+import { flowReducer, hasLongAnswer, INITIAL_FLOW_STATE, isSpokenPost, opensPaywall } from "@/lib/flow/reducer";
 import type { FlowBusy, PaywallPlace } from "@/lib/flow/types";
 import { roastPost, shareUrl } from "@/features/roast/api";
 import { CURSED_EXAMPLES } from "@/features/roast/examples";
@@ -43,6 +43,8 @@ const LOADING: Record<Exclude<FlowBusy, null>, readonly string[]> = {
 };
 
 const SPOKEN_POST_SECONDS = 120;
+/** `talkingAt` for the post box; a question uses its own id. */
+const POST_BOX = "post";
 
 function Hero() {
   return (
@@ -75,7 +77,10 @@ export function RedPenFlow() {
     state;
   const spokenPost = isSpokenPost(state);
   const [origin, setOrigin] = useState("");
-  const [talking, setTalking] = useState(false);
+  // Where the one recording on the page is. Its own button stays enabled, so it keeps keyboard focus.
+  const [talkingAt, setTalkingAt] = useState<string | null>(null);
+  const talking = talkingAt !== null;
+  const onPostTalking = useCallback((on: boolean) => setTalkingAt(on ? POST_BOX : null), []);
   const voice = useVoiceProfile(accessCode.trim() !== "");
   const vault = useFactVault(accessCode.trim() !== "");
   // The answers sent with the latest successful rewrite: the ones the save prompt keeps.
@@ -142,6 +147,11 @@ export function RedPenFlow() {
   async function runRewrite(typed?: { code: string; at: PaywallPlace }): Promise<void> {
     if (!questions) return;
     const from = typed?.at ?? "fixes";
+    // The server would answer 400, which with a code reads as a wrong code.
+    if (hasLongAnswer(answers)) {
+      dispatch({ type: "rewriteFailed", message: TALK_COPY.answersTooLong, status: 0, code: "", from });
+      return;
+    }
     dispatch({ type: "rewriteStarted" });
     const sent = questions.items.map((question) => ({ ...question, answer: (answers[question.id] ?? "").trim() }));
     const chosen = selectFacts(vault.facts, roastedPost, VAULT_LIMITS.perRequest, VOICE_STOPWORDS);
@@ -265,8 +275,8 @@ export function RedPenFlow() {
               label={spoken ? TALK_COPY.buttonAgain : TALK_COPY.button}
               maxSeconds={SPOKEN_POST_SECONDS}
               onText={showTranscript}
-              disabled={busy !== null}
-              onBusyChange={setTalking}
+              disabled={busy !== null || (talking && talkingAt !== POST_BOX)}
+              onBusyChange={onPostTalking}
             />
           </div>
 
@@ -342,8 +352,11 @@ export function RedPenFlow() {
                 questions={questions.items}
                 answers={answers}
                 onAnswer={(id, answer) => dispatch({ type: "answer", id, answer })}
+                onSpokenAnswer={(id, text) => dispatch({ type: "answerSpoken", id, text })}
+                onTalking={setTalkingAt}
+                talkingAt={talkingAt}
                 onSubmit={() => void runRewrite()}
-                busy={busy !== null || talking}
+                busy={busy !== null}
                 fallback={questions.fallback}
                 quiet={rewrite !== null || paywall === "fixes"}
               />
