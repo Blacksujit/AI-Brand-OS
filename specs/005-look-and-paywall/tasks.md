@@ -8,4 +8,4 @@
 - [x] T006 Pricing as a ruled list with native radios
 - [x] T007 /pay: QR width, headline face, filled UPI button on phones
 - [x] T008 DESIGN.md: v2 is the current system
-- [ ] T009 Playwright at 1440 and 390, local then deploy preview; look at every screenshot; Studio unchanged
+- [x] T009 Playwright at 1440 and 390, local then deploy preview; look at every screenshot; Studio unchanged
