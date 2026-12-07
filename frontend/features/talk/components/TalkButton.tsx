@@ -14,6 +14,8 @@ interface TalkButtonProps {
   maxSeconds: number;
   onText: (text: string) => void;
   disabled?: boolean;
+  /** Told when recording or sending starts and ends, so the page can hold back other requests meanwhile. */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 const ENDING_SECONDS = 10;
@@ -29,7 +31,7 @@ function announcement(state: RecorderState): string {
  * Records a voice note and returns it as text. One main button starts and stops, so keyboard focus never moves
  * while talking. Shows nothing in a browser that can't record.
  */
-export function TalkButton({ label, maxSeconds, onText, disabled = false }: TalkButtonProps) {
+export function TalkButton({ label, maxSeconds, onText, disabled = false, onBusyChange }: TalkButtonProps) {
   const { supported, state, noticeAccepted, acceptNotice, start, stop, resend, cancel } = useRecorder(maxSeconds, onText);
   const [noticeOpen, setNoticeOpen] = useState(false);
   const mainRef = useRef<HTMLButtonElement | null>(null);
@@ -40,10 +42,15 @@ export function TalkButton({ label, maxSeconds, onText, disabled = false }: Talk
     if (noticeOpen) noticeRef.current?.focus();
   }, [noticeOpen]);
 
-  if (!supported) return null;
-
   const recording = state.kind === "recording";
   const waiting = state.kind === "asking" || state.kind === "sending";
+  const talking = recording || waiting;
+
+  useEffect(() => {
+    onBusyChange?.(talking);
+  }, [talking, onBusyChange]);
+
+  if (!supported) return null;
 
   const pressMain = (): void => {
     if (waiting) return;
@@ -68,7 +75,7 @@ export function TalkButton({ label, maxSeconds, onText, disabled = false }: Talk
           ref={mainRef}
           type="button"
           onClick={pressMain}
-          disabled={disabled && !recording && !waiting}
+          disabled={disabled && !talking}
           // Not `disabled` while waiting: that would drop keyboard focus.
           aria-disabled={waiting || undefined}
           className={`${OUTLINE_BUTTON} aria-disabled:opacity-60`}
@@ -91,7 +98,7 @@ export function TalkButton({ label, maxSeconds, onText, disabled = false }: Talk
           </>
         )}
         {state.kind === "failed" && state.canResend && (
-          <button type="button" onClick={thenFocusMain(resend)} className={OUTLINE_BUTTON}>
+          <button type="button" onClick={thenFocusMain(resend)} disabled={disabled} className={OUTLINE_BUTTON}>
             {TALK_COPY.resend}
           </button>
         )}
@@ -128,6 +135,7 @@ export function TalkButton({ label, maxSeconds, onText, disabled = false }: Talk
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
             <button
               type="button"
+              disabled={disabled}
               className={OUTLINE_BUTTON}
               onClick={() => {
                 acceptNotice();

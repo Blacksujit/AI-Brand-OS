@@ -24,6 +24,8 @@ export interface RewriteOptions {
   voice?: VoiceCheck;
   /** Saved facts from earlier posts; their numbers count as the author's. */
   facts?: readonly RewriteFact[];
+  /** The post is a transcript of the author talking. */
+  spoken?: boolean;
 }
 
 /** Interviews the author about vague phrases, then rewrites with only their facts. Throws LlmError or FixParseError. */
@@ -53,13 +55,13 @@ export class FixCoach {
   async rewrite(
     post: string,
     answers: readonly FixAnswer[],
-    { channels = [], voice, facts = [] }: RewriteOptions = {},
+    { channels = [], voice, facts = [], spoken = false }: RewriteOptions = {},
   ): Promise<RewriteOutcome> {
     return writeGrounded({
       complete: (problems) =>
         this.llm.complete({
           system: FIX_REWRITE_SYSTEM_PROMPT,
-          user: buildFixRewriteUserPrompt(post, answers, problems, channels, voice?.voice, facts),
+          user: buildFixRewriteUserPrompt(post, answers, problems, channels, voice?.voice, facts, spoken),
           json: true,
           temperature: REWRITE_TEMPERATURE,
         }),

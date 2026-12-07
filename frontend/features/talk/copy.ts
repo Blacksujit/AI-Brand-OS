@@ -4,6 +4,18 @@ function clock(seconds: number): string {
 
 /** UI copy for talking instead of typing. Data only. The notice must match /legal/privacy (spec 006 Constraints). */
 export const TALK_COPY = {
+  button: "Talk instead",
+  /** Replaces the text in the box. */
+  buttonAgain: "Record it again",
+  /** Above the box once it holds a transcript: a Hindi speaker is checking a translation (ADR-002). */
+  transcriptLabel: "What we heard, in English. Correct anything that's wrong, names and numbers first.",
+  confirm: "That's right, go on",
+  startAgain: "Start again",
+  result: {
+    resultTitle: "What you said, as a post",
+    resultNote: "We check numbers and names, not every word. Read it once before you post.",
+    checkBody: "We couldn't find these numbers or names in what you said, your answers or saved facts. Fix or remove them before posting.",
+  },
   noticeTitle: "Before you record",
   // True on Gemini's unpaid and paid API tiers, like ROASTER_COPY.privacyNote.
   notice:

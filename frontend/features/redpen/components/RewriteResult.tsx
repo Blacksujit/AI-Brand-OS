@@ -29,6 +29,8 @@ interface RewriteResultProps {
   facts: readonly Fact[];
   /** Wording that depends on where the post came from; a rewrite's by default. */
   copy?: ResultCopy;
+  /** The post was spoken, for the source chips. */
+  spoken?: boolean;
 }
 
 export interface ResultCopy {
@@ -49,10 +51,10 @@ function rowsFor(text: string): number {
 
 /**
  * Before → after score, the rewrite on an editable ruled sheet, "check these" notes, and the post actions.
- * A post written from answers has no "before" (spec 004). Both scores are null when the English-only score can't
+ * A post written from answers or speech has no "before" (specs 004, 006). Both scores are null when the English-only score can't
  * read the post (spec 002 US4); then no score shows.
  */
-export function RewriteResult({ result, text, onTextChange, paid, onLockedTap, paywall, answers, facts, copy = REWRITE_RESULT_COPY }: RewriteResultProps) {
+export function RewriteResult({ result, text, onTextChange, paid, onLockedTap, paywall, answers, facts, copy = REWRITE_RESULT_COPY, spoken }: RewriteResultProps) {
   const { before, after } = result;
 
   return (
@@ -73,7 +75,7 @@ export function RewriteResult({ result, text, onTextChange, paid, onLockedTap, p
             rows={rowsFor(text)}
             className="ruled-sheet mt-2 block w-full resize-y px-5 py-4 text-[17px] text-foreground sm:px-7"
           />
-          <SentenceSources sentences={result.sentences} answers={answers} facts={facts} edited={text !== result.post} />
+          <SentenceSources sentences={result.sentences} answers={answers} facts={facts} edited={text !== result.post} spoken={spoken} />
         </div>
 
         <aside className="flex flex-col gap-4">

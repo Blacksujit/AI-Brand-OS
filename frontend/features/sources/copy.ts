@@ -12,9 +12,9 @@ function factDate(givenAt: string | undefined): string | null {
 
 export const SOURCES_COPY = {
   listLabel: "Where each sentence came from",
-  /** Chip text. `givenAt` is the saved fact's date; without it the chip shows the bare kind. */
-  chip: (ref: SourceRef, givenAt?: string): string => {
-    if (ref.kind === "post") return "from your post";
+  /** Chip text. `givenAt` is the saved fact's date; without it the chip shows the bare kind. `spoken`: the post was said. */
+  chip: (ref: SourceRef, { givenAt, spoken = false }: { givenAt?: string; spoken?: boolean } = {}): string => {
+    if (ref.kind === "post") return spoken ? "from what you said" : "from your post";
     if (ref.kind === "answer") return "from your answer";
     const date = factDate(givenAt);
     return date ? `from your facts, ${date}` : "from your facts";

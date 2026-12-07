@@ -9,7 +9,7 @@ import { voiceCheckFor } from "@/lib/fix/voiceCheck";
 import { rewritePromptVersion } from "@/lib/prompts/fix";
 import { PRO_CHANNELS } from "@/lib/prompts/channels";
 import { fixRewriteRequestSchema, type FixErrorResponse, type FixRewriteResponse } from "@/lib/fix/schema";
-import { slopReport } from "@/lib/roast/score";
+import { rewriteScores } from "@/lib/fix/scores";
 import { freeAllowance } from "@/lib/vault/select";
 import { SOURCE_LEXICON } from "@/lib/sources/defaults";
 
@@ -31,7 +31,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
   if (!parsed.success) {
     return fail(400, { error: "validation", message: parsed.error.issues[0]?.message ?? "Invalid request." });
   }
-  const { post, answers, accessCode, voice, facts: sentFacts = [] } = parsed.data;
+  const { post, answers, accessCode, voice, facts: sentFacts = [], spoken = false } = parsed.data;
 
   // Junk never reaches the model or the fix quota (spec 002 FR-007).
   const { refusal, scorable } = gatePost(post, "rewrite");
@@ -75,13 +75,12 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
       channels: pro ? PRO_CHANNELS : [],
       voice: voiceCheck,
       facts,
+      spoken,
     });
     const remaining = await fixQuota.charge(decision);
     return NextResponse.json({
       post: outcome.post,
-      // No false 0 → 0 for a post the English-only score can't read (spec 002 US4); quota is charged as usual.
-      before: scorable ? slopReport(post).score : null,
-      after: scorable ? slopReport(outcome.post).score : null,
+      ...rewriteScores(post, outcome.post, { scorable, spoken }),
       unsupported: outcome.unsupported,
       sentences: outcome.sentences,
       names: outcome.names,
@@ -90,7 +89,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
       locked: pro ? [] : [...PRO_CHANNELS],
       voiced: voiceCheck !== undefined,
       baseline: voiceCheck?.baseline ?? null,
-      promptVersion: rewritePromptVersion({ voiced: voiceCheck !== undefined, withFacts: facts.length > 0 }),
+      promptVersion: rewritePromptVersion({ voiced: voiceCheck !== undefined, withFacts: facts.length > 0, spoken }),
     });
   } catch (error: unknown) {
     console.error(`[fix/rewrite] model failed: ${error instanceof Error ? error.message : "unknown"}`);

@@ -21,3 +21,13 @@ export const TALK_SYSTEM_PROMPT = `You transcribe a voice note. Return JSON {"he
 If there is no clear speech, "heard" is false and "original" and "english" are "".`;
 
 export const TALK_USER_PROMPT = "Transcribe this voice note.";
+
+export const SPOKEN_PROMPT_VERSION = "spoken-1";
+
+/** Added to the rewrite prompt when the "original post" is a transcript the speaker corrected (ADR-003). */
+export const SPOKEN_SECTION = `## The original was spoken
+The original post is a transcript of the author talking, not a draft.
+- Put what happened in an order a reader can follow.
+- Say each thing once. Drop repeats, fillers and half sentences; the post may be much shorter than the transcript.
+- Keep the author's own words where they are clear.
+- Add nothing: no causes, results, lessons or links between events they didn't say.`;

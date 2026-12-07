@@ -16,6 +16,8 @@ interface LivePenInputProps {
   maxLength: number;
   placeholder: string;
   label: string;
+  /** The text is a transcript to correct: the label shows, and nothing is marked or scored (spec 006 ADR-003). */
+  transcript?: boolean;
 }
 
 const MIN_ROWS = 7;
@@ -28,7 +30,7 @@ const TEXT_BOX = "px-5 py-4 text-[17px] whitespace-pre-wrap break-words";
  * A transparent mirror behind the textarea carries the highlights; the textarea grows
  * instead of scrolling, so the two never need scroll syncing.
  */
-export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeholder, label }: LivePenInputProps) {
+export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeholder, label, transcript = false }: LivePenInputProps) {
   const deferred = useDeferredValue(value);
   // Score the trimmed text, as /api/roast does, so the live score matches the roast.
   const report = useMemo(() => scoreGenericness(deferred.trim(), AI_CLICHE_LEXICON), [deferred]);
@@ -39,7 +41,7 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
     [deferred],
   );
   // Mark the current text, not the deferred one, so the mirror always matches the textarea.
-  const segments = useMemo(() => markupSegments(value, phrases), [value, phrases]);
+  const segments = useMemo(() => markupSegments(value, transcript ? [] : phrases), [value, phrases, transcript]);
   const markedCount = segments.filter((segment) => segment.marked).length;
 
   useLayoutEffect(() => {
@@ -56,7 +58,7 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
 
   return (
     <div>
-      <label htmlFor={id} className="sr-only">
+      <label htmlFor={id} className={transcript ? "mb-2 block font-bold text-foreground" : "sr-only"}>
         {label}
       </label>
       <div className="ruled-sheet relative focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground">
@@ -86,7 +88,7 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
         />
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-4 text-xs tabular-nums text-muted-foreground">
-        <span>{value.trim() && scorable ? REDPEN_COPY.liveScore(report.score, markedCount) : ""}</span>
+        <span>{value.trim() && scorable && !transcript ? REDPEN_COPY.liveScore(report.score, markedCount) : ""}</span>
         <span>
           {value.length}/{maxLength}
         </span>

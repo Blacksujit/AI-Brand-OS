@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { RoastResponse } from "@/lib/roast/schema";
 import type { FixQuestion, FixRewriteResponse } from "@/lib/fix/schema";
-import { flowReducer, INITIAL_FLOW_STATE, opensPaywall, phaseOf } from "./reducer.ts";
+import { flowReducer, INITIAL_FLOW_STATE, isSpokenPost, opensPaywall, phaseOf } from "./reducer.ts";
 import type { FlowAction, FlowState } from "./types.ts";
 
 const ROAST = { score: 64 } as unknown as RoastResponse;
@@ -297,4 +297,92 @@ test("a used-up code gives a free result but stays active: the Pro period hasn't
   assert.equal(state.accessCode, "PRO");
   assert.equal(state.codeNotice, "used up");
   assert.equal(state.rewrite?.paid, false);
+});
+
+// Spoken posts (spec 006 ADR-003)
+
+const SAID = "We moved 40 clinics to the new system in June.";
+const HEARD: FlowAction[] = [{ type: "transcribed", text: SAID }];
+const CONFIRMED: FlowAction[] = [
+  ...HEARD,
+  { type: "questionsStarted" },
+  { type: "questionsSucceeded", items: QUESTIONS, fallback: false, post: SAID },
+];
+
+test("a transcript fills the box and clears the old result, but keeps the access code", () => {
+  const state = run([
+    { type: "codeLoaded", code: "GOOD" },
+    ...ASKED,
+    { type: "answer", id: "q1", answer: "x" },
+    { type: "rewriteStarted" },
+    { type: "savedCodeUsedUp", notice: "used up" },
+    { type: "rewriteSucceeded", result: RESULT, code: "" },
+    ...HEARD,
+  ]);
+  assert.deepEqual(state, { ...INITIAL_FLOW_STATE, accessCode: "GOOD", post: SAID, spoken: true });
+  assert.equal(phaseOf(state), "idle", "nothing is written until the visitor confirms");
+});
+
+test("a transcript clears the error of an earlier try", () => {
+  assert.equal(run([{ type: "roastStarted" }, { type: "roastFailed", message: "down" }, ...HEARD]).error, null);
+});
+
+test("correcting the transcript stays in spoken mode; emptying the box leaves it", () => {
+  const corrected = run([...HEARD, { type: "edit", post: "We moved 14 clinics." }]);
+  assert.equal(corrected.spoken, true);
+  const emptied = run([{ type: "edit", post: " \n" }], corrected);
+  assert.equal(emptied.spoken, false);
+  assert.equal(run([{ type: "edit", post: "My own post" }], emptied).spoken, false);
+});
+
+test("confirming a transcript goes to the questions without a roast", () => {
+  const state = run(CONFIRMED);
+  assert.equal(state.roast, null);
+  assert.equal(state.roastedPost, SAID);
+  assert.equal(phaseOf(state), "questions_ready");
+  assert.equal(isSpokenPost(state), true);
+});
+
+test("confirming a corrected transcript again replaces the old answers and rewrite", () => {
+  const state = run([
+    ...CONFIRMED,
+    { type: "answer", id: "q1", answer: "x" },
+    { type: "rewriteStarted" },
+    { type: "rewriteSucceeded", result: RESULT, code: "" },
+    { type: "edit", post: "We moved 14 clinics." },
+    { type: "questionsStarted" },
+    { type: "questionsSucceeded", items: QUESTIONS, fallback: false, post: "We moved 14 clinics." },
+  ]);
+  assert.equal(state.roastedPost, "We moved 14 clinics.");
+  assert.deepEqual(state.answers, {});
+  assert.equal(state.rewrite, null);
+});
+
+test("a refused or failed confirm keeps the transcript to correct", () => {
+  const state = run([...HEARD, { type: "questionsStarted" }, { type: "questionsFailed", message: "too short" }]);
+  assert.equal(state.post, SAID);
+  assert.equal(state.spoken, true);
+  assert.equal(state.error, "too short");
+  assert.equal(phaseOf(state), "idle");
+});
+
+test("emptying the box after confirming doesn't turn the confirmed post into a typed one", () => {
+  const state = run([...CONFIRMED, { type: "edit", post: "" }]);
+  assert.equal(state.spoken, false);
+  assert.equal(isSpokenPost(state), true);
+});
+
+test("an example chip or a reset leaves spoken mode", () => {
+  const example = run([...CONFIRMED, { type: "roastStarted", post: "example" }]);
+  assert.equal(example.spoken, false);
+  assert.equal(isSpokenPost(run([{ type: "roastSucceeded", roast: ROAST, post: "example" }], example)), false);
+  const reset = run([...CONFIRMED, { type: "reset" }]);
+  assert.equal(reset.spoken, false);
+  assert.equal(isSpokenPost(reset), false);
+});
+
+test("a typed post is never a spoken one", () => {
+  assert.equal(isSpokenPost(INITIAL_FLOW_STATE), false);
+  assert.equal(isSpokenPost(run(ROASTED)), false);
+  assert.equal(isSpokenPost(run(ASKED)), false);
 });

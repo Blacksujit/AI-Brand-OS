@@ -65,6 +65,8 @@ export const fixRewriteRequestSchema = z.object({
   accessCode: z.string().trim().max(64).optional(),
   voice: rewriteVoiceSchema.optional(),
   facts: z.array(rewriteFactSchema).max(VAULT_LIMITS.perRequest, "Too many saved facts in one rewrite.").optional(),
+  /** The post is a transcript the visitor corrected (spec 006 ADR-003). */
+  spoken: z.boolean().optional(),
 });
 
 export type FixAnswer = z.infer<typeof fixAnswerSchema>;
@@ -77,7 +79,7 @@ export interface FixQuestionsResponse {
 
 export interface FixRewriteResponse {
   post: string;
-  /** Null when the score can't read the post's language (spec 002 US4): no false 0 → 0. */
+  /** Null for a spoken post, and when the score can't read the language (see rewriteScores). */
   before: number | null;
   after: number | null;
   /** Numbers, then names, in the rewrite that the user never gave. Shown as "check these". */

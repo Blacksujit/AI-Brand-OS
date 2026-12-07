@@ -33,6 +33,8 @@ export interface FlowRewrite {
 export interface FlowState {
   /** The textarea contents. */
   post: string;
+  /** The box holds something the visitor said: they correct and confirm it instead of roasting it (spec 006 ADR-003). */
+  spoken: boolean;
   /** The post the current roast, questions and rewrite belong to. */
   roastedPost: string;
   roast: RoastResponse | null;
@@ -53,6 +55,8 @@ export interface FlowState {
 export type FlowAction =
   | { type: "edit"; post: string }
   | { type: "codeLoaded"; code: string }
+  /** A recording came back as text. */
+  | { type: "transcribed"; text: string }
   /** `post` is given when an example chip both fills the textarea and roasts it. */
   | { type: "roastStarted"; post?: string }
   | { type: "roastSucceeded"; roast: RoastResponse; post: string }
@@ -60,7 +64,8 @@ export type FlowAction =
   /** The gate refused the paste as not a post (422): the previous result belongs to other text, so it goes. */
   | { type: "roastRefused"; message: string }
   | { type: "questionsStarted" }
-  | { type: "questionsSucceeded"; items: FixQuestion[]; fallback: boolean }
+  /** `post` is given when a transcript was confirmed, which skips the roast. */
+  | { type: "questionsSucceeded"; items: FixQuestion[]; fallback: boolean; post?: string }
   | { type: "questionsFailed"; message: string }
   | { type: "answer"; id: string; answer: string }
   | { type: "rewriteStarted" }

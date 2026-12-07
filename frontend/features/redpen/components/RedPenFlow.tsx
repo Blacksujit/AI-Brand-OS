@@ -3,7 +3,7 @@
 import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
-import { flowReducer, INITIAL_FLOW_STATE, opensPaywall } from "@/lib/flow/reducer";
+import { flowReducer, INITIAL_FLOW_STATE, isSpokenPost, opensPaywall } from "@/lib/flow/reducer";
 import type { FlowBusy, PaywallPlace } from "@/lib/flow/types";
 import { roastPost, shareUrl } from "@/features/roast/api";
 import { CURSED_EXAMPLES } from "@/features/roast/examples";
@@ -32,12 +32,17 @@ import { VaultSheet } from "@/features/vault/components/VaultSheet";
 import { selectFacts, toRewriteFacts } from "@/lib/vault/select";
 import { VAULT_LIMITS, type Fact } from "@/lib/vault/vault";
 import { VOICE_STOPWORDS } from "@/lib/voice/stopwords";
+import { TalkButton } from "@/features/talk/components/TalkButton";
+import { TALK_COPY } from "@/features/talk/copy";
+import { spokenRefusal } from "@/lib/talk/copy";
 
 const LOADING: Record<Exclude<FlowBusy, null>, readonly string[]> = {
   roast: LOADING_LINES,
   questions: FIX_LOADING_LINES,
   rewrite: REWRITE_LOADING_LINES,
 };
+
+const SPOKEN_POST_SECONDS = 120;
 
 function Hero() {
   return (
@@ -60,14 +65,17 @@ function Hero() {
 
 /**
  * The homepage flow, one primary button per state: Roast it → Fix it → Rewrite → Post it.
+ * Talking instead skips the roast: correct the transcript → confirm → Rewrite → Post it (spec 006).
  * Spec: docs/mvp/03_FIX_IT_SPEC.md §1; state machine: lib/flow (spec 05 §6).
  * Nothing is stored server-side; the access code lives in localStorage.
  */
 export function RedPenFlow() {
   const [state, dispatch] = useReducer(flowReducer, INITIAL_FLOW_STATE);
-  const { post, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, codeNotice, busy, error } =
+  const { post, spoken, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, codeNotice, busy, error } =
     state;
+  const spokenPost = isSpokenPost(state);
   const [origin, setOrigin] = useState("");
+  const [talking, setTalking] = useState(false);
   const voice = useVoiceProfile(accessCode.trim() !== "");
   const vault = useFactVault(accessCode.trim() !== "");
   // The answers sent with the latest successful rewrite: the ones the save prompt keeps.
@@ -77,6 +85,7 @@ export function RedPenFlow() {
   const loadingLine = useLoadingLine(busy !== null, busy ? LOADING[busy] : LOADING_LINES, LOADING_LINE_INTERVAL_MS);
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const roastRef = useRef<HTMLDivElement>(null);
   const questionsRef = useRef<HTMLDivElement>(null);
   const rewriteRef = useRef<HTMLDivElement>(null);
@@ -98,17 +107,20 @@ export function RedPenFlow() {
     scrollToRef(roastRef);
   }
 
-  async function runQuestions(): Promise<void> {
+  /** `confirmed` is a transcript the visitor just confirmed; without it the questions are about the roasted post. */
+  async function runQuestions(confirmed?: string): Promise<void> {
     dispatch({ type: "questionsStarted" });
-    const outcome = await fetchQuestions(roastedPost);
+    const outcome = await fetchQuestions(confirmed ?? roastedPost);
     if (!outcome.ok) {
-      dispatch({ type: "questionsFailed", message: outcome.message });
+      const refusal = confirmed === undefined ? null : spokenRefusal(outcome.status, outcome.reason);
+      dispatch({ type: "questionsFailed", message: refusal ?? outcome.message });
       return;
     }
     dispatch({
       type: "questionsSucceeded",
       items: outcome.data.questions,
       fallback: outcome.data.source === "fallback",
+      post: confirmed,
     });
     scrollToRef(questionsRef);
   }
@@ -142,6 +154,7 @@ export function RedPenFlow() {
         ? { exemplars: promptExemplars(voice.profile, DEFAULT_VOICE_METRICS), stats: voice.profile.stats }
         : undefined,
       facts: facts.length > 0 ? facts : undefined,
+      spoken: spokenPost || undefined,
     };
     const { outcome, code } = typed
       ? { outcome: await rewritePost(request), code: typed.code }
@@ -178,7 +191,7 @@ export function RedPenFlow() {
         <Paywall
           initialCode={rejectedCode || accessCode}
           onUseCode={(code) => void runRewrite({ code, at: place })}
-          busy={busy !== null}
+          busy={busy !== null || talking}
           error={error}
           copy={place === "channels" ? REDPEN_COPY.lockedPaywall : undefined}
         />
@@ -188,7 +201,14 @@ export function RedPenFlow() {
 
   function onSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    void runRoast(post);
+    void (spoken ? runQuestions(post) : runRoast(post));
+  }
+
+  function showTranscript(text: string): void {
+    dispatch({ type: "transcribed", text });
+    // The visitor has to check it, so keyboard and screen reader users land in it.
+    requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+    scrollToRef(boxRef);
   }
 
   function tryExample(example: string): void {
@@ -200,6 +220,8 @@ export function RedPenFlow() {
     requestAnimationFrame(() => inputRef.current?.focus());
   }
 
+  // A spoken post has questions but no roast.
+  const started = roast !== null || questions !== null;
   const status = (
     <>
       <p aria-live="polite" className="mt-4 min-h-6 text-muted-foreground">
@@ -219,15 +241,18 @@ export function RedPenFlow() {
         <Hero />
 
         <form onSubmit={onSubmit} className="mt-10 max-w-3xl">
-          <LivePenInput
-            id="roast-post"
-            inputRef={inputRef}
-            value={post}
-            onChange={(text) => dispatch({ type: "edit", post: text })}
-            maxLength={ROAST_LIMITS.postMax}
-            placeholder={ROASTER_COPY.placeholder}
-            label={ROASTER_COPY.inputLabel}
-          />
+          <div ref={boxRef} className="scroll-mt-8">
+            <LivePenInput
+              id="roast-post"
+              inputRef={inputRef}
+              value={post}
+              onChange={(text) => dispatch({ type: "edit", post: text })}
+              maxLength={ROAST_LIMITS.postMax}
+              placeholder={ROASTER_COPY.placeholder}
+              label={spoken ? TALK_COPY.transcriptLabel : ROASTER_COPY.inputLabel}
+              transcript={spoken}
+            />
+          </div>
           <p className="mt-2 text-sm text-muted-foreground">
             {ROASTER_COPY.privacyNote}{" "}
             <Link href="/legal/privacy" className={TEXT_LINK}>
@@ -235,14 +260,24 @@ export function RedPenFlow() {
             </Link>
           </p>
 
-          <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-4">
+            <TalkButton
+              label={spoken ? TALK_COPY.buttonAgain : TALK_COPY.button}
+              maxSeconds={SPOKEN_POST_SECONDS}
+              onText={showTranscript}
+              disabled={busy !== null}
+              onBusyChange={setTalking}
+            />
+          </div>
+
+          <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm text-muted-foreground">{ROASTER_COPY.examplesLabel}</span>
               {CURSED_EXAMPLES.map((example) => (
                 <button
                   key={example.label}
                   type="button"
-                  disabled={busy !== null}
+                  disabled={busy !== null || talking}
                   onClick={() => tryExample(example.post)}
                   className={CHIP_BUTTON}
                 >
@@ -252,13 +287,13 @@ export function RedPenFlow() {
             </div>
             <button
               type="submit"
-              disabled={busy !== null}
-              className={roast ? `${CHIP_BUTTON} shrink-0` : `${SOLID_BUTTON} shrink-0 text-lg`}
+              disabled={busy !== null || talking}
+              className={started ? `${CHIP_BUTTON} shrink-0` : `${SOLID_BUTTON} shrink-0 text-lg`}
             >
-              {ROASTER_COPY.submit}
+              {spoken ? TALK_COPY.confirm : ROASTER_COPY.submit}
             </button>
           </div>
-          {!roast && status}
+          {!started && status}
         </form>
 
         <div ref={roastRef} className="scroll-mt-8">
@@ -278,7 +313,7 @@ export function RedPenFlow() {
                   <button
                     type="button"
                     onClick={() => void runQuestions()}
-                    disabled={busy !== null}
+                    disabled={busy !== null || talking}
                     className={`${SOLID_BUTTON} mt-5 text-lg`}
                   >
                     {REDPEN_COPY.fixButton}
@@ -308,7 +343,7 @@ export function RedPenFlow() {
                 answers={answers}
                 onAnswer={(id, answer) => dispatch({ type: "answer", id, answer })}
                 onSubmit={() => void runRewrite()}
-                busy={busy !== null}
+                busy={busy !== null || talking}
                 fallback={questions.fallback}
                 quiet={rewrite !== null || paywall === "fixes"}
               />
@@ -317,7 +352,7 @@ export function RedPenFlow() {
           {paywallAt("fixes")}
         </div>
 
-        {roast && <div className="max-w-3xl">{status}</div>}
+        {started && <div className="max-w-3xl">{status}</div>}
 
         <div ref={rewriteRef} className="scroll-mt-8">
           {paywall !== "fixes" && busy === null && notice && <div className="mt-10">{notice}</div>}
@@ -332,6 +367,8 @@ export function RedPenFlow() {
                 paywall={paywallAt("channels")}
                 answers={rewriteAnswers}
                 facts={rewriteFacts}
+                copy={spokenPost ? TALK_COPY.result : undefined}
+                spoken={spokenPost}
               />
               {rewriteAnswers.some((item) => item.answer !== "") && (
                 <div className="mt-8">
@@ -351,7 +388,7 @@ export function RedPenFlow() {
                   onRewriteInVoice={
                     voice.profile && !rewrite.result.voiced ? () => void runRewrite() : undefined
                   }
-                  busy={busy !== null}
+                  busy={busy !== null || talking}
                 />
               </div>
             </div>
@@ -370,9 +407,9 @@ export function RedPenFlow() {
           />
         </div>
 
-        {roast && (
+        {(started || spoken) && (
           <button type="button" onClick={reset} className={`${TEXT_BUTTON} mt-12`}>
-            {rewrite ? REDPEN_COPY.again : ROASTER_COPY.again}
+            {rewrite ? REDPEN_COPY.again : roast ? ROASTER_COPY.again : TALK_COPY.startAgain}
           </button>
         )}
       </div>

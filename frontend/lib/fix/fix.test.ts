@@ -9,6 +9,8 @@ import { FixCoach } from "./coach.ts";
 import { SOURCE_LEXICON } from "../sources/defaults.ts";
 import { splitSentences } from "../sources/text.ts";
 import { fixRewriteRequestSchema, type FixAnswer } from "./schema.ts";
+import { rewriteScores } from "./scores.ts";
+import { SPOKEN_SECTION } from "../prompts/talk.ts";
 import { buildFixRewriteUserPrompt, NO_REWRITE_PROBLEMS, rewritePromptVersion } from "../prompts/fix.ts";
 
 const POST =
@@ -344,4 +346,51 @@ test("a model that stays busy is asked twice, and the error says why", async () 
   await assert.rejects(coach.rewrite(VAULT_POST, ANSWERS), (error: unknown) => isBusy(error));
   assert.deepEqual(waits, [5_000]);
   assert.equal(calls(), 2);
+});
+
+// Spoken posts (spec 006 ADR-003: T011)
+
+const spokenPrompt = (post: string, spoken?: boolean): string =>
+  buildFixRewriteUserPrompt(post, ANSWERS, NO_REWRITE_PROBLEMS, [], undefined, [], spoken);
+
+test("the rewrite request takes `spoken` and still parses without it", () => {
+  const base = { post: VAULT_POST, answers: ANSWERS };
+  assert.equal(fixRewriteRequestSchema.parse(base).spoken, undefined);
+  assert.equal(fixRewriteRequestSchema.parse({ ...base, spoken: true }).spoken, true);
+  assert.equal(fixRewriteRequestSchema.safeParse({ ...base, spoken: "yes" }).success, false);
+});
+
+test("a typed post's prompt is the same with spoken off as without it", () => {
+  assert.equal(spokenPrompt(VAULT_POST, false), spokenPrompt(VAULT_POST));
+  assert.ok(!spokenPrompt(VAULT_POST).includes(SPOKEN_SECTION));
+});
+
+test("a spoken post only adds its section, before the output format", () => {
+  const prompt = spokenPrompt(VAULT_POST, true);
+  assert.equal(prompt.replace(`
+
+${SPOKEN_SECTION}`, ""), spokenPrompt(VAULT_POST));
+  assert.ok(prompt.indexOf(SPOKEN_SECTION) < prompt.indexOf("## Output"));
+});
+
+test("the coach sends the spoken section on the retry too, and what was said is a source", async () => {
+  const llm = scriptedLlm([INVENTED, draftJson(CLEAN)]);
+  const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(VAULT_POST, NAME_ANSWERS, { spoken: true });
+  assert.equal(llm.calls.length, 2);
+  assert.ok(llm.calls.every((call) => call.user.includes(SPOKEN_SECTION)));
+  assert.deepEqual(outcome.unsupported, []);
+});
+
+test("the prompt version names the spoken section when it was used", () => {
+  assert.equal(rewritePromptVersion({ voiced: false, withFacts: false, spoken: true }), "fix-2+spoken-1");
+  assert.equal(rewritePromptVersion({ voiced: true, withFacts: true, spoken: true }), "fix-2+voice-1+vault-1+spoken-1");
+});
+
+test("a spoken post has no score before, only after; a post the score can't read has neither", () => {
+  const rewrite = "Onboarding went from 14 days to 4.";
+  const typed = rewriteScores(POST, rewrite, { scorable: true, spoken: false });
+  assert.ok(typed.before !== null && typed.before > 0);
+  assert.equal(typeof typed.after, "number");
+  assert.deepEqual(rewriteScores(POST, rewrite, { scorable: true, spoken: true }), { before: null, after: typed.after });
+  assert.deepEqual(rewriteScores(POST, rewrite, { scorable: false, spoken: false }), { before: null, after: null });
 });

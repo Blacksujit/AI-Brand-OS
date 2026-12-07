@@ -47,14 +47,19 @@ Found in T005 (13 public clips, all CC BY: 5 FLEURS Hindi, 3 MUCS Hinglish, 5 fr
       state announced to screen readers, no button without recorder support
 
 ## Step 3: Spoken post (ADR-003, AC2 to AC4, AC6, AC7)
-- [ ] T009 Reducer tests: transcript fills the box and clears the old result; confirm goes to questions without a roast; reset
+- [x] T009 Reducer tests: transcript fills the box and clears the old result; confirm goes to questions without a roast; reset
       and typing your own post leave spoken mode; the typed flow's tests pass unchanged
-- [ ] T010 `spoken` in `lib/flow`. `RedPenFlow.tsx` shows the status line and "start again" only when there is a roast; make
+- [x] T010 `spoken` in `lib/flow`. `RedPenFlow.tsx` shows the status line and "start again" only when there is a roast; make
       both work without one
-- [ ] T011 Tests, then `spoken` in `lib/fix/{schema,coach}.ts`, the rewrite prompt and its version, and the route: `before` is
+- [x] T011 Tests, then `spoken` in `lib/fix/{schema,coach}.ts`, the rewrite prompt and its version, and the route: `before` is
       null; without `spoken` the prompt is identical to today's
-- [ ] T012 "from what you said" on source chips; the result page reads well with no "before" score
-- [ ] T013 Junk or too-short speech is refused on confirm and costs no fix (test)
+- [x] T012 "from what you said" on source chips; the result page reads well with no "before" score
+- [x] T013 Junk or too-short speech is refused on confirm and costs no fix (test)
+
+Found in step 3 (local site, real model for questions and rewrite, transcript faked in the browser; 2026-12-07):
+- The flow works at 1440 and 390. One direct rewrite turned "Meera found most of them" into "Meera and I had to fix about 400
+  records", and all its sentences still counted as sourced. The source check sees words, not who did what. Try more real
+  transcripts at T017.
 
 ## Step 4: Spoken answers (P2)
 - [ ] T014 `TalkButton` on each question, 30 seconds. The text is added to what is already typed; over 400 characters it stays
@@ -71,6 +76,8 @@ Found in T005 (13 public clips, all CC BY: 5 FLEURS Hindi, 3 MUCS Hinglish, 5 fr
       (gemini-3.5-flash-lite). A typed post takes 3 or 4 calls, so about 4 or 5 posts a minute across all visitors. On a 429
       the rewrite retries at once, without waiting, and is likely to fail again. Open: the daily limit, and whether
       production uses the same project.
+      Typed flow, 2026-12-07, 15 made-up posts 20 s apart (5 with a Pro code): 15 of 15 rewrites worked, 14 within 3.5 s and
+      one in 15 s. Roast and questions don't retry: 7 of those 30 calls fell back to standard text (six 503s, one bad JSON).
 - [ ] T019 **Founder**: one spoken post in Chrome on Android and one in Safari on iPhone, on the preview, before merging
 
 ## Order

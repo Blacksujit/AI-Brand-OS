@@ -7,6 +7,10 @@ import { LlmError, type CompletionRequest, type LlmClient } from "../llm/types.t
 import { TALK_PROMPT_VERSION } from "../prompts/talk.ts";
 import { MemoryQuotaStore, QuotaGuard } from "../studio/quota.ts";
 import { TALK_MESSAGES } from "./copy.ts";
+import { classifyPost } from "../gate/classify.ts";
+import { DEFAULT_GATE_RULES, DEFAULT_GATE_WORDS } from "../gate/defaults.ts";
+import { fixQuestionsRequestSchema } from "../fix/schema.ts";
+import { spokenRefusal } from "./copy.ts";
 import { TALK_LIMITS, TALK_MODEL } from "./schema.ts";
 import { TalkService, type TalkDeps } from "./service.ts";
 import { Transcriber } from "./transcriber.ts";
@@ -224,4 +228,18 @@ test("503: no key, or the model failed; a failure doesn't count and its log has 
   assert.equal((await run()).status, 200);
   assert.equal(logged.length, 2);
   assert.ok(!logged.join().includes("Meera"));
+});
+
+// A confirmed transcript that isn't a post (AC6: T013)
+
+test("too little or junk speech is refused when confirmed, in words that fit speech", () => {
+  assert.equal(fixQuestionsRequestSchema.safeParse({ post: "Hello, testing." }).success, false);
+  const junk = classifyPost("hello ".repeat(30).trim(), DEFAULT_GATE_RULES, DEFAULT_GATE_WORDS);
+  assert.equal(junk.kind, "refused");
+  for (const message of [spokenRefusal(400), spokenRefusal(422, "repetition"), spokenRefusal(422, "abuse")]) {
+    assert.match(message ?? "", /record it again/);
+    assert.doesNotMatch(message ?? "", /paste/i);
+  }
+  assert.notEqual(spokenRefusal(422, "abuse"), spokenRefusal(422, "gibberish"));
+  assert.equal(spokenRefusal(503), null);
 });
