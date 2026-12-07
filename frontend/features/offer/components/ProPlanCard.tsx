@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { proPlan, type BillingInterval } from "@/features/offer/content";
 import { PayButton } from "@/features/offer/components/PayButton";
-import { penFont } from "@/features/roast/fonts";
 
 function formatInr(amount: number): string {
   return new Intl.NumberFormat("en-IN").format(amount);
@@ -21,10 +20,7 @@ export function ProPlanCard() {
   const per = interval === "month" ? "/ month" : "/ year";
 
   return (
-    <article className="relative flex flex-col border-2 border-foreground bg-[var(--paper-sheet)] p-7 shadow-[3px_3px_0_0_hsl(var(--foreground))]">
-      <span className={`${penFont.className} absolute -top-5 right-5 -rotate-3 text-[28px] leading-none text-[var(--pen-red)]`}>
-        most pick this
-      </span>
+    <article className="flex flex-col border-2 border-foreground bg-[var(--paper-sheet)] p-7 shadow-[3px_3px_0_0_hsl(var(--foreground))]">
       <p className="text-sm text-muted-foreground">{proPlan.audience}</p>
       <h2 className="mt-2 text-xl font-bold">{proPlan.name}</h2>
 

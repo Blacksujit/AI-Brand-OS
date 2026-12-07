@@ -40,7 +40,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
     return fail(400, { error: "validation", message: "That access code isn't valid. Check the email we sent you." });
   }
   if (codeStatus === "expired") {
-    return fail(402, { error: "quota", remaining: 0, message: "Your Pro month has ended. Renew to keep fixing posts." });
+    return fail(402, { error: "quota", remaining: 0, message: "This code's Pro period has ended. Pay for another to keep fixing posts." });
   }
   const pro = codeStatus === "valid";
   // Free rewrites use at most the free vault size, whatever the browser sent (spec 001 FR-011).
@@ -51,7 +51,10 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
     return fail(402, {
       error: "quota",
       remaining: 0,
-      message: pro ? "You've used this month's fixes. They reset when your plan renews." : "That's today's free fixes. Pro gives you 200 a month.",
+      // A code's fixes never reset (QuotaGuard counts per code): another payment brings another code.
+      message: pro
+        ? "You've used every fix on this code. Need more? Pay for another period and we'll email you a new code."
+        : "That's today's free fixes. Pro gives you 200 a month.",
     });
   }
 
