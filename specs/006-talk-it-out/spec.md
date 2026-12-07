@@ -1,6 +1,6 @@
 # Feature Specification: Talk it out
 
-**Feature Branch**: `006-talk-it-out` · **Created**: 2026-12-07 · **Status**: Questions answered, waiting for the founder's approval
+**Feature Branch**: `006-talk-it-out` · **Created**: 2026-12-07 · **Status**: Approved by the founder, 2026-12-07
 **Evidence**: docs/research/06_CAMERA_SHY_AND_TALKING.md
 
 ## Purpose
@@ -16,7 +16,7 @@ about two minutes of talking. No video, and the recording is never published.
 
 ## Acceptance Criteria
 - AC1. Recording starts only when I press the button, shows that it is on and how long is left, and stops at 2 minutes.
-- AC2. I can read and edit the transcript. Nothing is written until I confirm it.
+- AC2. I can read and edit the transcript, shown in English even if I spoke Hindi or Hinglish. Nothing is written until I confirm it.
 - AC3. After I confirm, I get two or three questions about the vague parts, then the post, as in the flow today.
 - AC4. Every sentence shows its source; numbers and names I never said are flagged.
 - AC5. Microphone refused, missing or silent: one plain line says what happened, and typing still works.
