@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { scoreBand } from "@/lib/roast/band";
 import type { FixRewriteResponse } from "@/lib/fix/schema";
 import { PenScore } from "@/features/roast/components/PenScore";
@@ -20,9 +21,9 @@ interface RewriteResultProps {
   onTextChange: (text: string) => void;
   /** True when the rewrite was charged to an access code rather than the free daily limit. */
   paid: boolean;
-  accessCode: string;
-  onUseCode: (code: string) => void;
-  busy: boolean;
+  /** A locked X or Threads version was tapped, and the panel that tap opened. Not needed for a post written with Pro. */
+  onLockedTap?: () => void;
+  paywall?: ReactNode;
   /** The answers and facts sent with this rewrite, in request order, for the source chips. */
   answers: readonly AskedAnswer[];
   facts: readonly Fact[];
@@ -51,7 +52,7 @@ function rowsFor(text: string): number {
  * A post written from answers has no "before" (spec 004). Both scores are null when the English-only score can't
  * read the post (spec 002 US4); then no score shows.
  */
-export function RewriteResult({ result, text, onTextChange, paid, accessCode, onUseCode, busy, answers, facts, copy = REWRITE_RESULT_COPY }: RewriteResultProps) {
+export function RewriteResult({ result, text, onTextChange, paid, onLockedTap, paywall, answers, facts, copy = REWRITE_RESULT_COPY }: RewriteResultProps) {
   const { before, after } = result;
 
   return (
@@ -70,7 +71,7 @@ export function RewriteResult({ result, text, onTextChange, paid, accessCode, on
             value={text}
             onChange={(event) => onTextChange(event.target.value)}
             rows={rowsFor(text)}
-            className="ruled-sheet mt-2 block w-full resize-y px-5 py-4 text-[17px] text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pen-red)] focus-visible:ring-offset-2 sm:px-7"
+            className="ruled-sheet mt-2 block w-full resize-y px-5 py-4 text-[17px] text-foreground sm:px-7"
           />
           <SentenceSources sentences={result.sentences} answers={answers} facts={facts} edited={text !== result.post} />
         </div>
@@ -92,7 +93,7 @@ export function RewriteResult({ result, text, onTextChange, paid, accessCode, on
           )}
           {result.unsupported.length > 0 && (
             <div>
-              <p className={`${penFont.className} -rotate-2 text-[28px] leading-none text-[var(--pen-red)]`}>
+              <p className={`${penFont.className} -rotate-2 text-[28px] leading-none text-[var(--pen)]`}>
                 {REDPEN_COPY.checkTitle}: {result.unsupported.join(", ")}
               </p>
               <p className="mt-2 text-sm text-muted-foreground">{copy.checkBody}</p>
@@ -108,13 +109,7 @@ export function RewriteResult({ result, text, onTextChange, paid, accessCode, on
         <BetaNote supportEmail={siteConfig.supportEmail} />
       </div>
 
-      <ChannelVersions
-        versions={result.versions}
-        locked={result.locked}
-        accessCode={accessCode}
-        onUseCode={onUseCode}
-        busy={busy}
-      />
+      <ChannelVersions versions={result.versions} locked={result.locked} onLockedTap={onLockedTap} paywall={paywall} />
     </div>
   );
 }

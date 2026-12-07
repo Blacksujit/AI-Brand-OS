@@ -3,7 +3,7 @@
 import type { FormEvent } from "react";
 import { FIX_ANSWER_MAX, type FixQuestion } from "@/lib/fix/schema";
 import { REDPEN_COPY } from "@/features/redpen/copy";
-import { SOLID_BUTTON } from "@/features/redpen/ui";
+import { LINE_INPUT, OUTLINE_BUTTON, SOLID_BUTTON } from "@/features/redpen/ui";
 
 interface FixQuestionsProps {
   questions: readonly FixQuestion[];
@@ -13,10 +13,12 @@ interface FixQuestionsProps {
   busy: boolean;
   /** True when the questions are the deterministic fallback rather than the model's. */
   fallback: boolean;
+  /** Another button is the main one now: "Post it", or "See Pro" in the open panel. */
+  quiet: boolean;
 }
 
 /** Interview cards: the user's own vague phrase, struck in red, then one question and a one-line answer on a rule. */
-export function FixQuestions({ questions, answers, onAnswer, onSubmit, busy, fallback }: FixQuestionsProps) {
+export function FixQuestions({ questions, answers, onAnswer, onSubmit, busy, fallback, quiet }: FixQuestionsProps) {
   const hasAnswer = questions.some((question) => (answers[question.id] ?? "").trim().length > 0);
 
   function submit(event: FormEvent<HTMLFormElement>): void {
@@ -48,14 +50,14 @@ export function FixQuestions({ questions, answers, onAnswer, onSubmit, busy, fal
               onChange={(event) => onAnswer(question.id, event.target.value)}
               placeholder={REDPEN_COPY.answerPlaceholder}
               aria-label={`${REDPEN_COPY.answerLabel}: ${question.ask}`}
-              className="mt-2 block w-full border-0 border-b border-[var(--paper-rule)] bg-transparent px-0 py-2 text-[17px] text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus:ring-0"
+              className={`${LINE_INPUT} mt-2 text-[17px]`}
             />
           </li>
         ))}
       </ol>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <button type="submit" disabled={busy || !hasAnswer} className={`${SOLID_BUTTON} text-lg`}>
+        <button type="submit" disabled={busy || !hasAnswer} className={quiet ? OUTLINE_BUTTON : `${SOLID_BUTTON} text-lg`}>
           {REDPEN_COPY.rewriteButton}
         </button>
         {!hasAnswer && <p className="text-sm text-muted-foreground">{REDPEN_COPY.needOneAnswer}</p>}

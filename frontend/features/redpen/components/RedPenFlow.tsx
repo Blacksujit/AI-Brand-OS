@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState, type FormEvent, type RefObject } from "react";
+import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
 import { flowReducer, INITIAL_FLOW_STATE, opensPaywall } from "@/lib/flow/reducer";
-import type { FlowBusy } from "@/lib/flow/types";
+import type { FlowBusy, PaywallPlace } from "@/lib/flow/types";
 import { roastPost, shareUrl } from "@/features/roast/api";
 import { CURSED_EXAMPLES } from "@/features/roast/examples";
 import { LOADING_LINE_INTERVAL_MS, LOADING_LINES, ROASTER_COPY } from "@/features/roast/copy";
@@ -14,7 +14,7 @@ import { ShareBar } from "@/features/roast/components/ShareBar";
 import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
 import { fetchQuestions, rewritePost } from "@/features/redpen/api";
 import { FIX_LOADING_LINES, REDPEN_COPY, REWRITE_LOADING_LINES } from "@/features/redpen/copy";
-import { CHIP_BUTTON, SOLID_BUTTON, TEXT_LINK, useLoadingLine } from "@/features/redpen/ui";
+import { CHIP_BUTTON, scrollToRef, SOLID_BUTTON, TEXT_BUTTON, TEXT_LINK, useLoadingLine } from "@/features/redpen/ui";
 import { LivePenInput } from "@/features/redpen/components/LivePenInput";
 import { FixQuestions } from "@/features/redpen/components/FixQuestions";
 import { Paywall } from "@/features/redpen/components/Paywall";
@@ -37,23 +37,19 @@ const LOADING: Record<Exclude<FlowBusy, null>, readonly string[]> = {
   rewrite: REWRITE_LOADING_LINES,
 };
 
-function scrollTo(ref: RefObject<HTMLElement | null>): void {
-  requestAnimationFrame(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
-}
-
 function Hero() {
   return (
     <div className="max-w-4xl">
       <p className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
         <span className="pen-strike-bare text-xl text-muted-foreground sm:text-2xl">{ROASTER_COPY.heroStrike}</span>
-        <span className={`${penFont.className} -rotate-2 text-[28px] leading-none text-[var(--pen-red)]`}>
+        <span className={`${penFont.className} -rotate-2 text-[28px] leading-none text-[var(--pen)]`}>
           {ROASTER_COPY.heroStrikeNote}
         </span>
       </p>
       <h1
         className={`${headlineFont.className} mt-4 text-[56px] leading-[0.9] tracking-tight text-foreground sm:text-[96px]`}
       >
-        {ROASTER_COPY.titleLead} <span className="whitespace-nowrap text-[var(--pen-red)]">{ROASTER_COPY.titleRed}</span>
+        {ROASTER_COPY.titleLead} <span className="whitespace-nowrap text-[var(--pen)]">{ROASTER_COPY.titleRed}</span>
       </h1>
       <p className="mt-5 max-w-[60ch] text-lg text-muted-foreground">{ROASTER_COPY.subtitle}</p>
     </div>
@@ -97,7 +93,7 @@ export function RedPenFlow() {
       return;
     }
     dispatch({ type: "roastSucceeded", roast: outcome.data, post: text });
-    scrollTo(roastRef);
+    scrollToRef(roastRef);
   }
 
   async function runQuestions(): Promise<void> {
@@ -112,10 +108,10 @@ export function RedPenFlow() {
       items: outcome.data.questions,
       fallback: outcome.data.source === "fallback",
     });
-    scrollTo(questionsRef);
+    scrollToRef(questionsRef);
   }
 
-  async function runRewrite(code: string): Promise<void> {
+  async function runRewrite(code: string, from: PaywallPlace = "fixes"): Promise<void> {
     if (!questions) return;
     dispatch({ type: "rewriteStarted" });
     const sent = questions.items.map((question) => ({ ...question, answer: (answers[question.id] ?? "").trim() }));
@@ -135,16 +131,32 @@ export function RedPenFlow() {
       setRewriteAnswers(sent);
       setRewriteFacts(chosen);
       dispatch({ type: "rewriteSucceeded", result: outcome.data, code });
-      scrollTo(rewriteRef);
+      scrollToRef(rewriteRef);
       return;
     }
-    dispatch({ type: "rewriteFailed", message: outcome.message, status: outcome.status, code });
-    // Scroll to the paywall: a code typed under the locked cards is far below it.
-    if (opensPaywall(outcome.status, code)) scrollTo(paywallRef);
+    dispatch({ type: "rewriteFailed", message: outcome.message, status: outcome.status, code, from });
+    if (opensPaywall(outcome.status, code)) scrollToRef(paywallRef);
   }
 
-  function applyCode(code: string): void {
-    void runRewrite(code);
+  function tapLocked(): void {
+    dispatch({ type: "lockedTapped" });
+    scrollToRef(paywallRef);
+  }
+
+  /** The Pro panel, if it is open at this place. `paywallRef` works because only one can be. */
+  function paywallAt(place: PaywallPlace): ReactNode {
+    if (paywall !== place) return null;
+    return (
+      <div ref={paywallRef} className="mt-10 scroll-mt-6">
+        <Paywall
+          initialCode={rejectedCode || accessCode}
+          onUseCode={(code) => void runRewrite(code, place)}
+          busy={busy !== null}
+          error={error}
+          copy={place === "channels" ? REDPEN_COPY.lockedPaywall : undefined}
+        />
+      </div>
+    );
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>): void {
@@ -167,7 +179,7 @@ export function RedPenFlow() {
         {loadingLine}
       </p>
       {error && !paywall && (
-        <p role="alert" className="max-w-3xl border border-[var(--pen-red)] px-4 py-3 text-sm text-[var(--pen-red)]">
+        <p role="alert" className="max-w-3xl border border-[var(--pen)] px-4 py-3 text-sm text-[var(--pen)]">
           {error}
         </p>
       )}
@@ -229,11 +241,11 @@ export function RedPenFlow() {
                 <RoastCard key={roast.share.token ?? roastedPost} result={roast} post={roastedPost} />
               ) : (
                 // Not English: the plain reason instead of a false 0; questions below still work (spec 002 US4).
-                <p className="max-w-2xl border-l-4 border-[var(--pen-red)] pl-4 text-lg text-foreground">{roast.message}</p>
+                <p className="max-w-2xl border-l-4 border-[var(--pen)] pl-4 text-lg text-foreground">{roast.message}</p>
               )}
 
               {!questions && (
-                <div className="max-w-2xl border border-foreground bg-[var(--paper-sheet)] p-6 sm:p-8">
+                <div className="max-w-2xl border border-foreground bg-[var(--sheet)] p-6 sm:p-8">
                   <h3 className="text-2xl font-extrabold text-foreground">{REDPEN_COPY.fixTitle}</h3>
                   <p className="mt-2 text-muted-foreground">{REDPEN_COPY.fixBody}</p>
                   <button
@@ -271,19 +283,11 @@ export function RedPenFlow() {
                 onSubmit={() => void runRewrite(accessCode.trim())}
                 busy={busy !== null}
                 fallback={questions.fallback}
+                quiet={rewrite !== null || paywall === "fixes"}
               />
             </div>
           )}
-          {paywall && (
-            <div ref={paywallRef} className="mt-10 scroll-mt-6">
-              <Paywall initialCode={rejectedCode || accessCode} onUseCode={applyCode} busy={busy !== null} />
-              {error && (
-                <p role="alert" className="mt-3 max-w-2xl text-sm text-[var(--pen-red)]">
-                  {error}
-                </p>
-              )}
-            </div>
-          )}
+          {paywallAt("fixes")}
         </div>
 
         {roast && <div className="max-w-3xl">{status}</div>}
@@ -296,9 +300,8 @@ export function RedPenFlow() {
                 text={rewrite.text}
                 onTextChange={(text) => dispatch({ type: "editRewrite", text })}
                 paid={rewrite.paid}
-                accessCode={accessCode}
-                onUseCode={applyCode}
-                busy={busy !== null}
+                onLockedTap={tapLocked}
+                paywall={paywallAt("channels")}
                 answers={rewriteAnswers}
                 facts={rewriteFacts}
               />
@@ -340,7 +343,7 @@ export function RedPenFlow() {
         </div>
 
         {roast && (
-          <button type="button" onClick={reset} className={`${TEXT_LINK} mt-12`}>
+          <button type="button" onClick={reset} className={`${TEXT_BUTTON} mt-12`}>
             {rewrite ? REDPEN_COPY.again : ROASTER_COPY.again}
           </button>
         )}

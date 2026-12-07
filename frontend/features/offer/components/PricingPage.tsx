@@ -1,27 +1,12 @@
 import Link from "next/link";
-import { agencyPlan, chargePromise, doneForYou, faqs, freePlan, type Plan } from "@/features/offer/content";
+import { agencyPlan, chargePromise, doneForYou, faqs, freePlan, proPlan } from "@/features/offer/content";
 import { PayButton } from "@/features/offer/components/PayButton";
 import { OfferShell } from "@/features/offer/components/OfferShell";
-import { ProPlanCard } from "@/features/offer/components/ProPlanCard";
+import { formatInr, PlanRow, Price } from "@/features/offer/components/PlanRow";
+import { ProPurchase } from "@/features/offer/components/ProPurchase";
+import { OUTLINE_BUTTON } from "@/features/redpen/ui";
 import { headlineFont } from "@/features/roast/fonts";
 import { siteConfig } from "@/lib/config/site";
-
-const CARD = "flex flex-col border border-foreground p-7";
-const CTA = "inline-flex w-full items-center justify-center rounded-[4px] border border-foreground px-7 py-3 font-bold";
-
-function formatInr(amount: number): string {
-  return new Intl.NumberFormat("en-IN").format(amount);
-}
-
-function Includes({ plan }: { plan: Plan }) {
-  return (
-    <ul className="mt-6 flex-1 list-disc space-y-2 pl-5">
-      {plan.includes.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
-  );
-}
 
 function Pricing() {
   const waitlist = siteConfig.supportEmail
@@ -38,49 +23,35 @@ function Pricing() {
         X and Threads. {chargePromise}
       </p>
 
-      <div className="mt-12 grid gap-6 md:grid-cols-3">
-        <article className={CARD}>
-          <p className="text-sm text-muted-foreground">{freePlan.audience}</p>
-          <h2 className="mt-2 text-xl font-bold">{freePlan.name}</h2>
-          <p className="mt-4 text-4xl font-bold">₹0</p>
-          <p className="mt-4 leading-relaxed text-muted-foreground">{freePlan.summary}</p>
-          <Includes plan={freePlan} />
-          <Link href="/" className={`${CTA} mt-8`}>
+      <div className="mt-12 border-b border-[var(--hairline)]">
+        <PlanRow name={freePlan.name} audience={freePlan.audience} summary={freePlan.summary} includes={freePlan.includes}>
+          <Price inr={0} />
+          <Link href="/" className={`${OUTLINE_BUTTON} mt-5 w-full`}>
             Fix a post free
           </Link>
-        </article>
+        </PlanRow>
 
-        <ProPlanCard />
+        <PlanRow name={proPlan.name} audience={proPlan.audience} summary={proPlan.summary} includes={proPlan.includes}>
+          <ProPurchase />
+        </PlanRow>
 
-        <article className={`${CARD} border-dashed`}>
-          <p className="text-sm text-muted-foreground">{agencyPlan.audience}</p>
-          <h2 className="mt-2 text-xl font-bold">{agencyPlan.name}</h2>
-          <p className="mt-4">
-            <span className="text-4xl font-bold">₹{formatInr(agencyPlan.inr)}</span>
-            <span className="ml-2 text-muted-foreground">/ month</span>
-          </p>
-          <p className="mt-4 leading-relaxed text-muted-foreground">{agencyPlan.summary}</p>
-          <Includes plan={agencyPlan} />
+        <PlanRow name={agencyPlan.name} audience={agencyPlan.audience} summary={agencyPlan.summary} includes={agencyPlan.includes}>
+          <Price inr={agencyPlan.inr} per="/ month" />
           {waitlist ? (
-            <a href={waitlist} className={`${CTA} mt-8`}>
+            <a href={waitlist} className={`${OUTLINE_BUTTON} mt-5 w-full`}>
               Join the waitlist
             </a>
           ) : (
-            <span className={`${CTA} mt-8 opacity-60`}>Waitlist opens soon</span>
+            <p className="mt-5 text-sm text-muted-foreground">Waitlist opens soon</p>
           )}
-        </article>
-      </div>
+        </PlanRow>
 
-      <div className="mt-10 flex flex-col gap-4 border-t border-[var(--paper-rule)] pt-8 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h2 className="font-bold">{doneForYou.name}</h2>
-          <p className="text-muted-foreground">
-            {doneForYou.summary} ₹{formatInr(doneForYou.priceInr)}, paid once by UPI.
-          </p>
-        </div>
-        <div className="shrink-0 sm:w-56">
-          <PayButton item={doneForYou.item} label={`Pay ₹${formatInr(doneForYou.priceInr)}`} variant="outline" />
-        </div>
+        <PlanRow name={doneForYou.name} summary={doneForYou.summary}>
+          <Price inr={doneForYou.priceInr} per="paid once by UPI" />
+          <div className="mt-5">
+            <PayButton item={doneForYou.item} label={`Pay ₹${formatInr(doneForYou.priceInr)}`} variant="outline" />
+          </div>
+        </PlanRow>
       </div>
     </section>
   );
@@ -90,7 +61,7 @@ function Faq() {
   return (
     <section id="faq" className="mx-auto max-w-3xl scroll-mt-12 px-6 pb-20">
       <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Questions</h2>
-      <dl className="mt-6 divide-y divide-[var(--paper-rule)]">
+      <dl className="mt-6 divide-y divide-[var(--hairline)]">
         {faqs.map((item) => (
           <div key={item.q} className="py-5">
             <dt className="font-semibold">{item.q}</dt>

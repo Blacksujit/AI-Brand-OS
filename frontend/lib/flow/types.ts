@@ -10,6 +10,12 @@ export type FlowBusy = "roast" | "questions" | "rewrite" | null;
  */
 export type FlowPhase = "idle" | "marked" | "questions_ready" | "answering" | "rewriting" | "done";
 
+/**
+ * Where the Pro panel is open (spec 005 ADR-002): under the questions, for a rewrite that needs Pro, or under the
+ * locked X and Threads versions. One value, so there are never two panels.
+ */
+export type PaywallPlace = "fixes" | "channels";
+
 export interface FlowQuestions {
   items: FixQuestion[];
   /** True when the server used templated questions because the model was unavailable. */
@@ -33,7 +39,7 @@ export interface FlowState {
   questions: FlowQuestions | null;
   answers: Record<string, string>;
   rewrite: FlowRewrite | null;
-  paywall: boolean;
+  paywall: PaywallPlace | null;
   /** The last code the server accepted (or the stored one); a rejected code never becomes it. */
   accessCode: string;
   /** A code the server just rejected, kept in the field so a typo can be corrected. */
@@ -58,6 +64,9 @@ export type FlowAction =
   | { type: "rewriteStarted" }
   /** `code` is the code sent with the request, or "" for a free rewrite. */
   | { type: "rewriteSucceeded"; result: FixRewriteResponse; code: string }
-  | { type: "rewriteFailed"; message: string; status: number; code: string }
+  /** `from`: where the visitor asked for the rewrite, so the panel and the error show there. */
+  | { type: "rewriteFailed"; message: string; status: number; code: string; from: PaywallPlace }
+  /** The visitor tapped a channel version that needs Pro. */
+  | { type: "lockedTapped" }
   | { type: "editRewrite"; text: string }
   | { type: "reset" };

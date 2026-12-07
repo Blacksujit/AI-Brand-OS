@@ -1,6 +1,7 @@
 import QRCode from "qrcode";
 import { CopyUpiId } from "@/features/offer/components/CopyUpiId";
 import type { PayableItem } from "@/features/offer/content";
+import { SOLID_BUTTON } from "@/features/redpen/ui";
 import { buildUpiUri } from "@/lib/payments/upi";
 
 interface UpiPaymentProps {
@@ -42,8 +43,9 @@ export async function UpiPayment({ item, upiId, payeeName, supportEmail }: UpiPa
   const amount = `₹${formatInr(item.amountInr)}`;
 
   return (
-    <div className="grid gap-8 md:grid-cols-[auto_1fr] md:items-start">
-      <figure className="mx-auto w-full max-w-[280px] border-2 border-foreground bg-white p-2 md:mx-0">
+    <div className="grid gap-8 md:grid-cols-[280px_1fr] md:items-start">
+      {/* Black on white, outside the paper palette, so every camera reads it. */}
+      <figure className="mx-auto w-full max-w-[280px] border border-foreground bg-white p-2 md:mx-0">
         {/* SVG built by the qrcode library from our own URI: no user input reaches it. */}
         <div
           role="img"
@@ -58,7 +60,7 @@ export async function UpiPayment({ item, upiId, payeeName, supportEmail }: UpiPa
           Scan the code with GPay, PhonePe, Paytm or your bank&apos;s app. The amount ({amount}) is filled in.
           <a
             href={uri}
-            className="mt-3 flex w-full items-center justify-center rounded-[4px] border border-foreground px-5 py-3 font-bold md:hidden"
+            className={`${SOLID_BUTTON} mt-3 w-full md:hidden`}
           >
             Pay {amount} with a UPI app
           </a>
@@ -69,7 +71,7 @@ export async function UpiPayment({ item, upiId, payeeName, supportEmail }: UpiPa
         <li>
           Email us the UTR (the 12-digit transaction ID in your UPI app).{" "}
           {supportEmail ? (
-            <a href={utrMailto(supportEmail, item)} className="font-bold underline underline-offset-4">
+            <a href={utrMailto(supportEmail, item)} className="inline-flex min-h-[44px] items-center font-bold underline underline-offset-4 sm:min-h-0">
               Paid? Email us your UTR
             </a>
           ) : null}

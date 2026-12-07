@@ -5,7 +5,7 @@ import Link from "next/link";
 import { FIX_ANSWER_MAX } from "@/lib/fix/schema";
 import { wordsMissing, type BriefQuestion } from "@/lib/brief/questions";
 import { BRIEF_COPY } from "@/features/brief/copy";
-import { SOLID_BUTTON, TEXT_LINK } from "@/features/redpen/ui";
+import { OUTLINE_BUTTON, SOLID_BUTTON, TEXT_LINK } from "@/features/redpen/ui";
 
 interface BriefQuestionsProps {
   questions: readonly BriefQuestion[];
@@ -14,10 +14,12 @@ interface BriefQuestionsProps {
   onSubmit: () => void;
   busy: boolean;
   hasVoice: boolean;
+  /** Another button is the main one now: "Post it", or "See Pro" in the open panel. */
+  quiet: boolean;
 }
 
 /** The three questions with room for a couple of lines each. The button waits until there is enough to write from. */
-export function BriefQuestions({ questions, answers, onAnswer, onSubmit, busy, hasVoice }: BriefQuestionsProps) {
+export function BriefQuestions({ questions, answers, onAnswer, onSubmit, busy, hasVoice, quiet }: BriefQuestionsProps) {
   const missing = wordsMissing(questions.map((question) => answers[question.id] ?? ""));
 
   function submit(event: FormEvent<HTMLFormElement>): void {
@@ -40,7 +42,7 @@ export function BriefQuestions({ questions, answers, onAnswer, onSubmit, busy, h
               rows={3}
               onChange={(event) => onAnswer(question.id, event.target.value)}
               placeholder={BRIEF_COPY.placeholder}
-              className="mt-2 block w-full resize-y border border-[var(--paper-rule)] bg-[var(--paper-sheet)] px-4 py-3 text-[17px] text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pen-red)]"
+              className="mt-2 block w-full resize-y border border-muted-foreground bg-[var(--sheet)] px-4 py-3 text-[17px] text-foreground placeholder:text-muted-foreground focus:border-foreground"
             />
           </li>
         ))}
@@ -54,7 +56,7 @@ export function BriefQuestions({ questions, answers, onAnswer, onSubmit, busy, h
       </p>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <button type="submit" disabled={busy || missing > 0} className={`${SOLID_BUTTON} shrink-0 text-lg`}>
+        <button type="submit" disabled={busy || missing > 0} className={quiet ? `${OUTLINE_BUTTON} shrink-0` : `${SOLID_BUTTON} shrink-0 text-lg`}>
           {BRIEF_COPY.button}
         </button>
         <p className="text-sm text-muted-foreground">{missing > 0 ? BRIEF_COPY.moreWords(missing) : BRIEF_COPY.cost}</p>

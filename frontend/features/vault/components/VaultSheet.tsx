@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { VAULT_COPY } from "@/features/vault/copy";
-import { OUTLINE_BUTTON, TEXT_LINK } from "@/features/redpen/ui";
+import { OUTLINE_BUTTON, TEXT_BUTTON } from "@/features/redpen/ui";
 import { VAULT_LIMITS, type EditFactProblem, type Fact } from "@/lib/vault/vault";
 import type { VaultFileProblem } from "@/lib/vault/file";
 import type { VaultSaveCounts } from "@/features/vault/useFactVault";
@@ -77,8 +77,8 @@ export function VaultSheet({ facts, onEdit, onRemove, onExport, onImport, storag
   }
 
   return (
-    <details className="max-w-3xl border border-foreground bg-[var(--paper-sheet)] p-6 sm:p-8">
-      <summary className="cursor-pointer text-2xl font-extrabold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pen-red)] focus-visible:ring-offset-2">
+    <details className="max-w-3xl border border-foreground bg-[var(--sheet)] p-6 sm:p-8">
+      <summary className="min-h-[44px] cursor-pointer content-center text-2xl font-extrabold text-foreground">
         {VAULT_COPY.sheet.title(facts.length)}
       </summary>
       {changed && storageRefused && (
@@ -88,11 +88,11 @@ export function VaultSheet({ facts, onEdit, onRemove, onExport, onImport, storag
       )}
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
         {facts.length > 0 && (
-          <button type="button" onClick={onExport} className={TEXT_LINK}>
+          <button type="button" onClick={onExport} className={TEXT_BUTTON}>
             {VAULT_COPY.file.export}
           </button>
         )}
-        <button type="button" onClick={() => fileRef.current?.click()} className={TEXT_LINK}>
+        <button type="button" onClick={() => fileRef.current?.click()} className={TEXT_BUTTON}>
           {VAULT_COPY.file.import}
         </button>
         <input
@@ -135,10 +135,10 @@ export function VaultSheet({ facts, onEdit, onRemove, onExport, onImport, storag
                     }}
                     aria-invalid={editing.problem !== null}
                     aria-describedby={editing.problem ? problemId : undefined}
-                    className="block w-full resize-y border border-foreground bg-background px-3 py-2 text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pen-red)]"
+                    className="block w-full resize-y border border-foreground bg-background px-3 py-2 text-foreground"
                   />
                   {editing.problem && (
-                    <p id={problemId} role="alert" className="text-sm text-[var(--pen-red)]">
+                    <p id={problemId} role="alert" className="text-sm text-[var(--pen)]">
                       {problemText(editing.problem)}
                     </p>
                   )}
@@ -146,7 +146,7 @@ export function VaultSheet({ facts, onEdit, onRemove, onExport, onImport, storag
                     <button type="submit" className={OUTLINE_BUTTON}>
                       {VAULT_COPY.sheet.save}
                     </button>
-                    <button type="button" onClick={() => setEditing(null)} className={TEXT_LINK}>
+                    <button type="button" onClick={() => setEditing(null)} className={TEXT_BUTTON}>
                       {VAULT_COPY.sheet.cancel}
                     </button>
                   </div>
@@ -162,7 +162,7 @@ export function VaultSheet({ facts, onEdit, onRemove, onExport, onImport, storag
                       type="button"
                       onClick={() => setEditing({ id: fact.id, draft: fact.text, problem: null })}
                       aria-label={VAULT_COPY.sheet.editButtonLabel(fact.text)}
-                      className={TEXT_LINK}
+                      className={TEXT_BUTTON}
                     >
                       {VAULT_COPY.sheet.edit}
                     </button>
@@ -170,7 +170,7 @@ export function VaultSheet({ facts, onEdit, onRemove, onExport, onImport, storag
                       type="button"
                       onClick={() => remove(fact.id)}
                       aria-label={VAULT_COPY.sheet.deleteButtonLabel(fact.text)}
-                      className={TEXT_LINK}
+                      className={TEXT_BUTTON}
                     >
                       {VAULT_COPY.sheet.delete}
                     </button>

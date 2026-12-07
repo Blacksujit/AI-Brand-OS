@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { VAULT_COPY } from "@/features/vault/copy";
-import { TEXT_LINK } from "@/features/redpen/ui";
+import { TEXT_BUTTON } from "@/features/redpen/ui";
 import { VAULT_LIMITS } from "@/lib/vault/vault";
 
 interface VaultLimitNoticeProps {
@@ -17,9 +17,9 @@ export function VaultLimitNotice({ notKept, from }: VaultLimitNoticeProps) {
   const { limit } = VAULT_COPY;
   const max = VAULT_LIMITS.freeFacts;
   return (
-    <div role="alert" className="mt-3 border-l-4 border-[var(--pen-red)] pl-4">
+    <div role="alert" className="mt-3 border-l-4 border-foreground pl-4">
       <p className="text-foreground">{from === "save" ? limit.notSaved(notKept, max) : limit.notImported(notKept, max)}</p>
-      <Link href="/pricing" className={`${TEXT_LINK} mt-1 inline-block`}>
+      <Link href="/pricing" className={`${TEXT_BUTTON} mt-1`}>
         {limit.link}
       </Link>
       <p className="mt-1 text-sm text-muted-foreground">{limit.codeNote}</p>

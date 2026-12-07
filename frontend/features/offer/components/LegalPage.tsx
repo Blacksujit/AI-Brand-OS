@@ -10,7 +10,7 @@ interface LegalPageProps {
 
 export function LegalPage({ title, updated, children }: LegalPageProps) {
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="theme-paper min-h-dvh bg-background text-foreground">
       <OfferHeader />
       <main className="mx-auto max-w-3xl px-6 pb-20 pt-10">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>

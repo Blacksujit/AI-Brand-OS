@@ -20,7 +20,7 @@ export function RoastCard({ result, post }: RoastCardProps) {
 
   return (
     <div>
-      <h3 className={`${penFont.className} text-[34px] leading-tight text-[var(--pen-red)] sm:text-[42px]`}>
+      <h3 className={`${penFont.className} text-[34px] leading-tight text-[var(--pen)] sm:text-[42px]`}>
         &ldquo;{headline}&rdquo;
       </h3>
 
@@ -36,7 +36,7 @@ export function RoastCard({ result, post }: RoastCardProps) {
             {lines.map((line, index) => (
               <li
                 key={`${index}-${line}`}
-                className={`${penFont.className} text-[24px] leading-[1.1] text-[var(--pen-red)]`}
+                className={`${penFont.className} text-[24px] leading-[1.1] text-[var(--pen)]`}
               >
                 {line}
               </li>

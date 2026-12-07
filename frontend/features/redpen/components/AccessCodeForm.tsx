@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { REDPEN_COPY } from "@/features/redpen/copy";
-import { OUTLINE_BUTTON } from "@/features/redpen/ui";
+import { LINE_INPUT, OUTLINE_BUTTON } from "@/features/redpen/ui";
 
 interface AccessCodeFormProps {
   id: string;
@@ -12,7 +12,7 @@ interface AccessCodeFormProps {
   busy: boolean;
 }
 
-/** The field for the Pro access code we email after payment. Used by the Paywall and under the locked channel cards. */
+/** The field for the Pro access code we email after payment. Part of the Paywall. */
 export function AccessCodeForm({ id, initialCode, onUseCode, busy }: AccessCodeFormProps) {
   const [code, setCode] = useState(initialCode);
 
@@ -35,7 +35,7 @@ export function AccessCodeForm({ id, initialCode, onUseCode, busy }: AccessCodeF
           maxLength={64}
           autoComplete="off"
           onChange={(event) => setCode(event.target.value)}
-          className="mt-1 block w-full border-0 border-b border-[var(--paper-rule)] bg-transparent px-0 py-2 font-mono text-foreground focus:border-foreground focus:outline-none focus:ring-0"
+          className={`${LINE_INPUT} mt-1 font-mono`}
         />
       </div>
       <button type="submit" disabled={busy || code.trim().length === 0} className={OUTLINE_BUTTON}>

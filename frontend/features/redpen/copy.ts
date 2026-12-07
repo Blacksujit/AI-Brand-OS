@@ -54,10 +54,15 @@ export const REDPEN_COPY = {
   threadOf: (count: number) => `Thread of ${count}`,
   copyPart: (channel: string, index: number) => `Copy ${channel} post ${index}`,
   openIn: (channel: string) => `Open ${channel}`,
+  lockedButton: (channel: string) => `Write it for ${channel} (Pro)`,
   truncatedNote: "Too long for this channel, so the end was cut. Edit before posting.",
-  lockedBody: "Pro writes every fix for X and Threads too, each within the limit.",
-  lockedLink: "Unlock with Pro",
+  lockedPaywall: {
+    paywallTitle: "X and Threads versions are part of Pro.",
+    paywallBody:
+      "Pro writes every fix for X and Threads too, each within the limit, 200 fixes a month. Paid by UPI, never renews by itself.",
+  },
   codeLabel: "Have an access code?",
   codeSummary: "Already paid? Enter your Pro code",
   codeButton: "Use code",
+  codeBusy: "Working on it. This can take a few seconds.",
 } as const;
