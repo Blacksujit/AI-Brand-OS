@@ -44,7 +44,7 @@ export function Paywall({ initialCode, onUseCode, busy, error, copy = REDPEN_COP
       <div className="mt-6">
         <AccessCodeForm id="fix-access-code" initialCode={initialCode} onUseCode={onUseCode} busy={busy} />
       </div>
-      <p aria-live="polite" className="mt-3 text-sm text-muted-foreground empty:hidden">
+      <p aria-live="polite" className="mt-3 min-h-5 text-sm text-muted-foreground">
         {busy ? REDPEN_COPY.codeBusy : ""}
       </p>
       {error && (
