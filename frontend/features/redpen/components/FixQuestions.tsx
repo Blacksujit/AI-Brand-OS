@@ -6,6 +6,7 @@ import { hasLongAnswer } from "@/lib/flow/reducer";
 import { AnswerField } from "@/features/redpen/components/AnswerField";
 import { REDPEN_COPY } from "@/features/redpen/copy";
 import { OUTLINE_BUTTON, SOLID_BUTTON } from "@/features/redpen/styles";
+import { TALK_COPY } from "@/features/talk/copy";
 
 interface FixQuestionsProps {
   questions: readonly FixQuestion[];
@@ -24,6 +25,8 @@ interface FixQuestionsProps {
   fallback: boolean;
   /** Another button is the main one now: "Post it", or "See Pro" in the open panel. */
   quiet: boolean;
+  /** The post was spoken: answers are optional, and the questions may still be coming or be missing (spec 006 ADR-009). */
+  spoken?: { pending: boolean; missing: boolean };
 }
 
 /** Interview cards: the user's own vague phrase, struck in red, then one question and a one-line answer on a rule. */
@@ -38,9 +41,11 @@ export function FixQuestions({
   busy,
   fallback,
   quiet,
+  spoken,
 }: FixQuestionsProps) {
   const hasAnswer = questions.some((question) => (answers[question.id] ?? "").trim().length > 0);
-  const canSubmit = hasAnswer && !hasLongAnswer(answers) && talkingAt === null;
+  const needsAnswer = !spoken && !hasAnswer;
+  const canSubmit = !needsAnswer && !hasLongAnswer(answers) && talkingAt === null;
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -49,10 +54,23 @@ export function FixQuestions({
 
   return (
     <form onSubmit={submit} className="max-w-3xl">
-      <h3 className="text-2xl font-extrabold text-foreground">{REDPEN_COPY.askingTitle}</h3>
-      <p className="mt-2 text-muted-foreground">{REDPEN_COPY.askingBody}</p>
+      {spoken && (
+        <p role="status" className={questions.length > 0 ? "sr-only" : "text-muted-foreground"}>
+          {spoken.pending && TALK_COPY.questionsPending}
+          {spoken.missing && TALK_COPY.questionsMissing}
+          {questions.length > 0 && TALK_COPY.questionsReady}
+        </p>
+      )}
+      {questions.length > 0 && (
+        <>
+          <h3 className="text-2xl font-extrabold text-foreground">
+            {spoken ? TALK_COPY.questionsTitle : REDPEN_COPY.askingTitle}
+          </h3>
+          <p className="mt-2 text-muted-foreground">{spoken ? TALK_COPY.questionsBody : REDPEN_COPY.askingBody}</p>
+        </>
+      )}
 
-      <ol className="mt-8 space-y-8">
+      <ol className={questions.length > 0 ? "mt-8 space-y-8" : "hidden"}>
         {questions.map((question, index) => (
           // Not the id alone: new questions reuse ids, and a recording that failed must not answer another question.
           <li key={`${question.id} ${question.quote} ${question.ask}`}>
@@ -75,9 +93,9 @@ export function FixQuestions({
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
         <button type="submit" disabled={busy || !canSubmit} className={quiet ? OUTLINE_BUTTON : `${SOLID_BUTTON} text-lg`}>
-          {REDPEN_COPY.rewriteButton}
+          {spoken ? TALK_COPY.writeButton : REDPEN_COPY.rewriteButton}
         </button>
-        {!hasAnswer && <p className="text-sm text-muted-foreground">{REDPEN_COPY.needOneAnswer}</p>}
+        {needsAnswer && <p className="text-sm text-muted-foreground">{REDPEN_COPY.needOneAnswer}</p>}
       </div>
       {fallback && <p className="mt-4 text-xs text-muted-foreground">{REDPEN_COPY.fallbackNote}</p>}
     </form>

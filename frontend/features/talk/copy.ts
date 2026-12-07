@@ -9,7 +9,13 @@ export const TALK_COPY = {
   buttonAgain: "Record it again",
   /** Above the box once it holds a transcript: a Hindi speaker is checking a translation (ADR-002). */
   transcriptLabel: "What we heard, in English. Correct anything that's wrong, names and numbers first.",
-  confirm: "That's right, go on",
+  writeButton: "Write my post",
+  questionsTitle: "Answer any of these, or none",
+  questionsBody: "Details only you know make the post better. Numbers, names and what actually happened work best.",
+  questionsPending: "Check the text above. We're thinking of a few questions, but you don't have to wait for them.",
+  questionsMissing: "We have no questions this time. You can still have your post written.",
+  /** Read out by screen readers when the questions appear. */
+  questionsReady: "There are questions below the text. Answering is optional.",
   answerButton: "Answer by talking",
   answerHeard: "Check what we heard, names and numbers first.",
   answerTooLong: (length: number, max: number) => `${length} of ${max} characters. Shorten this answer to go on.`,
@@ -32,6 +38,7 @@ export const TALK_COPY = {
   stop: "Done talking",
   discard: "Discard",
   sending: "Writing down what you said…",
+  sendingSlow: "Taking longer than usual. Your recording is safe in this tab.",
   resend: "Try again",
   timeLeft: (seconds: number) => `Recording. ${clock(seconds)} left`,
   /** Read out by screen readers; the visible time changes every second and is not. */

@@ -29,7 +29,8 @@ function announcement(state: RecorderState): string {
   if (state.kind === "recording") {
     return state.secondsLeft <= ENDING_SECONDS ? TALK_COPY.announceEnding : TALK_COPY.announceRecording;
   }
-  return state.kind === "sending" ? TALK_COPY.sending : "";
+  if (state.kind !== "sending") return "";
+  return state.slow ? TALK_COPY.sendingSlow : TALK_COPY.sending;
 }
 
 /**
@@ -112,6 +113,12 @@ export function TalkButton({ label, maxSeconds, onText, disabled = false, descri
         )}
       </div>
 
+      {state.kind === "sending" && state.slow && (
+        // Read out by the status line below.
+        <p aria-hidden="true" className="mt-2 text-foreground">
+          {TALK_COPY.sendingSlow}
+        </p>
+      )}
       {state.kind === "failed" && (
         <p role="alert" className="mt-2 text-foreground">
           {state.message}

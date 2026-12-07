@@ -3,7 +3,8 @@ import type { CodeProblem, FixRewriteRequest, FixRewriteResponse } from "./schem
 export type RewriteResult =
   | { ok: true; data: FixRewriteResponse }
   /** `codeProblem` is set when the access code was refused: ended, unknown or out of fixes. */
-  | { ok: false; status: number; message: string; codeProblem?: CodeProblem };
+  /** `reason` is why the text was refused as not a post. */
+  | { ok: false; status: number; message: string; codeProblem?: CodeProblem; reason?: string };
 
 export interface SavedCodeOutcome {
   outcome: RewriteResult;
@@ -22,4 +23,9 @@ export async function rewriteWithSavedCode(
   const outcome = await send(request);
   if (outcome.ok || !outcome.codeProblem) return { outcome, codeProblem: null };
   return { outcome: await send({ ...request, accessCode: undefined }), codeProblem: outcome.codeProblem };
+}
+
+/** The code a failed rewrite counts against: a 400 that doesn't name the code is about the text, so then it is "". */
+export function codeToBlame(failure: { status: number; codeProblem?: CodeProblem }, code: string): string {
+  return failure.status === 400 && !failure.codeProblem ? "" : code;
 }

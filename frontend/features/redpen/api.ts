@@ -42,6 +42,7 @@ export async function rewritePost(request: FixRewriteRequest): Promise<RewriteRe
       status,
       message: failure.message,
       codeProblem: failure.error === "code" ? failure.reason : undefined,
+      reason: (body as { reason?: string }).reason,
     };
   } catch {
     return { ok: false, status: 0, message: NETWORK_MESSAGE };

@@ -360,6 +360,23 @@ test("the rewrite request takes `spoken` and still parses without it", () => {
   assert.equal(fixRewriteRequestSchema.safeParse({ ...base, spoken: "yes" }).success, false);
 });
 
+test("only a spoken post may come without an answer", () => {
+  const unanswered = ANSWERS.map((item) => ({ ...item, answer: " " }));
+  for (const answers of [[], unanswered]) {
+    assert.equal(fixRewriteRequestSchema.safeParse({ post: VAULT_POST, answers, spoken: true }).success, true);
+    for (const spoken of [false, undefined]) {
+      const typed = fixRewriteRequestSchema.safeParse({ post: VAULT_POST, answers, spoken });
+      assert.equal(typed.error?.issues[0]?.message, "Answer at least one question, even in a few words.");
+    }
+  }
+});
+
+test("without answers the prompt has no empty answers section", () => {
+  const prompt = buildFixRewriteUserPrompt(VAULT_POST, [], NO_REWRITE_PROBLEMS, [], undefined, [], true);
+  assert.ok(!prompt.includes("## The author's answers"));
+  assert.ok(prompt.includes(`${VAULT_POST}\n\n${SPOKEN_SECTION}`));
+});
+
 test("a typed post's prompt is the same with spoken off as without it", () => {
   assert.equal(spokenPrompt(VAULT_POST, false), spokenPrompt(VAULT_POST));
   assert.ok(!spokenPrompt(VAULT_POST).includes(SPOKEN_SECTION));

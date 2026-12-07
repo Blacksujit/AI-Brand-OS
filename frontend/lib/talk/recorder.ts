@@ -9,7 +9,8 @@ export type RecorderState =
   /** The browser is asking for the microphone. */
   | { kind: "asking" }
   | { kind: "recording"; secondsLeft: number }
-  | { kind: "sending" }
+  /** `slow`: it is taking longer than usual. */
+  | { kind: "sending"; slow: boolean }
   /** `canResend`: the recording is still here, so nobody has to say it again (ADR-005). */
   | { kind: "failed"; message: string; canResend: boolean };
 
@@ -45,6 +46,7 @@ export interface RecorderDeps {
 }
 
 const TICK_MS = 250;
+const SLOW_AFTER_MS = 8_000;
 const RECORDER_TYPES = ["audio/webm;codecs=opus", "audio/mp4"] as const;
 
 /** The first type this browser can record, or null when it can't record anything we accept. */
@@ -100,8 +102,7 @@ export class TalkRecorder {
     const { session, run } = this;
     if (this.state.kind !== "recording" || !session) return;
     this.session = null;
-    this.endTicking();
-    this.change({ kind: "sending" });
+    this.startSending();
     let audio: Blob;
     try {
       audio = await session.stop();
@@ -122,7 +123,7 @@ export class TalkRecorder {
   /** Sends the recording that failed once more. */
   async resend(): Promise<void> {
     if (this.state.kind !== "failed" || !this.audio) return;
-    this.change({ kind: "sending" });
+    this.startSending();
     await this.deliver(this.audio);
   }
 
@@ -146,8 +147,20 @@ export class TalkRecorder {
       return;
     }
     this.audio = null;
+    this.endTicking();
     this.change({ kind: "idle" });
     this.deps.onText(result.text);
+  }
+
+  private startSending(): void {
+    this.endTicking();
+    this.change({ kind: "sending", slow: false });
+    const sentAt = this.deps.clock.now();
+    this.stopTicking = this.deps.clock.every(TICK_MS, () => {
+      if (this.deps.clock.now() - sentAt < SLOW_AFTER_MS) return;
+      this.endTicking();
+      this.change({ kind: "sending", slow: true });
+    });
   }
 
   private tick(startedAt: number): void {
@@ -164,6 +177,7 @@ export class TalkRecorder {
   }
 
   private fail(message: string): void {
+    this.endTicking();
     this.change({ kind: "failed", message, canResend: this.audio !== null });
   }
 

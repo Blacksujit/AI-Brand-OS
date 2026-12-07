@@ -14,15 +14,18 @@ interface SetupOptions {
   audio?: Blob;
   stopFails?: boolean;
   results?: SendResult[];
+  /** Keep every send open until `reply()`. */
+  slow?: boolean;
 }
 
 /** A recorder with a fake microphone, clock and server. */
-function setup({ openError, prompt = false, audio = AUDIO, stopFails = false, results = [{ ok: true, text: "Hello" }] }: SetupOptions = {}) {
+function setup({ openError, prompt = false, audio = AUDIO, stopFails = false, results = [{ ok: true, text: "Hello" }], slow = false }: SetupOptions = {}) {
   const log = { states: [] as RecorderState[], texts: [] as string[], sent: [] as Blob[], opened: 0, released: 0, timers: 0 };
   let now = 1_000;
   let tick: (() => void) | null = null;
   let lost = (): void => {};
   let allow = (): void => {};
+  let reply = (): void => {};
   const recorder = new TalkRecorder({
     maxSeconds: 120,
     microphone: {
@@ -52,8 +55,9 @@ function setup({ openError, prompt = false, audio = AUDIO, stopFails = false, re
       },
     },
     send: async (blob) => {
-      log.sent.push(blob);
-      return results[log.sent.length - 1] ?? { ok: false, message: "unexpected", retry: false };
+      const index = log.sent.push(blob) - 1;
+      if (slow) await new Promise<void>((resolve) => (reply = resolve));
+      return results[index] ?? { ok: false, message: "unexpected", retry: false };
     },
     onText: (text) => void log.texts.push(text),
     onChange: (state) => void log.states.push(state),
@@ -69,6 +73,10 @@ function setup({ openError, prompt = false, audio = AUDIO, stopFails = false, re
     },
     lose: () => lost(),
     allow: () => allow(),
+    reply: async () => {
+      reply();
+      await flush();
+    },
   };
 }
 
@@ -76,7 +84,7 @@ test("asking, recording, sending, then the text", async () => {
   const { recorder, log } = setup();
   await recorder.start();
   await recorder.stop();
-  assert.deepEqual(log.states, [{ kind: "asking" }, { kind: "recording", secondsLeft: 120 }, { kind: "sending" }, { kind: "idle" }]);
+  assert.deepEqual(log.states, [{ kind: "asking" }, { kind: "recording", secondsLeft: 120 }, { kind: "sending", slow: false }, { kind: "idle" }]);
   assert.deepEqual(log.texts, ["Hello"]);
   assert.deepEqual([log.sent.length, log.released, log.timers], [1, 1, 0]);
 });
@@ -121,6 +129,41 @@ test("a failed send can be sent again with the same audio (ADR-005)", async () =
   assert.deepEqual(log.texts, ["Hello"]);
   assert.equal(log.sent[0], log.sent[1]);
   assert.equal(log.opened, 1);
+});
+
+test("a long wait is reported once, after 8 seconds, and again on a resend", async () => {
+  const busy: SendResult = { ok: false, message: "Busy", retry: true };
+  const { pass, reply, recorder, log, last } = setup({ slow: true, results: [busy, { ok: true, text: "Hello" }] });
+  await recorder.start();
+  await pass(60);
+  void recorder.stop();
+  await flush();
+  await pass(7.9);
+  assert.deepEqual(last(), { kind: "sending", slow: false }, "recording time doesn't count as waiting");
+  await pass(0.1);
+  assert.deepEqual(last(), { kind: "sending", slow: true });
+  const changes = log.states.length;
+  await pass(5);
+  assert.equal(log.states.length, changes);
+  await reply();
+  assert.deepEqual([last()?.kind, log.timers], ["failed", 0]);
+
+  void recorder.resend();
+  await pass(1);
+  assert.deepEqual(last(), { kind: "sending", slow: false });
+  await pass(7);
+  assert.deepEqual(last(), { kind: "sending", slow: true });
+  await reply();
+  assert.deepEqual([log.texts, log.timers], [["Hello"], 0]);
+});
+
+test("leaving during a long wait stops the clock", async () => {
+  const { recorder, log, last } = setup({ slow: true });
+  await recorder.start();
+  void recorder.stop();
+  await flush();
+  recorder.cancel();
+  assert.deepEqual([last()?.kind, log.timers], ["idle", 0]);
 });
 
 test("silence can't be sent again, and delivered audio is forgotten", async () => {

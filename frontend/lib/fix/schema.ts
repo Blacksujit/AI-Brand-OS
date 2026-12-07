@@ -56,18 +56,21 @@ export const rewriteFactSchema = z.object({
   question: z.string().trim().min(1).max(VAULT_LIMITS.questionMax),
 });
 
-export const fixRewriteRequestSchema = z.object({
+const rewriteRequestFields = z.object({
   post: postField,
-  answers: z
-    .array(fixAnswerSchema)
-    .max(3)
-    .refine((answers) => answers.some((a) => a.answer.length > 0), "Answer at least one question, even in a few words."),
+  answers: z.array(fixAnswerSchema).max(3),
   accessCode: z.string().trim().max(64).optional(),
   voice: rewriteVoiceSchema.optional(),
   facts: z.array(rewriteFactSchema).max(VAULT_LIMITS.perRequest, "Too many saved facts in one rewrite.").optional(),
   /** The post is a transcript the visitor corrected (spec 006 ADR-003). */
   spoken: z.boolean().optional(),
 });
+
+/** Someone who talked has already told us what happened, so only a typed post needs an answer (spec 006 ADR-009). */
+export const fixRewriteRequestSchema = rewriteRequestFields.refine(
+  ({ answers, spoken }) => spoken === true || answers.some((item) => item.answer.length > 0),
+  { message: "Answer at least one question, even in a few words.", path: ["answers"] },
+);
 
 export type FixAnswer = z.infer<typeof fixAnswerSchema>;
 export type FixRewriteRequest = z.infer<typeof fixRewriteRequestSchema>;

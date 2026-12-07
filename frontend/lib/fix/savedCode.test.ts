@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { CodeProblem, FixRewriteRequest, FixRewriteResponse } from "./schema.ts";
-import { rewriteWithSavedCode, type RewriteResult } from "./savedCode.ts";
+import { codeToBlame, rewriteWithSavedCode, type RewriteResult } from "./savedCode.ts";
 
 const REQUEST: FixRewriteRequest = {
   post: "We shipped it.",
@@ -50,4 +50,11 @@ test("a working code and an outage are sent once: only a refused code becomes a 
     assert.deepEqual(await rewriteWithSavedCode(send, REQUEST), { outcome: reply, codeProblem: null });
     assert.equal(sent.length, 1);
   }
+});
+
+test("a refused text is not the code's fault, so it doesn't open the wrong-code panel (spec 006 ADR-009)", () => {
+  assert.equal(codeToBlame({ status: 400 }, "PRO"), "");
+  assert.equal(codeToBlame({ status: 400, codeProblem: "unknown" }, "PRO"), "PRO");
+  assert.equal(codeToBlame({ status: 402, codeProblem: "expired" }, "PRO"), "PRO");
+  assert.equal(codeToBlame({ status: 503 }, "PRO"), "PRO");
 });

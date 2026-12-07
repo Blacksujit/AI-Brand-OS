@@ -113,11 +113,13 @@ export function buildFixRewriteUserPrompt(
     .filter((a) => a.answer.length > 0)
     .map((a) => `- About "${a.quote}": ${a.ask}\n  Answer: ${a.answer}`)
     .join("\n");
+  // Only a spoken post can have none.
+  const answersSection = qa ? `\n\n## The author's answers\n${qa}` : "";
   const factsSection = facts.length > 0 ? `\n\n${buildFactsSection(facts)}` : "";
   const spokenSection = spoken ? `\n\n${SPOKEN_SECTION}` : "";
   const retry = retryNotes(problems);
   const voiceSection = voice ? `\n\n${buildVoiceSection(voice)}` : "";
-  return `## Original post\n${post}\n\n## The author's answers\n${qa}${factsSection}${voiceSection}${spokenSection}${retry}\n\n## Output\n${buildRewriteOutputSpec(channels)}\n\nRewrite it now.`;
+  return `## Original post\n${post}${answersSection}${factsSection}${voiceSection}${spokenSection}${retry}\n\n## Output\n${buildRewriteOutputSpec(channels)}\n\nRewrite it now.`;
 }
 
 /** Deterministic questions used when the model is unavailable. */

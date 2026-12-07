@@ -33,9 +33,11 @@ export interface FlowRewrite {
 export interface FlowState {
   /** The textarea contents. */
   post: string;
-  /** The box holds something the visitor said: they correct and confirm it instead of roasting it (spec 006 ADR-003). */
+  /** The box holds something the visitor said: they correct it and have it written, without a roast (spec 006 ADR-003). */
   spoken: boolean;
-  /** The post the current roast, questions and rewrite belong to. */
+  /** The transcript whose questions are on their way. Not `busy`: the post can be written without them (ADR-009). */
+  askingAbout: string | null;
+  /** The post the current roast, questions and rewrite belong to. For a spoken post, the text last sent to be written. */
   roastedPost: string;
   roast: RoastResponse | null;
   questions: FlowQuestions | null;
@@ -55,7 +57,7 @@ export interface FlowState {
 export type FlowAction =
   | { type: "edit"; post: string }
   | { type: "codeLoaded"; code: string }
-  /** A recording came back as text. */
+  /** A recording came back as text; its questions are asked for right away. */
   | { type: "transcribed"; text: string }
   /** `post` is given when an example chip both fills the textarea and roasts it. */
   | { type: "roastStarted"; post?: string }
@@ -64,9 +66,12 @@ export type FlowAction =
   /** The gate refused the paste as not a post (422): the previous result belongs to other text, so it goes. */
   | { type: "roastRefused"; message: string }
   | { type: "questionsStarted" }
-  /** `post` is given when a transcript was confirmed, which skips the roast. */
-  | { type: "questionsSucceeded"; items: FixQuestion[]; fallback: boolean; post?: string }
+  | { type: "questionsSucceeded"; items: FixQuestion[]; fallback: boolean }
   | { type: "questionsFailed"; message: string }
+  /** `about` is the transcript they were asked for; a reply for an older one is ignored. */
+  | { type: "spokenQuestionsSucceeded"; about: string; items: FixQuestion[]; fallback: boolean }
+  /** `message` is why the text was refused, or null when only the questions are missing. */
+  | { type: "spokenQuestionsFailed"; about: string; message: string | null }
   | { type: "answer"; id: string; answer: string }
   /** A recorded answer came back as text. */
   | { type: "answerSpoken"; id: string; text: string }

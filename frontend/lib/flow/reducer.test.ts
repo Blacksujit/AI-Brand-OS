@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { RoastResponse } from "@/lib/roast/schema";
 import type { FixQuestion, FixRewriteResponse } from "@/lib/fix/schema";
-import { flowReducer, hasLongAnswer, INITIAL_FLOW_STATE, isSpokenPost, opensPaywall, phaseOf } from "./reducer.ts";
+import { flowReducer, hasLongAnswer, INITIAL_FLOW_STATE, isSpokenPost, opensPaywall, phaseOf, postToRewrite } from "./reducer.ts";
 import type { FlowAction, FlowState } from "./types.ts";
 
 const ROAST = { score: 64 } as unknown as RoastResponse;
@@ -299,17 +299,16 @@ test("a used-up code gives a free result but stays active: the Pro period hasn't
   assert.equal(state.rewrite?.paid, false);
 });
 
-// Spoken posts (spec 006 ADR-003)
+// Spoken posts (spec 006 ADR-003, ADR-009)
 
 const SAID = "We moved 40 clinics to the new system in June.";
+const CORRECTED = "We moved 14 clinics to the new system in June.";
 const HEARD: FlowAction[] = [{ type: "transcribed", text: SAID }];
-const CONFIRMED: FlowAction[] = [
-  ...HEARD,
-  { type: "questionsStarted" },
-  { type: "questionsSucceeded", items: QUESTIONS, fallback: false, post: SAID },
-];
+const GOT_QUESTIONS: FlowAction = { type: "spokenQuestionsSucceeded", about: SAID, items: QUESTIONS, fallback: false };
+const HEARD_AND_ASKED: FlowAction[] = [...HEARD, GOT_QUESTIONS];
+const WRITTEN: FlowAction[] = [{ type: "rewriteStarted" }, { type: "rewriteSucceeded", result: RESULT, code: "" }];
 
-test("a transcript fills the box and clears the old result, but keeps the access code", () => {
+test("a transcript fills the box, asks for questions at once and clears the old result, but keeps the access code", () => {
   const state = run([
     { type: "codeLoaded", code: "GOOD" },
     ...ASKED,
@@ -319,66 +318,98 @@ test("a transcript fills the box and clears the old result, but keeps the access
     { type: "rewriteSucceeded", result: RESULT, code: "" },
     ...HEARD,
   ]);
-  assert.deepEqual(state, { ...INITIAL_FLOW_STATE, accessCode: "GOOD", post: SAID, spoken: true });
-  assert.equal(phaseOf(state), "idle", "nothing is written until the visitor confirms");
+  assert.deepEqual(state, { ...INITIAL_FLOW_STATE, accessCode: "GOOD", post: SAID, roastedPost: SAID, spoken: true, askingAbout: SAID });
+  assert.equal(phaseOf(state), "idle", "nothing is written until the visitor asks for it");
+  assert.equal(state.busy, null, "the post can be written without waiting for the questions");
 });
 
 test("a transcript clears the error of an earlier try", () => {
   assert.equal(run([{ type: "roastStarted" }, { type: "roastFailed", message: "down" }, ...HEARD]).error, null);
 });
 
-test("correcting the transcript stays in spoken mode; emptying the box leaves it", () => {
-  const corrected = run([...HEARD, { type: "edit", post: "We moved 14 clinics." }]);
-  assert.equal(corrected.spoken, true);
-  const emptied = run([{ type: "edit", post: " \n" }], corrected);
-  assert.equal(emptied.spoken, false);
-  assert.equal(run([{ type: "edit", post: "My own post" }], emptied).spoken, false);
-});
-
-test("confirming a transcript goes to the questions without a roast", () => {
-  const state = run(CONFIRMED);
+test("questions arrive next to the transcript, without a roast, and leave corrections alone", () => {
+  const state = run([...HEARD, { type: "edit", post: CORRECTED }, GOT_QUESTIONS]);
+  assert.equal(state.post, CORRECTED);
   assert.equal(state.roast, null);
-  assert.equal(state.roastedPost, SAID);
+  assert.equal(state.askingAbout, null);
   assert.equal(phaseOf(state), "questions_ready");
   assert.equal(isSpokenPost(state), true);
 });
 
-test("confirming a corrected transcript again replaces the old answers and rewrite", () => {
-  const state = run([
-    ...CONFIRMED,
-    { type: "answer", id: "q1", answer: "x" },
-    { type: "rewriteStarted" },
-    { type: "rewriteSucceeded", result: RESULT, code: "" },
-    { type: "edit", post: "We moved 14 clinics." },
-    { type: "questionsStarted" },
-    { type: "questionsSucceeded", items: QUESTIONS, fallback: false, post: "We moved 14 clinics." },
-  ]);
-  assert.equal(state.roastedPost, "We moved 14 clinics.");
-  assert.deepEqual(state.answers, {});
-  assert.equal(state.rewrite, null);
+test("the text in the box is what gets written, also when it was corrected after the questions came", () => {
+  const corrected = run([...HEARD_AND_ASKED, { type: "answer", id: "q1", answer: "x" }, { type: "edit", post: CORRECTED }]);
+  assert.equal(postToRewrite(corrected), CORRECTED);
+  assert.deepEqual(corrected.answers, { q1: "x" }, "correcting keeps the answers");
+
+  const done = run(WRITTEN, corrected);
+  assert.equal(done.roastedPost, CORRECTED, "the result belongs to the text that was sent");
+  assert.equal(postToRewrite(run([{ type: "edit", post: "We moved 15 clinics." }], done)), "We moved 15 clinics.");
 });
 
-test("a refused or failed confirm keeps the transcript to correct", () => {
-  const state = run([...HEARD, { type: "questionsStarted" }, { type: "questionsFailed", message: "too short" }]);
-  assert.equal(state.post, SAID);
-  assert.equal(state.spoken, true);
-  assert.equal(state.error, "too short");
-  assert.equal(phaseOf(state), "idle");
+test("a typed post is rewritten as it was roasted, whatever is in the box by now", () => {
+  assert.equal(postToRewrite(run([...ASKED, { type: "edit", post: "something else" }])), "cursed");
+  assert.equal(run([...ASKED, { type: "edit", post: "something else" }, { type: "rewriteStarted" }]).roastedPost, "cursed");
 });
 
-test("emptying the box after confirming doesn't turn the confirmed post into a typed one", () => {
-  const state = run([...CONFIRMED, { type: "edit", post: "" }]);
+test("late questions are ignored: after another recording, a rewrite, an example or a reset", () => {
+  const late: FlowAction[] = [GOT_QUESTIONS, { type: "spokenQuestionsFailed", about: SAID, message: "down" }];
+  const left: FlowAction[][] = [
+    [{ type: "transcribed", text: "Another story about 3 clinics." }],
+    [{ type: "rewriteStarted" }],
+    WRITTEN,
+    [{ type: "roastStarted", post: "example" }],
+    [{ type: "edit", post: "" }],
+    [{ type: "reset" }],
+  ];
+  for (const actions of left) {
+    const before = run([...HEARD, ...actions]);
+    for (const reply of late) assert.deepEqual(run([reply], before), before);
+  }
+});
+
+test("without questions the post can still be written", () => {
+  const failed = run([...HEARD, { type: "spokenQuestionsFailed", about: SAID, message: null }]);
+  assert.deepEqual([failed.questions, failed.askingAbout, failed.error], [null, null, null]);
+  assert.equal(isSpokenPost(failed), true);
+  const done = run(WRITTEN, failed);
+  assert.equal(phaseOf(done), "done");
+  assert.equal(isSpokenPost(done), true);
+});
+
+test("a transcript refused when asking for questions shows why and stays to correct", () => {
+  const state = run([...HEARD, { type: "spokenQuestionsFailed", about: SAID, message: "too short" }]);
+  assert.deepEqual([state.post, state.spoken, state.error], [SAID, true, "too short"]);
+});
+
+test("correcting the transcript stays in spoken mode; emptying the box leaves it, questions included", () => {
+  const corrected = run([...HEARD_AND_ASKED, { type: "edit", post: CORRECTED }]);
+  assert.equal(corrected.spoken, true);
+  const emptied = run([{ type: "edit", post: " \n" }], corrected);
+  // Otherwise the uncorrected transcript could still be written.
+  assert.deepEqual([emptied.spoken, emptied.questions, emptied.roastedPost], [false, null, ""]);
+  assert.equal(isSpokenPost(emptied), false);
+  assert.equal(run([{ type: "edit", post: "My own post" }], emptied).spoken, false);
+});
+
+test("emptying the box after a post was written keeps that post, as a spoken one", () => {
+  const state = run([...HEARD_AND_ASKED, { type: "edit", post: CORRECTED }, ...WRITTEN, { type: "edit", post: "" }]);
   assert.equal(state.spoken, false);
+  assert.equal(phaseOf(state), "done");
   assert.equal(isSpokenPost(state), true);
+  assert.equal(postToRewrite(state), CORRECTED);
 });
 
 test("an example chip or a reset leaves spoken mode", () => {
-  const example = run([...CONFIRMED, { type: "roastStarted", post: "example" }]);
-  assert.equal(example.spoken, false);
+  const example = run([...HEARD_AND_ASKED, { type: "roastStarted", post: "example" }]);
+  assert.deepEqual([example.spoken, example.questions], [false, null]);
   assert.equal(isSpokenPost(run([{ type: "roastSucceeded", roast: ROAST, post: "example" }], example)), false);
-  const reset = run([...CONFIRMED, { type: "reset" }]);
+  const reset = run([...HEARD_AND_ASKED, { type: "reset" }]);
   assert.equal(reset.spoken, false);
   assert.equal(isSpokenPost(reset), false);
+});
+
+test("a typed rewrite that lands after a reset is not shown as a spoken one", () => {
+  assert.equal(isSpokenPost(run([...ASKED, { type: "rewriteStarted" }, { type: "reset" }, { type: "rewriteSucceeded", result: RESULT, code: "" }])), false);
 });
 
 test("a typed post is never a spoken one", () => {

@@ -6,6 +6,7 @@ import type { FlowAction, FlowPhase, FlowState } from "./types";
 export const INITIAL_FLOW_STATE: FlowState = {
   post: "",
   spoken: false,
+  askingAbout: null,
   roastedPost: "",
   roast: null,
   questions: null,
@@ -19,7 +20,7 @@ export const INITIAL_FLOW_STATE: FlowState = {
   error: null,
 };
 
-/** The fix-related fields a new roast, a confirmed transcript or a reset throws away. */
+/** The fix-related fields a new roast throws away. */
 const CLEARED_FIX = {
   questions: null,
   answers: {},
@@ -44,11 +45,26 @@ export function phaseOf(state: FlowState): FlowPhase {
 }
 
 /**
- * Whether the questions and rewrite on screen are about something the visitor said. Only a transcript gets questions
+ * Whether the questions and rewrite on screen are about something the visitor said. Only a transcript gets that far
  * without a roast, so this holds whatever is in the box by now.
  */
-export function isSpokenPost(state: Pick<FlowState, "questions" | "roast">): boolean {
-  return state.questions !== null && state.roast === null;
+export function isSpokenPost(state: Pick<FlowState, "roastedPost" | "roast">): boolean {
+  return state.roastedPost !== "" && state.roast === null;
+}
+
+/** What a rewrite is made from. A spoken post is corrected up to the last moment, so the box counts (ADR-009). */
+export function postToRewrite(state: Pick<FlowState, "spoken" | "post" | "roastedPost">): string {
+  return state.spoken ? state.post : state.roastedPost;
+}
+
+/**
+ * The box no longer holds what was said. A post already written, or being written, stays; before that the questions go
+ * too, or the uncorrected transcript could still be sent.
+ */
+function leaveSpoken(state: FlowState): FlowState {
+  if (!state.spoken) return state;
+  const left = { ...state, spoken: false, askingAbout: null };
+  return state.rewrite || state.busy === "rewrite" ? left : { ...left, ...CLEARED_FIX, roastedPost: "", error: null };
 }
 
 /** An answer the server would refuse. Typing can't make one, talking can (spec 006 T014). */
@@ -69,16 +85,23 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
   switch (action.type) {
     case "edit":
       // An emptied box is a fresh start: what is typed next is the visitor's own post.
-      return { ...state, post: action.post, spoken: state.spoken && action.post.trim() !== "" };
+      return { ...(action.post.trim() === "" ? leaveSpoken(state) : state), post: action.post };
     case "codeLoaded":
       return { ...state, accessCode: action.code };
     case "transcribed":
-      return { ...INITIAL_FLOW_STATE, accessCode: state.accessCode, busy: state.busy, post: action.text, spoken: true };
+      return {
+        ...INITIAL_FLOW_STATE,
+        accessCode: state.accessCode,
+        busy: state.busy,
+        post: action.text,
+        spoken: true,
+        askingAbout: action.text,
+        roastedPost: action.text,
+      };
     case "roastStarted":
       return {
-        ...state,
+        ...leaveSpoken(state),
         post: action.post ?? state.post,
-        spoken: false,
         paywall: null,
         rejectedCode: "",
         codeNotice: null,
@@ -90,13 +113,12 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     case "questionsStarted":
       return { ...state, busy: "questions", error: null };
     case "questionsSucceeded":
-      return {
-        ...state,
-        ...(action.post === undefined ? {} : { ...CLEARED_FIX, codeNotice: null, roast: null, roastedPost: action.post }),
-        questions: { items: action.items, fallback: action.fallback },
-        answers: {},
-        busy: null,
-      };
+      return { ...state, questions: { items: action.items, fallback: action.fallback }, answers: {}, busy: null };
+    case "spokenQuestionsSucceeded":
+      if (state.askingAbout !== action.about) return state;
+      return { ...state, askingAbout: null, questions: { items: action.items, fallback: action.fallback } };
+    case "spokenQuestionsFailed":
+      return state.askingAbout === action.about ? { ...state, askingAbout: null, error: action.message } : state;
     case "roastRefused":
       return { ...state, ...CLEARED_FIX, roast: null, roastedPost: "", busy: null, error: action.message };
     case "roastFailed":
@@ -110,7 +132,7 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
         answers: { ...state.answers, [action.id]: addSpoken(state.answers[action.id] ?? "", action.text) },
       };
     case "rewriteStarted":
-      return { ...state, codeNotice: null, busy: "rewrite", error: null };
+      return { ...state, roastedPost: postToRewrite(state), askingAbout: null, codeNotice: null, busy: "rewrite", error: null };
     case "savedCodeDropped":
       return { ...state, accessCode: "", codeNotice: action.notice };
     case "savedCodeUsedUp":

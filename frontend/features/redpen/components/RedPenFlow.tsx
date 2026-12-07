@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
-import { flowReducer, hasLongAnswer, INITIAL_FLOW_STATE, isSpokenPost, opensPaywall } from "@/lib/flow/reducer";
+import { flowReducer, hasLongAnswer, INITIAL_FLOW_STATE, isSpokenPost, opensPaywall, postToRewrite } from "@/lib/flow/reducer";
 import type { FlowBusy, PaywallPlace } from "@/lib/flow/types";
 import { roastPost, shareUrl } from "@/features/roast/api";
 import { CURSED_EXAMPLES } from "@/features/roast/examples";
@@ -25,7 +25,7 @@ import { DEFAULT_VOICE_METRICS } from "@/lib/voice/metrics";
 import { useVoiceProfile } from "@/features/voice/useVoiceProfile";
 import { VoiceSheet } from "@/features/voice/components/VoiceSheet";
 import type { FixAnswer, FixRewriteRequest } from "@/lib/fix/schema";
-import { rewriteWithSavedCode, type RewriteResult as RewriteOutcome } from "@/lib/fix/savedCode";
+import { codeToBlame, rewriteWithSavedCode, type RewriteResult as RewriteOutcome } from "@/lib/fix/savedCode";
 import { useFactVault } from "@/features/vault/useFactVault";
 import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
 import { VaultSheet } from "@/features/vault/components/VaultSheet";
@@ -67,13 +67,13 @@ function Hero() {
 
 /**
  * The homepage flow, one primary button per state: Roast it → Fix it → Rewrite → Post it.
- * Talking instead skips the roast: correct the transcript → confirm → Rewrite → Post it (spec 006).
+ * Talking instead skips the roast: correct the transcript, answer what you like → Write my post → Post it (spec 006).
  * Spec: docs/mvp/03_FIX_IT_SPEC.md §1; state machine: lib/flow (spec 05 §6).
  * Nothing is stored server-side; the access code lives in localStorage.
  */
 export function RedPenFlow() {
   const [state, dispatch] = useReducer(flowReducer, INITIAL_FLOW_STATE);
-  const { post, spoken, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, codeNotice, busy, error } =
+  const { post, spoken, askingAbout, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, codeNotice, busy, error } =
     state;
   const spokenPost = isSpokenPost(state);
   const [origin, setOrigin] = useState("");
@@ -112,22 +112,26 @@ export function RedPenFlow() {
     scrollToRef(roastRef);
   }
 
-  /** `confirmed` is a transcript the visitor just confirmed; without it the questions are about the roasted post. */
-  async function runQuestions(confirmed?: string): Promise<void> {
+  async function runQuestions(): Promise<void> {
     dispatch({ type: "questionsStarted" });
-    const outcome = await fetchQuestions(confirmed ?? roastedPost);
+    const outcome = await fetchQuestions(roastedPost);
     if (!outcome.ok) {
-      const refusal = confirmed === undefined ? null : spokenRefusal(outcome.status, outcome.reason);
-      dispatch({ type: "questionsFailed", message: refusal ?? outcome.message });
+      dispatch({ type: "questionsFailed", message: outcome.message });
       return;
     }
-    dispatch({
-      type: "questionsSucceeded",
-      items: outcome.data.questions,
-      fallback: outcome.data.source === "fallback",
-      post: confirmed,
-    });
+    dispatch({ type: "questionsSucceeded", items: outcome.data.questions, fallback: outcome.data.source === "fallback" });
     scrollToRef(questionsRef);
+  }
+
+  /** Questions about a transcript that just arrived. No scrolling: the visitor is checking the text. */
+  async function askAboutTranscript(about: string): Promise<void> {
+    const outcome = await fetchQuestions(about);
+    if (outcome.ok) {
+      const { questions: items, source } = outcome.data;
+      dispatch({ type: "spokenQuestionsSucceeded", about, items, fallback: source === "fallback" });
+    } else {
+      dispatch({ type: "spokenQuestionsFailed", about, message: spokenRefusal(outcome.status, outcome.reason) });
+    }
   }
 
   /** Sends with the saved code, or without one if the server refuses it. Returns the code that counted. */
@@ -145,7 +149,7 @@ export function RedPenFlow() {
 
   /** `typed` is a code just entered in the Pro panel, and where; without it the saved code is used. */
   async function runRewrite(typed?: { code: string; at: PaywallPlace }): Promise<void> {
-    if (!questions) return;
+    if (!questions && !spokenPost) return;
     const from = typed?.at ?? "fixes";
     // The server would answer 400, which with a code reads as a wrong code.
     if (hasLongAnswer(answers)) {
@@ -153,11 +157,12 @@ export function RedPenFlow() {
       return;
     }
     dispatch({ type: "rewriteStarted" });
-    const sent = questions.items.map((question) => ({ ...question, answer: (answers[question.id] ?? "").trim() }));
-    const chosen = selectFacts(vault.facts, roastedPost, VAULT_LIMITS.perRequest, VOICE_STOPWORDS);
+    const text = postToRewrite(state);
+    const sent = (questions?.items ?? []).map((question) => ({ ...question, answer: (answers[question.id] ?? "").trim() }));
+    const chosen = selectFacts(vault.facts, text, VAULT_LIMITS.perRequest, VOICE_STOPWORDS);
     const facts = toRewriteFacts(chosen);
     const request: FixRewriteRequest = {
-      post: roastedPost,
+      post: text,
       answers: sent,
       accessCode: (typed?.code ?? accessCode.trim()) || undefined,
       voice: voice.profile
@@ -177,8 +182,10 @@ export function RedPenFlow() {
       scrollToRef(rewriteRef);
       return;
     }
-    dispatch({ type: "rewriteFailed", message: outcome.message, status: outcome.status, code, from });
-    if (opensPaywall(outcome.status, code)) scrollToRef(paywallRef);
+    const blamed = codeToBlame(outcome, code);
+    const refusal = spokenPost && !outcome.codeProblem ? spokenRefusal(outcome.status, outcome.reason) : null;
+    dispatch({ type: "rewriteFailed", message: refusal ?? outcome.message, status: outcome.status, code: blamed, from });
+    if (opensPaywall(outcome.status, blamed)) scrollToRef(paywallRef);
   }
 
   function tapLocked(): void {
@@ -211,11 +218,12 @@ export function RedPenFlow() {
 
   function onSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    void (spoken ? runQuestions(post) : runRoast(post));
+    if (!spoken) void runRoast(post);
   }
 
   function showTranscript(text: string): void {
     dispatch({ type: "transcribed", text });
+    void askAboutTranscript(text);
     // The visitor has to check it, so keyboard and screen reader users land in it.
     requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
     scrollToRef(boxRef);
@@ -230,8 +238,7 @@ export function RedPenFlow() {
     requestAnimationFrame(() => inputRef.current?.focus());
   }
 
-  // A spoken post has questions but no roast.
-  const started = roast !== null || questions !== null;
+  const started = roast !== null || questions !== null || spokenPost;
   const status = (
     <>
       <p aria-live="polite" className="mt-4 min-h-6 text-muted-foreground">
@@ -280,29 +287,32 @@ export function RedPenFlow() {
             />
           </div>
 
-          <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm text-muted-foreground">{ROASTER_COPY.examplesLabel}</span>
-              {CURSED_EXAMPLES.map((example) => (
-                <button
-                  key={example.label}
-                  type="button"
-                  disabled={busy !== null || talking}
-                  onClick={() => tryExample(example.post)}
-                  className={CHIP_BUTTON}
-                >
-                  {example.label}
-                </button>
-              ))}
+          {/* A transcript has one main button, "Write my post" below the questions (ADR-009). */}
+          {!spoken && (
+            <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm text-muted-foreground">{ROASTER_COPY.examplesLabel}</span>
+                {CURSED_EXAMPLES.map((example) => (
+                  <button
+                    key={example.label}
+                    type="button"
+                    disabled={busy !== null || talking}
+                    onClick={() => tryExample(example.post)}
+                    className={CHIP_BUTTON}
+                  >
+                    {example.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="submit"
+                disabled={busy !== null || talking}
+                className={started ? `${CHIP_BUTTON} shrink-0` : `${SOLID_BUTTON} shrink-0 text-lg`}
+              >
+                {ROASTER_COPY.submit}
+              </button>
             </div>
-            <button
-              type="submit"
-              disabled={busy !== null || talking}
-              className={started ? `${CHIP_BUTTON} shrink-0` : `${SOLID_BUTTON} shrink-0 text-lg`}
-            >
-              {spoken ? TALK_COPY.confirm : ROASTER_COPY.submit}
-            </button>
-          </div>
+          )}
           {!started && status}
         </form>
 
@@ -346,10 +356,10 @@ export function RedPenFlow() {
         </div>
 
         <div ref={questionsRef} className="scroll-mt-8">
-          {questions && (
-            <div className="mt-14">
+          {(questions || spokenPost) && (
+            <div className={roast ? "mt-14" : "mt-10"}>
               <FixQuestions
-                questions={questions.items}
+                questions={questions?.items ?? []}
                 answers={answers}
                 onAnswer={(id, answer) => dispatch({ type: "answer", id, answer })}
                 onSpokenAnswer={(id, text) => dispatch({ type: "answerSpoken", id, text })}
@@ -357,8 +367,16 @@ export function RedPenFlow() {
                 talkingAt={talkingAt}
                 onSubmit={() => void runRewrite()}
                 busy={busy !== null}
-                fallback={questions.fallback}
+                fallback={questions?.fallback ?? false}
                 quiet={rewrite !== null || paywall === "fixes"}
+                spoken={
+                  spokenPost
+                    ? {
+                        pending: askingAbout !== null,
+                        missing: !questions && askingAbout === null && !rewrite && busy === null && error === null,
+                      }
+                    : undefined
+                }
               />
             </div>
           )}
@@ -420,7 +438,7 @@ export function RedPenFlow() {
           />
         </div>
 
-        {(started || spoken) && (
+        {started && (
           <button type="button" onClick={reset} className={`${TEXT_BUTTON} mt-12`}>
             {rewrite ? REDPEN_COPY.again : roast ? ROASTER_COPY.again : TALK_COPY.startAgain}
           </button>
