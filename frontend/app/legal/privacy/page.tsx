@@ -20,8 +20,8 @@ export default function PrivacyPage() {
         <li>Your email address and name, so we can deliver your order and contact you about it.</li>
         <li>The material you send us: links, repositories, changelogs, past posts and your answers to our questions.</li>
         <li>
-          Payment details are collected by our payment providers, not by us. We receive the order details they send us
-          (name, email, amount, country).
+          If you pay: your name, UPI ID, the amount and the transaction ID (UTR), as UPI shows them to us, and the email
+          you send us with the UTR. You pay from your own UPI app, so we never see your bank or card details.
         </li>
         <li>Basic server logs (such as IP address and browser type) to keep the site secure.</li>
       </ul>
@@ -61,6 +61,10 @@ export default function PrivacyPage() {
       <p>
         Facts and example posts you choose to save are kept in your own browser, not on our servers, until you delete
         them. The ones a rewrite uses are sent with it and handled like the rest of your text.
+      </p>
+      <p>
+        Answers you type on the Monday brief are kept in that browser tab so a reload doesn&apos;t lose them. They are
+        cleared when your post is written or you close the tab.
       </p>
       <p>
         For done-for-you orders, we keep your material for up to 90 days after delivery so we can handle edits, then

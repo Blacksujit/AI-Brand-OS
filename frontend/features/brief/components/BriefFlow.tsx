@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
+import { parseBriefDraft, toBriefDraft, type BriefDraft } from "@/lib/brief/draft";
 import { pickBriefQuestions, type BriefQuestion } from "@/lib/brief/questions";
 import type { BriefResponse } from "@/lib/brief/schema";
 import { BRIEF_QUESTIONS } from "@/lib/prompts/brief";
+import { LocalJsonStore, type JsonStore } from "@/lib/storage/local";
 import { selectFacts, toRewriteFacts } from "@/lib/vault/select";
 import { VAULT_LIMITS, type AskedAnswer, type Fact } from "@/lib/vault/vault";
 import { promptExemplars } from "@/lib/voice/fingerprint";
@@ -30,6 +32,17 @@ interface WrittenBrief {
   text: string;
   answers: AskedAnswer[];
   facts: Fact[];
+}
+
+const DRAFT_STORAGE_KEY = "plainspoke-brief-draft";
+
+/** This tab only: the answers go when the tab closes. Null when the browser blocks storage. */
+function openDraftStore(): JsonStore<BriefDraft> | null {
+  try {
+    return new LocalJsonStore(window.sessionStorage, DRAFT_STORAGE_KEY, (raw) => parseBriefDraft(raw, BRIEF_QUESTIONS));
+  } catch {
+    return null;
+  }
 }
 
 function scrollTo(ref: RefObject<HTMLElement | null>): void {
@@ -72,13 +85,30 @@ export function BriefFlow() {
   const topRef = useRef<HTMLDivElement>(null);
   const paywallRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  const draftRef = useRef<JsonStore<BriefDraft> | null>(null);
 
   useEffect(() => setAccessCode(loadAccessCode().trim()), []);
 
   // Picked once, when the saved facts are known: saving answers later must not swap the questions on screen (US3 #2).
   useEffect(() => {
-    if (vault.loaded) setQuestions((current) => current ?? pickBriefQuestions(BRIEF_QUESTIONS, vault.facts));
-  }, [vault.loaded, vault.facts]);
+    if (!vault.loaded || questions) return;
+    draftRef.current = openDraftStore();
+    const draft = draftRef.current?.load();
+    if (draft) {
+      setQuestions(draft.questionIds.flatMap((id) => BRIEF_QUESTIONS.find((q) => q.id === id) ?? []));
+      setAnswers(draft.answers);
+      return;
+    }
+    setQuestions(pickBriefQuestions(BRIEF_QUESTIONS, vault.facts));
+  }, [vault.loaded, vault.facts, questions]);
+
+  function setAnswer(id: string, text: string): void {
+    const next = { ...answers, [id]: text };
+    setAnswers(next);
+    const draft = toBriefDraft(questions ?? [], next);
+    if (draft) draftRef.current?.save(draft);
+    else draftRef.current?.clear();
+  }
 
   function openPaywall(message: string | null): void {
     setError(message);
@@ -108,6 +138,7 @@ export function BriefFlow() {
       return;
     }
     saveAccessCode(code);
+    draftRef.current?.clear();
     setAccessCode(code);
     setPaywall(false);
     setWritten({ result: outcome.data, text: outcome.data.post, answers: asked, facts });
@@ -117,6 +148,7 @@ export function BriefFlow() {
   function startAnother(): void {
     setQuestions(pickBriefQuestions(BRIEF_QUESTIONS, vault.facts));
     setAnswers({});
+    draftRef.current?.clear();
     setWritten(null);
     setPaywall(false);
     setError(null);
@@ -134,7 +166,7 @@ export function BriefFlow() {
             <BriefQuestions
               questions={questions}
               answers={answers}
-              onAnswer={(id, answer) => setAnswers((current) => ({ ...current, [id]: answer }))}
+              onAnswer={setAnswer}
               onSubmit={() => void write(accessCode)}
               busy={busy}
               hasVoice={voice.profile !== null}
