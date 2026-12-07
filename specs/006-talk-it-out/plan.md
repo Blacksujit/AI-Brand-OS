@@ -65,6 +65,43 @@ Not tested: real people, accents, background talk, real phones. Files were made 
   It picks the first supported type of `audio/webm;codecs=opus` and `audio/mp4`. A React hook connects it to the browser and
   releases the microphone on stop, error and leaving the page. With no recorder support the button isn't shown.
 
+## Changes after the first try (approved by the founder, 2026-12-08; the two Groq steps in ADR-007 came after that)
+
+On the preview 4 of 4 real clips failed, because gemini-3.1-flash-lite was overloaded (0 of 15 in direct calls that night).
+
+### ADR-007: Groq first, Gemini behind it (replaces ADR-001 and ADR-005 once T020 passes)
+- **Decision**: two Groq calls. `whisper-large-v3` on `/audio/transcriptions` writes down the original words. If it names a language
+  other than English or Hindi, it is asked once more with `language=hi`. Then `openai/gpt-oss-120b` returns the English text. All
+  Groq calls together get 9 s. If they fail, one try with `gemini-3.5-flash`, 19 s, with today's prompt. Both fit in the route's
+  30 s. No third try; "Try again" stays.
+- **Rejected**: Groq's one-call `/audio/translations`. On our clips it left parts of two Hinglish clips in Hindi, lost the "fours" in
+  "11 fours" and turned "saved" into "left" (T020).
+- **Why not flash-lite as the backup**: it is the model that failed. `gemini-3.5-flash` answered every call within its limit in 6 to
+  17 s, but has about 20 free calls a day, shared with `gemini-3.6-flash`. So it covers a short Groq outage, not a whole day.
+- **Design**: `Transcriber` becomes an interface with a Groq and a Gemini version, and a third that tries them in order. Without
+  `GROQ_API_KEY` only Gemini is used, so a missing key can't break the route.
+- **Silence**: Whisper can invent words. On noise it wrote "Thank you." or a subtitle credit, and on silence "you" or ".";
+  `no_speech_prob` does not separate these from speech (0.11 for noise, 0.68 for a real clip). The rule is still open; a clear "nothing heard" from Groq does not go on to Gemini.
+- **Consequence**: two companies may get the recording. The line by the button, the privacy policy and the FAQ name both.
+
+### ADR-008: One line instead of the notice panel
+- **Decision**: the line is always visible by the post's talk button, and once above the questions, because a typed post's answers
+  can be spoken too. It says who gets the recording, that Google may keep it and people may listen, and to leave out anything
+  confidential. The accepted flag in browser storage is no longer used.
+- **Consequence**: the visitor no longer clicks to accept. The text is there before the first recording, as the spec requires.
+
+### ADR-009: Transcript, questions and one button on one screen
+- **Decision**: when the transcript arrives the page asks for questions at once. "Write my post" sends **the text in the box at
+  that moment**, not the text the questions were made from. Otherwise a corrected number would be ignored.
+- If the questions fail, the button still works without them. A late reply for an older transcript is ignored.
+- `answers` may be empty only when `spoken` is true. Typed posts keep the rule of one answer.
+- The rewrite route already refuses junk and short text before charging a fix; the page shows the spoken messages for that (AC6).
+  A too-short text sent with a Pro code must not open the "wrong code" panel, as any 400 with a code does today.
+- **Risk**: an answered question may quote a word that was then corrected, and the writer sees both. Checked with the real model in T026.
+
+### Waiting
+After 8 s of sending: "Taking longer than usual. Your recording is safe in this tab." It is announced to screen readers once.
+
 ## API: `POST /api/transcribe`
 
 Request: the audio as the raw body, `content-type` `audio/webm` or `audio/mp4`, at most 3 MB (Netlify's limit is about 4.5 MB

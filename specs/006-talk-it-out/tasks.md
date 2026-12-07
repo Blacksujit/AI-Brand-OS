@@ -82,6 +82,29 @@ Found in step 3 (local site, real model for questions and rewrite, transcript fa
       one in 15 s. Roast and questions don't retry: 7 of those 30 calls fell back to standard text (six 503s, one bad JSON).
 - [ ] T019 **Founder**: one spoken post in Chrome on Android and one in Safari on iPhone, on the preview, before merging
 
+## Step 6: After the first try (ADR-007 to 009; approved by the founder, 2026-12-08)
+Tests come first here too. T023 to T025 don't need the Groq key.
+- [ ] T020 22 clips through Groq: names, numbers, Hindi, Hinglish, silence, noise, time, and the account's free limits.
+      **Stop here if names or numbers are often wrong.**
+      Found 2026-12-08: one-call translation 22 of 22 answered in 0.2 to 1.9 s; English good, Hindi and Hinglish not good enough.
+      Two steps, 15 clips: all answered, about 1 to 6 s in total, all in English. Numbers were right except in the cricket clip (two
+      files), heard as Urdu; with `language=hi` they were right. Rare names are often misspelled. One clip reversed who helped whom
+      and lost its last event. Limits in this account's reply headers: speech 2,000 requests a day and 7,200 audio seconds (an hour,
+      by the docs); text 1,000 requests a day and 8,000 tokens a minute. Open: the rule for silence and noise, and the
+      "ask again in Hindi" rule run as one piece.
+- [ ] T021 Groq and Gemini transcribers and the order between them: Groq works; Groq fails, then Gemini; both fail; no Groq key; silence;
+      never over 30 s; logs hold the provider and reason only
+- [ ] T022 The line by the button, `/legal/privacy` and the FAQ name Groq and Google; the notice panel and its flag go
+- [x] T023 The "taking longer" line after 8 s
+- [x] T024 Reducer and schema: questions asked on arrival, the corrected text is what is sent, late replies ignored, no answers
+      allowed only when spoken, a 400 for short text doesn't open the Pro panel. Typed flow tests pass unchanged
+- [x] T025 One screen in `RedPenFlow.tsx` and `FixQuestions.tsx`, with one main button
+      Found 2026-12-08, production build, API mocked, 1440 and 390: 32 of 32. The post can be written while the questions are still
+      coming; they are then ignored. Emptying the box before writing drops the questions and answers, or the uncorrected
+      transcript could be sent. The short text with a Pro code is covered by unit tests only.
+- [ ] T026 Real audio through the page on the preview at 1440 and 390, nothing mocked; a number corrected after the questions
+      arrive must be the one in the post; typed flow again. Needs `GROQ_API_KEY` in Netlify (founder's OK)
+
 ## Order
 T001 to T005 come first. T006 to T008 may be built while waiting for the recordings; T009 onwards waits for T005 to pass.
 Step 4 can be dropped without affecting the rest.

@@ -39,3 +39,14 @@ Of 20 invited people: 10 speak a post, 5 publish one, 3 pay. Counted by asking t
 2. Access: free users can speak a post within their 3 daily fixes.
 3. Timing: the beta launches on 12-10 without this. It ships the week after.
 4. Price: ₹499 a month and ₹4,990 a year for the beta. Changed separately, not part of this feature.
+
+## Changes after the first try (approved by the founder, 2026-12-08)
+The founder tried the preview: the recording failed, there was too much before recording, a long wait, and too many steps after.
+1. **Fewer steps before.** The notice panel goes. A short line by the button always says who gets the recording, with the privacy
+   link. Pressing the button leads straight to the browser's own microphone prompt, which we can't remove.
+2. **A shorter, clearer wait.** Groq first, Gemini if Groq fails (chosen by the founder, 2026-12-08; ADR-001 and ADR-005 change once
+   the real clips pass). If it takes more than 8 seconds, the page says so and that the recording is safe in this tab.
+3. **One screen after.** The transcript and its questions appear together, with one button, "Write my post". Answers are optional
+   for a spoken post (today one is required; typed posts keep that rule).
+   Nothing is written before that button, so AC2 holds. AC3 changes: the questions no longer wait for a confirm, so one may be
+   about a word the visitor then corrects. Each recording of a post also uses a questions call, even if it is discarded.
