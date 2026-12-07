@@ -113,13 +113,16 @@ export function RedPenFlow() {
     scrollToRef(questionsRef);
   }
 
-  /** Sends with the saved code, or without one if the server says it has ended. Returns the code that counted. */
+  /** Sends with the saved code, or without one if the server refuses it. Returns the code that counted. */
   async function sendWithSavedCode(request: FixRewriteRequest): Promise<{ outcome: RewriteOutcome; code: string }> {
     const { outcome, codeProblem } = await rewriteWithSavedCode(rewritePost, request);
     if (!codeProblem) return { outcome, code: request.accessCode ?? "" };
     // An unknown code stays saved: the mistake may be in our list of codes, and the next visit tries it again.
     if (codeProblem === "expired") forgetAccessCode();
-    dispatch({ type: "savedCodeDropped", notice: REDPEN_COPY.savedCodeDropped[codeProblem] });
+    dispatch({
+      type: codeProblem === "used_up" ? "savedCodeUsedUp" : "savedCodeDropped",
+      notice: REDPEN_COPY.savedCodeNotice[codeProblem],
+    });
     return { outcome, code: "" };
   }
 

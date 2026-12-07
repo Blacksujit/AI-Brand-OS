@@ -122,7 +122,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'What does "200 fixes a month" mean?',
-    a: "One fix is the questions plus the rewrite of one post, with all its channel versions. Roasts don't count, and a Monday brief counts as one fix. 200 is far more than a weekly poster uses; it's there so the service stays fast for everyone.",
+    a: "One fix is the questions plus the rewrite of one post, with all its channel versions. Roasts don't count, and a Monday brief counts as one fix. 200 is far more than a weekly poster uses; it's there so the service stays fast for everyone. If you do use them all, you still get the free plan's 3 fixes a day.",
   },
   {
     q: "Will the rewrite sound like AI?",

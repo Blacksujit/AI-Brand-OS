@@ -1,7 +1,7 @@
 // Run: node --import ./test/alias.mjs --test lib/fix/savedCode.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { FixRewriteRequest, FixRewriteResponse } from "./schema.ts";
+import type { CodeProblem, FixRewriteRequest, FixRewriteResponse } from "./schema.ts";
 import { rewriteWithSavedCode, type RewriteResult } from "./savedCode.ts";
 
 const REQUEST: FixRewriteRequest = {
@@ -10,9 +10,9 @@ const REQUEST: FixRewriteRequest = {
   accessCode: "PRO-OLD",
 };
 const OK: RewriteResult = { ok: true, data: { post: "We shipped v2." } as FixRewriteResponse };
-const ended = (reason: "expired" | "unknown"): RewriteResult => ({
+const ended = (reason: CodeProblem): RewriteResult => ({
   ok: false,
-  status: reason === "expired" ? 402 : 400,
+  status: reason === "unknown" ? 400 : 402,
   message: "refused",
   codeProblem: reason,
 });
@@ -29,7 +29,7 @@ function server(...replies: RewriteResult[]) {
   return { sent, send };
 }
 
-for (const reason of ["expired", "unknown"] as const) {
+for (const reason of ["expired", "unknown", "used_up"] as const) {
   test(`a saved code that is ${reason} falls back to a free rewrite of the same post`, async () => {
     const { sent, send } = server(ended(reason), OK);
     assert.deepEqual(await rewriteWithSavedCode(send, REQUEST), { outcome: OK, codeProblem: reason });
@@ -43,10 +43,9 @@ test("with the free fixes used up too, the free refusal comes back along with wh
   assert.deepEqual(await rewriteWithSavedCode(send, REQUEST), { outcome: quota, codeProblem: "expired" });
 });
 
-test("a working code, a used-up code and an outage are sent once: only a dead code becomes a free fix", async () => {
-  const usedUp: RewriteResult = { ok: false, status: 402, message: "You've used every fix on this code." };
+test("a working code and an outage are sent once: only a refused code becomes a free fix", async () => {
   const outage: RewriteResult = { ok: false, status: 503, message: "offline" };
-  for (const reply of [OK, usedUp, outage]) {
+  for (const reply of [OK, outage]) {
     const { sent, send } = server(reply);
     assert.deepEqual(await rewriteWithSavedCode(send, REQUEST), { outcome: reply, codeProblem: null });
     assert.equal(sent.length, 1);

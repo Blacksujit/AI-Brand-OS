@@ -31,7 +31,7 @@ export async function fetchQuestions(post: string): Promise<QuestionsResult> {
   }
 }
 
-/** Rewrites the post with only the author's facts. Status 402: no fixes left, or an ended code. 0: network failure. */
+/** Rewrites the post with only the author's facts. Status 402: no fixes left (free or on the code), or an ended code. 0: network failure. */
 export async function rewritePost(request: FixRewriteRequest): Promise<RewriteResult> {
   try {
     const { status, body } = await postJson("/api/fix/rewrite", request);

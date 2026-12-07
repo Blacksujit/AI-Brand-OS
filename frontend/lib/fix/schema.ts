@@ -99,7 +99,7 @@ export interface FixRewriteResponse {
 }
 
 /** Why an access code was refused. */
-export type CodeProblem = "expired" | "unknown";
+export type CodeProblem = "expired" | "unknown" | "used_up";
 
 export type FixErrorResponse =
   | { error: "validation"; message: string }

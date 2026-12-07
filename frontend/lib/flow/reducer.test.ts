@@ -285,3 +285,16 @@ test("the notice also shows when the free fixes are used up, and goes with the n
     assert.equal(flowReducer(state, next).codeNotice, null, next.type);
   }
 });
+
+test("a used-up code gives a free result but stays active: the Pro period hasn't ended (spec 03 F5c)", () => {
+  const state = run([
+    ...ASKED,
+    { type: "codeLoaded", code: "PRO" },
+    { type: "rewriteStarted" },
+    { type: "savedCodeUsedUp", notice: "used up" },
+    { type: "rewriteSucceeded", result: FREE_RESULT, code: "" },
+  ]);
+  assert.equal(state.accessCode, "PRO");
+  assert.equal(state.codeNotice, "used up");
+  assert.equal(state.rewrite?.paid, false);
+});

@@ -24,6 +24,7 @@ Date: 2026-12-05. Status: approved by the founder ("go ahead with the wedge"). R
 - F4. The rewrite is re-scored with the same deterministic scorer, so before/after is honest.
 - F5. Quota: 3 free fixes per IP per day; access codes from paid packs raise it (reuses `QuotaGuard`). Roasts stay free.
 - F5b. **An ended code means Free, not blocked** (the FAQ promises "you're back on Free"). When the server refuses the *saved* code as expired or unknown, the browser sends the rewrite once more without it, so it draws on the free allowance, and says so next to the result. An expired code is then forgotten; an unknown one stays saved, because it may be our configuration that is wrong. A code the visitor has just *typed* is never swapped for a free fix: they see why it was refused.
+- F5c. **A used-up code still gets the free fixes** (founder's decision, 2026-12-07: paying must never leave someone with less than Free). A *saved* code with no fixes left is refused with reason `used_up`, and the browser retries once without it, as in F5b, so the rewrite is a free one (no X or Threads versions). Unlike F5b the code stays saved and active: the Pro period hasn't ended, so the fact and voice limits in the browser stay Pro. The Monday brief is Pro only and is still refused.
 - F6. LinkedIn: sign in with LinkedIn (OpenID Connect + `w_member_social`), post text to the member's own profile, return the post URL. No posting without an explicit click. No scheduling in the MVP.
 - F7. Homepage shows only the flow. Pricing and FAQ move to `/pricing`. The old Studio moves to `/studio` (existing DM links keep working), off the homepage.
 
@@ -66,7 +67,7 @@ RedPenFlow state machine  ── POST /api/roast ─▶ existing
 | Method | Path | Request | Response |
 |---|---|---|---|
 | POST | `/api/fix/questions` | `{post}` | `200 {questions:[{id,quote,ask}], source:"ai"\|"fallback"}` · `400 validation` |
-| POST | `/api/fix/rewrite` | `{post, answers:[{id,quote,ask,answer}], accessCode?}` | `200 {post, before, after, unsupported:string[]}` · `400` · `402 {error:"quota", remaining:0}` · `402 {error:"code", reason:"expired"}` · `400 {error:"code", reason:"unknown"}` · `503 {error:"unavailable"}` |
+| POST | `/api/fix/rewrite` | `{post, answers:[{id,quote,ask,answer}], accessCode?}` | `200 {post, before, after, unsupported:string[]}` · `400` · `402 {error:"quota", remaining:0}` · `402 {error:"code", reason:"expired"\|"used_up"}` · `400 {error:"code", reason:"unknown"}` · `503 {error:"unavailable"}` |
 | GET | `/api/linkedin/start` | — | `302` to LinkedIn; sets `li_state` cookie |
 | GET | `/api/linkedin/callback` | `code,state` | `302 /?linkedin=connected\|error`; sets `li_session` cookie |
 | GET | `/api/linkedin/me` | — | `{connected:boolean, name?:string, configured:boolean}` |

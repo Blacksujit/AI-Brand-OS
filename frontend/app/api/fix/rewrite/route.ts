@@ -51,15 +51,16 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
   const facts = freeAllowance(sentFacts, pro);
 
   const decision = await fixQuota.check(clientIp(request), accessCode);
-  if (!decision.allowed) {
+  if (!decision.allowed && pro) {
     return fail(402, {
-      error: "quota",
-      remaining: 0,
+      error: "code",
+      reason: "used_up",
       // A code's fixes never reset (QuotaGuard counts per code): another payment brings another code.
-      message: pro
-        ? "You've used every fix on this code. Need more? Pay for another period and we'll email you a new code."
-        : "That's today's free fixes. Pro gives you 200 a month.",
+      message: "You've used every fix on this code. Need more? Pay for another period and we'll email you a new code.",
     });
+  }
+  if (!decision.allowed) {
+    return fail(402, { error: "quota", remaining: 0, message: "That's today's free fixes. Pro gives you 200 a month." });
   }
 
   const llm = createLlmFromEnv(LLM_TIMEOUT_MS);
