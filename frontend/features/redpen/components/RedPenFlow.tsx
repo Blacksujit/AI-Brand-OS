@@ -271,8 +271,9 @@ export function RedPenFlow() {
             />
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            {ROASTER_COPY.privacyNote}{" "}
-            <Link href="/legal/privacy" className={TEXT_LINK}>
+            <span id="post-privacy-note">{ROASTER_COPY.privacyNote}</span>{" "}
+            {/* A new tab: leaving the page would lose the text and any recording. */}
+            <Link href="/legal/privacy" target="_blank" className={TEXT_LINK}>
               {ROASTER_COPY.privacyLink}
             </Link>
           </p>
@@ -283,6 +284,8 @@ export function RedPenFlow() {
               maxSeconds={SPOKEN_POST_SECONDS}
               onText={showTranscript}
               disabled={busy !== null || (talking && talkingAt !== POST_BOX)}
+              describedBy="post-privacy-note"
+              hint={TALK_COPY.languages}
               onBusyChange={onPostTalking}
             />
           </div>

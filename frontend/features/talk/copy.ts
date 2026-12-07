@@ -2,9 +2,10 @@ function clock(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-/** UI copy for talking instead of typing. Data only. The notice must match /legal/privacy (spec 006 Constraints). */
+/** UI copy for talking instead of typing. Data only. Who gets a recording is in ROASTER_COPY.privacyNote. */
 export const TALK_COPY = {
   button: "Talk instead",
+  languages: "English, Hindi or Hinglish",
   /** Replaces the text in the box. */
   buttonAgain: "Record it again",
   /** Above the box once it holds a transcript: a Hindi speaker is checking a translation (ADR-002). */
@@ -26,14 +27,6 @@ export const TALK_COPY = {
     resultNote: "We check numbers and names, not every word. Read it once before you post.",
     checkBody: "We couldn't find these numbers or names in what you said, your answers or saved facts. Fix or remove them before posting.",
   },
-  noticeTitle: "Before you record",
-  // True on Gemini's unpaid and paid API tiers, like ROASTER_COPY.privacyNote.
-  notice:
-    "Your recording goes to Google's Gemini, which turns it into text. We don't keep it. Google may keep it and use it to improve its products, and people at Google may listen to it. Leave out anything confidential, like a client's name.",
-  language: "Speak English, Hindi or Hinglish. You get English text to correct before anything is written.",
-  noticeLink: "How we handle recordings",
-  accept: "Start recording",
-  decline: "Not now",
   asking: "Allow the microphone…",
   stop: "Done talking",
   discard: "Discard",

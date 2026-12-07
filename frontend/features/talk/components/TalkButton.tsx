@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { Mic, Square } from "lucide-react";
-import { OUTLINE_BUTTON, TEXT_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
+import { OUTLINE_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
 import { TALK_COPY } from "@/features/talk/copy";
 import { useRecorder } from "@/features/talk/useRecorder";
 import type { RecorderState } from "@/lib/talk/recorder";
@@ -14,8 +13,10 @@ interface TalkButtonProps {
   maxSeconds: number;
   onText: (text: string) => void;
   disabled?: boolean;
-  /** The id of the text this button belongs to, when a page has several. */
+  /** The id of the text that explains this button: its question, or the privacy note. */
   describedBy?: string;
+  /** Shown beside the button until it is pressed. */
+  hint?: string;
   /**
    * Told when recording or sending starts and ends, so the page can hold back other requests meanwhile. Also told
    * when the button goes away while talking. Must be stable (useCallback).
@@ -35,18 +36,11 @@ function announcement(state: RecorderState): string {
 
 /**
  * Records a voice note and returns it as text. One main button starts and stops, so keyboard focus never moves
- * while talking. Shows nothing in a browser that can't record.
+ * while talking. Shows nothing in a browser that can't record. Show who gets the recording before it: pressing records at once.
  */
-export function TalkButton({ label, maxSeconds, onText, disabled = false, describedBy, onBusyChange }: TalkButtonProps) {
-  const { supported, state, noticeAccepted, acceptNotice, start, stop, resend, cancel } = useRecorder(maxSeconds, onText);
-  const [noticeOpen, setNoticeOpen] = useState(false);
+export function TalkButton({ label, maxSeconds, onText, disabled = false, describedBy, hint, onBusyChange }: TalkButtonProps) {
+  const { supported, state, start, stop, resend, cancel } = useRecorder(maxSeconds, onText);
   const mainRef = useRef<HTMLButtonElement | null>(null);
-  const noticeRef = useRef<HTMLDivElement | null>(null);
-  const titleId = useId();
-
-  useEffect(() => {
-    if (noticeOpen) noticeRef.current?.focus();
-  }, [noticeOpen]);
 
   const recording = state.kind === "recording";
   const waiting = state.kind === "asking" || state.kind === "sending";
@@ -63,12 +57,7 @@ export function TalkButton({ label, maxSeconds, onText, disabled = false, descri
   const pressMain = (): void => {
     if (waiting) return;
     if (recording) stop();
-    else if (noticeAccepted()) start();
-    else setNoticeOpen(true);
-  };
-  const closeNotice = (): void => {
-    setNoticeOpen(false);
-    mainRef.current?.focus();
+    else start();
   };
   // These buttons disappear when pressed, so focus goes back to the main one.
   const thenFocusMain = (action: () => void) => (): void => {
@@ -95,6 +84,7 @@ export function TalkButton({ label, maxSeconds, onText, disabled = false, descri
           {state.kind === "sending" && TALK_COPY.sending}
           {(state.kind === "idle" || state.kind === "failed") && label}
         </button>
+        {state.kind === "idle" && hint && <span className="text-sm text-muted-foreground">{hint}</span>}
         {recording && (
           <>
             <span role="timer" className="inline-flex items-center gap-2 font-bold tabular-nums text-foreground">
@@ -127,45 +117,6 @@ export function TalkButton({ label, maxSeconds, onText, disabled = false, descri
       <p role="status" className="sr-only">
         {announcement(state)}
       </p>
-
-      {noticeOpen && (
-        <div
-          ref={noticeRef}
-          role="group"
-          aria-labelledby={titleId}
-          tabIndex={-1}
-          onKeyDown={(event) => event.key === "Escape" && closeNotice()}
-          className="mt-4 max-w-2xl border border-foreground bg-[var(--sheet)] p-5 sm:p-6"
-        >
-          <p id={titleId} className="text-lg font-extrabold text-foreground">
-            {TALK_COPY.noticeTitle}
-          </p>
-          <p className="mt-2 text-foreground">{TALK_COPY.notice}</p>
-          <p className="mt-2 text-foreground">{TALK_COPY.language}</p>
-          <p className="mt-2">
-            <Link href="/legal/privacy" target="_blank" className={TEXT_LINK}>
-              {TALK_COPY.noticeLink}
-            </Link>
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <button
-              type="button"
-              disabled={disabled}
-              className={OUTLINE_BUTTON}
-              onClick={() => {
-                acceptNotice();
-                closeNotice();
-                start();
-              }}
-            >
-              {TALK_COPY.accept}
-            </button>
-            <button type="button" onClick={closeNotice} className={TEXT_BUTTON}>
-              {TALK_COPY.decline}
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

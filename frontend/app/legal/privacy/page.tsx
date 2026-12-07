@@ -9,7 +9,7 @@ export default function PrivacyPage() {
   const email = displayOrMissing(siteConfig.supportEmail, "NEXT_PUBLIC_SUPPORT_EMAIL");
 
   return (
-    <LegalPage title="Privacy Policy" updated="7 December 2026">
+    <LegalPage title="Privacy Policy" updated="8 December 2026">
       <p>
         This policy explains what {siteConfig.name} (run by {seller}) collects and why. We collect as little as we can
         and use it only to deliver what you ordered.
@@ -51,9 +51,16 @@ export default function PrivacyPage() {
           sensitive.
         </li>
         <li>
-          Voice recordings: the same Gemini API turns them into English text. Under the same terms, Google may keep the
-          recording, have people listen to it, and use it to improve its products. Please don&apos;t say anything
-          confidential, like a client&apos;s name.
+          Voice recordings: Groq turns them into English text. Groq says it{" "}
+          <a href="https://console.groq.com/docs/your-data">doesn&apos;t normally keep them</a>, but may keep the recording
+          and its text in the United States for up to 30 days to fix errors or look into abuse, or longer if the law
+          requires it. <a href="https://console.groq.com/docs/legal/services-agreement">Groq&apos;s terms</a> don&apos;t
+          let it train AI models on them without our permission, and we don&apos;t give it.
+        </li>
+        <li>
+          If Groq can&apos;t turn a recording into text, we send it to Google&apos;s Gemini API instead. Under the Gemini
+          terms above, Google may keep the recording, have people listen to it, and use it to improve its products. Please
+          don&apos;t say anything confidential, like a client&apos;s name.
         </li>
         <li>Hosting: Netlify, with Cloudflare in front of our own domain.</li>
       </ul>
@@ -65,8 +72,8 @@ export default function PrivacyPage() {
         the service.
       </p>
       <p>
-        Recordings start only when you press the button. Yours passes through our server to the Gemini API and is not
-        stored by us. If sending fails, your browser tab holds it so you can try again, until it is sent, you record
+        Recordings start only when you press the button. Yours passes through our server to Groq, and to the Gemini API
+        if Groq can&apos;t turn it into text. It is not stored by us. If sending fails, your browser tab holds it so you can try again, until it is sent, you record
         again or leave the page. The text you get back is handled like text you paste.
       </p>
       <p>

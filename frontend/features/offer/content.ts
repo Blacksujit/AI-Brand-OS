@@ -138,7 +138,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "What happens to my recording if I talk instead?",
-    a: "We don't keep it. It goes to Google's Gemini API, which turns it into English text for you to correct. Google may keep the recording and use it to improve its products, and people at Google may listen to it, so leave out anything confidential. We never publish it. See the privacy policy.",
+    a: "We don't keep it. It goes to Groq, which turns it into English text for you to correct. If Groq can't, it goes to Google's Gemini API instead. Groq may keep the recording and its text for up to 30 days to fix errors or look into abuse, and its terms don't let it train AI models on them. Google may keep the recording and use it to improve its products, and people at Google may listen to it, so leave out anything confidential. We never publish it. See the privacy policy.",
   },
   {
     q: "Do I get an invoice?",
