@@ -11,7 +11,7 @@ import { LOADING_LINE_INTERVAL_MS, LOADING_LINES, ROASTER_COPY } from "@/feature
 import { headlineFont, penFont } from "@/features/roast/fonts";
 import { RoastCard } from "@/features/roast/components/RoastCard";
 import { ShareBar } from "@/features/roast/components/ShareBar";
-import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
+import { forgetAccessCode, loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
 import { fetchQuestions, rewritePost } from "@/features/redpen/api";
 import { FIX_LOADING_LINES, REDPEN_COPY, REWRITE_LOADING_LINES } from "@/features/redpen/copy";
 import { CHIP_BUTTON, SOLID_BUTTON, TEXT_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
@@ -24,7 +24,8 @@ import { promptExemplars } from "@/lib/voice/fingerprint";
 import { DEFAULT_VOICE_METRICS } from "@/lib/voice/metrics";
 import { useVoiceProfile } from "@/features/voice/useVoiceProfile";
 import { VoiceSheet } from "@/features/voice/components/VoiceSheet";
-import type { FixAnswer } from "@/lib/fix/schema";
+import type { FixAnswer, FixRewriteRequest } from "@/lib/fix/schema";
+import { rewriteWithSavedCode, type RewriteResult as RewriteOutcome } from "@/lib/fix/savedCode";
 import { useFactVault } from "@/features/vault/useFactVault";
 import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
 import { VaultSheet } from "@/features/vault/components/VaultSheet";
@@ -64,7 +65,7 @@ function Hero() {
  */
 export function RedPenFlow() {
   const [state, dispatch] = useReducer(flowReducer, INITIAL_FLOW_STATE);
-  const { post, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, busy, error } =
+  const { post, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, codeNotice, busy, error } =
     state;
   const [origin, setOrigin] = useState("");
   const voice = useVoiceProfile(accessCode.trim() !== "");
@@ -112,21 +113,36 @@ export function RedPenFlow() {
     scrollToRef(questionsRef);
   }
 
-  async function runRewrite(code: string, from: PaywallPlace = "fixes"): Promise<void> {
+  /** Sends with the saved code, or without one if the server says it has ended. Returns the code that counted. */
+  async function sendWithSavedCode(request: FixRewriteRequest): Promise<{ outcome: RewriteOutcome; code: string }> {
+    const { outcome, codeProblem } = await rewriteWithSavedCode(rewritePost, request);
+    if (!codeProblem) return { outcome, code: request.accessCode ?? "" };
+    // An unknown code stays saved: the mistake may be in our list of codes, and the next visit tries it again.
+    if (codeProblem === "expired") forgetAccessCode();
+    dispatch({ type: "savedCodeDropped", notice: REDPEN_COPY.savedCodeDropped[codeProblem] });
+    return { outcome, code: "" };
+  }
+
+  /** `typed` is a code just entered in the Pro panel, and where; without it the saved code is used. */
+  async function runRewrite(typed?: { code: string; at: PaywallPlace }): Promise<void> {
     if (!questions) return;
+    const from = typed?.at ?? "fixes";
     dispatch({ type: "rewriteStarted" });
     const sent = questions.items.map((question) => ({ ...question, answer: (answers[question.id] ?? "").trim() }));
     const chosen = selectFacts(vault.facts, roastedPost, VAULT_LIMITS.perRequest, VOICE_STOPWORDS);
     const facts = toRewriteFacts(chosen);
-    const outcome = await rewritePost({
+    const request: FixRewriteRequest = {
       post: roastedPost,
       answers: sent,
-      accessCode: code || undefined,
+      accessCode: (typed?.code ?? accessCode.trim()) || undefined,
       voice: voice.profile
         ? { exemplars: promptExemplars(voice.profile, DEFAULT_VOICE_METRICS), stats: voice.profile.stats }
         : undefined,
       facts: facts.length > 0 ? facts : undefined,
-    });
+    };
+    const { outcome, code } = typed
+      ? { outcome: await rewritePost(request), code: typed.code }
+      : await sendWithSavedCode(request);
     if (outcome.ok) {
       if (code) saveAccessCode(code);
       setRewriteAnswers(sent);
@@ -144,14 +160,21 @@ export function RedPenFlow() {
     scrollToRef(paywallRef);
   }
 
+  const notice = codeNotice && (
+    <p role="alert" className="mb-6 max-w-2xl border-l-4 border-[var(--pen)] pl-4 text-foreground">
+      {codeNotice}
+    </p>
+  );
+
   /** The Pro panel, if it is open at this place. `paywallRef` works because only one can be. */
   function paywallAt(place: PaywallPlace): ReactNode {
     if (paywall !== place) return null;
     return (
       <div ref={paywallRef} className="mt-10 scroll-mt-6">
+        {place === "fixes" && notice}
         <Paywall
           initialCode={rejectedCode || accessCode}
-          onUseCode={(code) => void runRewrite(code, place)}
+          onUseCode={(code) => void runRewrite({ code, at: place })}
           busy={busy !== null}
           error={error}
           copy={place === "channels" ? REDPEN_COPY.lockedPaywall : undefined}
@@ -281,7 +304,7 @@ export function RedPenFlow() {
                 questions={questions.items}
                 answers={answers}
                 onAnswer={(id, answer) => dispatch({ type: "answer", id, answer })}
-                onSubmit={() => void runRewrite(accessCode.trim())}
+                onSubmit={() => void runRewrite()}
                 busy={busy !== null}
                 fallback={questions.fallback}
                 quiet={rewrite !== null || paywall === "fixes"}
@@ -294,6 +317,7 @@ export function RedPenFlow() {
         {roast && <div className="max-w-3xl">{status}</div>}
 
         <div ref={rewriteRef} className="scroll-mt-8">
+          {paywall !== "fixes" && busy === null && notice && <div className="mt-10">{notice}</div>}
           {rewrite && (
             <div className="mt-14">
               <RewriteResult
@@ -322,7 +346,7 @@ export function RedPenFlow() {
                   onSave={voice.save}
                   onRemove={voice.clear}
                   onRewriteInVoice={
-                    voice.profile && !rewrite.result.voiced ? () => void runRewrite(accessCode.trim()) : undefined
+                    voice.profile && !rewrite.result.voiced ? () => void runRewrite() : undefined
                   }
                   busy={busy !== null}
                 />

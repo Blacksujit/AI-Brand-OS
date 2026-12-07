@@ -44,6 +44,8 @@ export interface FlowState {
   accessCode: string;
   /** A code the server just rejected, kept in the field so a typo can be corrected. */
   rejectedCode: string;
+  /** Why the saved code was dropped and the visitor is back on Free (spec 03 F5b). */
+  codeNotice: string | null;
   busy: FlowBusy;
   error: string | null;
 }
@@ -62,6 +64,8 @@ export type FlowAction =
   | { type: "questionsFailed"; message: string }
   | { type: "answer"; id: string; answer: string }
   | { type: "rewriteStarted" }
+  /** The server refused the saved code, so the rewrite in flight is a free one. */
+  | { type: "savedCodeDropped"; notice: string }
   /** `code` is the code sent with the request, or "" for a free rewrite. */
   | { type: "rewriteSucceeded"; result: FixRewriteResponse; code: string }
   /** `from`: where the visitor asked for the rewrite, so the panel and the error show there. */

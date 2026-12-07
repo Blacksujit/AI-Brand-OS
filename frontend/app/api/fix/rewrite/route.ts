@@ -37,10 +37,14 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
 
   const codeStatus = accessCode ? fixQuota.codeStatus(accessCode) : null;
   if (codeStatus === "unknown") {
-    return fail(400, { error: "validation", message: "That access code isn't valid. Check the email we sent you." });
+    return fail(400, { error: "code", reason: "unknown", message: "That access code isn't valid. Check the email we sent you." });
   }
   if (codeStatus === "expired") {
-    return fail(402, { error: "quota", remaining: 0, message: "This code's Pro period has ended. Pay for another to keep fixing posts." });
+    return fail(402, {
+      error: "code",
+      reason: "expired",
+      message: "This code's Pro period has ended. Pay for another to keep fixing posts.",
+    });
   }
   const pro = codeStatus === "valid";
   // Free rewrites use at most the free vault size, whatever the browser sent (spec 001 FR-011).

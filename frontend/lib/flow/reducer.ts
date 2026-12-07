@@ -12,6 +12,7 @@ export const INITIAL_FLOW_STATE: FlowState = {
   paywall: null,
   accessCode: "",
   rejectedCode: "",
+  codeNotice: null,
   busy: null,
   error: null,
 };
@@ -47,7 +48,15 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     case "codeLoaded":
       return { ...state, accessCode: action.code };
     case "roastStarted":
-      return { ...state, post: action.post ?? state.post, paywall: null, rejectedCode: "", busy: "roast", error: null };
+      return {
+        ...state,
+        post: action.post ?? state.post,
+        paywall: null,
+        rejectedCode: "",
+        codeNotice: null,
+        busy: "roast",
+        error: null,
+      };
     case "roastSucceeded":
       return { ...state, ...CLEARED_FIX, roast: action.roast, roastedPost: action.post, busy: null };
     case "questionsStarted":
@@ -62,7 +71,9 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     case "answer":
       return { ...state, answers: { ...state.answers, [action.id]: action.answer } };
     case "rewriteStarted":
-      return { ...state, busy: "rewrite", error: null };
+      return { ...state, codeNotice: null, busy: "rewrite", error: null };
+    case "savedCodeDropped":
+      return { ...state, accessCode: "", codeNotice: action.notice };
     case "rewriteSucceeded":
       return {
         ...state,
