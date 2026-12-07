@@ -49,6 +49,10 @@ Found in step 1 (real model, synthetic voices, 2026-12-07):
 - [ ] T017 Playwright with a fake microphone at 1440 and 390, local then deploy preview; look at every screenshot; run the typed
       flow again
 - [ ] T018 Check the Gemini project's limits against 20 people
+      Found 2026-12-07 with the local key: free tier, 15 requests a minute for the whole project, per model
+      (gemini-3.5-flash-lite). A typed post takes 3 or 4 calls, so about 4 or 5 posts a minute across all visitors. On a 429
+      the rewrite retries at once, without waiting, and is likely to fail again. Open: the daily limit, and whether
+      production uses the same project.
 - [ ] T019 **Founder**: one spoken post in Chrome on Android and one in Safari on iPhone, on the preview, before merging
 
 ## Order
