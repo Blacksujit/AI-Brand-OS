@@ -15,7 +15,7 @@ Under the result, each sentence shows where it came from: your draft, your answe
 
 I ran this post through it too. My first draft scored [FILL: before]. This one scores [FILL: after].
 
-[FILL: one or two sentences on why you built it. A real moment.]
+I'm an engineer. I wanted to start making content, but I was scared to turn on the camera and talk for a reel. So I started building a way to put my own words out there without one.
 
 Three fixes a day are free, with no signup. It's a beta, so some of it will be wrong. If it gets your post wrong, send me the sentence.
 <!-- post:end -->
@@ -72,8 +72,8 @@ Not tested on production: a real Pro code, a real Monday brief, a real payment.
 
 Your steps, in order:
 
-1. Merge the ended-code fix (branch `fix/ended-code-free-fixes`) before any week code ends.
-2. Pay ₹999 from a second phone and check that it arrives with the right name.
+1. Done 2026-12-07: ended-code fix (#17) and free fixes for used-up codes (#18).
+2. Pay ₹1 from a second phone with the test QR (same UPI ID as the site) and check that it arrives with the right name.
 3. Put the real codes in `STUDIO_ACCESS_CODES`, remove the QA code, redeploy.
 4. With one real code: fix a post, check the X and Threads versions, write one Monday brief.
 5. Check whether the Gemini project has billing on. Google requires it for users in the EEA, UK and Switzerland.
