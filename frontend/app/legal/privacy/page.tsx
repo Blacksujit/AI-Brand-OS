@@ -19,6 +19,7 @@ export default function PrivacyPage() {
       <ul>
         <li>Your email address and name, so we can deliver your order and contact you about it.</li>
         <li>The material you send us: links, repositories, changelogs, past posts and your answers to our questions.</li>
+        <li>If you choose to talk instead of type: a recording of your voice, only to turn it into text.</li>
         <li>
           If you pay: your name, UPI ID, the amount and the transaction ID (UTR), as UPI shows them to us, and the email
           you send us with the UTR. You pay from your own UPI app, so we never see your bank or card details.
@@ -49,6 +50,11 @@ export default function PrivacyPage() {
           have people review it, and use it to improve its products. Please don&apos;t paste anything confidential or
           sensitive.
         </li>
+        <li>
+          Voice recordings: the same Gemini API turns them into English text. Under the same terms, Google may keep the
+          recording, have people listen to it, and use it to improve its products. Please don&apos;t say anything
+          confidential, like a client&apos;s name.
+        </li>
         <li>Hosting: Netlify, with Cloudflare in front of our own domain.</li>
       </ul>
 
@@ -57,6 +63,11 @@ export default function PrivacyPage() {
         Text you paste into {siteConfig.name} is sent to the Gemini API to write your roast, questions and posts, and is
         not stored by us. We only keep a short-lived counter of how many times your IP address or access code has used
         the service.
+      </p>
+      <p>
+        Recordings start only when you press the button. Yours passes through our server to the Gemini API and is not
+        stored by us. If sending fails, your browser tab holds it so you can try again, until it is sent, you record
+        again or leave the page. The text you get back is handled like text you paste.
       </p>
       <p>
         Facts and example posts you choose to save are kept in your own browser, not on our servers, until you delete

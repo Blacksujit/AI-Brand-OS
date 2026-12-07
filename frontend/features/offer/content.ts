@@ -137,6 +137,10 @@ export const faqs: { q: string; a: string }[] = [
     a: "We don't store it. It goes to Google's Gemini API to write the roast, the questions, the rewrite and the Monday brief, along with your answers and any saved facts or example posts they use. Google may keep it and use it to improve its products, and people at Google may read it, so leave out anything confidential. The score itself is worked out without AI. See the privacy policy.",
   },
   {
+    q: "What happens to my recording if I talk instead?",
+    a: "We don't keep it. It goes to Google's Gemini API, which turns it into English text for you to correct. Google may keep the recording and use it to improve its products, and people at Google may listen to it, so leave out anything confidential. We never publish it. See the privacy policy.",
+  },
+  {
     q: "Do I get an invoice?",
     a: "Your UPI app keeps a record of every payment, with its UTR. If you need a receipt from us, email us the UTR and we'll send one.",
   },

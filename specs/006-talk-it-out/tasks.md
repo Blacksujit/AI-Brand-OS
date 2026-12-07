@@ -62,15 +62,17 @@ Found in step 3 (local site, real model for questions and rewrite, transcript fa
   transcripts at T017.
 
 ## Step 4: Spoken answers (P2)
-- [ ] T014 `TalkButton` on each question, 30 seconds. The text is added to what is already typed; over 400 characters it stays
+- [x] T014 `TalkButton` on each question, 30 seconds. The text is added to what is already typed; over 400 characters it stays
       for the visitor to shorten. Only one recording at a time
 
 ## Step 5: Privacy and checks (AC8)
-- [ ] T015 `/legal/privacy` and the FAQ cover audio: sent to Google, not stored by us, Google may keep it and people may review it.
+- [x] T015 `/legal/privacy` and the FAQ cover audio: sent to Google, not stored by us, Google may keep it and people may review it.
       Same meaning as the notice in T008
-- [ ] T016 Tests, lint, `tsc` and build
+- [x] T016 Tests, lint, `tsc` and build
 - [ ] T017 Playwright with a fake microphone at 1440 and 390, local then deploy preview; look at every screenshot; run the typed
       flow again
+      Local part done 2026-12-07 on a production build with the API mocked: spoken answers, privacy and FAQ 34 of 34, typed flow
+      42 of 42. Open: the deploy preview, and real recordings through the page with the wait a visitor sees.
 - [ ] T018 Check the Gemini project's limits against 20 people
       Found 2026-12-07 with the local key: free tier, 15 requests a minute for the whole project, per model
       (gemini-3.5-flash-lite). A typed post takes 3 or 4 calls, so about 4 or 5 posts a minute across all visitors. On a 429
