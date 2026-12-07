@@ -1,18 +1,20 @@
 // Run: node --import ./test/alias.mjs --test lib/talk/talk.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createLlmFromEnv } from "../llm/fromEnv.ts";
 import { GeminiClient } from "../llm/gemini.ts";
 import { LlmError, type CompletionRequest, type LlmClient } from "../llm/types.ts";
 import { TALK_PROMPT_VERSION } from "../prompts/talk.ts";
 import { MemoryQuotaStore, QuotaGuard } from "../studio/quota.ts";
 import { TALK_MESSAGES } from "./copy.ts";
-import { TALK_LIMITS } from "./schema.ts";
+import { TALK_LIMITS, TALK_MODEL } from "./schema.ts";
 import { TalkService, type TalkDeps } from "./service.ts";
 import { Transcriber } from "./transcriber.ts";
 
 const AUDIO = { mimeType: "audio/webm", bytes: new Uint8Array([1, 2, 3]) } as const;
 const SAID = "I cut Meera's invoicing from 14 days to 4.";
 const heard = (english: string): string => JSON.stringify({ heard: true, language: "hinglish", original: "जो कहा", english });
+const TIMED_OUT = new LlmError("timed out", undefined, true);
 const NOTHING = JSON.stringify({ heard: false, english: "" });
 
 /** Plays the replies in order; an Error is thrown. Asking for more than it has is a test failure. */
@@ -68,9 +70,9 @@ test("text over the limit is cut between words", async () => {
   assert.ok(text.endsWith(" seven77"));
 });
 
-test("429 and 503 are retried once, after a wait", async () => {
-  for (const status of [429, 503]) {
-    const llm = new FakeLlm(new LlmError("busy", status), heard(SAID));
+test("429, 503 and a timeout are retried once, after a wait", async () => {
+  for (const error of [new LlmError("busy", 429), new LlmError("busy", 503), TIMED_OUT]) {
+    const llm = new FakeLlm(error, heard(SAID));
     const subject = transcriber(llm);
     assert.equal(await subject.transcribe(), SAID);
     assert.deepEqual(subject.waits, [TALK_LIMITS.retryDelayMs]);
@@ -78,13 +80,15 @@ test("429 and 503 are retried once, after a wait", async () => {
 });
 
 test("there is never a second retry", async () => {
-  const llm = new FakeLlm(new LlmError("busy", 503), new LlmError("busy", 503), heard(SAID));
-  await assert.rejects(transcriber(llm).transcribe(), { status: 503 });
-  assert.equal(llm.requests.length, 2);
+  for (const error of [new LlmError("busy", 503), TIMED_OUT]) {
+    const llm = new FakeLlm(error, error, heard(SAID));
+    await assert.rejects(transcriber(llm).transcribe(), error);
+    assert.equal(llm.requests.length, 2);
+  }
 });
 
-test("other failures, and a timeout, are not retried", async () => {
-  for (const error of [new LlmError("bad", 400), new LlmError("down", 500), new LlmError("timed out")]) {
+test("other failures are not retried", async () => {
+  for (const error of [new LlmError("bad", 400), new LlmError("down", 500), new LlmError("Network error")]) {
     const llm = new FakeLlm(error, heard(SAID));
     await assert.rejects(transcriber(llm).transcribe());
     assert.equal(llm.requests.length, 1);
@@ -119,6 +123,35 @@ test("audio is sent to Gemini inline, next to the text", async (t) => {
   };
   assert.deepEqual(body.contents, [{ role: "user", parts: [{ inlineData: audio }, { text: "u" }] }]);
   assert.equal(body.generationConfig.temperature, 0);
+});
+
+test("a call that runs out of time is marked as timed out, a network error isn't", async (t) => {
+  for (const [name, timedOut] of [["TimeoutError", true], ["TypeError", false]] as const) {
+    t.mock.method(globalThis, "fetch", async () => {
+      throw Object.assign(new Error("failed"), { name });
+    });
+    const call = new GeminiClient({ apiKey: "k", model: "m", timeoutMs: 1000 }).complete({ system: "s", user: "u", json: true });
+    await assert.rejects(call, { name: "LlmError", timedOut });
+  }
+});
+
+test("a route's own model wins over GEMINI_MODEL, which still sets the others", async (t) => {
+  const before = { key: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL };
+  t.after(() => {
+    for (const [name, value] of [["GEMINI_API_KEY", before.key], ["GEMINI_MODEL", before.model]] as const) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
+  Object.assign(process.env, { GEMINI_API_KEY: "k", GEMINI_MODEL: "from-env" });
+  const urls: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: unknown) => {
+    urls.push(String(url));
+    return Response.json({ candidates: [{ content: { parts: [{ text: "ok" }] } }] });
+  });
+  await createLlmFromEnv(1000, TALK_MODEL)?.complete({ system: "s", user: "u", json: true });
+  await createLlmFromEnv(1000)?.complete({ system: "s", user: "u", json: true });
+  assert.deepEqual(urls.map((url) => url.split("/models/")[1]), [`${TALK_MODEL}:generateContent`, "from-env:generateContent"]);
 });
 
 // Service: what POST /api/transcribe answers

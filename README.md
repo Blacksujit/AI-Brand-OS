@@ -113,7 +113,7 @@ GEMINI_API_KEY=your-key        # free key from Google AI Studio
 | Variable | Needed for | Default |
 |---|---|---|
 | `GEMINI_API_KEY` | Model-written roasts, questions and rewrites | unset (deterministic fallback) |
-| `GEMINI_MODEL` | Picking a different Gemini model | `gemini-3.5-flash-lite` |
+| `GEMINI_MODEL` | Picking a different Gemini model (not for recordings) | `gemini-3.5-flash-lite` |
 | `ROAST_CARD_SECRET` | Signing share-card URLs | unset |
 | `FIX_FREE_DAILY` / `ROAST_FREE_DAILY` | Free daily limits per visitor | see `lib/studio` |
 | `STUDIO_ACCESS_CODES` | Pro codes, as `CODE:limit[:YYYY-MM-DD],...` | unset |

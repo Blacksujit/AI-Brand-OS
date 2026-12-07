@@ -21,10 +21,12 @@ export interface LlmClient {
 
 export class LlmError extends Error {
   readonly status?: number;
+  readonly timedOut: boolean;
 
-  constructor(message: string, status?: number) {
+  constructor(message: string, status?: number, timedOut = false) {
     super(message);
     this.status = status;
+    this.timedOut = timedOut;
     this.name = "LlmError";
   }
 }

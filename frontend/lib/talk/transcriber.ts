@@ -1,12 +1,11 @@
 import { extractJson, FixParseError } from "@/lib/fix/core";
+import { isBusy, sleep, type Wait } from "@/lib/llm/busy";
 import { LlmError, type CompletionRequest, type LlmClient } from "@/lib/llm/types";
 import { TALK_SYSTEM_PROMPT, TALK_USER_PROMPT } from "@/lib/prompts/talk";
 import { TALK_LIMITS, type TalkRecording } from "@/lib/talk/schema";
 
-/** Gemini is briefly busy often enough that one more try is worth the wait (ADR-005). */
-const BUSY_STATUSES: readonly (number | undefined)[] = [429, 503];
-
-const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+/** Gemini is briefly busy, or hangs, often enough that one more try is worth the wait (ADR-005). */
+const worthRetrying = (error: unknown): boolean => isBusy(error) || (error instanceof LlmError && error.timedOut);
 
 function cutBetweenWords(text: string, max: number): string {
   if (text.length <= max) return text;
@@ -18,9 +17,9 @@ function cutBetweenWords(text: string, max: number): string {
 /** Turns a recording into English text. Throws LlmError or FixParseError. */
 export class Transcriber {
   private readonly llm: LlmClient;
-  private readonly wait: (ms: number) => Promise<void>;
+  private readonly wait: Wait;
 
-  constructor(llm: LlmClient, wait: (ms: number) => Promise<void> = sleep) {
+  constructor(llm: LlmClient, wait: Wait = sleep) {
     this.llm = llm;
     this.wait = wait;
   }
@@ -43,7 +42,7 @@ export class Transcriber {
     try {
       return await this.llm.complete(request);
     } catch (error: unknown) {
-      if (!(error instanceof LlmError) || !BUSY_STATUSES.includes(error.status)) throw error;
+      if (!worthRetrying(error)) throw error;
     }
     await this.wait(TALK_LIMITS.retryDelayMs);
     return this.llm.complete(request);

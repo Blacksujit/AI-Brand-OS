@@ -35,7 +35,8 @@ export class GeminiClient implements LlmClient {
         },
       }),
     }).catch((error: unknown) => {
-      throw new LlmError(error instanceof Error ? error.message : "Network error");
+      if (!(error instanceof Error)) throw new LlmError("Network error");
+      throw new LlmError(error.message, undefined, error.name === "TimeoutError");
     });
 
     if (!response.ok) {

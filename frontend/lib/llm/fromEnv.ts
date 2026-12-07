@@ -5,10 +5,12 @@ import type { LlmClient } from "@/lib/llm/types";
 // (thinking), so the low-latency flash-lite tier is the default. Override with GEMINI_MODEL.
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
-/** Builds the configured LLM client, or null when no API key is set (callers degrade gracefully). */
-export function createLlmFromEnv(timeoutMs: number): LlmClient | null {
+/**
+ * Builds the configured LLM client, or null when no API key is set (callers degrade gracefully).
+ * `model` is for a route that needs a particular one; it wins over GEMINI_MODEL.
+ */
+export function createLlmFromEnv(timeoutMs: number, model?: string): LlmClient | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return null;
-  const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
-  return new GeminiClient({ apiKey, model, timeoutMs });
+  return new GeminiClient({ apiKey, model: model ?? (process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL), timeoutMs });
 }

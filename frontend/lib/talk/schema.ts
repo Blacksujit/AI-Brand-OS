@@ -4,6 +4,9 @@ import { ROAST_LIMITS } from "@/lib/roast/schema";
 export const TALK_AUDIO_TYPES = ["audio/webm", "audio/mp4"] as const;
 export type TalkAudioType = (typeof TALK_AUDIO_TYPES)[number];
 
+/** Far more reliable with audio than the default model (T005). Google keeps it until 2027-05-07 at least. */
+export const TALK_MODEL = "gemini-3.1-flash-lite";
+
 export const TALK_LIMITS = {
   /** Netlify takes about 4.5 MB of binary data per request. */
   audioMaxBytes: 3 * 1024 * 1024,

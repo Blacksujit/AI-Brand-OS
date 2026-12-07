@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { clientIp } from "@/lib/http/clientIp";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
 import { MemoryQuotaStore, QuotaGuard } from "@/lib/studio/quota";
-import { TALK_LIMITS, type TalkErrorResponse, type TalkResponse } from "@/lib/talk/schema";
+import { TALK_LIMITS, TALK_MODEL, type TalkErrorResponse, type TalkResponse } from "@/lib/talk/schema";
 import { TalkService } from "@/lib/talk/service";
 import { Transcriber } from "@/lib/talk/transcriber";
 
@@ -18,7 +18,7 @@ const talkQuota = new QuotaGuard(new MemoryQuotaStore(), { freeDailyLimit: TALK_
 /** Turns a recording (the raw body) into English text. The audio is held in memory for this request only. */
 export async function POST(request: NextRequest): Promise<NextResponse<TalkResponse | TalkErrorResponse>> {
   const bytes = new Uint8Array(await request.arrayBuffer().catch(() => new ArrayBuffer(0)));
-  const llm = createLlmFromEnv(LLM_TIMEOUT_MS);
+  const llm = createLlmFromEnv(LLM_TIMEOUT_MS, TALK_MODEL);
   const service = new TalkService({
     quota: talkQuota,
     transcriber: llm && new Transcriber(llm),

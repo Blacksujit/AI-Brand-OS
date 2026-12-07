@@ -29,12 +29,15 @@ Found in T005 (13 public clips, all CC BY: 5 FLEURS Hindi, 3 MUCS Hinglish, 5 fr
   One run lost a "not", so the visitor's check matters.
 - `talk-1` left Hindi or Hinglish untranslated in 7 of 17 runs. `talk-2` writes down the original first: all 16 runs that gave
   readable text were in English, one reply was broken JSON. No 2-minute clip lost a part.
-- **Open: gemini-3.5-flash-lite is too unreliable for audio.** 2-minute recordings, with the one retry: 4 of 22 worked. Tiny text
+- **gemini-3.5-flash-lite is too unreliable for audio.** 2-minute recordings, with the one retry: 4 of 22 worked. Tiny text
   calls in between: 21 of 22. Single calls on the long Hinglish clips: `talk-1` 4 of 10, `talk-2` 1 of 10, too few to tell
   if the prompt matters.
 - gemini-3.1-flash-lite with `talk-2`, all clips and silence, no retry: 22 of 28 worked. Five of the failures were 13 s timeouts,
   which we don't retry. It left out fillers and got more names right, but turned one rare name into two people.
-  gemini-3.8-flash: 0 of 8, gemini-2.5-flash-lite: 404. Changing the model needs the founder's OK and a plan change.
+  gemini-3.8-flash: 0 of 8, gemini-2.5-flash-lite: 404. The founder approved 3.1-flash-lite for
+  recordings, with a retry on a timeout (ADR-005).
+- With both in place, all clips twice: 25 of 30 worked, 9 of them on the retry. 4 of the 5 failures took 27 s, and the 2-minute
+  English clip failed both times. Check this again at T017, with the wait a visitor sees.
 
 ## Step 2: Record (ADR-006, AC1, AC5)
 - [x] T006 Tests with a fake recorder and clock: stop at 2 minutes, refused, no microphone, failed then "Try again" with the

@@ -54,8 +54,10 @@ Not tested: real people, accents, background talk, real phones. Files were made 
 - **Decision**: only the rewrite charges a fix, as now. Transcription has its own limit of 20 a day per IP address, enough for
   3 posts with every answer spoken. Like the fix count it is kept in memory per server instance, so it slows abuse, not stops it.
 
-### ADR-005: One retry on a 503
-- **Decision**: retry once after 1 second, only for 429 and 503, inside the route's 30 seconds. If it fails again, the recording
+### ADR-005: One retry, and a model of its own
+- **Model** (approved by the founder, 2026-12-07): `gemini-3.1-flash-lite` for recordings only, because the default model failed
+  most 2-minute ones (T005). `GEMINI_MODEL` doesn't change it. Google lists 2027-05-07 as its earliest shutdown date.
+- **Decision**: retry once after 1 second, only for 429, 503 and a 13 s timeout, inside the route's 30 seconds. If it fails again, the recording
   stays in the page's memory with a "Try again" button, so nobody has to repeat themselves. Leaving the page discards it.
 
 ### ADR-006: Recording is a small state machine
