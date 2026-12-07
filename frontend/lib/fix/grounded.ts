@@ -4,6 +4,7 @@
  */
 import { FIX_LIMITS, paragraphCount, parseChannelDrafts, parseRewrite, unsupportedNumbers } from "@/lib/fix/core";
 import { packIntoParts, validateParts, type ChannelVersion } from "@/lib/channels/limits";
+import { busyWaitMs, sleep, type Wait } from "@/lib/llm/busy";
 import type { ExtraChannel } from "@/lib/prompts/channels";
 import { NO_REWRITE_PROBLEMS, type RewriteProblems } from "@/lib/prompts/fix";
 import type { RewriteVoice } from "@/lib/voice/fingerprint";
@@ -48,6 +49,8 @@ export interface GroundedRequest {
   voice?: VoiceCheck;
   /** Lower-case phrases that cause the retry when no source uses them. A nudge only: they are never flagged. */
   watched?: readonly string[];
+  /** Pause before retrying a busy model; replaced in tests. */
+  wait?: Wait;
 }
 
 interface Draft {
@@ -127,7 +130,7 @@ function isOnlyWording({ numbers, names, paragraphs, voice }: RewriteProblems): 
  * Each sentence of the final main post is attributed to the author's words it came from.
  */
 export async function writeGrounded(request: GroundedRequest): Promise<RewriteOutcome> {
-  const { complete, sources, lexicon, channels } = request;
+  const { complete, sources, lexicon, channels, wait = sleep } = request;
   const texts = sources.map((s) => s.text);
   const attempt = async (problems: RewriteProblems): Promise<Draft> => {
     const raw = await complete(problems);
@@ -140,8 +143,10 @@ export async function writeGrounded(request: GroundedRequest): Promise<RewriteOu
   let draft: Draft;
   try {
     draft = await attempt(NO_REWRITE_PROBLEMS);
-  } catch {
+  } catch (error: unknown) {
     retried = true;
+    const pause = busyWaitMs(error);
+    if (pause > 0) await wait(pause);
     draft = await attempt(NO_REWRITE_PROBLEMS);
   }
   let problems = problemsIn(draft, texts, request);

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { clientIp } from "@/lib/http/clientIp";
 import { gatePost, type NotAPostResponse } from "@/app/api/_shared/gateResponse";
+import { isBusy } from "@/lib/llm/busy";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
 import { fixQuota } from "@/app/api/_shared/fixQuota";
 import { FixCoach } from "@/lib/fix/coach";
@@ -15,7 +16,8 @@ import { SOURCE_LEXICON } from "@/lib/sources/defaults";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-// Two calls at most (see FixCoach.rewrite) must fit in maxDuration; three channel versions take longer than one.
+// Two calls at most, and the wait for a busy model (see writeGrounded), must fit in maxDuration;
+// three channel versions take longer than one.
 const LLM_TIMEOUT_MS = 14_000;
 
 function fail(status: number, body: FixErrorResponse): NextResponse<FixErrorResponse> {
@@ -92,6 +94,11 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
     });
   } catch (error: unknown) {
     console.error(`[fix/rewrite] model failed: ${error instanceof Error ? error.message : "unknown"}`);
-    return fail(503, { error: "unavailable", message: "The rewrite didn't come out right. Try once more." });
+    return fail(503, {
+      error: "unavailable",
+      message: isBusy(error)
+        ? "We're busy right now. Try again in a minute. This didn't use a fix."
+        : "The rewrite didn't come out right. Try once more.",
+    });
   }
 }

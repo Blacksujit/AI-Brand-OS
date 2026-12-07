@@ -9,7 +9,7 @@ import { SOURCE_LEXICON } from "@/lib/sources/defaults";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-// Two calls at most (see writeGrounded) must fit in maxDuration.
+// Two calls at most, and the wait for a busy model (see writeGrounded), must fit in maxDuration.
 const LLM_TIMEOUT_MS = 14_000;
 
 /** The Monday brief (Pro): answers about the author's week become one post. Contract: specs/004-monday-brief/contracts/api.md. */
