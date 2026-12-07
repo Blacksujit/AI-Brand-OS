@@ -8,5 +8,6 @@ export const BRIEF_MESSAGES = {
   junk: "We couldn't read these answers as sentences. Write them the way you'd tell a friend.",
   abuse: "We don't write posts that attack people. Tell us what happened instead.",
   offline: "The writer is offline right now. Try again soon. This didn't use a fix.",
+  busy: "We're busy right now. Try again in a minute. This didn't use a fix.",
   failed: "The post didn't come out right. Try once more. This didn't use a fix.",
 } as const;

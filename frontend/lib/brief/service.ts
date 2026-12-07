@@ -2,6 +2,7 @@
  * Decides whether a brief is written and what it costs (spec 004 FR-004..006, contracts/api.md "Server order").
  * Quota, model and lexicon are passed in, so every refusal is testable without a server.
  */
+import { isBusy, type Wait } from "@/lib/llm/busy";
 import type { LlmClient } from "@/lib/llm/types";
 import { BriefCoach } from "@/lib/brief/coach";
 import { BRIEF_MESSAGES } from "@/lib/brief/copy";
@@ -23,6 +24,8 @@ export interface BriefDeps {
   lexicon: SourceLexicon;
   /** Told why the model failed; never given the author's text. */
   onModelError?: (reason: string) => void;
+  /** Pause before retrying a busy model; replaced in tests. */
+  wait?: Wait;
 }
 
 export interface BriefResult {
@@ -43,7 +46,7 @@ export class BriefService {
 
   /** One post for one fix. Everything that can refuse or fail comes before the charge. */
   async run({ answers, accessCode, voice, facts = [] }: BriefRequest, ip: string, now: Date = new Date()): Promise<BriefResult> {
-    const { quota, llm, lexicon, onModelError } = this.deps;
+    const { quota, llm, lexicon, onModelError, wait } = this.deps;
 
     // Pro first: without a valid code nothing else is looked at.
     if (!accessCode) return refuse(402, "pro", BRIEF_MESSAGES.needsPro);
@@ -64,7 +67,7 @@ export class BriefService {
 
     const voiceCheck = voiceCheckFor(voice);
     try {
-      const outcome = await new BriefCoach(llm, lexicon).write(answers, { channels: PRO_CHANNELS, voice: voiceCheck, facts });
+      const outcome = await new BriefCoach(llm, lexicon, wait).write(answers, { channels: PRO_CHANNELS, voice: voiceCheck, facts });
       const after = verdict.kind === "post" ? slopReport(outcome.post).score : null;
       const remaining = await quota.charge(decision);
       return {
@@ -82,7 +85,7 @@ export class BriefService {
       };
     } catch (error: unknown) {
       onModelError?.(error instanceof Error ? error.message : "unknown");
-      return refuse(503, "unavailable", BRIEF_MESSAGES.failed);
+      return refuse(503, "unavailable", isBusy(error) ? BRIEF_MESSAGES.busy : BRIEF_MESSAGES.failed);
     }
   }
 }

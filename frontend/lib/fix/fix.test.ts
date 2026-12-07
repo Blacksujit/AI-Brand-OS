@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fallbackQuestions, FixParseError, paragraphCount, parseChannelDrafts, parseQuestions, parseRewrite, unsupportedNumbers, type FallbackQuestionCopy } from "./core.ts";
 import type { GenericnessReport } from "../voice/genericness.ts";
-import type { CompletionRequest, LlmClient } from "../llm/types.ts";
+import { LlmError, type CompletionRequest, type LlmClient } from "../llm/types.ts";
+import { isBusy } from "../llm/busy.ts";
 import { FixCoach } from "./coach.ts";
 import { SOURCE_LEXICON } from "../sources/defaults.ts";
 import { splitSentences } from "../sources/text.ts";
@@ -300,4 +301,47 @@ test("an empty answer is not a source, and answer indexes stay request indexes",
   const refs = outcome.sentences.flatMap((s) => s.sources);
   assert.ok(!refs.some((r) => r.kind === "answer" && r.index === 0));
   assert.deepEqual(outcome.sentences[0]?.sources[0], { kind: "answer", index: 1 });
+});
+
+// A busy model
+
+/** Fails with each error in turn, then answers; `waits` records every pause. */
+function failingSetup(errors: Error[]): { coach: FixCoach; waits: number[]; calls: () => number } {
+  const waits: number[] = [];
+  let calls = 0;
+  const llm: LlmClient = {
+    async complete() {
+      const error = errors[calls++];
+      if (error) throw error;
+      return DRAFT_WITH_30;
+    },
+  };
+  const coach = new FixCoach(llm, SOURCE_LEXICON, async (ms) => void waits.push(ms));
+  return { coach, waits, calls: () => calls };
+}
+
+test("a busy model is asked again after a wait, longer for 429 than for 503", async () => {
+  for (const [status, wait] of [[429, 5_000], [503, 1_500]] as const) {
+    const { coach, waits, calls } = failingSetup([new LlmError("busy", status)]);
+    const outcome = await coach.rewrite(VAULT_POST, ANSWERS, { facts: [FACT_14] });
+    assert.ok(outcome.post.includes("14 days to 4"));
+    assert.deepEqual(waits, [wait]);
+    assert.equal(calls(), 2);
+  }
+});
+
+test("other failures are retried without a wait", async () => {
+  for (const error of [new LlmError("timeout"), new LlmError("server error", 500), new FixParseError("bad JSON")]) {
+    const { coach, waits, calls } = failingSetup([error]);
+    await coach.rewrite(VAULT_POST, ANSWERS, { facts: [FACT_14] });
+    assert.deepEqual(waits, []);
+    assert.equal(calls(), 2);
+  }
+});
+
+test("a model that stays busy is asked twice, and the error says why", async () => {
+  const { coach, waits, calls } = failingSetup([new LlmError("busy", 429), new LlmError("busy", 429)]);
+  await assert.rejects(coach.rewrite(VAULT_POST, ANSWERS), (error: unknown) => isBusy(error));
+  assert.deepEqual(waits, [5_000]);
+  assert.equal(calls(), 2);
 });

@@ -1,3 +1,4 @@
+import type { Wait } from "@/lib/llm/busy";
 import type { LlmClient } from "@/lib/llm/types";
 import {
   buildFixQuestionsUserPrompt,
@@ -29,10 +30,12 @@ export interface RewriteOptions {
 export class FixCoach {
   private readonly llm: LlmClient;
   private readonly lexicon: SourceLexicon;
+  private readonly wait?: Wait;
 
-  constructor(llm: LlmClient, lexicon: SourceLexicon) {
+  constructor(llm: LlmClient, lexicon: SourceLexicon, wait?: Wait) {
     this.llm = llm;
     this.lexicon = lexicon;
+    this.wait = wait;
   }
 
   async questions(post: string, report: GenericnessReport): Promise<FixQuestion[]> {
@@ -62,6 +65,7 @@ export class FixCoach {
         }),
       sources: [{ ref: { kind: "post" }, text: post }, ...answerAndFactSources(answers, facts)],
       lexicon: this.lexicon,
+      wait: this.wait,
       channels,
       voice,
     });

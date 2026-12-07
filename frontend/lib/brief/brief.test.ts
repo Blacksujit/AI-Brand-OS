@@ -1,7 +1,7 @@
 // Run: node --import ./test/alias.mjs --test lib/brief/brief.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { CompletionRequest, LlmClient } from "../llm/types.ts";
+import { LlmError, type CompletionRequest, type LlmClient } from "../llm/types.ts";
 import { MemoryQuotaStore, parseAccessCodes, QuotaGuard } from "../studio/quota.ts";
 import { SOURCE_LEXICON } from "../sources/defaults.ts";
 import { BRIEF_QUESTIONS } from "../prompts/brief.ts";
@@ -166,12 +166,14 @@ const NOW = new Date("2026-12-07T09:00:00Z");
 const IP = "10.0.0.1";
 
 function setup(llm: LlmClient | null, limit = 5) {
+  const waits: number[] = [];
   const quota = new QuotaGuard(new MemoryQuotaStore(), {
     freeDailyLimit: 3,
     accessCodes: parseAccessCodes(`${CODE}:${limit}:2026-12-31,OLD-CODE:5:2026-01-01`),
   });
-  const service = new BriefService({ quota, llm, lexicon: SOURCE_LEXICON });
+  const service = new BriefService({ quota, llm, lexicon: SOURCE_LEXICON, wait: async (ms) => void waits.push(ms) });
   return {
+    waits,
     run: (over: Partial<BriefRequest> = {}) => service.run({ answers: ANSWERS, accessCode: CODE, ...over }, IP, NOW),
     remaining: async () => (await quota.check(IP, CODE, NOW)).remaining,
   };
@@ -236,6 +238,18 @@ test("a model that fails twice, or is missing, charges nothing", async () => {
   const missing = setup(null);
   assert.equal((await missing.run()).status, 503);
   assert.equal(await missing.remaining(), 5);
+});
+
+test("a busy model gets one wait, then says so and charges nothing", async () => {
+  const once = setup(scriptedLlm(new LlmError("busy", 429), GOOD));
+  assert.equal((await once.run()).status, 200);
+  assert.deepEqual(once.waits, [5_000]);
+  const llm = scriptedLlm(new LlmError("busy", 503));
+  const always = setup(llm);
+  assert.deepEqual(await always.run(), { status: 503, body: { error: "unavailable", message: BRIEF_MESSAGES.busy } });
+  assert.deepEqual(always.waits, [1_500]);
+  assert.equal(llm.calls.length, 2);
+  assert.equal(await always.remaining(), 5);
 });
 
 test("saved facts are sources and voice examples are not", async () => {
