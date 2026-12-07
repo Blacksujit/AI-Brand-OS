@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { VOICE_LIMITS, type VoiceProfile } from "@/lib/voice/fingerprint";
 import { voiceProblemMessage, VOICE_COPY, type VoiceSaveProblem } from "@/features/voice/copy";
-import { OUTLINE_BUTTON, SOLID_BUTTON, TEXT_LINK } from "@/features/redpen/ui";
+import { OUTLINE_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
 
 interface VoiceSheetProps {
   profile: VoiceProfile | null;
@@ -59,13 +59,13 @@ export function VoiceSheet({ profile, maxPosts, onSave, onRemove, onRewriteInVoi
   }
 
   const problemNote = problem && (
-    <p role="alert" className="mt-4 text-sm text-[var(--pen-red)]">
+    <p role="alert" className="mt-4 text-sm text-[var(--pen)]">
       {voiceProblemMessage(problem, maxPosts)}
     </p>
   );
 
   return (
-    <div className="max-w-3xl border border-foreground bg-[var(--paper-sheet)] p-6 sm:p-8">
+    <div className="max-w-3xl border border-foreground bg-[var(--sheet)] p-6 sm:p-8">
       <h3 className="text-2xl font-extrabold text-foreground">
         {showForm ? VOICE_COPY.title : VOICE_COPY.savedTitle}
       </h3>
@@ -86,14 +86,14 @@ export function VoiceSheet({ profile, maxPosts, onSave, onRemove, onRewriteInVoi
                   maxLength={VOICE_LIMITS.postMax}
                   rows={4}
                   placeholder={VOICE_COPY.placeholder}
-                  className="ruled-sheet mt-1 block w-full resize-y px-4 py-3 text-[16px] text-foreground placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pen-red)] focus-visible:ring-offset-2"
+                  className="ruled-sheet mt-1 block w-full resize-y px-4 py-3 text-[16px] text-foreground placeholder:text-muted-foreground"
                 />
               </li>
             ))}
           </ol>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
             {drafts.length < maxPosts && (
-              <button type="button" onClick={() => setDrafts([...drafts, ""])} className={TEXT_LINK}>
+              <button type="button" onClick={() => setDrafts([...drafts, ""])} className={TEXT_BUTTON}>
                 {VOICE_COPY.addPost}
               </button>
             )}
@@ -103,11 +103,11 @@ export function VoiceSheet({ profile, maxPosts, onSave, onRemove, onRewriteInVoi
           </div>
           {problemNote}
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <button type="submit" disabled={busy} className={`${SOLID_BUTTON} text-lg`}>
+            <button type="submit" disabled={busy} className={OUTLINE_BUTTON}>
               {VOICE_COPY.save}
             </button>
             {editing && (
-              <button type="button" onClick={cancelEditing} className={TEXT_LINK}>
+              <button type="button" onClick={cancelEditing} className={TEXT_BUTTON}>
                 {VOICE_COPY.cancel}
               </button>
             )}
@@ -127,14 +127,14 @@ export function VoiceSheet({ profile, maxPosts, onSave, onRemove, onRewriteInVoi
           {problemNote}
           <div className="mt-6 flex flex-wrap items-center gap-4">
             {onRewriteInVoice && (
-              <button type="button" onClick={onRewriteInVoice} disabled={busy} className={`${SOLID_BUTTON} text-lg`}>
+              <button type="button" onClick={onRewriteInVoice} disabled={busy} className={OUTLINE_BUTTON}>
                 {VOICE_COPY.rewriteInVoice}
               </button>
             )}
             <button type="button" onClick={startEditing} disabled={busy} className={OUTLINE_BUTTON}>
               {VOICE_COPY.edit}
             </button>
-            <button type="button" onClick={remove} disabled={busy} className={TEXT_LINK}>
+            <button type="button" onClick={remove} disabled={busy} className={TEXT_BUTTON}>
               {VOICE_COPY.remove}
             </button>
           </div>

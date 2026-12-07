@@ -1,5 +1,5 @@
 import { REDPEN_COPY } from "@/features/redpen/copy";
-import { TEXT_LINK } from "@/features/redpen/ui";
+import { LABEL, TEXT_BUTTON } from "@/features/redpen/styles";
 
 interface BetaNoteProps {
   /** Without it the label still shows, with no link. */
@@ -10,7 +10,7 @@ interface BetaNoteProps {
 export function BetaNote({ supportEmail }: BetaNoteProps) {
   return (
     <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-      <span className="rounded-[4px] border border-[var(--pen-red)] px-2 py-0.5 font-bold text-[var(--pen-red)]">
+      <span className={LABEL}>
         {REDPEN_COPY.betaLabel}
       </span>
       {supportEmail && (
@@ -18,7 +18,7 @@ export function BetaNote({ supportEmail }: BetaNoteProps) {
           <span>{REDPEN_COPY.feedbackLead}</span>
           <a
             href={`mailto:${supportEmail}?subject=${encodeURIComponent(REDPEN_COPY.feedbackSubject)}`}
-            className={TEXT_LINK}
+            className={TEXT_BUTTON}
           >
             {REDPEN_COPY.feedbackLink}
           </a>

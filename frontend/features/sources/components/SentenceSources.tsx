@@ -15,7 +15,7 @@ interface SentenceSourcesProps {
   edited: boolean;
 }
 
-const CHIP = "inline-block rounded-[4px] border border-muted-foreground px-2 py-0.5 text-xs text-muted-foreground";
+const CHIP = "inline-block rounded-[4px] border border-muted-foreground px-2 py-1 text-xs text-muted-foreground";
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -29,7 +29,7 @@ function withMarks(text: string, marks: readonly string[]): ReactNode {
   const pattern = new RegExp(`(?<![\\p{L}\\p{N}])(${wanted.map(escapeRegExp).join("|")})(?![\\p{L}\\p{N}])`, "gu");
   return text.split(pattern).map((part, i) =>
     wanted.includes(part) ? (
-      <span key={i} className="underline decoration-[var(--pen-red)] decoration-2 underline-offset-4">
+      <span key={i} className="underline decoration-[var(--pen)] decoration-2 underline-offset-4">
         {part}
       </span>
     ) : (
@@ -47,7 +47,7 @@ function SourceChip({ source, answers, facts }: { source: SourceRef; answers: re
     <details className="inline-block align-top">
       <summary
         title={asked}
-        className={`${CHIP} cursor-pointer list-none hover:border-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pen-red)] [&::-webkit-details-marker]:hidden`}
+        className={`${CHIP} cursor-pointer list-none hover:border-foreground hover:text-foreground [&::-webkit-details-marker]:hidden`}
       >
         {SOURCES_COPY.chip(source)}
       </summary>
@@ -63,7 +63,7 @@ function SentenceRow({ sentence, answers, facts }: { sentence: SentenceAttributi
     return (
       <li className="text-sm text-foreground" title={closest.length > 0 ? SOURCES_COPY.closest(closest) : undefined}>
         <span>{withMarks(sentence.text, sentence.unsourced)}</span>{" "}
-        <span className="text-xs font-bold text-[var(--pen-red)]">{SOURCES_COPY.unsourced}</span>
+        <span className="text-xs font-bold text-[var(--pen)]">{SOURCES_COPY.unsourced}</span>
       </li>
     );
   }
@@ -89,7 +89,7 @@ export function SentenceSources({ sentences, answers, facts, edited }: SentenceS
 
   return (
     <section aria-label={SOURCES_COPY.listLabel} className="mt-4">
-      <p className={`text-sm font-bold ${toCheck > 0 ? "text-[var(--pen-red)]" : "text-foreground"}`}>
+      <p className={`text-sm font-bold ${toCheck > 0 ? "text-[var(--pen)]" : "text-foreground"}`}>
         {SOURCES_COPY.summary(toCheck)}
       </p>
       {edited && <p className="mt-1 text-sm text-muted-foreground">{SOURCES_COPY.edited}</p>}

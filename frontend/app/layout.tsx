@@ -13,7 +13,7 @@ const sofiaSans = Sofia_Sans({
   variable: "--font-sofia-sans",
 });
 
-const SITE_TITLE = `${siteConfig.name} — Posts that sound like you, not like AI`;
+const SITE_TITLE = `${siteConfig.name}: posts that sound like you, not like AI`;
 const SITE_DESCRIPTION =
   "Paste a post. We mark the AI slop in red, ask what really happened, and rewrite it for LinkedIn, X and Threads with only your facts. No invented numbers, no fake stories. Free to try, no signup.";
 

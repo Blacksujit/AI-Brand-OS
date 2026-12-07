@@ -5,75 +5,75 @@
 @layer base {
   :root {
     /* Mastercard Design System Colors */
-    --background: 24 12% 94%; /* Canvas Cream #F3F0EE */
-    --foreground: 0 0% 8%; /* Ink Black #141413 */
-    --card: 0 0% 100%; /* White */
-    --card-foreground: 0 0% 8%; /* Ink Black */
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 8%;
-    --primary: 0 0% 8%; /* Ink Black #141413 */
-    --primary-foreground: 24 12% 94%; /* Canvas Cream */
-    --secondary: 0 0% 100%; /* White */
-    --secondary-foreground: 0 0% 8%; /* Ink Black */
-    --muted: 24 10% 96%; /* Lifted Cream #FCFBFA */
-    --muted-foreground: 0 0% 41%; /* Slate Gray #696969 */
-    --accent: 24 12% 94%; /* Canvas Cream */
-    --accent-foreground: 0 0% 8%; /* Ink Black */
-    --destructive: 14 100% 48%; /* Signal Orange #CF4500 */
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 8%; /* Ink Black at low opacity */
-    --input: 0 0% 8%;
-    --ring: 0 0% 8%;
+    --background: hsl(24 12% 94%); /* Canvas Cream #F3F0EE */
+    --foreground: hsl(0 0% 8%); /* Ink Black #141413 */
+    --card: hsl(0 0% 100%); /* White */
+    --card-foreground: hsl(0 0% 8%); /* Ink Black */
+    --popover: hsl(0 0% 100%);
+    --popover-foreground: hsl(0 0% 8%);
+    --primary: hsl(0 0% 8%); /* Ink Black #141413 */
+    --primary-foreground: hsl(24 12% 94%); /* Canvas Cream */
+    --secondary: hsl(0 0% 100%); /* White */
+    --secondary-foreground: hsl(0 0% 8%); /* Ink Black */
+    --muted: hsl(24 10% 96%); /* Lifted Cream #FCFBFA */
+    --muted-foreground: hsl(0 0% 41%); /* Slate Gray #696969 */
+    --accent: hsl(24 12% 94%); /* Canvas Cream */
+    --accent-foreground: hsl(0 0% 8%); /* Ink Black */
+    --destructive: hsl(14 100% 48%); /* Signal Orange #CF4500 */
+    --destructive-foreground: hsl(0 0% 100%);
+    --border: hsl(0 0% 8%); /* Ink Black at low opacity */
+    --input: hsl(0 0% 8%);
+    --ring: hsl(0 0% 8%);
     --radius: 1.25rem; /* 20px for buttons */
 
     /* Mastercard specific colors */
-    --signal-orange: 14 100% 48%; /* #CF4500 */
-    --light-signal-orange: 24 85% 58%; /* #F37338 */
-    --clay-brown: 18 95% 30%; /* #9A3A0A */
-    --link-blue: 221 50% 45%; /* #3860BE */
-    --dust-taupe: 30 15% 81%; /* #D1CDC7 */
+    --signal-orange: hsl(14 100% 48%); /* #CF4500 */
+    --light-signal-orange: hsl(24 85% 58%); /* #F37338 */
+    --clay-brown: hsl(18 95% 30%); /* #9A3A0A */
+    --link-blue: hsl(221 50% 45%); /* #3860BE */
+    --dust-taupe: hsl(30 15% 81%); /* #D1CDC7 */
 
     /* Sidebar - light */
-    --sidebar-background: 0 0% 8%; /* Ink Black */
-    --sidebar-foreground: 24 12% 94%; /* Canvas Cream */
-    --sidebar-primary: 24 12% 94%; /* Canvas Cream */
-    --sidebar-primary-foreground: 0 0% 8%; /* Ink Black */
-    --sidebar-accent: 0 0% 12%;
-    --sidebar-accent-foreground: 24 12% 94%;
-    --sidebar-border: 0 0% 20%;
-    --sidebar-ring: 24 12% 94%;
+    --sidebar-background: hsl(0 0% 8%); /* Ink Black */
+    --sidebar-foreground: hsl(24 12% 94%); /* Canvas Cream */
+    --sidebar-primary: hsl(24 12% 94%); /* Canvas Cream */
+    --sidebar-primary-foreground: hsl(0 0% 8%); /* Ink Black */
+    --sidebar-accent: hsl(0 0% 12%);
+    --sidebar-accent-foreground: hsl(24 12% 94%);
+    --sidebar-border: hsl(0 0% 20%);
+    --sidebar-ring: hsl(24 12% 94%);
   }
 
   .dark {
-    --background: 0 0% 8%; /* Ink Black */
-    --foreground: 24 12% 94%; /* Canvas Cream */
-    --card: 0 0% 12%;
-    --card-foreground: 24 12% 94%;
-    --popover: 0 0% 12%;
-    --popover-foreground: 24 12% 94%;
-    --primary: 24 12% 94%; /* Canvas Cream */
-    --primary-foreground: 0 0% 8%; /* Ink Black */
-    --secondary: 0 0% 16%;
-    --secondary-foreground: 24 12% 94%;
-    --muted: 0 0% 16%;
-    --muted-foreground: 24 8% 65%;
-    --accent: 0 0% 16%;
-    --accent-foreground: 24 12% 94%;
-    --destructive: 14 100% 48%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 20%;
-    --input: 0 0% 20%;
-    --ring: 24 12% 94%;
+    --background: hsl(0 0% 8%); /* Ink Black */
+    --foreground: hsl(24 12% 94%); /* Canvas Cream */
+    --card: hsl(0 0% 12%);
+    --card-foreground: hsl(24 12% 94%);
+    --popover: hsl(0 0% 12%);
+    --popover-foreground: hsl(24 12% 94%);
+    --primary: hsl(24 12% 94%); /* Canvas Cream */
+    --primary-foreground: hsl(0 0% 8%); /* Ink Black */
+    --secondary: hsl(0 0% 16%);
+    --secondary-foreground: hsl(24 12% 94%);
+    --muted: hsl(0 0% 16%);
+    --muted-foreground: hsl(24 8% 65%);
+    --accent: hsl(0 0% 16%);
+    --accent-foreground: hsl(24 12% 94%);
+    --destructive: hsl(14 100% 48%);
+    --destructive-foreground: hsl(0 0% 100%);
+    --border: hsl(0 0% 20%);
+    --input: hsl(0 0% 20%);
+    --ring: hsl(24 12% 94%);
 
     /* Sidebar - dark */
-    --sidebar-background: 0 0% 4%;
-    --sidebar-foreground: 24 12% 94%;
-    --sidebar-primary: 24 12% 94%;
-    --sidebar-primary-foreground: 0 0% 8%;
-    --sidebar-accent: 0 0% 12%;
-    --sidebar-accent-foreground: 24 12% 94%;
-    --sidebar-border: 0 0% 12%;
-    --sidebar-ring: 24 12% 94%;
+    --sidebar-background: hsl(0 0% 4%);
+    --sidebar-foreground: hsl(24 12% 94%);
+    --sidebar-primary: hsl(24 12% 94%);
+    --sidebar-primary-foreground: hsl(0 0% 8%);
+    --sidebar-accent: hsl(0 0% 12%);
+    --sidebar-accent-foreground: hsl(24 12% 94%);
+    --sidebar-border: hsl(0 0% 12%);
+    --sidebar-ring: hsl(24 12% 94%);
   }
 
   /* Layout tokens */
@@ -212,7 +212,7 @@
 @layer utilities {
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 30%, transparent) transparent;
   }
 
   .animate-fade-in {
@@ -261,56 +261,67 @@
   }
 }
 
-/* "Red pen" roast section (docs/mvp/02_SLOP_SCORE_SPEC.md §8). Fixed colours, independent of the site theme. */
+/* "Red pen" paper look (DESIGN.md "Colors"): seven fixed colours, independent of the site theme. */
 @layer base {
+  :root {
+    --paper: oklch(0.972 0.012 85);
+    --sheet: oklch(0.99 0.008 85);
+    --ink: oklch(0.24 0.02 260);
+    --pencil: oklch(0.5 0.02 260);
+    --hairline: oklch(0.88 0.012 85);
+    --pen: oklch(0.56 0.2 28);
+    --highlight: oklch(0.93 0.13 100);
+  }
+
   .theme-paper {
-    --background: 210 22% 96%; /* Copier paper #F4F6F8 */
-    --foreground: 221 28% 16%; /* Ballpoint ink #1D2433 */
-    --muted-foreground: 222 11% 47%; /* Pencil #6B7385 */
-    --border: 221 28% 16%;
-    --ring: 221 28% 16%;
-    --paper-sheet: #ffffff;
-    --paper-rule: #b9cbe4;
-    --pen-red: #d62f22;
-    --highlighter: #ffe45c;
+    --background: var(--paper);
+    --foreground: var(--ink);
+    --muted-foreground: var(--pencil);
+    --border: var(--ink);
+    --ring: var(--ink);
     --sheet-line: 32px;
+    color-scheme: light;
+  }
+
+  .theme-paper :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
   }
 }
 
 @layer components {
-  /* A white sheet with notebook rules; text sits on the rules when line-height = --sheet-line. */
+  /* A sheet with hairline rules; text sits on the rules when line-height = --sheet-line. */
   .ruled-sheet {
-    background-color: var(--paper-sheet);
+    background-color: var(--sheet);
     background-image: repeating-linear-gradient(
       to bottom,
       transparent 0,
       transparent calc(var(--sheet-line) - 1px),
-      var(--paper-rule) calc(var(--sheet-line) - 1px),
-      var(--paper-rule) var(--sheet-line)
+      var(--hairline) calc(var(--sheet-line) - 1px),
+      var(--hairline) var(--sheet-line)
     );
     background-attachment: local;
     background-position: 0 1rem;
     line-height: var(--sheet-line);
-    border: 1px solid hsl(var(--foreground));
-    box-shadow: 2px 2px 0 0 hsl(var(--foreground));
+    border: 1px solid var(--ink);
   }
 
   /* Highlighter behind the phrase plus a red strike that draws left to right (per wrapped line). */
   .pen-strike {
-    background-image: linear-gradient(var(--pen-red), var(--pen-red)), linear-gradient(var(--highlighter), var(--highlighter));
+    background-image: linear-gradient(var(--pen), var(--pen)), linear-gradient(var(--highlight), var(--highlight));
     background-repeat: no-repeat;
     background-position: 0 58%, 0 0;
     background-size: 100% 2px, 100% 100%;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
-    animation: pen-strike 0.45s ease-out both;
+    animation: pen-strike 0.45s var(--ease-out-expo) both;
   }
 
   /* Live red pen while typing: same marks as .pen-strike, no animation; the text itself is drawn by the textarea above. */
   .live-mark {
     color: transparent;
     background-color: transparent;
-    background-image: linear-gradient(var(--pen-red), var(--pen-red)), linear-gradient(var(--highlighter), var(--highlighter));
+    background-image: linear-gradient(var(--pen), var(--pen)), linear-gradient(var(--highlight), var(--highlight));
     background-repeat: no-repeat;
     background-position: 0 58%, 0 0;
     background-size: 100% 2px, 100% 100%;
@@ -319,17 +330,17 @@
   }
 
   .pen-strike-bare {
-    background-image: linear-gradient(var(--pen-red), var(--pen-red));
+    background-image: linear-gradient(var(--pen), var(--pen));
     background-repeat: no-repeat;
     background-position: 0 55%;
     background-size: 100% 0.09em;
-    animation: pen-strike-bare 0.6s ease-out 0.4s both;
+    animation: pen-strike-bare 0.6s var(--ease-out-expo) 0.4s both;
   }
 
   /* SVG path with pathLength="1" drawn in like a pen stroke. */
   .pen-draw {
     stroke-dasharray: 1;
-    animation: pen-draw 0.8s ease-out both;
+    animation: pen-draw 0.6s var(--ease-out-expo) both;
   }
 
   @keyframes pen-strike {

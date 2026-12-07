@@ -21,7 +21,7 @@ export function CopyUpiId({ upiId }: { upiId: string }) {
       <button
         type="button"
         onClick={copy}
-        className="text-sm font-bold underline underline-offset-4"
+        className="inline-flex min-h-[44px] items-center px-2 text-sm font-bold underline underline-offset-4"
         aria-live="polite"
       >
         {copied ? "Copied" : "Copy"}
