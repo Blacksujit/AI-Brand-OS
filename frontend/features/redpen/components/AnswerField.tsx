@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { FIX_ANSWER_MAX, type FixQuestion } from "@/lib/fix/schema";
 import { isLongAnswer } from "@/lib/flow/reducer";
 import { REDPEN_COPY } from "@/features/redpen/copy";
@@ -22,7 +22,9 @@ const SPOKEN_ANSWER_SECONDS = 30;
 /** One question's answer: typed on a line, or spoken, which opens a larger field so all of it can be checked. */
 export function AnswerField({ question, answer, onAnswer, onSpokenAnswer, onTalking, talkDisabled }: AnswerFieldProps) {
   const { id, ask } = question;
-  const [heard, setHeard] = useState(false);
+  /** How many recordings were added. */
+  const [heard, setHeard] = useState(0);
+  const focusField = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const noteId = useId();
@@ -32,13 +34,18 @@ export function AnswerField({ question, answer, onAnswer, onSpokenAnswer, onTalk
 
   const onBusyChange = useCallback((talking: boolean) => onTalking(talking ? id : null), [onTalking, id]);
 
+  // After the render, not on the next frame: a frame can come before the larger field exists.
+  useEffect(() => {
+    if (focusField.current) fieldRef.current?.focus();
+    focusField.current = false;
+  }, [heard]);
+
   function addSpoken(text: string): void {
     // The visitor has to check it, but someone typing elsewhere by now is left alone.
     const active = document.activeElement;
-    const here = active === null || active === document.body || rootRef.current?.contains(active) === true;
+    focusField.current = active === null || active === document.body || rootRef.current?.contains(active) === true;
     onSpokenAnswer(id, text);
-    setHeard(true);
-    if (here) requestAnimationFrame(() => fieldRef.current?.focus());
+    setHeard((count) => count + 1);
   }
 
   const shared = {
@@ -53,7 +60,7 @@ export function AnswerField({ question, answer, onAnswer, onSpokenAnswer, onTalk
       <label id={labelId} htmlFor={fieldId} className="mt-2 block text-lg font-semibold text-foreground">
         {ask}
       </label>
-      {heard ? (
+      {heard > 0 ? (
         <>
           {/* No maxLength: over the limit it would block rewording, not only adding. */}
           <textarea
