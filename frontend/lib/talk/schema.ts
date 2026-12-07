@@ -4,8 +4,8 @@ import { ROAST_LIMITS } from "@/lib/roast/schema";
 export const TALK_AUDIO_TYPES = ["audio/webm", "audio/mp4"] as const;
 export type TalkAudioType = (typeof TALK_AUDIO_TYPES)[number];
 
-/** Far more reliable with audio than the default model (T005). Google keeps it until 2027-05-07 at least. */
-export const TALK_MODEL = "gemini-3.1-flash-lite";
+/** The backup for Groq. The flash-lite models were overloaded; this one has about 20 free calls a day (ADR-007). */
+export const TALK_MODEL = "gemini-3.5-flash";
 
 export const TALK_LIMITS = {
   /** Netlify takes about 4.5 MB of binary data per request. */
@@ -14,7 +14,10 @@ export const TALK_LIMITS = {
   textMax: ROAST_LIMITS.postMax,
   /** Per IP address. Enough for 3 posts with every answer spoken (ADR-004). */
   perDay: 20,
-  retryDelayMs: 1_000,
+  /** For all Groq calls for one recording together. */
+  groqMs: 9_000,
+  /** For the one Gemini call when Groq failed. Both limits must fit in the route's 30 s. */
+  geminiMs: 19_000,
 } as const;
 
 export interface TalkRecording {

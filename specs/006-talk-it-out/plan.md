@@ -81,13 +81,16 @@ On the preview 4 of 4 real clips failed, because gemini-3.1-flash-lite was overl
 - **Design**: `Transcriber` becomes an interface with a Groq and a Gemini version, and a third that tries them in order. Without
   `GROQ_API_KEY` only Gemini is used, so a missing key can't break the route.
 - **Silence**: Whisper can invent words. On noise it wrote "Thank you." or a subtitle credit, and on silence "you" or ".";
-  `no_speech_prob` does not separate these from speech (0.11 for noise, 0.68 for a real clip). The rule is still open; a clear "nothing heard" from Groq does not go on to Gemini.
+  `no_speech_prob` does not separate these from speech (0.11 for noise, 0.68 for a real clip). The rule (`lib/talk/silence.ts`): nothing was
+  heard when there are no words, or every segment is a guess (logprob below -1), or at most 5 words all score 0.1 or more for "no
+  speech" and are a known invention or not English, Hindi or Urdu. Using the score alone lost "510 million" in a short real clip.
+  "Nothing heard" from Groq does not go on to Gemini.
 - **Consequence**: two companies may get the recording. The line by the button, the privacy policy and the FAQ name both.
 
 ### ADR-008: One line instead of the notice panel
-- **Decision**: the line is always visible by the post's talk button, and once above the questions, because a typed post's answers
-  can be spoken too. It says who gets the recording, that Google may keep it and people may listen, and to leave out anything
-  confidential. The accepted flag in browser storage is no longer used.
+- **Decision**: one line under the post box, above the talk button, covers typed text and recordings (founder, 2026-12-08: the
+  longer notes read like a warning). It names Google and Groq, says they may keep or review it, and to leave out anything
+  confidential. The privacy policy has the details. The accepted flag in browser storage is no longer used.
 - **Consequence**: the visitor no longer clicks to accept. The text is there before the first recording, as the spec requires.
 
 ### ADR-009: Transcript, questions and one button on one screen
@@ -109,7 +112,7 @@ of binary data). Order: type and size (400), daily cap (429), no key (503), mode
 
 | Status | Body |
 |---|---|
-| 200 | `{ "text": "...", "promptVersion": "talk-1" }`, at most 3,000 characters |
+| 200 | `{ "text": "...", "promptVersion": "talk-groq-1" or "talk-2" (Gemini) }`, at most 3,000 characters |
 | 400 / 429 / 503 | `{ "error": "validation" / "limit" / "unavailable", "message": "..." }` |
 | 422 | `{ "error": "not_heard", "message": "..." }` when nothing was heard |
 
@@ -119,7 +122,7 @@ any fix is charged. Logs hold the status and reason only, never audio or text.
 `POST /api/fix/rewrite` gains `spoken?: boolean`. Spoken answers stop at 30 seconds; text over 400 characters stays in the
 field for the visitor to shorten.
 
-**Database**: none. **Browser storage**: one flag, that the recording notice was accepted.
+**Database**: none. **Browser storage**: none (the notice flag went with ADR-008).
 
 ## Constitution Check
 

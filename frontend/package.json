@@ -7,7 +7,7 @@
     "build": "next build --no-lint",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --import ./test/alias.mjs --test lib/voice/genericness.test.ts lib/studio/quota.test.ts lib/roast/roast.test.ts lib/roast/markup.test.ts lib/fix/fix.test.ts lib/fix/savedCode.test.ts lib/channels/limits.test.ts lib/payments/upi.test.ts lib/flow/reducer.test.ts lib/voice/fingerprint.test.ts lib/storage/local.test.ts lib/gate/gate.test.ts lib/vault/vault.test.ts lib/sources/sources.test.ts lib/brief/brief.test.ts lib/talk/talk.test.ts lib/talk/recorder.test.ts lib/design/tokens.test.ts",
+    "test": "node --import ./test/alias.mjs --test lib/voice/genericness.test.ts lib/studio/quota.test.ts lib/roast/roast.test.ts lib/roast/markup.test.ts lib/fix/fix.test.ts lib/fix/savedCode.test.ts lib/channels/limits.test.ts lib/payments/upi.test.ts lib/flow/reducer.test.ts lib/voice/fingerprint.test.ts lib/storage/local.test.ts lib/gate/gate.test.ts lib/vault/vault.test.ts lib/sources/sources.test.ts lib/brief/brief.test.ts lib/talk/talk.test.ts lib/talk/groq.test.ts lib/talk/recorder.test.ts lib/design/tokens.test.ts",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {

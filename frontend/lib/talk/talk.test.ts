@@ -13,12 +13,12 @@ import { fixQuestionsRequestSchema } from "../fix/schema.ts";
 import { spokenRefusal } from "./copy.ts";
 import { TALK_LIMITS, TALK_MODEL } from "./schema.ts";
 import { TalkService, type TalkDeps } from "./service.ts";
-import { Transcriber } from "./transcriber.ts";
+import { TranscriberChain } from "./transcriber.ts";
+import { GeminiTranscriber } from "./geminiTranscriber.ts";
 
 const AUDIO = { mimeType: "audio/webm", bytes: new Uint8Array([1, 2, 3]) } as const;
 const SAID = "I cut Meera's invoicing from 14 days to 4.";
 const heard = (english: string): string => JSON.stringify({ heard: true, language: "hinglish", original: "जो कहा", english });
-const TIMED_OUT = new LlmError("timed out", undefined, true);
 const NOTHING = JSON.stringify({ heard: false, english: "" });
 
 /** Plays the replies in order; an Error is thrown. Asking for more than it has is a test failure. */
@@ -39,62 +39,43 @@ class FakeLlm implements LlmClient {
   }
 }
 
-function transcriber(llm: LlmClient): { transcribe: () => Promise<string | null>; waits: number[] } {
-  const waits: number[] = [];
-  const subject = new Transcriber(llm, async (ms) => void waits.push(ms));
-  return { transcribe: () => subject.transcribe(AUDIO), waits };
+async function transcribe(llm: LlmClient): Promise<string | undefined> {
+  return (await new GeminiTranscriber(llm).transcribe(AUDIO))?.text;
 }
 
-// Transcriber
+// Gemini
 
 test("the audio goes to the model as base64 and the English text comes back", async () => {
   const llm = new FakeLlm(heard(`  ${SAID} `));
-  assert.equal(await transcriber(llm).transcribe(), SAID);
+  assert.equal(await transcribe(llm), SAID);
   assert.deepEqual(llm.requests[0]?.audio, { mimeType: "audio/webm", data: "AQID" });
   assert.equal(llm.requests[0]?.json, true);
 });
 
 test("nothing heard is null, even when the model adds text or says it heard a blank", async () => {
   for (const reply of [NOTHING, JSON.stringify({ heard: false, english: "Thank you." }), heard("  ")]) {
-    assert.equal(await transcriber(new FakeLlm(reply)).transcribe(), null);
+    assert.equal(await transcribe(new FakeLlm(reply)), undefined);
   }
 });
 
 test("a reply in the wrong shape fails and is not retried", async () => {
   for (const reply of ["not json", "{}", JSON.stringify({ heard: true }), JSON.stringify({ english: SAID })]) {
     const llm = new FakeLlm(reply, heard(SAID));
-    await assert.rejects(transcriber(llm).transcribe());
+    await assert.rejects(transcribe(llm));
     assert.equal(llm.requests.length, 1, reply);
   }
 });
 
 test("text over the limit is cut between words", async () => {
-  const text = await transcriber(new FakeLlm(heard("seven77 ".repeat(1000)))).transcribe();
+  const text = await transcribe(new FakeLlm(heard("seven77 ".repeat(1000))));
   assert.ok(text && text.length <= TALK_LIMITS.textMax && text.length > TALK_LIMITS.textMax - 10);
   assert.ok(text.endsWith(" seven77"));
 });
 
-test("429, 503 and a timeout are retried once, after a wait", async () => {
-  for (const error of [new LlmError("busy", 429), new LlmError("busy", 503), TIMED_OUT]) {
+test("a failure is not retried: Gemini is the backup, and one call takes most of the time there is", async () => {
+  for (const error of [new LlmError("busy", 503), new LlmError("timed out", undefined, true)]) {
     const llm = new FakeLlm(error, heard(SAID));
-    const subject = transcriber(llm);
-    assert.equal(await subject.transcribe(), SAID);
-    assert.deepEqual(subject.waits, [TALK_LIMITS.retryDelayMs]);
-  }
-});
-
-test("there is never a second retry", async () => {
-  for (const error of [new LlmError("busy", 503), TIMED_OUT]) {
-    const llm = new FakeLlm(error, error, heard(SAID));
-    await assert.rejects(transcriber(llm).transcribe(), error);
-    assert.equal(llm.requests.length, 2);
-  }
-});
-
-test("other failures are not retried", async () => {
-  for (const error of [new LlmError("bad", 400), new LlmError("down", 500), new LlmError("Network error")]) {
-    const llm = new FakeLlm(error, heard(SAID));
-    await assert.rejects(transcriber(llm).transcribe());
+    await assert.rejects(transcribe(llm), error);
     assert.equal(llm.requests.length, 1);
   }
 });
@@ -164,10 +145,10 @@ const NOW = new Date("2026-12-14T10:00:00Z");
 
 function service(llm: LlmClient | null, limit = 20): { run: (type?: string | null, bytes?: Uint8Array, ip?: string) => ReturnType<TalkService["run"]>; logged: string[] } {
   const logged: string[] = [];
+  const onFailure = (provider: string, reason: string): void => void logged.push(`${provider}: ${reason}`);
   const deps: TalkDeps = {
     quota: new QuotaGuard(new MemoryQuotaStore(), { freeDailyLimit: limit, accessCodes: new Map() }),
-    transcriber: llm && new Transcriber(llm, async () => {}),
-    onModelError: (reason) => void logged.push(reason),
+    transcriber: llm && new TranscriberChain([{ name: "Gemini", transcriber: new GeminiTranscriber(llm) }], onFailure),
   };
   const subject = new TalkService(deps);
   return { run: (type = "audio/webm", bytes = AUDIO.bytes, ip = "1.1.1.1") => subject.run(type, bytes, ip, NOW), logged };

@@ -94,7 +94,12 @@ Tests come first here too. T023 to T025 don't need the Groq key.
       "ask again in Hindi" rule run as one piece.
 - [ ] T021 Groq and Gemini transcribers and the order between them: Groq works; Groq fails, then Gemini; both fail; no Groq key; silence;
       never over 30 s; logs hold the provider and reason only
-- [ ] T022 The line by the button, `/legal/privacy` and the FAQ name Groq and Google; the notice panel and its flag go
+      Found 2026-12-08, production build, real Groq: 19 of 19 speech clips became English in 1.0 to 6.3 s; the 3 quiet ones were
+      refused. On 20 clips the silence rule had not seen: 10 of 10 noises refused, 10 of 10 short cuts of speech kept. The noise was
+      made with ffmpeg, not recorded. With a wrong Groq key the route went on to Gemini, which was over its daily limit (429), so it
+      answered 503 in under 1 s. **Still open before ticking: a real answer from the backup, `gemini-3.5-flash`.**
+- [x] T022 The line by the button, `/legal/privacy` and the FAQ name Groq and Google; the notice panel and its flag go
+      The Groq text follows its docs and services agreement as read on 2026-12-08, and is true with Zero Data Retention on or off.
 - [x] T023 The "taking longer" line after 8 s
 - [x] T024 Reducer and schema: questions asked on arrival, the corrected text is what is sent, late replies ignored, no answers
       allowed only when spoken, a 400 for short text doesn't open the Pro panel. Typed flow tests pass unchanged
