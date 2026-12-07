@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { PayableItemId } from "@/features/offer/content";
-import { OUTLINE_BUTTON, SOLID_BUTTON } from "@/features/redpen/ui";
+import { OUTLINE_BUTTON, SOLID_BUTTON } from "@/features/redpen/styles";
 
 interface PayButtonProps {
   item: PayableItemId;

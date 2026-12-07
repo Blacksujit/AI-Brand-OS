@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { VOICE_LIMITS, type VoiceProfile } from "@/lib/voice/fingerprint";
 import { voiceProblemMessage, VOICE_COPY, type VoiceSaveProblem } from "@/features/voice/copy";
-import { OUTLINE_BUTTON, TEXT_BUTTON } from "@/features/redpen/ui";
+import { OUTLINE_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
 
 interface VoiceSheetProps {
   profile: VoiceProfile | null;

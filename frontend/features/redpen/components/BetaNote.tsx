@@ -1,5 +1,5 @@
 import { REDPEN_COPY } from "@/features/redpen/copy";
-import { LABEL, TEXT_BUTTON } from "@/features/redpen/ui";
+import { LABEL, TEXT_BUTTON } from "@/features/redpen/styles";
 
 interface BetaNoteProps {
   /** Without it the label still shows, with no link. */

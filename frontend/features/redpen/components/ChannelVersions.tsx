@@ -5,7 +5,7 @@ import { Check, Copy, Lock } from "lucide-react";
 import { CHANNEL_LIMITS, weightedLength, type ChannelVersion } from "@/lib/channels/limits";
 import type { ExtraChannel } from "@/lib/prompts/channels";
 import { REDPEN_COPY } from "@/features/redpen/copy";
-import { OUTLINE_BUTTON, TEXT_BUTTON } from "@/features/redpen/ui";
+import { OUTLINE_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
 
 interface ChannelVersionsProps {
   versions: readonly ChannelVersion[];

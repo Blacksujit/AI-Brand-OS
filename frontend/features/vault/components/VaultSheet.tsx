@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { VAULT_COPY } from "@/features/vault/copy";
-import { OUTLINE_BUTTON, TEXT_BUTTON } from "@/features/redpen/ui";
+import { OUTLINE_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
 import { VAULT_LIMITS, type EditFactProblem, type Fact } from "@/lib/vault/vault";
 import type { VaultFileProblem } from "@/lib/vault/file";
 import type { VaultSaveCounts } from "@/features/vault/useFactVault";

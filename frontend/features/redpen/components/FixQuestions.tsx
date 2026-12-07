@@ -3,7 +3,7 @@
 import type { FormEvent } from "react";
 import { FIX_ANSWER_MAX, type FixQuestion } from "@/lib/fix/schema";
 import { REDPEN_COPY } from "@/features/redpen/copy";
-import { LINE_INPUT, OUTLINE_BUTTON, SOLID_BUTTON } from "@/features/redpen/ui";
+import { LINE_INPUT, OUTLINE_BUTTON, SOLID_BUTTON } from "@/features/redpen/styles";
 
 interface FixQuestionsProps {
   questions: readonly FixQuestion[];

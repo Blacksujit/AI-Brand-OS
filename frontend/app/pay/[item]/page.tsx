@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { isPayableItemId, payableItems, type PayableItemId } from "@/features/offer/content";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { UpiPayment } from "@/features/offer/components/UpiPayment";
-import { TEXT_BUTTON, SOLID_BUTTON } from "@/features/redpen/ui";
+import { SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
 import { headlineFont } from "@/features/roast/fonts";
 import { siteConfig } from "@/lib/config/site";
 import { isValidUpiId } from "@/lib/payments/upi";

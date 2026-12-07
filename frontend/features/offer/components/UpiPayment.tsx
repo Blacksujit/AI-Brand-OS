@@ -1,7 +1,8 @@
 import QRCode from "qrcode";
 import { CopyUpiId } from "@/features/offer/components/CopyUpiId";
+import { formatInr } from "@/features/offer/components/PlanRow";
 import type { PayableItem } from "@/features/offer/content";
-import { SOLID_BUTTON } from "@/features/redpen/ui";
+import { SOLID_BUTTON } from "@/features/redpen/styles";
 import { buildUpiUri } from "@/lib/payments/upi";
 
 interface UpiPaymentProps {
@@ -9,10 +10,6 @@ interface UpiPaymentProps {
   upiId: string;
   payeeName: string;
   supportEmail: string | null;
-}
-
-function formatInr(amount: number): string {
-  return new Intl.NumberFormat("en-IN").format(amount);
 }
 
 function utrMailto(email: string, item: PayableItem): string {

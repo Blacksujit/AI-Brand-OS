@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { REDPEN_COPY } from "@/features/redpen/copy";
-import { SOLID_BUTTON } from "@/features/redpen/ui";
+import { SOLID_BUTTON } from "@/features/redpen/styles";
 import { AccessCodeForm } from "@/features/redpen/components/AccessCodeForm";
 
 export interface PaywallCopy {

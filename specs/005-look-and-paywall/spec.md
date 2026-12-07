@@ -55,7 +55,8 @@ The layout, type and flow already follow DESIGN.md. These are the gaps.
 - **FR-001** The seven v2 colours are defined once, in OKLCH, in `:root`. Paper pages use only them.
 - **FR-002** Text has at least 4.5:1 contrast on paper and sheet; input edges and focus at least 3:1.
 - **FR-003** Only `lockedTapped` and a failed rewrite that needs Pro can open the home panel.
-- **FR-004** One filled button per state in the flow. The others are outlined or text.
+- **FR-004** One filled button per state in the flow, plus "See Pro" while the Pro panel is open. The others are
+  outlined or text.
 - **FR-005** Standalone controls are at least 44px tall below 640px. Links inside a sentence are exempt.
 - **FR-006** Prices, plan limits, UPI details, the payment link and the payment steps don't change.
 

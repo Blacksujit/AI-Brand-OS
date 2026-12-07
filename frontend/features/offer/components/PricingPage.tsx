@@ -4,7 +4,7 @@ import { PayButton } from "@/features/offer/components/PayButton";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { formatInr, PlanRow, Price } from "@/features/offer/components/PlanRow";
 import { ProPurchase } from "@/features/offer/components/ProPurchase";
-import { OUTLINE_BUTTON } from "@/features/redpen/ui";
+import { OUTLINE_BUTTON } from "@/features/redpen/styles";
 import { headlineFont } from "@/features/roast/fonts";
 import { siteConfig } from "@/lib/config/site";
 

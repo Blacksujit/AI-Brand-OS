@@ -5,7 +5,7 @@ import Link from "next/link";
 import { FIX_ANSWER_MAX } from "@/lib/fix/schema";
 import { wordsMissing, type BriefQuestion } from "@/lib/brief/questions";
 import { BRIEF_COPY } from "@/features/brief/copy";
-import { OUTLINE_BUTTON, SOLID_BUTTON, TEXT_LINK } from "@/features/redpen/ui";
+import { OUTLINE_BUTTON, SOLID_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
 
 interface BriefQuestionsProps {
   questions: readonly BriefQuestion[];

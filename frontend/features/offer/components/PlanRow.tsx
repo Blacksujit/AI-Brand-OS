@@ -7,7 +7,7 @@ export function formatInr(amount: number): string {
 export function Price({ inr, per }: { inr: number; per?: string }) {
   return (
     <p>
-      <span className="text-4xl font-bold tabular-nums">₹{formatInr(inr)}</span>
+      <span className="text-4xl font-bold">₹{formatInr(inr)}</span>
       {per && <span className="ml-2 text-muted-foreground">{per}</span>}
     </p>
   );

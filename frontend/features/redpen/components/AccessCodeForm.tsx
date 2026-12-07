@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { REDPEN_COPY } from "@/features/redpen/copy";
-import { LINE_INPUT, OUTLINE_BUTTON } from "@/features/redpen/ui";
+import { LINE_INPUT, OUTLINE_BUTTON } from "@/features/redpen/styles";
 
 interface AccessCodeFormProps {
   id: string;

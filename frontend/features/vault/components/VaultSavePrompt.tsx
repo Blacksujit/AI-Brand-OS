@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { VAULT_COPY } from "@/features/vault/copy";
 import type { VaultSaveCounts } from "@/features/vault/useFactVault";
-import { OUTLINE_BUTTON } from "@/features/redpen/ui";
+import { OUTLINE_BUTTON } from "@/features/redpen/styles";
 import { VaultLimitNotice } from "@/features/vault/components/VaultLimitNotice";
 
 interface VaultSavePromptProps {

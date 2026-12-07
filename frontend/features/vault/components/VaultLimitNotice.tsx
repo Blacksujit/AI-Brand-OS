@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { VAULT_COPY } from "@/features/vault/copy";
-import { TEXT_BUTTON } from "@/features/redpen/ui";
+import { TEXT_BUTTON } from "@/features/redpen/styles";
 import { VAULT_LIMITS } from "@/lib/vault/vault";
 
 interface VaultLimitNoticeProps {
