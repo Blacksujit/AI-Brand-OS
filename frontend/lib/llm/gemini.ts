@@ -14,7 +14,11 @@ export interface GeminiOptions {
 
 /** Gemini generateContent over REST; no SDK dependency. Server-only: holds the API key. */
 export class GeminiClient implements LlmClient {
-  constructor(private readonly options: GeminiOptions) {}
+  private readonly options: GeminiOptions;
+
+  constructor(options: GeminiOptions) {
+    this.options = options;
+  }
 
   async complete(request: CompletionRequest): Promise<string> {
     const { apiKey, model, timeoutMs } = this.options;
@@ -24,7 +28,7 @@ export class GeminiClient implements LlmClient {
       signal: AbortSignal.timeout(timeoutMs),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: request.system }] },
-        contents: [{ role: "user", parts: [{ text: request.user }] }],
+        contents: [{ role: "user", parts: [...(request.audio ? [{ inlineData: request.audio }] : []), { text: request.user }] }],
         generationConfig: {
           temperature: request.temperature ?? 0.8,
           ...(request.json ? { responseMimeType: "application/json" } : {}),

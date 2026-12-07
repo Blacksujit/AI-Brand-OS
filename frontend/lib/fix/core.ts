@@ -28,7 +28,8 @@ function clip(value: string, max: number): string {
   return trimmed.length <= max ? trimmed : `${trimmed.slice(0, max - 1).trimEnd()}…`;
 }
 
-function extractJson(raw: string): Record<string, unknown> {
+/** The JSON object in model output, with any text around it ignored. */
+export function extractJson(raw: string): Record<string, unknown> {
   const start = raw.indexOf("{");
   const end = raw.lastIndexOf("}");
   if (start === -1 || end <= start) throw new FixParseError("No JSON object in model output");

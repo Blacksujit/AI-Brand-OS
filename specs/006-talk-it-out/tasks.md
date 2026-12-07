@@ -1,19 +1,25 @@
 # Tasks: Talk it out
 
-**Plan**: [plan.md](./plan.md) | **Status**: waiting for the founder's approval
+**Plan**: [plan.md](./plan.md) | **Status**: Approved by the founder, 2026-12-07
 
 Paths are under `frontend/`. Tests come first and must fail for the expected reason. `lib/talk/talk.test.ts` joins the `test`
 script in `package.json`.
 
 ## Step 1: Transcribe (ADR-001, 002, 004, 005)
-- [ ] T001 Tests with a fake model: English text returned, nothing heard, bad JSON, over 3,000 characters, one retry on 429
+- [x] T001 Tests with a fake model: English text returned, nothing heard, bad JSON, over 3,000 characters, one retry on 429
       and 503 only, never a second retry
-- [ ] T002 Optional audio on `CompletionRequest`, sent by `lib/llm/gemini.ts`; text-only requests keep the same body (test)
-- [ ] T003 `lib/prompts/talk.ts` (`talk-1`), `lib/talk/{schema,transcriber}.ts`
-- [ ] T004 `app/api/transcribe/route.ts`: type and size, cap of 20 a day per IP in its own store, no key, model. Both tries and
+- [x] T002 Optional audio on `CompletionRequest`, sent by `lib/llm/gemini.ts`; text-only requests keep the same body (test)
+- [x] T003 `lib/prompts/talk.ts` (`talk-1`), `lib/talk/{schema,transcriber}.ts`
+- [x] T004 `app/api/transcribe/route.ts`: type and size, cap of 20 a day per IP in its own store, no key, model. Both tries and
       the wait fit in 30 s. Logs hold status and reason only. Tests for each status, and that no fix is charged (AC7)
 - [ ] T005 **Founder**: 5 real phone recordings (English, Hindi, Hinglish; names and numbers in each), kept out of git.
-      Compare every name and number with what was said. **Stop here if they are often wrong.**
+      One lasts the full 2 minutes. Compare every name and number with what was said, and look for missing parts. **Stop here if they are often wrong.**
+
+Found in step 1 (real model, synthetic voices, 2026-12-07):
+- Hinglish came back untranslated 6 of 6 times until the prompt asked for the language first; then English 10 of 10.
+- "Meera" is still often "Mira". Fillers often stay in. Numbers were right in every run.
+- One of four 2-minute runs was about 25% shorter. The sample is a looped clip, so T005 has to show if speech gets lost.
+- Quick repeated calls got 429 from Gemini; about 12 a minute did not. This is for T018, and applies to the typed flow too.
 
 ## Step 2: Record (ADR-006, AC1, AC5)
 - [ ] T006 Tests with a fake recorder and clock: stop at 2 minutes, refused, no microphone, failed then "Try again" with the
