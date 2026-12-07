@@ -12,8 +12,11 @@ script in `package.json`.
 - [x] T003 `lib/prompts/talk.ts` (`talk-1`), `lib/talk/{schema,transcriber}.ts`
 - [x] T004 `app/api/transcribe/route.ts`: type and size, cap of 20 a day per IP in its own store, no key, model. Both tries and
       the wait fit in 30 s. Logs hold status and reason only. Tests for each status, and that no fix is charged (AC7)
-- [ ] T005 **Founder**: 5 real phone recordings (English, Hindi, Hinglish; names and numbers in each), kept out of git.
-      One lasts the full 2 minutes. Compare every name and number with what was said, and look for missing parts. **Stop here if they are often wrong.**
+- [ ] T005 5 or more real speech clips from public datasets with transcripts (English with an Indian accent, Hindi, Hinglish; names
+      and numbers in each), kept out of git. One lasts about 2 minutes. Compare every name and number with the transcript, and
+      look for missing parts. **Stop here if they are often wrong.**
+      Changed by the founder, 2026-12-07: public samples instead of their own phone recordings. These clips don't come from our
+      recorder on a phone, so T019 is now the first real test of that.
 
 Found in step 1 (real model, synthetic voices, 2026-12-07):
 - Hinglish came back untranslated 6 of 6 times until the prompt asked for the language first; then English 10 of 10.
