@@ -1,6 +1,6 @@
 # Implementation Plan: Talk it out
 
-**Branch**: `006-talk-it-out` | **Date**: 2026-12-07 | **Spec**: [spec.md](./spec.md) | **Status**: waiting for the founder's approval
+**Branch**: `006-talk-it-out` | **Date**: 2026-12-07 | **Spec**: [spec.md](./spec.md) | **Status**: Approved by the founder, 2026-12-07
 
 ## Summary
 
