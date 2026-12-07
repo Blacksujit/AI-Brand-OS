@@ -38,7 +38,8 @@ Not tested: real people, accents, background talk, real phones. Files were made 
 
 ### ADR-002: Transcribe and translate in one call
 - **Context**: the source check compares English words. Against Hindi text it would mark every sentence unsourced.
-- **Decision**: the model returns `{ heard, text }` with `text` in English, keeping every number, name and claim. The visitor
+- **Decision**: the model returns `{ heard, language, original, english }`; we read `heard` and `english`. Writing down the
+  original first makes it translate (T005). `english` keeps every number, name and claim, and `original` is dropped. The visitor
   corrects that English text, and it becomes the source.
 - **Consequence**: a Hindi speaker checks a translation, not their exact words. The label above the box says so.
 

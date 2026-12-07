@@ -12,7 +12,7 @@ script in `package.json`.
 - [x] T003 `lib/prompts/talk.ts` (`talk-1`), `lib/talk/{schema,transcriber}.ts`
 - [x] T004 `app/api/transcribe/route.ts`: type and size, cap of 20 a day per IP in its own store, no key, model. Both tries and
       the wait fit in 30 s. Logs hold status and reason only. Tests for each status, and that no fix is charged (AC7)
-- [ ] T005 5 or more real speech clips from public datasets with transcripts (English with an Indian accent, Hindi, Hinglish; names
+- [x] T005 5 or more real speech clips from public datasets with transcripts (English with an Indian accent, Hindi, Hinglish; names
       and numbers in each), kept out of git. One lasts about 2 minutes. Compare every name and number with the transcript, and
       look for missing parts. **Stop here if they are often wrong.**
       Changed by the founder, 2026-12-07: public samples instead of their own phone recordings. These clips don't come from our
@@ -23,6 +23,18 @@ Found in step 1 (real model, synthetic voices, 2026-12-07):
 - "Meera" is still often "Mira". Fillers often stay in. Numbers were right in every run.
 - One of four 2-minute runs was about 25% shorter. The sample is a looped clip, so T005 has to show if speech gets lost.
 - Quick repeated calls got 429 from Gemini; about 12 a minute did not. This is for T018, and applies to the typed flow too.
+
+Found in T005 (13 public clips, all CC BY: 5 FLEURS Hindi, 3 MUCS Hinglish, 5 from a World Economic Forum panel; 2026-12-07):
+- Numbers were right apart from one version number in one run. Well-known names were right; rarer ones were often misspelled.
+  One run lost a "not", so the visitor's check matters.
+- `talk-1` left Hindi or Hinglish untranslated in 7 of 17 runs. `talk-2` writes down the original first: all 16 runs that gave
+  readable text were in English, one reply was broken JSON. No 2-minute clip lost a part.
+- **Open: gemini-3.5-flash-lite is too unreliable for audio.** 2-minute recordings, with the one retry: 4 of 22 worked. Tiny text
+  calls in between: 21 of 22. Single calls on the long Hinglish clips: `talk-1` 4 of 10, `talk-2` 1 of 10, too few to tell
+  if the prompt matters.
+- gemini-3.1-flash-lite with `talk-2`, all clips and silence, no retry: 22 of 28 worked. Five of the failures were 13 s timeouts,
+  which we don't retry. It left out fillers and got more names right, but turned one rare name into two people.
+  gemini-3.8-flash: 0 of 8, gemini-2.5-flash-lite: 404. Changing the model needs the founder's OK and a plan change.
 
 ## Step 2: Record (ADR-006, AC1, AC5)
 - [x] T006 Tests with a fake recorder and clock: stop at 2 minutes, refused, no microphone, failed then "Try again" with the

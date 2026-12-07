@@ -34,9 +34,9 @@ export class Transcriber {
       temperature: 0,
       audio: { mimeType, data: Buffer.from(bytes).toString("base64") },
     });
-    const { heard, text } = extractJson(raw);
-    if (typeof heard !== "boolean" || typeof text !== "string") throw new FixParseError("Transcript in the wrong shape");
-    return heard && text.trim() ? cutBetweenWords(text.trim(), TALK_LIMITS.textMax) : null;
+    const { heard, english } = extractJson(raw);
+    if (typeof heard !== "boolean" || typeof english !== "string") throw new FixParseError("Transcript in the wrong shape");
+    return heard && english.trim() ? cutBetweenWords(english.trim(), TALK_LIMITS.textMax) : null;
   }
 
   private async completeWithRetry(request: CompletionRequest): Promise<string> {
