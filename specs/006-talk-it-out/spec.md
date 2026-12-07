@@ -1,6 +1,6 @@
 # Feature Specification: Talk it out
 
-**Feature Branch**: `006-talk-it-out` · **Created**: 2026-12-07 · **Status**: Draft, waiting for the founder's approval
+**Feature Branch**: `006-talk-it-out` · **Created**: 2026-12-07 · **Status**: Questions answered, waiting for the founder's approval
 **Evidence**: docs/research/06_CAMERA_SHY_AND_TALKING.md
 
 ## Purpose
@@ -34,9 +34,8 @@ about two minutes of talking. No video, and the recording is never published.
 ## Success Measures
 Of 20 invited people: 10 speak a post, 5 publish one, 3 pay. Counted by asking them; no new tracking.
 
-## Open Questions (founder)
-1. "Post in our language": your own way of speaking, or posts written in Hindi/Hinglish? Draft assumes you may **speak** English,
-   Hindi or Hinglish and the post comes out in **English**.
-2. Free or Pro? Draft assumes free users can speak within their 3 daily fixes, because trying it is what sells it.
-3. Ship before 12-10, or launch on time and add it the week after? Recommended: launch on time.
-4. Price: ₹499 a month and ₹4,990 a year for the beta, or keep ₹999 and ₹9,990?
+## Decisions (founder, 2026-12-07)
+1. Language: people may **speak** English, Hindi or Hinglish; the post comes out in **English**.
+2. Access: free users can speak a post within their 3 daily fixes.
+3. Timing: the beta launches on 12-10 without this. It ships the week after.
+4. Price: ₹499 a month and ₹4,990 a year for the beta. Changed separately, not part of this feature.
