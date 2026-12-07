@@ -25,7 +25,7 @@ Sources: social-api.ai, postwire.io, post2all.com, upload-post.com, zernio.com/p
 
 **Tiers** (prices to confirm; shown in INR to Indian visitors, otherwise USD):
 
-| | Free | Pro ₹999 / $15 a month (₹9,990 / $150 a year) | Agency (waitlist) |
+| | Free | Pro ₹499 a month (₹4,990 a year), beta price | Agency (waitlist) |
 |---|---|---|---|
 | Slop Score roasts | unlimited | unlimited | — |
 | Fixes (questions + rewrite) | 3 per day | 200 per month (fair use) | — |
@@ -149,13 +149,14 @@ supabase/migrations/0001_premium.sql
 **Phase D: later.** Images and Instagram, Agency workspaces and approvals, analytics.
 
 ## 8. Founder decisions (2026-12-05)
-1. Prices locked: Pro ₹999 / $15 a month, ₹9,990 / $150 a year.
+1. ~~Prices locked: Pro ₹999 / $15 a month, ₹9,990 / $150 a year.~~ (Superseded by decisions 7 and 8.)
 2. ~~Posting vendor: Outstand~~ (replaced by decision 5).
 3. The Phase A stopgap (manual Pro codes with an expiry) is approved until Phase B.
 4. ~~Dodo subscription products don't exist yet; the founder creates Pro Monthly and Pro Yearly (INR and USD) and supplies the checkout links.~~ (Superseded by decision 7.)
 5. **No paid tools until the first payment** (end of session 13). Drop Outstand for v1; Phase C uses direct free APIs (LinkedIn, Threads, Bluesky); X stays copy + intent link. Scheduling runs on Supabase pg_cron + pg_net or a GitHub Actions cron. Dodo is fine (per-sale fee, no monthly fee). **Open:** Vercel Hobby's terms forbid commercial use, so before taking payments decide on Vercel Pro, Cloudflare Pages/Workers (free) or Render (free).
 6. **No refunds** (2026-12-05, session 17). The site promises no refunds and no delivery times. `/legal/refund` becomes a Cancellation Policy (non-refundable payments, cancel anytime and keep Pro to the period end, statutory consumer rights unaffected). The page stays because Dodo verification requires a refund and cancellation policy linked from the footer.
 7. **UPI only; Dodo dropped** (end of session 17). Buyers pay the founder's UPI ID directly (0% fee) by QR or `upi://` link. No card payments, no foreign payments, no auto-renew. The founder checks each payment by hand and emails a Pro code (`CODE:200:<period end>`). Prices are INR only: Pro ₹999 a month, ₹9,990 a year; Done for you ₹2,999; Agency waitlist ₹3,999. Polar.sh and Razorpay were offered and declined. This **supersedes** decision 4, the USD prices in §1 and decision 1, the "GST invoices" part of F3, F5's Dodo webhook, F12, and Phase A step 2's Dodo links. Hosting (decision 5, open item) is settled: Netlify free, which allows commercial use. Phase B billing is re-specified when automatic payments come back; until then, the Phase A codes are the entitlement.
+8. **Beta price** (2026-12-07): Pro ₹499 a month, ₹4,990 a year (12 months for the price of 10). Replaces the Pro prices in decision 7; Done for you and Agency stay the same.
 
 ## 9. UPI checkout (Phase A, decision 7)
 
