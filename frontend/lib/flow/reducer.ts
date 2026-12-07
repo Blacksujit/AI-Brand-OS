@@ -74,6 +74,8 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
       return { ...state, codeNotice: null, busy: "rewrite", error: null };
     case "savedCodeDropped":
       return { ...state, accessCode: "", codeNotice: action.notice };
+    case "savedCodeUsedUp":
+      return { ...state, codeNotice: action.notice };
     case "rewriteSucceeded":
       return {
         ...state,
