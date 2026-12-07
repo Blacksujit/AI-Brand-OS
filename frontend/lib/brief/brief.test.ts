@@ -11,6 +11,7 @@ import { briefRequestSchema, type BriefRequest } from "./schema.ts";
 import { BriefCoach } from "./coach.ts";
 import { BriefService } from "./service.ts";
 import { BRIEF_MESSAGES } from "./copy.ts";
+import { parseBriefDraft, toBriefDraft } from "./draft.ts";
 
 // Picking questions (US3)
 
@@ -257,4 +258,33 @@ test("answers the score can't read get a post and no score", async () => {
   const { status, body } = await setup(scriptedLlm(GOOD)).run({ answers: [{ id: STORY, answer: hindi }] });
   assert.equal(status, 200);
   assert.ok(!("error" in body) && body.after === null);
+});
+
+// Unsent answers kept for this tab
+
+test("a draft comes back with the same questions, even after rotation would pick others", () => {
+  const first = pickBriefQuestions(BRIEF_QUESTIONS, []);
+  const rotated = pickBriefQuestions(BRIEF_QUESTIONS, first.map((q) => fact(q.ask, "2026-12-07T09:00:00Z")));
+  const draft = toBriefDraft(rotated, { [rotated[1]!.id]: "11 a week to 19" });
+  assert.deepEqual(parseBriefDraft(JSON.parse(JSON.stringify(draft)), BRIEF_QUESTIONS), {
+    questionIds: rotated.map((q) => q.id),
+    answers: { [rotated[1]!.id]: "11 a week to 19" },
+  });
+});
+
+test("blank answers are not a draft", () => {
+  const questions = pickBriefQuestions(BRIEF_QUESTIONS, []);
+  assert.equal(toBriefDraft(questions, {}), null);
+  assert.equal(toBriefDraft(questions, { [questions[0]!.id]: "  \n" }), null);
+});
+
+test("a damaged draft, or one whose questions left the bank, is dropped", () => {
+  const ids = pickBriefQuestions(BRIEF_QUESTIONS, []).map((q) => q.id);
+  const answers = { [ids[0]!]: "Signed a client" };
+  for (const raw of [null, "x", 3, [], {}, { questionIds: ids }, { questionIds: ids, answers: null }, { questionIds: "abc", answers }]) {
+    assert.equal(parseBriefDraft(raw, BRIEF_QUESTIONS), null, JSON.stringify(raw));
+  }
+  assert.equal(parseBriefDraft({ questionIds: ["gone", ids[1], ids[2]], answers }, BRIEF_QUESTIONS), null);
+  assert.equal(parseBriefDraft({ questionIds: [...ids, ids[0]], answers }, BRIEF_QUESTIONS), null);
+  assert.equal(parseBriefDraft({ questionIds: ids, answers: { [ids[0]!]: 5 } }, BRIEF_QUESTIONS), null);
 });

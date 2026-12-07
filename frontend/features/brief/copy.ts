@@ -16,7 +16,7 @@ export const BRIEF_COPY = {
   placeholder: "Write it like you'd say it",
   // Same facts as ROASTER_COPY.privacyNote: true on Gemini's unpaid and paid API tiers.
   privacyNote:
-    "We don't store your answers. Google's Gemini reads them, along with any saved facts and example posts we send, and Google may keep them and use them to improve its products. Leave out anything confidential, like a client's name.",
+    "We don't store your answers. This tab keeps them until your post is written or you close it. Google's Gemini reads them, along with any saved facts and example posts we send, and Google may keep them and use them to improve its products. Leave out anything confidential, like a client's name.",
   privacyLink: "How we handle your text",
   button: "Write my post",
   cost: "Uses one of your Pro fixes.",
