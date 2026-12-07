@@ -65,7 +65,7 @@ Passed on production on 2026-12-07, on both plainspoke.sujit.top and plainspoke.
 - [x] Flow, paywall and pricing at 1440 and 390 with the model mocked: 42/42 on each site.
 - [x] One real free run per site (390 on sujit.top, 1440 on netlify.app): roast, questions, rewrite, sentence sources,
       facts and voice still there after a reload, Pro panel only on a tap, `/brief` without a code.
-- [ ] Payment QRs: all three decoded, but the Pro ones at the old price. Decode them again: 499, 4990 and 2999 INR.
+- [x] All three payment QRs decode on both sites, with 499, 4990 and 2999 INR and one UPI ID (again after the price change).
 - [ ] Seen once: sujit.top showed the standard questions because the model call failed. The next 6 calls were fine.
 
 Not tested on production: a real Pro code, a real Monday brief, a real payment.
