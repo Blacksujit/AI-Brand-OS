@@ -163,10 +163,10 @@ test("saved facts go in their own section after the answers", () => {
 });
 
 test("the prompt version names voice and vault when they were used", () => {
-  assert.equal(rewritePromptVersion({ voiced: false, withFacts: false }), "fix-2");
-  assert.equal(rewritePromptVersion({ voiced: true, withFacts: false }), "fix-2+voice-1");
-  assert.equal(rewritePromptVersion({ voiced: false, withFacts: true }), "fix-2+vault-1");
-  assert.equal(rewritePromptVersion({ voiced: true, withFacts: true }), "fix-2+voice-1+vault-1");
+  assert.equal(rewritePromptVersion({ voiced: false, withFacts: false }), "fix-3");
+  assert.equal(rewritePromptVersion({ voiced: true, withFacts: false }), "fix-3+voice-1");
+  assert.equal(rewritePromptVersion({ voiced: false, withFacts: true }), "fix-3+vault-1");
+  assert.equal(rewritePromptVersion({ voiced: true, withFacts: true }), "fix-3+voice-1+vault-1");
 });
 
 function fakeLlm(reply: string): LlmClient & { calls: CompletionRequest[] } {
@@ -344,4 +344,47 @@ test("a model that stays busy is asked twice, and the error says why", async () 
   await assert.rejects(coach.rewrite(VAULT_POST, ANSWERS), (error: unknown) => isBusy(error));
   assert.deepEqual(waits, [5_000]);
   assert.equal(calls(), 2);
+});
+
+// Questions on a busy model: one more try, because the fallback questions are the same for everyone
+
+const QUESTIONS_JSON = `{"questions":[{"quote":"huge results","ask":"What changed for them?"},{"quote":"Our team","ask":"Who did it?"}]}`;
+
+function questionsSetup(replies: readonly (string | Error)[]): { ask: () => Promise<unknown>; waits: number[]; calls: CompletionRequest[] } {
+  const waits: number[] = [];
+  const llm = scriptedLlm(replies);
+  const coach = new FixCoach(llm, SOURCE_LEXICON, async (ms) => void waits.push(ms));
+  return { ask: () => coach.questions(VAULT_POST, report([])), waits, calls: llm.calls };
+}
+
+test("questions ask a busy model once more, with the same request", async () => {
+  for (const [status, wait] of [[429, 5_000], [503, 1_500]] as const) {
+    const { ask, waits, calls } = questionsSetup([new LlmError("busy", status), QUESTIONS_JSON]);
+    assert.equal(((await ask()) as unknown[]).length, 2);
+    assert.deepEqual(waits, [wait]);
+    assert.equal(calls.length, 2);
+    assert.deepEqual(calls[1], calls[0]);
+  }
+});
+
+test("questions give up after a second busy reply, and don't retry other failures", async () => {
+  const busy = questionsSetup([new LlmError("busy", 503)]);
+  await assert.rejects(busy.ask(), (error: unknown) => isBusy(error));
+  assert.equal(busy.calls.length, 2);
+  for (const reply of [new LlmError("timeout"), new LlmError("server error", 500), "not JSON"]) {
+    const { ask, waits, calls } = questionsSetup([reply]);
+    await assert.rejects(ask());
+    assert.deepEqual(waits, []);
+    assert.equal(calls.length, 1);
+  }
+});
+
+test("a two-paragraph rewrite is accepted; one paragraph is sent back once", async () => {
+  const two = scriptedLlm([draftJson("Onboarding went from 14 days to 4.\n\nThe team shipped it in one go.")]);
+  await new FixCoach(two, SOURCE_LEXICON).rewrite(VAULT_POST, NAME_ANSWERS);
+  assert.equal(two.calls.length, 1);
+  const one = scriptedLlm([draftJson("Onboarding went from 14 days to 4."), draftJson(CLEAN)]);
+  await new FixCoach(one, SOURCE_LEXICON).rewrite(VAULT_POST, NAME_ANSWERS);
+  assert.equal(one.calls.length, 2);
+  assert.match(one.calls[1]?.user ?? "", /had 1 paragraph\(s\)\. Write at least 2 short paragraphs/);
 });

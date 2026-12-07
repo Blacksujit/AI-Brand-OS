@@ -4,10 +4,13 @@ import assert from "node:assert/strict";
 import { scoreBand, clampScore } from "./band.ts";
 import { CardSigner } from "./card.ts";
 import { fallbackRoast, parseRoast, RoastParseError } from "./core.ts";
+import { Roaster } from "./roaster.ts";
 import { roastRequestSchema } from "./schema.ts";
 import { slopReport } from "./score.ts";
 import { fixRewriteRequestSchema } from "../fix/schema.ts";
 import { parseRewrite } from "../fix/core.ts";
+import { isBusy } from "../llm/busy.ts";
+import { LlmError } from "../llm/types.ts";
 
 const SECRET = "test-secret-at-least-16-chars";
 
@@ -110,4 +113,43 @@ test("a 3,000-char rewrite scores the same as roasting the delivered post (SC-00
   assert.ok(delivered.length <= 3000);
   const roasted = roastRequestSchema.parse({ post: delivered }).post;
   assert.equal(slopReport(delivered).score, slopReport(roasted).score);
+});
+
+/** A roaster whose model replies in order (the last repeats); an Error reply makes that call throw. */
+function roasterSetup(replies: readonly (string | Error)[]): { roast: () => Promise<unknown>; waits: number[]; calls: () => number } {
+  const waits: number[] = [];
+  let calls = 0;
+  const llm = {
+    async complete(): Promise<string> {
+      const reply = replies[Math.min(calls++, replies.length - 1)];
+      if (reply instanceof Error) throw reply;
+      return reply ?? "";
+    },
+  };
+  const post = "We are thrilled to announce a game-changer for teams everywhere.";
+  const roaster = new Roaster(llm, async (ms) => void waits.push(ms));
+  return { roast: () => roaster.roast(post, slopReport(post)), waits, calls: () => calls };
+}
+
+const ROAST_JSON = `{"headline":"H","lines":["a","b"],"translation":"t"}`;
+
+test("the roast asks a busy model once more after a wait", async () => {
+  for (const [status, wait] of [[429, 5_000], [503, 1_500]] as const) {
+    const { roast, waits, calls } = roasterSetup([new LlmError("busy", status), ROAST_JSON]);
+    assert.deepEqual(await roast(), parseRoast(ROAST_JSON));
+    assert.deepEqual(waits, [wait]);
+    assert.equal(calls(), 2);
+  }
+});
+
+test("the roast gives up after a second busy reply, and doesn't retry other failures", async () => {
+  const busy = roasterSetup([new LlmError("busy", 503)]);
+  await assert.rejects(busy.roast(), (error: unknown) => isBusy(error));
+  assert.equal(busy.calls(), 2);
+  for (const reply of [new LlmError("timeout"), new LlmError("server error", 500), "not JSON"]) {
+    const { roast, waits, calls } = roasterSetup([reply]);
+    await assert.rejects(roast());
+    assert.deepEqual(waits, []);
+    assert.equal(calls(), 1);
+  }
 });

@@ -10,7 +10,7 @@ import { buildVoiceSection, VOICE_PROMPT_VERSION, voiceRetryNote } from "@/lib/p
 import type { RewriteFact } from "@/lib/vault/vault";
 import type { RewriteVoice } from "@/lib/voice/fingerprint";
 
-export const FIX_PROMPT_VERSION = "fix-2";
+export const FIX_PROMPT_VERSION = "fix-3";
 
 /** A prompt's version plus the shared sections it was sent with: base[+voice-n][+vault-n]. */
 export function composePromptVersion(base: string, { voiced, withFacts }: { voiced: boolean; withFacts: boolean }): string {
@@ -40,16 +40,20 @@ export function buildFixQuestionsUserPrompt(post: string, detectedSignals: reado
   return `## Detector signals\n${signals}\n\n## The post\n${post}\n\nAsk your questions now.`;
 }
 
+/** Two, because a third paragraph with only two facts to tell gets filled with a saying. The brief asks for three. */
+export const REWRITE_MIN_PARAGRAPHS = 2;
+
 export const FIX_REWRITE_SYSTEM_PROMPT = `You rewrite a social post so it reads like the author wrote it on a good day: specific, plain, and human.
 
 You get the original post and the author's answers to interview questions. Rules:
-- Use ONLY facts from the original post or the answers. Never invent numbers, names, results, customers, dates, quotes, or how the work was done (no "we rebuilt the backend" unless the author said it). If a detail is missing, leave it out.
-- Never invent reasons, motives, feelings or backstory. Don't write why the author built it, what inspired it, how they felt or what they hope for unless the post or an answer says so. "We built it to make our own releases simpler" is invented unless the author wrote that.
+- Use ONLY facts from the original post or the answers. Never invent numbers, names, results, customers, dates, quotes, or how the work was done (no "we rebuilt the backend" unless the author said it). If a detail is missing, leave it out. Write numbers the way the author did.
+- Never invent reasons, motives, feelings or backstory. Don't write why the author built it, what inspired it, how they felt or what they hope for unless the post or an answer says so. "We built it to make our own releases simpler" is invented unless the author wrote that. The same goes for a moment or degree they didn't give ("overnight", "barely").
 - Never add a call to action, question or sign-off the original didn't have.
 - Translate the fluff, don't delete the post. Every real claim in the original (what was made, for whom, what it does, what changed, what the reader should do) stays, said plainly. "Our game-changing platform unlocks value" becomes what the platform is, in the author's own terms.
+- Leave out sayings. A general line that would fit under anyone's post ("change is the only constant", "believe in yourself", "the impact has been huge") is not a claim, even when it is the author's opening or closing line. Don't reword it, and don't add one of your own. What stays: what happened, an opinion the author backs with a reason or with what happened to them, a real feeling tied to an event, thanks to a person, and advice specific enough to act on.
 - Keep the topic, the thing being announced or taught, and any call to action or link. A reader who never saw the original must still know what this post is about.
 - Lead with the most concrete detail from the answers, not with an announcement.
-- Length: roughly the original's, never less than half of it, and at least 3 short paragraphs separated by a blank line (write "\\n\\n" between paragraphs inside the JSON string). When the facts are thin, write a short complete post (what it is, the concrete detail, what it changes for the reader in the author's words, and their ask if they had one), never a single sentence. Make it shorter rather than padding it with invented reasons.
+- Length: roughly the original's without its sayings, in short paragraphs, at least ${REWRITE_MIN_PARAGRAPHS}, separated by a blank line (write "\\n\\n" between paragraphs inside the JSON string). When the facts are thin, write a short complete post (what it is, the concrete detail, what it changes for the reader in the author's words, and their ask if they had one), never a single sentence. Two facts make two paragraphs. Then give the author's ask in full if they had one (every step and the link), and stop. Make it shorter rather than padding it with invented reasons or sayings.
 - Keep the author's language, stance and person (I/we).
 - Remove stock phrases even when they are the author's closer (thrilled to announce, game-changer, excited to share, let that sink in, journey, unlock, leverage, synergy, in today's fast-paced world), emoji bullet lists, hashtag piles and em dashes.
 - Vary sentence length. Short paragraphs. No headline in bold, no "Here's the thing", no closing question bait like "Thoughts?" unless the author used one.
@@ -63,8 +67,8 @@ export interface RewriteProblems {
   numbers: readonly string[];
   /** Names of people or companies the author never mentioned. */
   names: readonly string[];
-  /** Paragraph count of the main post when it was below the minimum. */
-  paragraphs?: number;
+  /** Paragraph count of the main post when it was below the minimum, and that minimum. */
+  paragraphs?: { count: number; min: number };
   /** Watched wording (causes, moments, degrees) the author never used; only the brief watches for it. */
   added?: readonly string[];
   /** Generic score of the draft vs the author's own baseline, when it read more generic than they write. */
@@ -86,7 +90,7 @@ export function retryNotes(problems: RewriteProblems): string {
   }
   if (problems.paragraphs !== undefined) {
     notes.push(
-      `- "post" had ${problems.paragraphs} paragraph(s). Write at least 3 short paragraphs separated by "\\n\\n", using only the author's facts.`,
+      `- "post" had ${problems.paragraphs.count} paragraph(s). Write at least ${problems.paragraphs.min} short paragraphs separated by "\\n\\n", using only the author's facts.`,
     );
   }
   if (problems.added !== undefined) {
