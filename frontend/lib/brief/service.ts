@@ -3,7 +3,7 @@
  * Quota, model and lexicon are passed in, so every refusal is testable without a server.
  */
 import { isBusy, type Wait } from "@/lib/llm/busy";
-import type { LlmClient } from "@/lib/llm/types";
+import { DailyLimitError, type LlmClient } from "@/lib/llm/types";
 import { BriefCoach } from "@/lib/brief/coach";
 import { BRIEF_MESSAGES } from "@/lib/brief/copy";
 import { wordsMissing } from "@/lib/brief/questions";
@@ -85,6 +85,7 @@ export class BriefService {
       };
     } catch (error: unknown) {
       onModelError?.(error instanceof Error ? error.message : "unknown");
+      if (error instanceof DailyLimitError) return refuse(503, "unavailable", BRIEF_MESSAGES.dailyLimit);
       return refuse(503, "unavailable", isBusy(error) ? BRIEF_MESSAGES.busy : BRIEF_MESSAGES.failed);
     }
   }

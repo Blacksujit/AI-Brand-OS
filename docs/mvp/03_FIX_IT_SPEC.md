@@ -57,7 +57,7 @@ RedPenFlow state machine  ── POST /api/roast ─▶ existing
 
 `lib/fix/coach.ts`: `FixCoach(llm)` with `questions(post, report)` and `rewrite(post, answers)`; `rewrite` retries once with the problems (`{numbers, paragraphs}`) in the prompt. Only `unsupported` numbers are returned to the UI; a draft that is still short after the retry is returned as is.
 
-**Busy model (2026-12-07).** When the first call gets 429 or 503, the same single retry waits first: 5 s after a 429, which is refused at once, and 1.5 s after a 503, so two 14 s calls still fit in the route's 30 s. If the call that ends the rewrite is also 429 or 503, the 503 `unavailable` message says we're busy and to try again in a minute. Other failures retry at once, as before. No fix is charged. The Monday brief shares this.
+**Busy model (2026-12-07).** When the first call gets 429 or 503, the same single retry waits first: 5 s after a 429, which is refused at once, and 1.5 s after a 503, so two 14 s calls still fit in the route's 30 s. If the call that ends the rewrite is also 429 or 503, the 503 `unavailable` message says we're busy and to try again in a minute. Other failures retry at once, as before. No fix is charged. The Monday brief shares this. When the 429 is for Gemini's daily limit, nothing is retried: roast and questions show the standard text at once, and the rewrite and the brief say to try again tomorrow.
 
 `lib/linkedin/` (Day 2):
 - `session.ts`: `sealSession(data, secret)` / `openSession(token, secret)` (AES-256-GCM, key = SHA-256(secret), expiry checked). Pure, node:crypto.

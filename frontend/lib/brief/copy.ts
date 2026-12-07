@@ -9,5 +9,6 @@ export const BRIEF_MESSAGES = {
   abuse: "We don't write posts that attack people. Tell us what happened instead.",
   offline: "The writer is offline right now. Try again soon. This didn't use a fix.",
   busy: "We're busy right now. Try again in a minute. This didn't use a fix.",
+  dailyLimit: "We've reached our writing limit for today. Try again tomorrow. This didn't use a fix.",
   failed: "The post didn't come out right. Try once more. This didn't use a fix.",
 } as const;

@@ -3,8 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fallbackQuestions, FixParseError, paragraphCount, parseChannelDrafts, parseQuestions, parseRewrite, unsupportedNumbers, type FallbackQuestionCopy } from "./core.ts";
 import type { GenericnessReport } from "../voice/genericness.ts";
-import { LlmError, type CompletionRequest, type LlmClient } from "../llm/types.ts";
+import { DailyLimitError, LlmError, type CompletionRequest, type LlmClient } from "../llm/types.ts";
 import { isBusy } from "../llm/busy.ts";
+import { GeminiClient } from "../llm/gemini.ts";
 import { FixCoach } from "./coach.ts";
 import { SOURCE_LEXICON } from "../sources/defaults.ts";
 import { splitSentences } from "../sources/text.ts";
@@ -377,6 +378,40 @@ test("questions give up after a second busy reply, and don't retry other failure
     assert.deepEqual(waits, []);
     assert.equal(calls.length, 1);
   }
+});
+
+// A used-up daily limit: waiting seconds can't help
+
+test("Gemini's 429 for the day is told apart from the one for the minute", async (t) => {
+  const refusal = (quotaId: string): string =>
+    JSON.stringify({ error: { code: 429, details: [{ violations: [{ quotaId }] }, { retryDelay: "31s" }] } }, null, 2);
+  const cases: [string, boolean][] = [
+    [refusal("GenerateRequestsPerDayPerProjectPerModel-FreeTier"), true],
+    [refusal("GenerateRequestsPerMinutePerProjectPerModel-FreeTier"), false],
+    ["<html>not JSON</html>", false],
+    ["", false],
+  ];
+  for (const [body, daily] of cases) {
+    t.mock.method(globalThis, "fetch", async () => new Response(body, { status: 429 }));
+    const call = new GeminiClient({ apiKey: "k", model: "m", timeoutMs: 1000 }).complete({ system: "s", user: "u", json: true });
+    await assert.rejects(call, (error: unknown) => {
+      assert.ok(error instanceof LlmError);
+      assert.equal(error.status, 429);
+      assert.equal(error instanceof DailyLimitError, daily);
+      assert.equal(isBusy(error), !daily);
+      return true;
+    });
+  }
+});
+
+test("a used-up daily limit is not asked again, for questions or a rewrite", async () => {
+  const questions = questionsSetup([new DailyLimitError("used up")]);
+  await assert.rejects(questions.ask(), DailyLimitError);
+  assert.deepEqual([questions.waits, questions.calls.length], [[], 1]);
+
+  const rewrite = failingSetup([new DailyLimitError("used up")]);
+  await assert.rejects(rewrite.coach.rewrite(VAULT_POST, ANSWERS), DailyLimitError);
+  assert.deepEqual([rewrite.waits, rewrite.calls()], [[], 1]);
 });
 
 test("a two-paragraph rewrite is accepted; one paragraph is sent back once", async () => {

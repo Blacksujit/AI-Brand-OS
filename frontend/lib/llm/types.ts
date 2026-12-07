@@ -20,3 +20,10 @@ export class LlmError extends Error {
     this.name = "LlmError";
   }
 }
+
+/** The provider's limit for the whole day is used up, so asking again within seconds can't work. */
+export class DailyLimitError extends LlmError {
+  constructor(message: string) {
+    super(message, 429);
+  }
+}

@@ -5,6 +5,7 @@
 import { FIX_LIMITS, paragraphCount, parseChannelDrafts, parseRewrite, unsupportedNumbers } from "@/lib/fix/core";
 import { packIntoParts, validateParts, type ChannelVersion } from "@/lib/channels/limits";
 import { busyWaitMs, sleep, type Wait } from "@/lib/llm/busy";
+import { DailyLimitError } from "@/lib/llm/types";
 import type { ExtraChannel } from "@/lib/prompts/channels";
 import { NO_REWRITE_PROBLEMS, type RewriteProblems } from "@/lib/prompts/fix";
 import type { RewriteVoice } from "@/lib/voice/fingerprint";
@@ -146,6 +147,7 @@ export async function writeGrounded(request: GroundedRequest): Promise<RewriteOu
   try {
     draft = await attempt(NO_REWRITE_PROBLEMS);
   } catch (error: unknown) {
+    if (error instanceof DailyLimitError) throw error;
     retried = true;
     const pause = busyWaitMs(error);
     if (pause > 0) await wait(pause);

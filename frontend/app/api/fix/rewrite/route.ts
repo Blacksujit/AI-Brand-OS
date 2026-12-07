@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { clientIp } from "@/lib/http/clientIp";
 import { gatePost, type NotAPostResponse } from "@/app/api/_shared/gateResponse";
 import { isBusy } from "@/lib/llm/busy";
+import { DailyLimitError } from "@/lib/llm/types";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
 import { fixQuota } from "@/app/api/_shared/fixQuota";
 import { FixCoach } from "@/lib/fix/coach";
@@ -94,6 +95,12 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
     });
   } catch (error: unknown) {
     console.error(`[fix/rewrite] model failed: ${error instanceof Error ? error.message : "unknown"}`);
+    if (error instanceof DailyLimitError) {
+      return fail(503, {
+        error: "unavailable",
+        message: "We've reached our writing limit for today. Try again tomorrow. This didn't use a fix.",
+      });
+    }
     return fail(503, {
       error: "unavailable",
       message: isBusy(error)
