@@ -5,6 +5,7 @@
 import { FIX_LIMITS, paragraphCount, parseChannelDrafts, parseRewrite, unsupportedNumbers } from "@/lib/fix/core";
 import { packIntoParts, validateParts, type ChannelVersion } from "@/lib/channels/limits";
 import { busyWaitMs, sleep, type Wait } from "@/lib/llm/busy";
+import { DailyLimitError } from "@/lib/llm/types";
 import type { ExtraChannel } from "@/lib/prompts/channels";
 import { NO_REWRITE_PROBLEMS, type RewriteProblems } from "@/lib/prompts/fix";
 import type { RewriteVoice } from "@/lib/voice/fingerprint";
@@ -49,6 +50,8 @@ export interface GroundedRequest {
   voice?: VoiceCheck;
   /** Lower-case phrases that cause the retry when no source uses them. A nudge only: they are never flagged. */
   watched?: readonly string[];
+  /** Fewest paragraphs the main post may have before it is retried. */
+  minParagraphs?: number;
   /** Pause before retrying a busy model; replaced in tests. */
   wait?: Wait;
 }
@@ -97,21 +100,21 @@ function addedPhrases(text: string, sources: readonly string[], watched: readonl
 function problemsIn(
   draft: Draft,
   sources: readonly string[],
-  { lexicon, voice, watched = [] }: Pick<GroundedRequest, "lexicon" | "voice" | "watched">,
+  { lexicon, voice, watched = [], minParagraphs = FIX_LIMITS.minParagraphs }: Pick<GroundedRequest, "lexicon" | "voice" | "watched" | "minParagraphs">,
 ): RewriteProblems | null {
   const text = allText(draft);
   const numbers = unsupportedNumbers(text, sources);
   const names = unsupportedNames(text, sources, lexicon);
   const added = addedPhrases(text, sources, watched);
-  const paragraphs = paragraphCount(draft.post);
-  const short = paragraphs < FIX_LIMITS.minParagraphs;
+  const count = paragraphCount(draft.post);
+  const short = count < minParagraphs;
   const after = voice ? voice.score(draft.post) : 0;
   const tooGeneric = voice !== undefined && after > voice.baseline + VOICE_BASELINE_SLACK;
   if (numbers.length === 0 && names.length === 0 && added.length === 0 && !short && !tooGeneric) return null;
   return {
     numbers,
     names,
-    ...(short ? { paragraphs } : {}),
+    ...(short ? { paragraphs: { count, min: minParagraphs } } : {}),
     ...(added.length > 0 ? { added } : {}),
     ...(tooGeneric && voice ? { voice: { after, baseline: voice.baseline } } : {}),
   };
@@ -144,6 +147,7 @@ export async function writeGrounded(request: GroundedRequest): Promise<RewriteOu
   try {
     draft = await attempt(NO_REWRITE_PROBLEMS);
   } catch (error: unknown) {
+    if (error instanceof DailyLimitError) throw error;
     retried = true;
     const pause = busyWaitMs(error);
     if (pause > 0) await wait(pause);

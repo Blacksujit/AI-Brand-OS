@@ -1,10 +1,11 @@
-import type { Wait } from "@/lib/llm/busy";
-import type { LlmClient } from "@/lib/llm/types";
+import { retryWhenBusy, type Wait } from "@/lib/llm/busy";
+import type { CompletionRequest, LlmClient } from "@/lib/llm/types";
 import {
   buildFixQuestionsUserPrompt,
   buildFixRewriteUserPrompt,
   FIX_QUESTIONS_SYSTEM_PROMPT,
   FIX_REWRITE_SYSTEM_PROMPT,
+  REWRITE_MIN_PARAGRAPHS,
 } from "@/lib/prompts/fix";
 import { parseQuestions } from "@/lib/fix/core";
 import { answerAndFactSources, writeGrounded, type RewriteOutcome, type VoiceCheck } from "@/lib/fix/grounded";
@@ -40,12 +41,13 @@ export class FixCoach {
 
   async questions(post: string, report: GenericnessReport): Promise<FixQuestion[]> {
     const signals = report.signals.map((s) => (s.hits.length ? `${s.label} (${s.hits.join(", ")})` : s.label));
-    const raw = await this.llm.complete({
+    const request: CompletionRequest = {
       system: FIX_QUESTIONS_SYSTEM_PROMPT,
       user: buildFixQuestionsUserPrompt(post, signals),
       json: true,
       temperature: QUESTIONS_TEMPERATURE,
-    });
+    };
+    const raw = await retryWhenBusy(() => this.llm.complete(request), this.wait);
     return parseQuestions(raw, post);
   }
 
@@ -65,6 +67,7 @@ export class FixCoach {
         }),
       sources: [{ ref: { kind: "post" }, text: post }, ...answerAndFactSources(answers, facts)],
       lexicon: this.lexicon,
+      minParagraphs: REWRITE_MIN_PARAGRAPHS,
       wait: this.wait,
       channels,
       voice,

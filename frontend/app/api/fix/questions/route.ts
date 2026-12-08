@@ -12,7 +12,8 @@ import { AI_CLICHE_LEXICON } from "@/lib/voice/lexicon";
 export const runtime = "nodejs";
 export const maxDuration = 20;
 
-const LLM_TIMEOUT_MS = 10_000;
+// Two calls and the 1.5 s wait after a slow 503 (see retryWhenBusy) must fit in maxDuration: 18.5 s at most.
+const LLM_TIMEOUT_MS = 8_500;
 
 /** Interview questions for a post. Free and never fails: deterministic questions when the model is unavailable. */
 export async function POST(request: NextRequest): Promise<NextResponse<FixQuestionsResponse | FixErrorResponse | NotAPostResponse>> {

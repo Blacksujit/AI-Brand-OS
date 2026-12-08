@@ -1,9 +1,16 @@
-import { LlmError, type CompletionRequest, type LlmClient } from "@/lib/llm/types";
+import { DailyLimitError, LlmError, type CompletionRequest, type LlmClient } from "@/lib/llm/types";
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 
 interface GeminiResponse {
   candidates?: { content?: { parts?: { text?: string }[] } }[];
+}
+
+/** A 429 names the limit that was hit, for example GenerateRequestsPerDayPerProjectPerModel-FreeTier. */
+const DAILY_QUOTA = /"quotaId"\s*:\s*"[^"]*PerDay/;
+
+async function isDailyLimit(response: Response): Promise<boolean> {
+  return response.status === 429 && DAILY_QUOTA.test(await response.text().catch(() => ""));
 }
 
 export interface GeminiOptions {
@@ -14,7 +21,11 @@ export interface GeminiOptions {
 
 /** Gemini generateContent over REST; no SDK dependency. Server-only: holds the API key. */
 export class GeminiClient implements LlmClient {
-  constructor(private readonly options: GeminiOptions) {}
+  private readonly options: GeminiOptions;
+
+  constructor(options: GeminiOptions) {
+    this.options = options;
+  }
 
   async complete(request: CompletionRequest): Promise<string> {
     const { apiKey, model, timeoutMs } = this.options;
@@ -34,6 +45,7 @@ export class GeminiClient implements LlmClient {
       throw new LlmError(error instanceof Error ? error.message : "Network error");
     });
 
+    if (await isDailyLimit(response)) throw new DailyLimitError("Gemini's daily limit is used up");
     if (!response.ok) {
       throw new LlmError(`Gemini returned ${response.status}`, response.status);
     }

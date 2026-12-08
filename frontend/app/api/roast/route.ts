@@ -26,7 +26,8 @@ import { slopReport } from "@/lib/roast/score";
 export const runtime = "nodejs";
 export const maxDuration = 20;
 
-const LLM_TIMEOUT_MS = 12_000;
+// Two calls and the 1.5 s wait after a slow 503 (see retryWhenBusy) must fit in maxDuration: 18.5 s at most.
+const LLM_TIMEOUT_MS = 8_500;
 const DEFAULT_FREE_DAILY = 10;
 
 const FALLBACK_COPY: FallbackCopy = {

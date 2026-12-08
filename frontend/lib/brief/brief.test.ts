@@ -1,7 +1,7 @@
 // Run: node --import ./test/alias.mjs --test lib/brief/brief.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LlmError, type CompletionRequest, type LlmClient } from "../llm/types.ts";
+import { DailyLimitError, LlmError, type CompletionRequest, type LlmClient } from "../llm/types.ts";
 import { MemoryQuotaStore, parseAccessCodes, QuotaGuard } from "../studio/quota.ts";
 import { SOURCE_LEXICON } from "../sources/defaults.ts";
 import { BRIEF_QUESTIONS } from "../prompts/brief.ts";
@@ -250,6 +250,14 @@ test("a busy model gets one wait, then says so and charges nothing", async () =>
   assert.deepEqual(always.waits, [1_500]);
   assert.equal(llm.calls.length, 2);
   assert.equal(await always.remaining(), 5);
+});
+
+test("a used-up daily limit is said at once and charges nothing", async () => {
+  const llm = scriptedLlm(new DailyLimitError("used up"));
+  const run = setup(llm);
+  assert.deepEqual(await run.run(), { status: 503, body: { error: "unavailable", message: BRIEF_MESSAGES.dailyLimit } });
+  assert.deepEqual([run.waits, llm.calls.length], [[], 1]);
+  assert.equal(await run.remaining(), 5);
 });
 
 test("saved facts are sources and voice examples are not", async () => {
