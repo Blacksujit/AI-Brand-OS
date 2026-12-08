@@ -3,14 +3,9 @@ import { gatePost, type NotAPostResponse } from "@/app/api/_shared/gateResponse"
 import { GATE_COPY } from "@/lib/gate/copy";
 import { NextResponse, type NextRequest } from "next/server";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
-import {
-  FALLBACK_CLEAN_LINES,
-  FALLBACK_HEADLINES,
-  FALLBACK_LINES,
-  FALLBACK_TRANSLATION,
-} from "@/lib/prompts/roast";
+import { FALLBACK_ROAST_COPY } from "@/lib/prompts/roast";
 import { scoreBand } from "@/lib/roast/band";
-import { fallbackRoast, type FallbackCopy } from "@/lib/roast/core";
+import { fallbackRoast } from "@/lib/roast/core";
 import { Roaster } from "@/lib/roast/roaster";
 import { createCardSignerFromEnv } from "@/lib/roast/signerFromEnv";
 import {
@@ -29,13 +24,6 @@ export const maxDuration = 20;
 // Two calls and the 1.5 s wait after a slow 503 (see retryWhenBusy) must fit in maxDuration: 18.5 s at most.
 const LLM_TIMEOUT_MS = 8_500;
 const DEFAULT_FREE_DAILY = 10;
-
-const FALLBACK_COPY: FallbackCopy = {
-  lines: FALLBACK_LINES,
-  cleanLines: FALLBACK_CLEAN_LINES,
-  headlines: FALLBACK_HEADLINES,
-  translation: FALLBACK_TRANSLATION,
-};
 
 // Composition root. Roasts get their own quota so they never eat into Studio runs.
 const roastQuota = new QuotaGuard(new MemoryQuotaStore(), {
@@ -75,7 +63,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<RoastResp
     }
   }
   const source: ScoredRoastResponse["source"] = roast ? "ai" : "fallback";
-  const finalRoast = roast ?? fallbackRoast(report, band.key, FALLBACK_COPY);
+  const finalRoast = roast ?? fallbackRoast(report, band.key, FALLBACK_ROAST_COPY);
 
   const signer = createCardSignerFromEnv();
   const token = signer ? signer.sign({ s: report.score, h: finalRoast.headline }) : null;

@@ -1,8 +1,7 @@
 "use client";
 
 import { useDeferredValue, useLayoutEffect, useMemo, type RefObject } from "react";
-import { scoreGenericness } from "@/lib/voice/genericness";
-import { AI_CLICHE_LEXICON } from "@/lib/voice/lexicon";
+import { slopReport } from "@/lib/roast/score";
 import { markablePhrases, markupSegments } from "@/lib/roast/markup";
 import { REDPEN_COPY } from "@/features/redpen/copy";
 import { classifyPost } from "@/lib/gate/classify";
@@ -31,7 +30,7 @@ const TEXT_BOX = "px-5 py-4 text-[17px] whitespace-pre-wrap break-words";
 export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeholder, label }: LivePenInputProps) {
   const deferred = useDeferredValue(value);
   // Score the trimmed text, as /api/roast does, so the live score matches the roast.
-  const report = useMemo(() => scoreGenericness(deferred.trim(), AI_CLICHE_LEXICON), [deferred]);
+  const report = useMemo(() => slopReport(deferred.trim()), [deferred]);
   const phrases = useMemo(() => markablePhrases(report.signals), [report]);
   // Same gate as /api/roast: no live score for a paste the roast would refuse or not score.
   const scorable = useMemo(

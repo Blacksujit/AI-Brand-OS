@@ -6,8 +6,7 @@ import { SOURCE_LEXICON } from "@/lib/sources/defaults";
 import { fallbackQuestions } from "@/lib/fix/core";
 import { fixQuestionsRequestSchema, type FixErrorResponse, type FixQuestion, type FixQuestionsResponse } from "@/lib/fix/schema";
 import { FALLBACK_QUESTION_COPY } from "@/lib/prompts/fix";
-import { scoreGenericness } from "@/lib/voice/genericness";
-import { AI_CLICHE_LEXICON } from "@/lib/voice/lexicon";
+import { slopReport } from "@/lib/roast/score";
 
 export const runtime = "nodejs";
 export const maxDuration = 20;
@@ -30,7 +29,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixQuesti
   // Junk never reaches the model or the fix quota (spec 002 FR-007).
   const { refusal } = gatePost(post, "questions");
   if (refusal) return refusal;
-  const report = scoreGenericness(post, AI_CLICHE_LEXICON);
+  const report = slopReport(post);
 
   let questions: FixQuestion[] | null = null;
   const llm = createLlmFromEnv(LLM_TIMEOUT_MS);

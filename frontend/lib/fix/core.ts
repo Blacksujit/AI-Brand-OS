@@ -12,7 +12,7 @@ export const FIX_LIMITS = { questions: 3, minQuestions: 2, ask: 140, quote: 80, 
 export class FixParseError extends Error {}
 
 export interface FallbackQuestionCopy {
-  /** Asked about a stock phrase the detector found. */
+  /** Asked about a stock phrase or saying the detector found. */
   cliche: string;
   /** Asked when the post contains no numbers at all. */
   numbers: string;
@@ -20,7 +20,7 @@ export interface FallbackQuestionCopy {
   generic: readonly string[];
 }
 
-const CLICHE_LABEL = "Stock AI phrases";
+const CLICHE_LABELS: ReadonlySet<string> = new Set(["Stock AI phrases", "Common sayings"]);
 const NO_NUMBERS_LABEL = "No concrete numbers";
 
 function clip(value: string, max: number): string {
@@ -41,11 +41,16 @@ function extractJson(raw: string): Record<string, unknown> {
   throw new FixParseError("Model output was not valid JSON");
 }
 
-/** The phrase exactly as written in the post (original casing), or null when it does not occur. */
+/** Lower case with straight apostrophes; compares text whichever apostrophe was typed. */
+function plain(text: string): string {
+  return text.toLowerCase().replace(/’/g, "'");
+}
+
+/** The phrase exactly as written in the post (original casing and apostrophes), or null when it does not occur. */
 function findInPost(post: string, phrase: string): string | null {
   const needle = phrase.trim();
   if (!needle) return null;
-  const index = post.toLowerCase().indexOf(needle.toLowerCase());
+  const index = plain(post).indexOf(plain(needle));
   return index === -1 ? null : post.slice(index, index + needle.length);
 }
 
@@ -85,7 +90,7 @@ export function fallbackQuestions(post: string, report: GenericnessReport, copy:
     if (quote && !items.some((q) => q.quote.toLowerCase() === quote.toLowerCase())) items.push({ quote, ask });
   };
 
-  const cliches = report.signals.find((s) => s.label === CLICHE_LABEL)?.hits ?? [];
+  const cliches = report.signals.filter((s) => CLICHE_LABELS.has(s.label)).flatMap((s) => s.hits);
   // One cliche question only: the same ask twice reads like a bug.
   const firstCliche = cliches.map((hit) => findInPost(post, hit)).find((quote) => quote !== null) ?? null;
   add(firstCliche, copy.cliche);

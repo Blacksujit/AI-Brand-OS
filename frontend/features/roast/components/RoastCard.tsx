@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { scoreBand } from "@/lib/roast/band";
 import { markablePhrases } from "@/lib/roast/markup";
 import type { ScoredRoastResponse } from "@/lib/roast/schema";
@@ -10,10 +11,12 @@ interface RoastCardProps {
   result: ScoredRoastResponse;
   /** The post exactly as it was roasted. */
   post: string;
+  /** The next step, shown above the post and notes. Used at score 0, where the card alone looks like the end. */
+  nextStep?: ReactNode;
 }
 
 /** The marked-up post: red headline, struck phrases, circled score, margin notes and the plain translation. */
-export function RoastCard({ result, post }: RoastCardProps) {
+export function RoastCard({ result, post, nextStep }: RoastCardProps) {
   const band = scoreBand(result.score);
   const phrases = markablePhrases(result.signals);
   const { headline, lines, translation } = result.roast;
@@ -24,10 +27,14 @@ export function RoastCard({ result, post }: RoastCardProps) {
         &ldquo;{headline}&rdquo;
       </h3>
 
+      {nextStep && <div className="mt-6">{nextStep}</div>}
+
       <div className="mt-4 grid gap-8 md:grid-cols-[minmax(0,1fr)_220px]">
         <div>
           <MarkedPost text={post} phrases={phrases} />
-          {phrases.length === 0 && <p className="mt-3 text-sm text-muted-foreground">{ROASTER_COPY.noMarks}</p>}
+          {phrases.length === 0 && result.score > 0 && (
+            <p className="mt-3 text-sm text-muted-foreground">{ROASTER_COPY.noMarks}</p>
+          )}
         </div>
 
         <aside className="flex flex-col gap-5">

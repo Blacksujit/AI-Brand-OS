@@ -5,8 +5,7 @@ import { LlmError } from "@/lib/llm/types";
 import { PostGenerator } from "@/lib/studio/generator";
 import { MemoryQuotaStore, parseAccessCodes, QuotaGuard } from "@/lib/studio/quota";
 import { studioRequestSchema, type StudioErrorResponse, type StudioResponse } from "@/lib/studio/schema";
-import { scoreGenericness } from "@/lib/voice/genericness";
-import { AI_CLICHE_LEXICON } from "@/lib/voice/lexicon";
+import { slopReport } from "@/lib/roast/score";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -62,8 +61,8 @@ export async function POST(request: NextRequest): Promise<NextResponse<StudioRes
   try {
     const posts = await generator.generate(input);
     const remaining = await quotaGuard.charge(decision);
-    const after = scoreGenericness(posts.map((p) => p.text).join("\n\n"), AI_CLICHE_LEXICON);
-    const before = scoreGenericness(input.pastPosts, AI_CLICHE_LEXICON);
+    const after = slopReport(posts.map((p) => p.text).join("\n\n"));
+    const before = slopReport(input.pastPosts);
     return NextResponse.json({ posts, voice: { before, after }, remaining });
   } catch (error: unknown) {
     const detail = error instanceof LlmError ? error.message : "unexpected error";

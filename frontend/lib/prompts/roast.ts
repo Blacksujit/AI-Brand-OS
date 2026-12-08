@@ -2,6 +2,8 @@
  * Prompts and copy for the Slop Score roast. Kept apart from code so tone can be tuned without touching logic.
  */
 
+import type { FallbackCopy } from "@/lib/roast/core";
+
 export const ROAST_SYSTEM_PROMPT = `You are the Slop Score judge: a sharp, funny editor who roasts social posts that read like AI wrote them.
 
 Roast the WRITING, never the person. Never comment on the author's identity, looks, job, employer, gender, nationality, age or intelligence. No profanity, no slurs, nothing cruel. Think witty friend, not bully.
@@ -22,8 +24,9 @@ export function buildRoastUserPrompt(post: string, detectedSignals: readonly str
 }
 
 /** Deterministic roast lines per detector signal label, used when the LLM is unavailable or rate-limited. */
-export const FALLBACK_LINES: Readonly<Record<string, string>> = {
+const FALLBACK_LINES: Readonly<Record<string, string>> = {
   "Stock AI phrases": "Found the classics ({hits}). The model that wrote this would like its phrases back.",
+  "Common sayings": "Heard this one before: {hits}. It would fit under anyone's post.",
   "Em dashes": "Em dashes spotted. Nobody types those on purpose, and everybody knows it.",
   "Hashtag pile": "A hashtag pile ({hits}). The algorithm isn't fooled, and neither are we.",
   "Emoji bullet list": "Emoji bullet points. This post has more rockets than a launch.",
@@ -31,17 +34,25 @@ export const FALLBACK_LINES: Readonly<Record<string, string>> = {
   "Same-length sentences": "Every sentence is the same length. That's a metronome, not a voice.",
 };
 
-export const FALLBACK_CLEAN_LINES: readonly string[] = [
-  "No stock phrases, no emoji bullets, no hashtag pile. Who hurt the robots?",
-  "It has rhythm. Short lines, long lines. A human was here.",
-  "Specific enough that a model couldn't have guessed it. Rare.",
+/** Shown at score 0. Claim only what the detector checks: a vague post can score 0 too (spec 008 US2). */
+const FALLBACK_CLEAN_LINES: readonly string[] = [
+  "No stock phrases, no common sayings, no hashtag pile. The red pen is bored.",
+  "We check the wording, not the story. Only you know if the good part is in here.",
 ];
 
-export const FALLBACK_HEADLINES = {
+const FALLBACK_HEADLINES = {
   slop: "This post was assembled, not written.",
   generic: "Somewhere a template is missing its post.",
   mixed: "A real person wrote this, then let the robot edit.",
-  human: "Clean. Annoyingly clean.",
+  human: "Nearly clean. A small trim will do it.",
 } as const;
 
-export const FALLBACK_TRANSLATION = "The detector read it; the comedian is on a break. Here's the score anyway.";
+const FALLBACK_TRANSLATION = "The detector read it; the comedian is on a break. Here's the score anyway.";
+
+export const FALLBACK_ROAST_COPY: FallbackCopy = {
+  lines: FALLBACK_LINES,
+  cleanLines: FALLBACK_CLEAN_LINES,
+  cleanHeadline: "Nothing for the red pen to strike.",
+  headlines: FALLBACK_HEADLINES,
+  translation: FALLBACK_TRANSLATION,
+};

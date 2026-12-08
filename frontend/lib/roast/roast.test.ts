@@ -65,6 +65,7 @@ test("parseRoast rejects bad output", () => {
 const COPY = {
   lines: { "Stock AI phrases": "Classics: {hits}.", "Em dashes": "{hits} dashes." },
   cleanLines: ["clean 1", "clean 2", "clean 3"],
+  cleanHeadline: "C",
   headlines: { slop: "S", generic: "G", mixed: "M", human: "H" },
   translation: "T",
 };
@@ -86,10 +87,10 @@ test("fallbackRoast orders signals by weight and fills hits", () => {
   assert.deepEqual(roast.lines, ['Classics: "delve", "journey".', '"2×" dashes.']);
 });
 
-test("fallbackRoast praises a clean post", () => {
+test("fallbackRoast uses the clean text when nothing was found", () => {
   const roast = fallbackRoast({ score: 0, verdict: "human", signals: [] }, "human", COPY);
   assert.deepEqual(roast.lines, ["clean 1", "clean 2", "clean 3"]);
-  assert.equal(roast.headline, "H");
+  assert.equal(roast.headline, "C");
 });
 
 // One score for the roast and the rewrite (spec 003 US5: T023, research R8)
