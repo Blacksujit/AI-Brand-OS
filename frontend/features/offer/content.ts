@@ -134,7 +134,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "What happens to the text I paste?",
-    a: "We don't store it. It goes to Google's Gemini API to write the roast, the questions, the rewrite and the Monday brief, along with your answers and any saved facts or example posts they use. Google may keep it and use it to improve its products, and people at Google may read it, so leave out anything confidential. The score itself is worked out without AI. See the privacy policy.",
+    a: "We don't store it. It goes to Google's Gemini API to write the roast, the questions, the rewrite and the Monday brief, along with your answers and any saved facts or example posts they use. Google may keep it and use it to improve its products, and people at Google may read it. If Gemini is busy or over its limit, your rewrite goes to Groq as well. Groq doesn't normally keep it, but may for up to 30 days to fix errors or look into abuse, and its terms don't let it train AI models on it. Leave out anything confidential. The score itself is worked out without AI. See the privacy policy.",
   },
   {
     q: "Do I get an invoice?",

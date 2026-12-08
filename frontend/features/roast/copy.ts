@@ -21,9 +21,10 @@ export const ROASTER_COPY = {
     "Then we ask what really happened and rewrite it with only your facts. No invented numbers, no fake stories. Free, no signup.",
   inputLabel: "Post to roast",
   placeholder: "Paste a LinkedIn or X post here…",
-  // True on Gemini's unpaid and paid API tiers (https://ai.google.dev/gemini-api/terms). Re-check before shortening.
+  // True on Gemini's unpaid and paid API tiers (https://ai.google.dev/gemini-api/terms) and under Groq's terms
+  // (https://console.groq.com/docs/your-data). Re-check both before shortening.
   privacyNote:
-    "We don't store your post. Google's Gemini reads it, and Google may keep it and use it to improve its products, so leave out anything confidential.",
+    "We don't store your post. Google's Gemini reads it, and Google may keep it and use it to improve its products. If Gemini is busy, Groq may do your rewrite instead. Leave out anything confidential.",
   privacyLink: "How we handle your text",
   examplesLabel: "Try a made-up one:",
   submit: "Roast it",

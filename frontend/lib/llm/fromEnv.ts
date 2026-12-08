@@ -1,9 +1,18 @@
+import { BackupLlm } from "@/lib/llm/backup";
 import { GeminiClient } from "@/lib/llm/gemini";
+import { GroqTextClient } from "@/lib/llm/groqText";
 import type { LlmClient } from "@/lib/llm/types";
 
 // gemini-2.5-* returns 404 for projects created after Google's 2026 cutover; 3.8-flash exceeded a 25s budget
 // (thinking), so the low-latency flash-lite tier is the default. Override with GEMINI_MODEL.
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+
+// Fast enough to answer after a slow refusal, and closest to flash-lite at keeping the author's meaning
+// (docs/mvp/03_FIX_IT_SPEC.md). A preview model: Groq may withdraw it at short notice.
+const BACKUP_MODEL = "qwen/qwen3.8-27b";
+
+/** Must end before the rewrite route's maxDuration of 30 s. */
+const REWRITE_TIME = { totalMs: 29_000, primaryMs: 14_000, backupMs: 6_000 } as const;
 
 /** Builds the configured LLM client, or null when no API key is set (callers degrade gracefully). */
 export function createLlmFromEnv(timeoutMs: number): LlmClient | null {
@@ -11,4 +20,14 @@ export function createLlmFromEnv(timeoutMs: number): LlmClient | null {
   if (!apiKey) return null;
   const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
   return new GeminiClient({ apiKey, model, timeoutMs });
+}
+
+/** The client for one rewrite: Gemini, with Groq behind it when GROQ_API_KEY is set. Null without a Gemini key. */
+export function createRewriteLlmFromEnv(onEvent: (message: string) => void): LlmClient | null {
+  const { totalMs, primaryMs, backupMs } = REWRITE_TIME;
+  const primary = createLlmFromEnv(primaryMs);
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  if (!primary || !apiKey) return primary;
+  const backup = new GroqTextClient({ apiKey, model: BACKUP_MODEL, timeoutMs: backupMs });
+  return new BackupLlm({ primary, backup, totalMs, backupMs, onEvent });
 }

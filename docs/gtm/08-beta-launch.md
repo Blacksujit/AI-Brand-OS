@@ -20,7 +20,7 @@ I ran this post through it too. My first draft scored [FILL: before]. This one s
 Three fixes a day are free, with no signup. It's a beta, so some of it will be wrong. If it gets your post wrong, send me the sentence.
 <!-- post:end -->
 
-First comment: "https://plainspoke.sujit.top. Your text goes to Google's Gemini to be rewritten, so leave out anything confidential."
+First comment: "https://plainspoke.sujit.top. Your text goes to Google's Gemini to be rewritten, or to Groq when Gemini is busy, so leave out anything confidential."
 
 Fill the scores from your own run on the site. Don't reuse the score of this template.
 
@@ -37,7 +37,7 @@ One person, one message. Name a real post of theirs. Two follow-ups at most.
 >
 > To use it, fix any post, then tap "Already paid? Enter your Pro code" under the result. You haven't paid anything, that's just what the button says. After the last day you're back on the free plan.
 >
-> One warning: the text goes to Google's Gemini, so please don't paste client secrets.
+> One warning: the text goes to Google's Gemini, or to Groq when Gemini is busy, so please don't paste client secrets.
 
 Follow-up after 3 days:
 

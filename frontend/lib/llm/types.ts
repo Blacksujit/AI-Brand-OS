@@ -4,6 +4,8 @@ export interface CompletionRequest {
   /** Ask the provider for a JSON-only response. */
   json: boolean;
   temperature?: number;
+  /** Time left for this call, when shorter than the client's own limit. */
+  timeoutMs?: number;
 }
 
 /** Provider-agnostic text completion. Swap implementations without touching callers. */

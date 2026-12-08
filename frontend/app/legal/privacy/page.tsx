@@ -9,7 +9,7 @@ export default function PrivacyPage() {
   const email = displayOrMissing(siteConfig.supportEmail, "NEXT_PUBLIC_SUPPORT_EMAIL");
 
   return (
-    <LegalPage title="Privacy Policy" updated="7 December 2026">
+    <LegalPage title="Privacy Policy" updated="8 December 2026">
       <p>
         This policy explains what {siteConfig.name} (run by {seller}) collects and why. We collect as little as we can
         and use it only to deliver what you ordered.
@@ -49,13 +49,21 @@ export default function PrivacyPage() {
           have people review it, and use it to improve its products. Please don&apos;t paste anything confidential or
           sensitive.
         </li>
+        <li>
+          Backup for rewrites: if Gemini is busy or over its limit, we also send your post, your answers and any saved
+          facts or example posts the rewrite uses to Groq, which writes it instead. Groq says it{" "}
+          <a href="https://console.groq.com/docs/your-data">doesn&apos;t normally keep them</a>, but may keep what we send
+          and what it writes in the United States for up to 30 days to fix errors or look into abuse, or longer if the law
+          requires it. <a href="https://console.groq.com/docs/legal/services-agreement">Groq&apos;s terms</a> don&apos;t
+          let it train AI models on them without our permission, and we don&apos;t give it.
+        </li>
         <li>Hosting: Netlify, with Cloudflare in front of our own domain.</li>
       </ul>
 
       <h2>How long we keep it</h2>
       <p>
-        Text you paste into {siteConfig.name} is sent to the Gemini API to write your roast, questions and posts, and is
-        not stored by us. We only keep a short-lived counter of how many times your IP address or access code has used
+        Text you paste into {siteConfig.name} is sent to the Gemini API to write your roast, questions and posts, and to
+        Groq if Gemini can&apos;t take a rewrite. It is not stored by us. We only keep a short-lived counter of how many times your IP address or access code has used
         the service.
       </p>
       <p>

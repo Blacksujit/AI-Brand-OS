@@ -3,7 +3,7 @@ import { clientIp } from "@/lib/http/clientIp";
 import { gatePost, type NotAPostResponse } from "@/app/api/_shared/gateResponse";
 import { isBusy } from "@/lib/llm/busy";
 import { DailyLimitError } from "@/lib/llm/types";
-import { createLlmFromEnv } from "@/lib/llm/fromEnv";
+import { createRewriteLlmFromEnv } from "@/lib/llm/fromEnv";
 import { fixQuota } from "@/app/api/_shared/fixQuota";
 import { FixCoach } from "@/lib/fix/coach";
 import { voiceCheckFor } from "@/lib/fix/voiceCheck";
@@ -15,11 +15,8 @@ import { freeAllowance } from "@/lib/vault/select";
 import { SOURCE_LEXICON } from "@/lib/sources/defaults";
 
 export const runtime = "nodejs";
+// REWRITE_TIME in lib/llm/fromEnv.ts must fit in this.
 export const maxDuration = 30;
-
-// Two calls at most, and the wait for a busy model (see writeGrounded), must fit in maxDuration;
-// three channel versions take longer than one.
-const LLM_TIMEOUT_MS = 14_000;
 
 function fail(status: number, body: FixErrorResponse): NextResponse<FixErrorResponse> {
   return NextResponse.json(body, { status });
@@ -66,7 +63,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
     return fail(402, { error: "quota", remaining: 0, message: "That's today's free fixes. Pro gives you 200 a month." });
   }
 
-  const llm = createLlmFromEnv(LLM_TIMEOUT_MS);
+  const llm = createRewriteLlmFromEnv((message) => console.warn(`[fix/rewrite] ${message}`));
   if (!llm) return fail(503, { error: "unavailable", message: "The rewriter is offline right now. Try again soon." });
 
   const voiceCheck = voiceCheckFor(voice);
