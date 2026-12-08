@@ -45,7 +45,7 @@ reason before the code is written.
 
 ## 5. Text
 
-- [ ] T014 Privacy page: what is counted, scrambled addresses and codes, how long, and Upstash by name (FR-010). Check
+- [x] T014 Privacy page: what is counted, scrambled addresses and codes, how long, and Upstash by name (FR-010). Check
       the FAQ and README for claims that are no longer true. **Founder** reads the wording
 - [x] T015 `docs/gtm/08-beta-launch.md`: the settings table, how to roll back, and "test again after any Cloudflare
       change". Correct `docs/mvp/01_POST_STUDIO_SPEC.md`
@@ -55,7 +55,7 @@ reason before the code is written.
 - [x] T016 Tests, lint, types, build; `/code-review` on the diff
 - [x] T017 **Founder**: enter the preview settings in Netlify, for deploy previews only
 - [x] T018 With the founder's OK: push, draft PR with `scripts/pr.sh`
-- [ ] T019 Real Upstash: a count survives a redeploy (SC-001); 10 at once with 1 left writes at most 1 (SC-003); added
+- [x] T019 Real Upstash: a count survives a redeploy (SC-001); 10 at once with 1 left writes at most 1 (SC-003); added
       time measured (SC-006). Check in Upstash that keys are hashed, start with `preview:` and have an expiry
 - [x] T020 Made-up addresses on the preview give 2, 1, 0, refused (SC-002). Also send a made-up
       `x-nf-client-connection-ip`. **If that works, stop: ADR-003 must change before merging**
@@ -63,7 +63,7 @@ reason before the code is written.
 
 ## 7. Go live
 
-- [ ] T022 **Founder**: live settings in Netlify, without `EDGE_SECRET`
+- [x] T022 **Founder**: live settings in Netlify, without `EDGE_SECRET`
 - [ ] T023 With the founder's OK: merge. Then use one fix with a test code, redeploy, and see the count kept
 - [ ] T024 **Founder**: create the Cloudflare rule that sets `x-plainspoke-edge` on every request to
       `plainspoke.sujit.top`, then set `EDGE_SECRET` in Netlify and redeploy
@@ -85,7 +85,7 @@ T010 need T008; T011 and T012 need T006, T007 and T010.
 
 - Before the change, with 1 fix left and 10 rewrites at once through the real route handler, all 10 were written. Now 1 is.
 - T013: 76 requests over the four routes, same status and body as `origin/main`. The model was faked.
-- T014: text written; the founder still has to read it.
+- T014: the founder approved the privacy text on 2026-12-09.
 - T016: 304/304 tests (271 before), lint, types, build. `/code-review` at low effort over the non-test frontend code: nothing found.
 - T004, 100 single calls on the local key, 2026-12-08 evening, made-up posts, 20 s limit:
   - Rewrite (Pro size): 31 of 50 answered, median 7.0 s, 0 between 13 and 14 s. The 13 s limit is fine on this sample.
@@ -97,8 +97,10 @@ T010 need T008; T011 and T012 need T006, T007 and T010.
 - T020, PR #25 preview with real Upstash: new made-up `x-forwarded-for`, `x-nf-client-connection-ip`, `cf-connecting-ip`
   and `x-plainspoke-edge` on each request gave 2, 1, 0, refused. ADR-003 holds for Netlify.
 - T019, same preview: 10 at once with 1 left wrote exactly 1, and the count ended at 3. One key, `preview:fix:<hash>`,
-  expiring in 48 h. Refusals took 0.52 to 1.12 s over 6 tries, too few to state the added time.
-  **Still open: the count after a redeploy (SC-001) and the added time (SC-006).**
+  expiring in 48 h.
+  - SC-001: with 3 of 3 used, the first rewrite after a new build (7fdc3a3) was refused. 44 refusals later the count was still 3.
+  - SC-006: no measurable added time. 40 refusals (one use taken and given back) took 351 ms at the median and 405 ms at
+    p90; 40 unknown codes, refused just before the store, took 354 and 413 ms. Both one at a time, on a warm server.
 - T021, local production build with the real models (not on Netlify):
   - Address that doesn't exist: 3 rewrites written in 3.3 to 9.4 s, the 4th refused.
   - Store that never answers: 3 written in 2.0 to 13.3 s, the 4th refused after 1.0 s. Each request waits 1 s for the store.
