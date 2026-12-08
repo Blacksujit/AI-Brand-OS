@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DailyLimitError, LlmError, type CompletionRequest, type LlmClient } from "../llm/types.ts";
 import { MemoryQuotaStore, parseAccessCodes, QuotaGuard } from "../studio/quota.ts";
+import { QuotaKeys } from "../quota/keys.ts";
 import { SOURCE_LEXICON } from "../sources/defaults.ts";
 import { BRIEF_QUESTIONS } from "../prompts/brief.ts";
 import { VAULT_LIMITS, type Fact } from "../vault/vault.ts";
@@ -167,15 +168,20 @@ const IP = "10.0.0.1";
 
 function setup(llm: LlmClient | null, limit = 5) {
   const waits: number[] = [];
-  const quota = new QuotaGuard(new MemoryQuotaStore(), {
-    freeDailyLimit: 3,
-    accessCodes: parseAccessCodes(`${CODE}:${limit}:2026-12-31,OLD-CODE:5:2026-01-01`),
-  });
+  const quota = new QuotaGuard(
+    new MemoryQuotaStore(),
+    { freeDailyLimit: 3, accessCodes: parseAccessCodes(`${CODE}:${limit}:2026-12-31,OLD-CODE:5:2026-01-01`) },
+    new QuotaKeys({ namespace: "test", scope: "fix", secret: "secret" }),
+  );
   const service = new BriefService({ quota, llm, lexicon: SOURCE_LEXICON, wait: async (ms) => void waits.push(ms) });
   return {
     waits,
     run: (over: Partial<BriefRequest> = {}) => service.run({ answers: ANSWERS, accessCode: CODE, ...over }, IP, NOW),
-    remaining: async () => (await quota.check(IP, CODE, NOW)).remaining,
+    remaining: async () => {
+      const probe = await quota.reserve(IP, CODE, NOW);
+      await probe.release();
+      return probe.allowed ? probe.remaining + 1 : 0;
+    },
   };
 }
 

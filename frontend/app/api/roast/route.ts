@@ -1,4 +1,5 @@
 import { clientIp } from "@/lib/http/clientIp";
+import { createQuotaGuard } from "@/app/api/_shared/quotaStore";
 import { gatePost, type NotAPostResponse } from "@/app/api/_shared/gateResponse";
 import { GATE_COPY } from "@/lib/gate/copy";
 import { NextResponse, type NextRequest } from "next/server";
@@ -15,18 +16,18 @@ import {
   type RoastResponse,
   type ScoredRoastResponse,
 } from "@/lib/roast/schema";
-import { MemoryQuotaStore, QuotaGuard } from "@/lib/studio/quota";
 import { slopReport } from "@/lib/roast/score";
 
 export const runtime = "nodejs";
-export const maxDuration = 20;
+export const maxDuration = 22;
 
-// Two calls and the 1.5 s wait after a slow 503 (see retryWhenBusy) must fit in maxDuration: 18.5 s at most.
+// Two calls and the 1.5 s wait after a slow 503 (see retryWhenBusy) must fit in maxDuration: 20.5 s at most,
+// with 1 s each to reserve and give back a roast.
 const LLM_TIMEOUT_MS = 8_500;
 const DEFAULT_FREE_DAILY = 10;
 
 // Composition root. Roasts get their own quota so they never eat into Studio runs.
-const roastQuota = new QuotaGuard(new MemoryQuotaStore(), {
+const roastQuota = createQuotaGuard("roast", {
   freeDailyLimit: Number(process.env.ROAST_FREE_DAILY) || DEFAULT_FREE_DAILY,
   accessCodes: new Map(),
 });
@@ -53,12 +54,12 @@ export async function POST(request: NextRequest): Promise<NextResponse<RoastResp
 
   let roast: Roast | null = null;
   const llm = createLlmFromEnv(LLM_TIMEOUT_MS);
-  const decision = await roastQuota.check(clientIp(request), undefined);
-  if (llm && decision.allowed) {
+  const turn = llm ? await roastQuota.reserve(clientIp(request, process.env.EDGE_SECRET), undefined) : null;
+  if (llm && turn?.allowed) {
     try {
       roast = await new Roaster(llm).roast(post, report);
-      await roastQuota.charge(decision);
     } catch (error: unknown) {
+      await turn.release();
       console.error(`[roast] model roast failed: ${error instanceof Error ? error.message : "unknown"}`);
     }
   }

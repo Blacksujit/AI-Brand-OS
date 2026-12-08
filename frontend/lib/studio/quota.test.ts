@@ -1,45 +1,65 @@
-// Run: node --test lib/studio/quota.test.ts
+// Run: node --import ./test/alias.mjs --test lib/studio/quota.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MemoryQuotaStore, parseAccessCodes, QuotaGuard } from "./quota.ts";
+import { QuotaKeys } from "../quota/keys.ts";
+import { MemoryQuotaStore, parseAccessCodes, QuotaGuard, type QuotaStore } from "./quota.ts";
 
 const DAY = new Date("2026-12-05T10:00:00Z");
+const KEYS = new QuotaKeys({ namespace: "test", scope: "fix", secret: "secret" });
 
-function guard(codes = "") {
-  return new QuotaGuard(new MemoryQuotaStore(), { freeDailyLimit: 2, accessCodes: parseAccessCodes(codes) });
+function guard(codes = "", store: QuotaStore = new MemoryQuotaStore()) {
+  return new QuotaGuard(store, { freeDailyLimit: 2, accessCodes: parseAccessCodes(codes) }, KEYS);
 }
 
 test("free quota allows the daily limit then blocks", async () => {
   const g = guard();
   for (const expectedLeft of [1, 0]) {
-    const d = await g.check("1.1.1.1", undefined, DAY);
-    assert.ok(d.allowed);
-    assert.equal(await g.charge(d), expectedLeft);
+    const r = await g.reserve("1.1.1.1", undefined, DAY);
+    assert.deepEqual([r.allowed, r.remaining], [true, expectedLeft]);
   }
-  assert.equal((await g.check("1.1.1.1", undefined, DAY)).allowed, false);
+  const refused = await g.reserve("1.1.1.1", undefined, DAY);
+  assert.deepEqual([refused.allowed, refused.remaining], [false, 0]);
 });
 
 test("free quota resets the next day and is per IP", async () => {
   const g = guard();
-  await g.charge(await g.check("1.1.1.1", undefined, DAY));
-  await g.charge(await g.check("1.1.1.1", undefined, DAY));
-  assert.equal((await g.check("2.2.2.2", undefined, DAY)).allowed, true);
-  assert.equal((await g.check("1.1.1.1", undefined, new Date("2026-12-06T10:00:00Z"))).allowed, true);
+  await g.reserve("1.1.1.1", undefined, DAY);
+  await g.reserve("1.1.1.1", undefined, DAY);
+  assert.equal((await g.reserve("2.2.2.2", undefined, DAY)).allowed, true);
+  assert.equal((await g.reserve("1.1.1.1", undefined, new Date("2026-12-06T10:00:00Z"))).allowed, true);
 });
 
 test("access code uses its own limit, case-insensitive", async () => {
   const g = guard("STARTER-ABC:20, bad, x:0");
   assert.ok(g.isKnownCode("starter-abc"));
   assert.equal(g.isKnownCode("x"), false);
-  const d = await g.check("1.1.1.1", "starter-abc", DAY);
-  assert.equal(d.remaining, 20);
-  assert.equal(await g.charge(d), 19);
+  assert.equal((await g.reserve("1.1.1.1", "starter-abc", DAY)).remaining, 19);
+  assert.equal((await g.reserve("2.2.2.2", "STARTER-ABC", DAY)).remaining, 18);
 });
 
-test("failed generations are not charged", async () => {
+test("10 at once with 1 left: exactly 1 is allowed", async () => {
+  const g = guard("ONE:1");
+  const all = await Promise.all(Array.from({ length: 10 }, () => g.reserve("1.1.1.1", "ONE", DAY)));
+  assert.equal(all.filter((r) => r.allowed).length, 1);
+});
+
+test("a refusal leaves the count as it was", async () => {
+  const store = new MemoryQuotaStore();
+  const g = guard("", store);
+  for (let i = 0; i < 6; i++) await g.reserve("1.1.1.1", undefined, DAY);
+  assert.equal((await store.add(KEYS.daily("1.1.1.1", DAY))).count, 3);
+});
+
+test("a failed generation is given back, once", async () => {
   const g = guard();
-  await g.check("1.1.1.1", undefined, DAY);
-  assert.equal((await g.check("1.1.1.1", undefined, DAY)).remaining, 2);
+  await g.reserve("1.1.1.1", undefined, DAY);
+  const failed = await g.reserve("1.1.1.1", undefined, DAY);
+  await Promise.all([failed.release(), failed.release()]);
+  await failed.release();
+  assert.equal((await g.reserve("1.1.1.1", undefined, DAY)).remaining, 0);
+  const refused = await g.reserve("1.1.1.1", undefined, DAY);
+  await refused.release();
+  assert.equal((await g.reserve("1.1.1.1", undefined, DAY)).allowed, false);
 });
 
 test("subscription codes work through their last day, then report expired", async () => {
@@ -47,11 +67,11 @@ test("subscription codes work through their last day, then report expired", asyn
   const lastDay = new Date("2026-12-31T23:59:00Z");
   const after = new Date("2027-01-01T00:00:00Z");
   assert.equal(g.codeStatus("pro-jan", lastDay), "valid");
-  assert.equal((await g.check("1.1.1.1", "pro-jan", lastDay)).remaining, 200);
+  assert.equal((await g.reserve("1.1.1.1", "pro-jan", lastDay)).remaining, 199);
   assert.equal(g.codeStatus("pro-jan", after), "expired");
   assert.equal(g.isKnownCode("pro-jan", after), false);
   // An expired code falls back to the free daily limit rather than its own.
-  assert.equal((await g.check("1.1.1.1", "pro-jan", after)).remaining, 2);
+  assert.equal((await g.reserve("1.1.1.1", "pro-jan", after)).remaining, 1);
   assert.equal(g.codeStatus("pack", after), "valid");
   assert.equal(g.codeStatus("nope", after), "unknown");
 });

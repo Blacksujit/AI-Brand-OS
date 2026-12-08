@@ -1,0 +1,160 @@
+// Run: node --import ./test/alias.mjs --test app/api/quotaRoutes.test.ts
+// The four counted routes through their real handlers. Only the network is replaced.
+import { after, beforeEach, test } from "node:test";
+import assert from "node:assert/strict";
+import type { NextRequest } from "next/server";
+
+process.env.STUDIO_ACCESS_CODES = "ONE:1,TWO:2,FIVE:5,OLD:5:2026-01-01";
+process.env.FIX_FREE_DAILY = "3";
+process.env.ROAST_FREE_DAILY = "2";
+for (const name of ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "QUOTA_NAMESPACE", "QUOTA_HASH_SECRET", "EDGE_SECRET", "GROQ_API_KEY"]) {
+  delete process.env[name];
+}
+
+type Handler = (request: NextRequest) => Promise<Response>;
+const rewrite: Handler = (await import("./fix/rewrite/route.ts")).POST;
+const brief: Handler = (await import("./brief/route.ts")).POST;
+const roast: Handler = (await import("./roast/route.ts")).POST;
+const studio: Handler = (await import("./studio/generate/route.ts")).POST;
+const { pickBriefQuestions } = await import("../../lib/brief/questions.ts");
+const { BRIEF_QUESTIONS } = await import("../../lib/prompts/brief.ts");
+
+const POST = "Last year I changed how our team hires. We cut the interviews from six rounds to two and filled four roles in 31 days.";
+const WRITTEN = "We cut the interviews from six rounds to two.\n\nWe filled four roles in 31 days.\n\nThat was last year, when I changed how our team hires.";
+const QUESTION = { id: "q1", quote: "changed", ask: "What changed?", answer: "We filled four roles in 31 days" };
+const MODEL_REPLY = JSON.stringify({
+  post: WRITTEN,
+  headline: "A headline",
+  lines: ["A line"],
+  translation: "A translation",
+  posts: [{ format: "linkedin", text: WRITTEN }],
+});
+
+const realFetch = globalThis.fetch;
+const realError = console.error;
+let modelCalls = 0;
+let modelWorks = true;
+
+beforeEach(() => {
+  modelCalls = 0;
+  modelWorks = true;
+  process.env.GEMINI_API_KEY = "test-key";
+  console.error = () => undefined;
+  globalThis.fetch = async () => {
+    modelCalls++;
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    if (!modelWorks) return new Response("{}", { status: 400 });
+    return Response.json({ candidates: [{ content: { parts: [{ text: MODEL_REPLY }] } }] });
+  };
+});
+after(() => {
+  globalThis.fetch = realFetch;
+  console.error = realError;
+});
+
+async function send(handler: Handler, body: object, ip: string) {
+  const request = new Request("https://example.test/api", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-forwarded-for": ip },
+    body: JSON.stringify(body),
+  });
+  const response = await handler(request as NextRequest);
+  return { status: response.status, body: (await response.json()) as Record<string, unknown> };
+}
+
+const sendRewrite = (ip: string, accessCode?: string) => send(rewrite, { post: POST, answers: [QUESTION], accessCode }, ip);
+const sendRoast = (ip: string) => send(roast, { post: POST }, ip);
+const sendStudio = (ip: string, accessCode?: string) => send(studio, { pastPosts: POST, shipped: POST, accessCode }, ip);
+const sendBrief = (ip: string, accessCode?: string) => {
+  const [first] = pickBriefQuestions(BRIEF_QUESTIONS, []);
+  return send(brief, { answers: [{ id: first?.id, answer: `${POST} Meera from support now spends one paid trial day with each person.` }], accessCode }, ip);
+};
+
+test("10 rewrites at once with 1 fix left: exactly 1 is written (SC-003)", async () => {
+  const results = await Promise.all(Array.from({ length: 10 }, () => sendRewrite("10.1.0.1", "one")));
+  assert.equal(results.filter((r) => r.status === 200).length, 1);
+  assert.ok(results.filter((r) => r.status !== 200).every((r) => r.status === 402 && r.body.reason === "used_up"));
+});
+
+test("at once, Studio and roasts stay inside their limits too", async () => {
+  const runs = await Promise.all(Array.from({ length: 6 }, () => sendStudio("10.1.0.2")));
+  assert.equal(runs.filter((r) => r.status === 200).length, 3);
+  modelCalls = 0;
+  const roasts = await Promise.all(Array.from({ length: 6 }, () => sendRoast("10.1.0.2")));
+  assert.ok(roasts.every((r) => r.status === 200));
+  assert.equal(roasts.filter((r) => r.body.source === "ai").length, 2);
+  assert.equal(modelCalls, 2);
+});
+
+test("free fixes count down to a refusal, per visitor", async () => {
+  for (const left of [2, 1, 0]) assert.equal((await sendRewrite("10.2.0.1")).body.remaining, left);
+  const refused = await sendRewrite("10.2.0.1");
+  assert.deepEqual([refused.status, refused.body.error, refused.body.remaining], [402, "quota", 0]);
+  assert.equal((await sendRewrite("10.2.0.2")).body.remaining, 2);
+});
+
+test("a rewrite and a brief draw on one allowance; Studio has its own", async () => {
+  assert.equal((await sendRewrite("10.3.0.1", "FIVE")).body.remaining, 4);
+  assert.equal((await sendBrief("10.3.0.2", "five")).body.remaining, 3);
+  assert.equal((await sendStudio("10.3.0.1", "FIVE")).body.remaining, 4);
+});
+
+test("a failed model call, or no model at all, uses nothing on any route (US1 #3)", async () => {
+  modelWorks = false;
+  const failed = [await sendRewrite("10.4.0.1", "TWO"), await sendBrief("10.4.0.1", "TWO"), await sendStudio("10.4.0.1", "TWO")];
+  assert.deepEqual(failed.map((r) => r.status), [503, 503, 502]);
+  for (let i = 0; i < 3; i++) assert.equal((await sendRoast("10.4.0.1")).body.source, "fallback");
+  delete process.env.GEMINI_API_KEY;
+  const offline = [await sendRewrite("10.4.0.1", "TWO"), await sendBrief("10.4.0.1", "TWO"), await sendStudio("10.4.0.1", "TWO")];
+  assert.deepEqual(offline.map((r) => r.status), [503, 503, 503]);
+  for (let i = 0; i < 3; i++) assert.equal((await sendRoast("10.4.0.1")).body.source, "fallback");
+
+  modelWorks = true;
+  process.env.GEMINI_API_KEY = "test-key";
+  assert.equal((await sendRewrite("10.4.0.1", "TWO")).body.remaining, 1);
+  assert.equal((await sendStudio("10.4.0.1", "TWO")).body.remaining, 1);
+  assert.deepEqual([(await sendRoast("10.4.0.1")).body.source, (await sendRoast("10.4.0.1")).body.source], ["ai", "ai"]);
+});
+
+test("a rewrite by the backup model uses one fix; when both models refuse it uses none", async () => {
+  process.env.GROQ_API_KEY = "test-key";
+  const realWarn = console.warn;
+  console.warn = () => undefined;
+  let groqWorks = false;
+  let groqCalls = 0;
+  globalThis.fetch = async (input) => {
+    if (!String(input).startsWith("https://api.groq.com/")) return new Response("{}", { status: 503 });
+    groqCalls++;
+    if (!groqWorks) return new Response("{}", { status: 503 });
+    return Response.json({ choices: [{ message: { content: MODEL_REPLY } }] });
+  };
+  try {
+    assert.equal((await sendRewrite("10.5.0.1")).status, 503);
+    assert.ok(groqCalls > 0);
+    groqWorks = true;
+    const written = await sendRewrite("10.5.0.1");
+    assert.deepEqual([written.status, written.body.remaining], [200, 2]);
+  } finally {
+    delete process.env.GROQ_API_KEY;
+    console.warn = realWarn;
+  }
+});
+
+test("with an edge secret set, made-up addresses share the sender's allowance (US2 #2)", async () => {
+  process.env.EDGE_SECRET = "edge-secret";
+  try {
+    const left: unknown[] = [];
+    for (const fake of ["203.0.113.1", "203.0.113.1", "203.0.113.2", "203.0.113.3"]) {
+      const request = new Request("https://example.test/api", {
+        method: "POST",
+        headers: { "x-forwarded-for": fake, "cf-connecting-ip": fake, "x-nf-client-connection-ip": "198.51.100.7" },
+        body: JSON.stringify({ post: POST, answers: [QUESTION] }),
+      });
+      const response = await rewrite(request as NextRequest);
+      left.push(response.status === 200 ? ((await response.json()) as { remaining: number }).remaining : response.status);
+    }
+    assert.deepEqual(left, [2, 1, 0, 402]);
+  } finally {
+    delete process.env.EDGE_SECRET;
+  }
+});

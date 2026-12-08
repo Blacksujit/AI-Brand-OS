@@ -1,9 +1,10 @@
+import { createQuotaGuard } from "@/app/api/_shared/quotaStore";
 import { clientIp } from "@/lib/http/clientIp";
 import { NextResponse, type NextRequest } from "next/server";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
 import { LlmError } from "@/lib/llm/types";
 import { PostGenerator } from "@/lib/studio/generator";
-import { MemoryQuotaStore, parseAccessCodes, QuotaGuard } from "@/lib/studio/quota";
+import { parseAccessCodes } from "@/lib/studio/quota";
 import { studioRequestSchema, type StudioErrorResponse, type StudioResponse } from "@/lib/studio/schema";
 import { slopReport } from "@/lib/roast/score";
 
@@ -13,8 +14,8 @@ export const maxDuration = 30;
 const FREE_DAILY_LIMIT = 3;
 const LLM_TIMEOUT_MS = 25_000;
 
-// Composition root. The store lives for the lifetime of a warm instance.
-const quotaGuard = new QuotaGuard(new MemoryQuotaStore(), {
+// Composition root.
+const quotaGuard = createQuotaGuard("studio", {
   freeDailyLimit: FREE_DAILY_LIMIT,
   accessCodes: parseAccessCodes(process.env.STUDIO_ACCESS_CODES),
 });
@@ -44,8 +45,8 @@ export async function POST(request: NextRequest): Promise<NextResponse<StudioRes
     return fail(429, { error: "quota", remaining: 0, message: "This code's Pro period has ended. Pay for another to keep going." });
   }
 
-  const decision = await quotaGuard.check(clientIp(request), input.accessCode);
-  if (!decision.allowed) {
+  const run = await quotaGuard.reserve(clientIp(request, process.env.EDGE_SECRET), input.accessCode);
+  if (!run.allowed) {
     return fail(429, {
       error: "quota",
       message: "You've used your free posts for today. Go Pro to keep going.",
@@ -55,16 +56,17 @@ export async function POST(request: NextRequest): Promise<NextResponse<StudioRes
 
   const generator = buildGenerator();
   if (!generator) {
+    await run.release();
     return fail(503, { error: "unconfigured", message: "The studio is warming up. Please try again in a few minutes." });
   }
 
   try {
     const posts = await generator.generate(input);
-    const remaining = await quotaGuard.charge(decision);
     const after = slopReport(posts.map((p) => p.text).join("\n\n"));
     const before = slopReport(input.pastPosts);
-    return NextResponse.json({ posts, voice: { before, after }, remaining });
+    return NextResponse.json({ posts, voice: { before, after }, remaining: run.remaining });
   } catch (error: unknown) {
+    await run.release();
     const detail = error instanceof LlmError ? error.message : "unexpected error";
     console.error(`[studio] generation failed: ${detail}`);
     return fail(502, { error: "upstream", message: "The writer hiccuped. Try again; it won't count against you." });

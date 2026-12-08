@@ -51,7 +51,10 @@ Format: `CODE:limit[:YYYY-MM-DD]`, separated by commas. Every code below is made
 
 - The date is the last day the code works, in UTC (it stops at 05:30 IST the next morning).
 - The limit is for the whole life of the code and never resets by month. A yearly code needs 2400 (200 x 12).
-- The count is kept in memory, so a redeploy or cold start can reset it. The date still holds.
+- The count is kept in Upstash and survives redeploys once the settings in section 5 are live. Until then, or while
+  Upstash is down, it is kept in memory and a redeploy or cold start resets it. The date holds either way.
+- Changing a code's text starts a new count. Changing its limit or date keeps the count, as long as the old date was
+  less than 7 days ago.
 - An entry with a bad limit or date is skipped without an error. Try each new code once on the site.
 - One code per person, hard to guess, never in git or a screenshot. Letter case doesn't matter.
 - Without a date, a code never expires. Put a date on every free week code.
@@ -80,3 +83,25 @@ Your steps, in order:
 6. Read the privacy policy once as a customer would.
 7. Run your own post through the site, fill in the two scores, publish, add the first comment.
 8. Send the DMs, one code each. Write down who got which code.
+
+## 5. Usage counts: settings (spec 009)
+
+Set these in Netlify, each with a different value for production and for deploy previews where the table says so.
+Never in git or a screenshot.
+
+| Variable | Production | Deploy previews |
+|---|---|---|
+| `UPSTASH_REDIS_REST_URL` | From the Upstash database page, REST API | Same |
+| `UPSTASH_REDIS_REST_TOKEN` | Same page. Not the read-only token | Same |
+| `QUOTA_NAMESPACE` | `live` | `preview` |
+| `QUOTA_HASH_SECRET` | A long random value. Changing it resets every count | A different one |
+| `EDGE_SECRET` | Leave empty until the Cloudflare rule exists | Any test value |
+
+- If any of the first four is missing, counts stay in memory. With only some set, the log names the missing ones.
+- `[quota] counting in memory` in the Netlify logs means Upstash failed for that request. The customer still got a post.
+- `EDGE_SECRET` must equal the value the Cloudflare rule puts in `x-plainspoke-edge`. If they differ, visitors to
+  plainspoke.sujit.top can end up sharing one free allowance.
+- After any Cloudflare change, test again: two networks (home and mobile data) must get separate free fixes.
+
+To roll back, empty the variable and redeploy: `UPSTASH_REDIS_REST_URL` puts counts back in memory, `EDGE_SECRET` puts
+addresses back to how they were read before.

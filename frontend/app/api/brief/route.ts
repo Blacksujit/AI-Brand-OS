@@ -9,8 +9,9 @@ import { SOURCE_LEXICON } from "@/lib/sources/defaults";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-// Two calls at most, and the wait for a busy model (see writeGrounded), must fit in maxDuration.
-const LLM_TIMEOUT_MS = 14_000;
+// Two calls at most, and the wait for a busy model (see writeGrounded), must fit in maxDuration:
+// 29.5 s at most, with 1 s each to reserve and give back a fix.
+const LLM_TIMEOUT_MS = 13_000;
 
 /** The Monday brief (Pro): answers about the author's week become one post. Contract: specs/004-monday-brief/contracts/api.md. */
 export async function POST(request: NextRequest): Promise<NextResponse<BriefResponse | BriefErrorResponse>> {
@@ -28,6 +29,6 @@ export async function POST(request: NextRequest): Promise<NextResponse<BriefResp
     lexicon: SOURCE_LEXICON,
     onModelError: (reason) => console.error(`[brief] model failed: ${reason}`),
   });
-  const result = await service.run(parsed.data, clientIp(request));
+  const result = await service.run(parsed.data, clientIp(request, process.env.EDGE_SECRET));
   return NextResponse.json(result.body, { status: result.status });
 }

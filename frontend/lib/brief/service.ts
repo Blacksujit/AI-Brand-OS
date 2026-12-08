@@ -44,7 +44,7 @@ export class BriefService {
     this.deps = deps;
   }
 
-  /** One post for one fix. Everything that can refuse or fail comes before the charge. */
+  /** One post for one fix, given back when no post comes out. */
   async run({ answers, accessCode, voice, facts = [] }: BriefRequest, ip: string, now: Date = new Date()): Promise<BriefResult> {
     const { quota, llm, lexicon, onModelError, wait } = this.deps;
 
@@ -61,22 +61,24 @@ export class BriefService {
       return refuse(422, "answers", verdict.reason === "abuse" ? BRIEF_MESSAGES.abuse : BRIEF_MESSAGES.junk);
     }
 
-    const decision = await quota.check(ip, accessCode, now);
-    if (!decision.allowed) return refuse(402, "quota", BRIEF_MESSAGES.usedUp);
-    if (!llm) return refuse(503, "unavailable", BRIEF_MESSAGES.offline);
+    const fix = await quota.reserve(ip, accessCode, now);
+    if (!fix.allowed) return refuse(402, "quota", BRIEF_MESSAGES.usedUp);
+    if (!llm) {
+      await fix.release();
+      return refuse(503, "unavailable", BRIEF_MESSAGES.offline);
+    }
 
     const voiceCheck = voiceCheckFor(voice);
     try {
       const outcome = await new BriefCoach(llm, lexicon, wait).write(answers, { channels: PRO_CHANNELS, voice: voiceCheck, facts });
       const after = verdict.kind === "post" ? slopReport(outcome.post).score : null;
-      const remaining = await quota.charge(decision);
       return {
         status: 200,
         body: {
           ...outcome,
           before: null,
           after,
-          remaining,
+          remaining: fix.remaining,
           locked: [],
           voiced: voiceCheck !== undefined,
           baseline: voiceCheck?.baseline ?? null,
@@ -84,6 +86,7 @@ export class BriefService {
         },
       };
     } catch (error: unknown) {
+      await fix.release();
       onModelError?.(error instanceof Error ? error.message : "unknown");
       if (error instanceof DailyLimitError) return refuse(503, "unavailable", BRIEF_MESSAGES.dailyLimit);
       return refuse(503, "unavailable", isBusy(error) ? BRIEF_MESSAGES.busy : BRIEF_MESSAGES.failed);

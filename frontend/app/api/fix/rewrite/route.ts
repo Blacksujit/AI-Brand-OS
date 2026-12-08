@@ -15,14 +15,14 @@ import { freeAllowance } from "@/lib/vault/select";
 import { SOURCE_LEXICON } from "@/lib/sources/defaults";
 
 export const runtime = "nodejs";
-// REWRITE_TIME in lib/llm/fromEnv.ts must fit in this.
+// REWRITE_TIME in lib/llm/fromEnv.ts must fit in this, with 1 s each to reserve and give back a fix.
 export const maxDuration = 30;
 
 function fail(status: number, body: FixErrorResponse): NextResponse<FixErrorResponse> {
   return NextResponse.json(body, { status });
 }
 
-/** Rewrites a post with only the author's facts. Charged against the fix quota on success only. */
+/** Rewrites a post with only the author's facts. Takes one fix, given back when the rewrite fails. */
 export async function POST(request: NextRequest): Promise<NextResponse<FixRewriteResponse | FixErrorResponse | NotAPostResponse>> {
   const body: unknown = await request.json().catch(() => null);
   const parsed = fixRewriteRequestSchema.safeParse(body);
@@ -50,8 +50,8 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
   // Free rewrites use at most the free vault size, whatever the browser sent (spec 001 FR-011).
   const facts = freeAllowance(sentFacts, pro);
 
-  const decision = await fixQuota.check(clientIp(request), accessCode);
-  if (!decision.allowed && pro) {
+  const fix = await fixQuota.reserve(clientIp(request, process.env.EDGE_SECRET), accessCode);
+  if (!fix.allowed && pro) {
     return fail(402, {
       error: "code",
       reason: "used_up",
@@ -59,12 +59,15 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
       message: "You've used every fix on this code. Need more? Pay for another period and we'll email you a new code.",
     });
   }
-  if (!decision.allowed) {
+  if (!fix.allowed) {
     return fail(402, { error: "quota", remaining: 0, message: "That's today's free fixes. Pro gives you 200 a month." });
   }
 
   const llm = createRewriteLlmFromEnv((message) => console.warn(`[fix/rewrite] ${message}`));
-  if (!llm) return fail(503, { error: "unavailable", message: "The rewriter is offline right now. Try again soon." });
+  if (!llm) {
+    await fix.release();
+    return fail(503, { error: "unavailable", message: "The rewriter is offline right now. Try again soon." });
+  }
 
   const voiceCheck = voiceCheckFor(voice);
 
@@ -74,7 +77,6 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
       voice: voiceCheck,
       facts,
     });
-    const remaining = await fixQuota.charge(decision);
     return NextResponse.json({
       post: outcome.post,
       // No false 0 → 0 for a post the English-only score can't read (spec 002 US4); quota is charged as usual.
@@ -83,7 +85,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
       unsupported: outcome.unsupported,
       sentences: outcome.sentences,
       names: outcome.names,
-      remaining,
+      remaining: fix.remaining,
       versions: outcome.versions,
       locked: pro ? [] : [...PRO_CHANNELS],
       voiced: voiceCheck !== undefined,
@@ -91,6 +93,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
       promptVersion: rewritePromptVersion({ voiced: voiceCheck !== undefined, withFacts: facts.length > 0 }),
     });
   } catch (error: unknown) {
+    await fix.release();
     console.error(`[fix/rewrite] model failed: ${error instanceof Error ? error.message : "unknown"}`);
     if (error instanceof DailyLimitError) {
       return fail(503, {
