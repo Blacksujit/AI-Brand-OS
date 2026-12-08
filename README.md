@@ -55,7 +55,7 @@ Plainspoke goes the other way. It doesn't make up a better story for you. It fin
 | **One post, three channels** | The rewrite is fitted to LinkedIn, X and Threads, each counted the way that network counts characters (X weights links and wide characters). |
 | **Share card** | Share your score on X or LinkedIn with a signed image card. |
 
-It's free with no signup, and our server doesn't store your posts. They are sent to Google's Gemini API, and Google may keep them and use them to improve its products, so leave out anything confidential. [Pro](https://plainspoke.sujit.top/pricing) raises the daily fix limit for people who post every week.
+It's free with no signup, and our server doesn't store your posts. They are sent to Google's Gemini API, and Google may keep them and use them to improve its products. If Gemini is busy, a rewrite goes to Groq instead. Leave out anything confidential. [Pro](https://plainspoke.sujit.top/pricing) raises the daily fix limit for people who post every week.
 
 ## How it works
 
@@ -114,6 +114,7 @@ GEMINI_API_KEY=your-key        # free key from Google AI Studio
 |---|---|---|
 | `GEMINI_API_KEY` | Model-written roasts, questions and rewrites | unset (deterministic fallback) |
 | `GEMINI_MODEL` | Picking a different Gemini model | `gemini-3.5-flash-lite` |
+| `GROQ_API_KEY` | A backup model for rewrites when Gemini is busy or over its limit | unset (no backup) |
 | `ROAST_CARD_SECRET` | Signing share-card URLs | unset |
 | `FIX_FREE_DAILY` / `ROAST_FREE_DAILY` | Free daily limits per visitor | see `lib/studio` |
 | `STUDIO_ACCESS_CODES` | Pro codes, as `CODE:limit[:YYYY-MM-DD],...` | unset |
@@ -144,7 +145,7 @@ frontend/
     ├── fix/             Questions, rewrite, invented-number check
     ├── vault/           Fact vault: pure model, browser storage, export/import
     ├── channels/        Per-network character counting and fitting
-    ├── llm/             Gemini over REST behind a small LlmClient interface
+    ├── llm/             Gemini, with Groq as the rewrite backup, over REST behind a small LlmClient interface
     └── prompts/         Prompts live here as data, never inline in code
 specs/                   Spec-driven feature work: spec → plan (ADRs) → tasks
 docs/                    Product specs, brand, research
