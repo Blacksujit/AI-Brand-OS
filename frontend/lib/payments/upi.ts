@@ -1,5 +1,6 @@
 /**
- * UPI payment links (spec 04 §9.3). Pure: builds the `upi://pay` URI that the QR code and the mobile deep link share.
+ * UPI payment requests (spec 04 §9.3). Pure: builds the `upi://pay` URI inside the QR code. Never use it as a link: apps
+ * declined it when opened from the page (decision 9).
  * The parameters follow NPCI's UPI linking spec: pa (payee address), pn (payee name), am (amount), cu (currency), tn (note).
  */
 

@@ -2,7 +2,6 @@ import QRCode from "qrcode";
 import { CopyUpiId } from "@/features/offer/components/CopyUpiId";
 import { formatInr } from "@/features/offer/components/PlanRow";
 import type { PayableItem } from "@/features/offer/content";
-import { SOLID_BUTTON } from "@/features/redpen/styles";
 import { buildUpiUri } from "@/lib/payments/upi";
 
 interface UpiPaymentProps {
@@ -24,7 +23,10 @@ function utrMailto(email: string, item: PayableItem): string {
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-/** QR code, deep link and proof-of-payment steps for one UPI payment (spec 04 §9.1 U2-U4). Rendered on the server. */
+/**
+ * UPI ID, QR code and proof-of-payment steps for one UPI payment (spec 04 §9.1 U2-U4). Rendered on the server.
+ * The URI goes into the QR code only, never into a link: UPI apps declined it when opened from the page (decision 9).
+ */
 export async function UpiPayment({ item, upiId, payeeName, supportEmail }: UpiPaymentProps) {
   const uri = buildUpiUri({
     payeeId: upiId,
@@ -42,7 +44,7 @@ export async function UpiPayment({ item, upiId, payeeName, supportEmail }: UpiPa
   return (
     <div className="grid gap-8 md:grid-cols-[280px_1fr] md:items-start">
       {/* Black on white, outside the paper palette, so every camera reads it. */}
-      <figure className="mx-auto w-full max-w-[280px] border border-foreground bg-white p-2 md:mx-0">
+      <figure className="order-last mx-auto w-full max-w-[280px] border border-foreground bg-white p-2 md:order-none md:mx-0">
         {/* SVG built by the qrcode library from our own URI: no user input reaches it. */}
         <div
           role="img"
@@ -54,16 +56,17 @@ export async function UpiPayment({ item, upiId, payeeName, supportEmail }: UpiPa
 
       <ol className="list-decimal space-y-5 pl-5 leading-relaxed">
         <li>
-          Scan the code with GPay, PhonePe, Paytm or your bank&apos;s app. The amount ({amount}) is filled in.
-          <a
-            href={uri}
-            className={`${SOLID_BUTTON} mt-3 w-full md:hidden`}
-          >
-            Pay {amount} with a UPI app
-          </a>
+          <span className="md:hidden">
+            Copy this UPI ID. Paying from another phone? Scan the code below instead.
+          </span>
+          <span className="hidden md:inline">
+            Scan the code with GPay, PhonePe, Paytm or your bank&apos;s app. Or copy this UPI ID.
+          </span>
+          <CopyUpiId upiId={upiId} />
         </li>
         <li>
-          Or pay {amount} to this UPI ID: <CopyUpiId upiId={upiId} />
+          In your UPI app, pay <strong>{amount}</strong>. If you copied the ID, choose to pay a UPI ID, paste it and enter
+          the amount yourself. The app shows the account holder&apos;s name, not {payeeName}.
         </li>
         <li>
           Email us the UTR (the 12-digit transaction ID in your UPI app).{" "}

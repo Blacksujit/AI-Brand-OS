@@ -146,6 +146,6 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "How do I pay?",
-    a: "By UPI, in rupees: scan the QR code or tap the payment link in GPay, PhonePe, Paytm or your bank's app. Cards and payments from outside India aren't supported yet.",
+    a: "By UPI, in rupees: pay our UPI ID or scan the QR code in GPay, PhonePe, Paytm or your bank's app. Cards and payments from outside India aren't supported yet.",
   },
 ];
