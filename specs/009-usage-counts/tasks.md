@@ -9,7 +9,7 @@ reason before the code is written.
 
 - [x] T001 **Founder**: free Upstash account, one Redis database (US East, Ohio if offered), eviction off, so counts
       are never dropped to free space. Warning emails go to an inbox that is read
-- [ ] T002 **Founder**: check that Cloudflare offers a request header rule for `sujit.top` on the current plan
+- [x] T002 **Founder**: check that Cloudflare offers a request header rule for `sujit.top` on the current plan
       (Rules, then Transform Rules). Only look; don't create it yet
 - [x] T003 Branch `009-usage-counts` from `origin/main`; record the green baseline (tests, lint, types, build)
 - [x] T004 From the Netlify logs or a timed run, count rewrites that take 13 to 14 s and roast calls that take 7.5 to
@@ -107,4 +107,7 @@ T010 need T008; T011 and T012 need T006, T007 and T010.
   - Store that stops halfway through its answer: written in 2.0 s.
   - Store hangs and the model fails: 4 failures in a row used no fix.
   - Each failure logs one `[quota]` line, without the token. While the store is down, counts are per server.
-- Not tested yet: paid codes in real Upstash, Cloudflare.
+- T002: Cloudflare offers the rule on the current plan.
+- T023, live after the merge (986c504): a paid rewrite left 4 of 5, a free one left 2 of 3, and Upstash held one count for
+  each. **Still open: the live count after a redeploy.**
+- Not tested yet: Cloudflare (T025), a paid code running out on the live site.
