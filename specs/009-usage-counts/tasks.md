@@ -57,9 +57,9 @@ reason before the code is written.
 - [x] T018 With the founder's OK: push, draft PR with `scripts/pr.sh`
 - [ ] T019 Real Upstash: a count survives a redeploy (SC-001); 10 at once with 1 left writes at most 1 (SC-003); added
       time measured (SC-006). Check in Upstash that keys are hashed, start with `preview:` and have an expiry
-- [ ] T020 Made-up addresses on the preview give 2, 1, 0, refused (SC-002). Also send a made-up
+- [x] T020 Made-up addresses on the preview give 2, 1, 0, refused (SC-002). Also send a made-up
       `x-nf-client-connection-ip`. **If that works, stop: ADR-003 must change before merging**
-- [ ] T021 A wrong Upstash address and one that hangs: the rewrite is still written in time (SC-004)
+- [x] T021 A wrong Upstash address and one that hangs: the rewrite is still written in time (SC-004)
 
 ## 7. Go live
 
@@ -92,6 +92,17 @@ T010 need T008; T011 and T012 need T006, T007 and T010.
   - Roast: 27 of 50 answered, median 8.2 s, **5 between 7.5 and 8.5 s. Over 1 in 50, so ADR-005 must change for roasts.**
     Changed with the founder's approval: 8.5 s stays and the route's maxDuration goes from 20 to 22 s.
   - 42 of 100 failed: 503 or no answer in 20 s. Gemini was overloaded, so a calmer hour may look different.
-- Not tested yet: real Upstash, Netlify, Cloudflare. Every store test uses a fake `fetch`.
 - Rebased on PR #23 (Groq backup), rewrite budget now 27 s: 317/317 tests, lint, types, build. The T013 comparison was not
   run again. New test: a rewrite by Groq uses one fix, and none when both models refuse.
+- T020, PR #25 preview with real Upstash: new made-up `x-forwarded-for`, `x-nf-client-connection-ip`, `cf-connecting-ip`
+  and `x-plainspoke-edge` on each request gave 2, 1, 0, refused. ADR-003 holds for Netlify.
+- T019, same preview: 10 at once with 1 left wrote exactly 1, and the count ended at 3. One key, `preview:fix:<hash>`,
+  expiring in 48 h. Refusals took 0.52 to 1.12 s over 6 tries, too few to state the added time.
+  **Still open: the count after a redeploy (SC-001) and the added time (SC-006).**
+- T021, local production build with the real models (not on Netlify):
+  - Address that doesn't exist: 3 rewrites written in 3.3 to 9.4 s, the 4th refused.
+  - Store that never answers: 3 written in 2.0 to 13.3 s, the 4th refused after 1.0 s. Each request waits 1 s for the store.
+  - Store that stops halfway through its answer: written in 2.0 s.
+  - Store hangs and the model fails: 4 failures in a row used no fix.
+  - Each failure logs one `[quota]` line, without the token. While the store is down, counts are per server.
+- Not tested yet: paid codes in real Upstash, Cloudflare.

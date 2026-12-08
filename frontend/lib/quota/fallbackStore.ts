@@ -5,7 +5,10 @@ function reason(error: unknown): string {
   return error instanceof Error ? error.message : "unknown";
 }
 
-/** Counts in `backup` whenever `primary` fails, so a broken store never blocks a customer (spec 009 ADR-004). */
+/**
+ * Counts in `backup` whenever `primary` fails, so a broken store never blocks a customer (spec 009 ADR-004).
+ * A memory backup counts per server, so until `primary` is back a visitor can get more than the limit.
+ */
 export class FallbackQuotaStore implements QuotaStore {
   private readonly primary: QuotaStore;
   private readonly backup: QuotaStore;
