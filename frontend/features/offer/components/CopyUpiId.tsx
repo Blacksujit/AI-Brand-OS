@@ -1,31 +1,36 @@
 "use client";
 
 import { useState } from "react";
+import { OUTLINE_BUTTON } from "@/features/redpen/styles";
+
+type CopyStatus = "idle" | "copied" | "failed";
 
 /** The UPI ID as text with a Copy button, for buyers who type the payee in by hand. */
 export function CopyUpiId({ upiId }: { upiId: string }) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<CopyStatus>("idle");
 
   async function copy(): Promise<void> {
     try {
       await navigator.clipboard.writeText(upiId);
-      setCopied(true);
+      setStatus("copied");
     } catch {
-      setCopied(false);
+      setStatus("failed");
     }
   }
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-3">
-      <code className="break-all border border-foreground px-2 py-1 font-mono text-sm">{upiId}</code>
+    <span className="mt-2 flex flex-wrap items-center gap-3">
+      <code className="select-all break-all border border-foreground px-2 py-1 font-mono text-sm">{upiId}</code>
       <button
         type="button"
         onClick={copy}
-        className="inline-flex min-h-[44px] items-center px-2 text-sm font-bold underline underline-offset-4"
-        aria-live="polite"
+        className={OUTLINE_BUTTON}
       >
-        {copied ? "Copied" : "Copy"}
+        {status === "copied" ? "Copied" : "Copy UPI ID"}
       </button>
+      <span role="status" className={status === "failed" ? "basis-full text-sm" : "sr-only"}>
+        {status === "failed" ? "Your browser blocked copying. Select the ID and copy it by hand." : status === "copied" ? "Copied" : ""}
+      </span>
     </span>
   );
 }

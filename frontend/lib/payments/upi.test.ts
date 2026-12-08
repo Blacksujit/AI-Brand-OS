@@ -1,6 +1,7 @@
 // Run: node --test lib/payments/upi.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { buildUpiUri, isValidUpiId } from "./upi.ts";
 
 const REQUEST = {
@@ -32,4 +33,10 @@ test("buildUpiUri refuses an invalid payee or amount instead of making an unpaya
   for (const amountInr of [0, -1, 9.5, Number.NaN, Number.POSITIVE_INFINITY]) {
     assert.throws(() => buildUpiUri({ ...REQUEST, amountInr }), /positive whole number/, String(amountInr));
   }
+});
+
+test("the payment page never links to the UPI URI, which UPI apps declined (spec 04 decision 9)", () => {
+  const page = readFileSync(new URL("../../features/offer/components/UpiPayment.tsx", import.meta.url), "utf8");
+  assert.match(page, /QRCode\.toString\(uri,/);
+  assert.doesNotMatch(page, /href=\{uri\}|href=["'{`]+upi:/);
 });

@@ -68,7 +68,7 @@ Passed on production on 2026-12-07, on both plainspoke.sujit.top and plainspoke.
 - [x] Flow, paywall and pricing at 1440 and 390 with the model mocked: 42/42 on each site.
 - [x] One real free run per site (390 on sujit.top, 1440 on netlify.app): roast, questions, rewrite, sentence sources,
       facts and voice still there after a reload, Pro panel only on a tap, `/brief` without a code.
-- [x] All three payment QRs decode, with 999, 9990 and 2999 INR. Not repeated since Pro became 499 and 4990.
+- [x] All three payment QRs decode, with 499, 4990 and 2999 INR (repeated 2026-12-09).
 - [ ] Seen once: sujit.top showed the standard questions because the model call failed. The next 6 calls were fine.
 
 Not tested on production: a real Pro code, a real Monday brief, a real payment.
@@ -76,7 +76,9 @@ Not tested on production: a real Pro code, a real Monday brief, a real payment.
 Your steps, in order:
 
 1. Merge the ended-code fix (branch `fix/ended-code-free-fixes`) before any week code ends.
-2. Pay ₹499 from a second phone and check that it arrives with the right name.
+2. The first ₹499 test, from the pay button, was declined "for security reasons" on 2026-12-09; the button is gone.
+   Test again from someone else's phone: ₹499 to the typed UPI ID, then the QR scanned from another screen. Send the DMs
+   only after one has arrived. If both are declined, the site needs a merchant UPI ID first.
 3. Put the real codes in `STUDIO_ACCESS_CODES`, remove the QA code, redeploy.
 4. With one real code: fix a post, check the X and Threads versions, write one Monday brief.
 5. Check whether the Gemini project has billing on. Google requires it for users in the EEA, UK and Switzerland.
