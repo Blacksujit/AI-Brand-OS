@@ -20,7 +20,11 @@ export function parseGeneratedPosts(raw: string): GeneratedPost[] {
 }
 
 export class PostGenerator {
-  constructor(private readonly llm: LlmClient) {}
+  private readonly llm: LlmClient;
+
+  constructor(llm: LlmClient) {
+    this.llm = llm;
+  }
 
   async generate(input: Pick<StudioRequest, "pastPosts" | "shipped" | "why">): Promise<GeneratedPost[]> {
     const raw = await this.llm.complete({

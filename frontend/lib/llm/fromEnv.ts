@@ -11,8 +11,11 @@ const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 // (docs/mvp/03_FIX_IT_SPEC.md). A preview model: Groq may withdraw it at short notice.
 const BACKUP_MODEL = "qwen/qwen3.8-27b";
 
-/** Must end before the rewrite route's maxDuration of 30 s. */
-const REWRITE_TIME = { totalMs: 29_000, primaryMs: 14_000, backupMs: 6_000 } as const;
+/**
+ * Must end before the rewrite route's maxDuration of 30 s, with 2 s left to reserve and give back a fix.
+ * Without a backup only primaryMs applies: two calls and the 1.5 s wait for a busy model, 29.5 s at most.
+ */
+const REWRITE_TIME = { totalMs: 27_000, primaryMs: 13_000, backupMs: 6_000 } as const;
 
 /** Builds the configured LLM client, or null when no API key is set (callers degrade gracefully). */
 export function createLlmFromEnv(timeoutMs: number): LlmClient | null {

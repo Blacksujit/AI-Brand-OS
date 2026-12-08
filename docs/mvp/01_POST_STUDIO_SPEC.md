@@ -31,14 +31,14 @@ Accounts, a database, automated credit accounting, payment webhooks, scheduling 
 
 ```
 Browser (StudioForm) --POST /api/studio/generate--> Route handler (Vercel, Node runtime)
-   -> validate (zod) -> QuotaGuard (in-memory per IP | access code)
+   -> validate (zod) -> QuotaGuard (per IP | access code)
    -> PostGenerator(LlmClient, promptBuilder) -> GeminiClient (REST, fetch)
    -> GenericnessAnalyzer (pure) scores input + output
    <- JSON { posts[], voice: { before, after } }
 ```
 Everything stays on the existing Vercel project, so there's no second deploy. The Python backend is untouched.
 
-Known limit: the in-memory quota resets on a cold start and differs per instance. That's acceptable for launch, because abuse is bounded by input caps and the Gemini key's own quota. The upgrade path is Upstash or Vercel KV behind the same `QuotaStore` interface.
+Counts are kept in Upstash Redis and survive restarts (spec 009). Without its settings, or while it is down, they are kept in memory: per instance, and reset on a cold start.
 
 ## 3. Low-level design
 | Module | Responsibility |
@@ -49,7 +49,7 @@ Known limit: the in-memory quota resets on a cold start and differs per instance
 | `lib/llm/gemini.ts` | `GeminiClient implements LlmClient` (REST generateContent, timeout). |
 | `lib/prompts/studio.ts` | System and user prompt templates for post generation. |
 | `lib/studio/schema.ts` | zod request/response schemas and limits. |
-| `lib/studio/quota.ts` | `QuotaStore` interface, `MemoryQuotaStore`, `checkQuota(ip, code)`. |
+| `lib/studio/quota.ts` | `QuotaStore` interface, `MemoryQuotaStore`, `QuotaGuard.reserve(ip, code)`. The Upstash store is in `lib/quota/`. |
 | `lib/studio/generator.ts` | `PostGenerator` (DI: LlmClient). Builds the prompt, parses and validates the JSON output. |
 | `app/api/studio/generate/route.ts` | Composition root: wires the above, maps errors to HTTP. |
 | `features/studio/components/*` | `Studio` (form + state), `PostCard`, `GenericMeter`, `Paywall`. |
@@ -61,7 +61,7 @@ Known limit: the in-memory quota resets on a cold start and differs per instance
 - 400 validation (field messages) · 429 `{ error: "quota", remaining: 0 }` · 502 upstream LLM failure · 503 no key configured.
 
 ## 5. Data
-No database. Env vars: `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `STUDIO_ACCESS_CODES` (comma-separated `CODE:limit` pairs), and `NEXT_PUBLIC_CHECKOUT_{STARTER,PRO,DFY}_{USD,INR}`.
+No database; usage counts are described in spec 009. Env vars: `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `STUDIO_ACCESS_CODES` (comma-separated `CODE:limit` pairs), and `NEXT_PUBLIC_CHECKOUT_{STARTER,PRO,DFY}_{USD,INR}`.
 
 ## 6. Folders
 See the table in §3. Everything is under `frontend/lib/{voice,llm,prompts,studio}` and `frontend/features/studio`.

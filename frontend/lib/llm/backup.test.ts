@@ -10,7 +10,7 @@ import { FixCoach } from "../fix/coach.ts";
 import { SOURCE_LEXICON } from "../sources/defaults.ts";
 
 const REQUEST: CompletionRequest = { system: "s", user: "u", json: true, temperature: 0.6 };
-const BUDGET = { totalMs: 29_000, backupMs: 6_000 };
+const BUDGET = { totalMs: 27_000, backupMs: 6_000 };
 
 type Reply = string | Error;
 
@@ -97,13 +97,13 @@ test("day used up and backup only busy: the visitor is told to try in a minute, 
 test("no call may run past the request's budget", async () => {
   const { llm, primary, backup, pass } = setup([BUSY], [new LlmError("timeout")]);
   await assert.rejects(llm.complete(REQUEST));
-  assert.equal(primary.calls[0]?.timeoutMs, 29_000);
+  assert.equal(primary.calls[0]?.timeoutMs, 27_000);
   assert.equal(backup.calls[0]?.timeoutMs, 6_000);
   pass(25_000);
   await assert.rejects(llm.complete(REQUEST));
-  assert.equal(primary.calls[1]?.timeoutMs, 4_000);
-  assert.equal(backup.calls[1]?.timeoutMs, 4_000);
-  pass(3_500);
+  assert.equal(primary.calls[1]?.timeoutMs, 2_000);
+  assert.equal(backup.calls[1]?.timeoutMs, 2_000);
+  pass(1_500);
   await assert.rejects(llm.complete(REQUEST));
   assert.equal(backup.calls.length, 2);
 });

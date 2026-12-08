@@ -23,6 +23,10 @@ export default function PrivacyPage() {
           If you pay: your name, UPI ID, the amount and the transaction ID (UTR), as UPI shows them to us, and the email
           you send us with the UTR. You pay from your own UPI app, so we never see your bank or card details.
         </li>
+        <li>
+          How many times your internet address or access code has used the service, so the limits work. The address or
+          code is scrambled with a secret key before it is saved with the number.
+        </li>
         <li>Basic server logs (such as IP address and browser type) to keep the site secure.</li>
       </ul>
 
@@ -58,13 +62,20 @@ export default function PrivacyPage() {
           let it train AI models on them without our permission, and we don&apos;t give it.
         </li>
         <li>Hosting: Netlify, with Cloudflare in front of our own domain.</li>
+        <li>
+          Usage counts: Upstash stores the scrambled addresses and codes with their numbers. We don&apos;t send it your
+          text, name or email.
+        </li>
       </ul>
 
       <h2>How long we keep it</h2>
       <p>
         Text you paste into {siteConfig.name} is sent to the Gemini API to write your roast, questions and posts, and to
-        Groq if Gemini can&apos;t take a rewrite. It is not stored by us. We only keep a short-lived counter of how many times your IP address or access code has used
-        the service.
+        Groq if Gemini can&apos;t take a rewrite. It is not stored by us.
+      </p>
+      <p>
+        The daily count for your internet address is deleted within 3 days. The count for an access code is deleted 7
+        days after the code ends. If a code has no end date, its count is kept.
       </p>
       <p>
         Facts and example posts you choose to save are kept in your own browser, not on our servers, until you delete

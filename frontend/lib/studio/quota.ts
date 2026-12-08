@@ -1,22 +1,32 @@
 /**
  * Generation quota. Free visitors get a small daily allowance per IP; a paid access code raises it.
- * MemoryQuotaStore is per server instance and resets on cold start (best effort, documented in
- * docs/mvp/01_POST_STUDIO_SPEC.md). Swap in a KV-backed QuotaStore without changing callers.
+ * A use is taken before the model is called and given back if it fails (spec 009 ADR-002).
  */
+import type { QuotaKey, QuotaKeys } from "@/lib/quota/keys";
 
-export interface QuotaStore {
-  /** Returns the usage count after incrementing, or the current count if `peek` is true. */
-  count(key: string, peek: boolean): Promise<number>;
+export interface AddedUse {
+  /** The count with this use in it. */
+  count: number;
+  /** Takes this use back, in the store that counted it. */
+  undo: () => Promise<void>;
 }
 
+export interface QuotaStore {
+  /** Adds 1 as one step, so uses at the same moment each get their own count. */
+  add(key: QuotaKey): Promise<AddedUse>;
+}
+
+/** Per server instance and gone on a restart: for local runs, and the backup when the real store fails. */
 export class MemoryQuotaStore implements QuotaStore {
   private readonly counts = new Map<string, number>();
 
-  async count(key: string, peek: boolean): Promise<number> {
-    const current = this.counts.get(key) ?? 0;
-    if (peek) return current;
-    const next = current + 1;
-    this.counts.set(key, next);
+  async add({ id }: QuotaKey): Promise<AddedUse> {
+    return { count: this.change(id, 1), undo: async () => void this.change(id, -1) };
+  }
+
+  private change(id: string, by: number): number {
+    const next = (this.counts.get(id) ?? 0) + by;
+    this.counts.set(id, next);
     return next;
   }
 }
@@ -48,11 +58,12 @@ export function parseAccessCodes(raw: string | undefined): Map<string, AccessCod
   return codes;
 }
 
-export interface QuotaDecision {
+export interface Reservation {
   allowed: boolean;
+  /** What is left after this use. */
   remaining: number;
-  /** Key to charge once the generation succeeds. */
-  key: string;
+  /** Gives the use back when nothing was written. Safe to call twice; does nothing after a refusal. */
+  release: () => Promise<void>;
 }
 
 export interface QuotaPolicy {
@@ -63,30 +74,41 @@ export interface QuotaPolicy {
 export class QuotaGuard {
   private readonly store: QuotaStore;
   private readonly policy: QuotaPolicy;
+  private readonly keys: QuotaKeys;
 
-  constructor(store: QuotaStore, policy: QuotaPolicy) {
+  constructor(store: QuotaStore, policy: QuotaPolicy, keys: QuotaKeys) {
     this.store = store;
     this.policy = policy;
+    this.keys = keys;
   }
 
-  private resolve(ip: string, accessCode: string | undefined, now: Date): { key: string; limit: number } {
+  private resolve(ip: string, accessCode: string | undefined, now: Date): { key: QuotaKey; limit: number } {
     const code = accessCode?.toUpperCase();
     const entry = code ? this.policy.accessCodes.get(code) : undefined;
-    if (code && entry && this.codeStatus(code, now) === "valid") return { key: `code:${code}`, limit: entry.limit };
-    const day = now.toISOString().slice(0, 10);
-    return { key: `ip:${ip}:${day}`, limit: this.policy.freeDailyLimit };
+    if (code && entry && this.codeStatus(code, now) === "valid") {
+      return { key: this.keys.code(code, entry.expiresOn), limit: entry.limit };
+    }
+    return { key: this.keys.daily(ip, now), limit: this.policy.freeDailyLimit };
   }
 
-  async check(ip: string, accessCode: string | undefined, now: Date = new Date()): Promise<QuotaDecision> {
+  /** Takes one use, or refuses and leaves the count as it was. */
+  async reserve(ip: string, accessCode: string | undefined, now: Date = new Date()): Promise<Reservation> {
     const { key, limit } = this.resolve(ip, accessCode, now);
-    const used = await this.store.count(key, true);
-    return { allowed: used < limit, remaining: Math.max(0, limit - used), key };
-  }
-
-  /** Charges one generation; returns what is left. */
-  async charge(decision: QuotaDecision): Promise<number> {
-    await this.store.count(decision.key, false);
-    return Math.max(0, decision.remaining - 1);
+    const { count, undo } = await this.store.add(key);
+    if (count > limit) {
+      await undo();
+      return { allowed: false, remaining: 0, release: async () => undefined };
+    }
+    let released = false;
+    return {
+      allowed: true,
+      remaining: limit - count,
+      release: async () => {
+        if (released) return;
+        released = true;
+        await undo();
+      },
+    };
   }
 
   /** "expired" once the UTC day after `expiresOn` begins. */

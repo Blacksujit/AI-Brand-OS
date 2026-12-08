@@ -141,7 +141,7 @@ export async function writeGrounded(request: GroundedRequest): Promise<RewriteOu
     return { post, versions: fitVersions(post, parseChannelDrafts(raw, channels), channels) };
   };
 
-  // At most two model calls (route budget 30s, 14s each): a failed first draft uses up the retry.
+  // At most two model calls (route budget 30s, 13s each): a failed first draft uses up the retry.
   let retried = false;
   let draft: Draft;
   try {
