@@ -35,6 +35,7 @@ function visitorFrom(address: string): string {
 /**
  * Who a request counts against (spec 009 ADR-003). Our Cloudflare rule adds `edgeSecret` to each request, which is
  * what makes Cloudflare's visitor header trustworthy; a request without it came straight to Netlify.
+ * Set the secret only while the rule works: without the rule, everyone behind one Cloudflare server shares an allowance.
  * With no secret configured this reads x-forwarded-for, which a visitor can make up.
  */
 export function clientIp(request: Request, edgeSecret: string | undefined): string {

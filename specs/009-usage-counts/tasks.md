@@ -64,7 +64,7 @@ reason before the code is written.
 ## 7. Go live
 
 - [x] T022 **Founder**: live settings in Netlify, without `EDGE_SECRET`
-- [ ] T023 With the founder's OK: merge. Then use one fix with a test code, redeploy, and see the count kept
+- [x] T023 With the founder's OK: merge. Then use one fix with a test code, redeploy, and see the count kept
 - [ ] T024 **Founder**: create the Cloudflare rule that sets `x-plainspoke-edge` on every request to
       `plainspoke.sujit.top`, then set `EDGE_SECRET` in Netlify and redeploy
 - [ ] T025 Made-up addresses on both live addresses, including a made-up `cf-connecting-ip` (SC-002). Two networks,
@@ -109,5 +109,9 @@ T010 need T008; T011 and T012 need T006, T007 and T010.
   - Each failure logs one `[quota]` line, without the token. While the store is down, counts are per server.
 - T002: Cloudflare offers the rule on the current plan.
 - T023, live after the merge (986c504): a paid rewrite left 4 of 5, a free one left 2 of 3, and Upstash held one count for
-  each. **Still open: the live count after a redeploy.**
-- Not tested yet: Cloudflare (T025), a paid code running out on the live site.
+  each. After a redeploy (61fa268) the test code went from 4 to 3 left.
+- **T024 failed and was rolled back.** Cloudflare showed the rule as active, but requests through plainspoke.sujit.top
+  arrived without the header, so visitors were counted by Cloudflare server. With the right header sent by hand they were
+  counted correctly, so the Netlify value and the code are fine. `EDGE_SECRET` is empty on the live site again.
+- T025: with `EDGE_SECRET` set, plainspoke.netlify.app gave 2, 1, 0, refused for made-up addresses. Two networks not tested.
+- Not tested yet: a paid code running out on the live site.
