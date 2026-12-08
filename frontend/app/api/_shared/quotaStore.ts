@@ -6,6 +6,7 @@ import { MemoryQuotaStore, QuotaGuard, type QuotaPolicy, type QuotaStore } from 
 // A route waits for this twice at most (reserve, give back). Its model timeout leaves room for both (spec 009 ADR-005).
 const STORE_TIMEOUT_MS = 1_000;
 
+// On Netlify a changed setting only takes effect after a new build, and a build needs a changed file in frontend/.
 const SETTINGS = ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "QUOTA_NAMESPACE", "QUOTA_HASH_SECRET"] as const;
 
 export interface QuotaBackend {

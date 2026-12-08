@@ -7,7 +7,7 @@ reason before the code is written.
 
 ## 1. Setup
 
-- [ ] T001 **Founder**: free Upstash account, one Redis database (US East, Ohio if offered), eviction off, so counts
+- [x] T001 **Founder**: free Upstash account, one Redis database (US East, Ohio if offered), eviction off, so counts
       are never dropped to free space. Warning emails go to an inbox that is read
 - [ ] T002 **Founder**: check that Cloudflare offers a request header rule for `sujit.top` on the current plan
       (Rules, then Transform Rules). Only look; don't create it yet
@@ -53,7 +53,7 @@ reason before the code is written.
 ## 6. Check on a preview
 
 - [x] T016 Tests, lint, types, build; `/code-review` on the diff
-- [ ] T017 **Founder**: enter the preview settings in Netlify, for deploy previews only
+- [x] T017 **Founder**: enter the preview settings in Netlify, for deploy previews only
 - [x] T018 With the founder's OK: push, draft PR with `scripts/pr.sh`
 - [ ] T019 Real Upstash: a count survives a redeploy (SC-001); 10 at once with 1 left writes at most 1 (SC-003); added
       time measured (SC-006). Check in Upstash that keys are hashed, start with `preview:` and have an expiry
