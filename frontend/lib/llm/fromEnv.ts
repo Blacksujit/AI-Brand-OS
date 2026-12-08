@@ -26,6 +26,7 @@ export function createLlmFromEnv(timeoutMs: number): LlmClient | null {
 export function createRewriteLlmFromEnv(onEvent: (message: string) => void): LlmClient | null {
   const { totalMs, primaryMs, backupMs } = REWRITE_TIME;
   const primary = createLlmFromEnv(primaryMs);
+  // On Netlify a changed key only takes effect after a new build, and a build needs a changed file in frontend/.
   const apiKey = process.env.GROQ_API_KEY?.trim();
   if (!primary || !apiKey) return primary;
   const backup = new GroqTextClient({ apiKey, model: BACKUP_MODEL, timeoutMs: backupMs });
