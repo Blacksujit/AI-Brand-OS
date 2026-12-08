@@ -45,6 +45,8 @@ export function parseRoast(raw: string): Roast {
 export interface FallbackCopy {
   lines: Readonly<Record<string, string>>;
   cleanLines: readonly string[];
+  /** Used instead of the band's headline when no signal was found. */
+  cleanHeadline: string;
   headlines: Readonly<Record<BandKey, string>>;
   translation: string;
 }
@@ -62,7 +64,7 @@ export function fallbackRoast(report: GenericnessReport, band: BandKey, copy: Fa
     .filter((line): line is string => line !== null);
   if (lines.length === 0) lines.push(...copy.cleanLines);
   return {
-    headline: copy.headlines[band],
+    headline: report.signals.length === 0 ? copy.cleanHeadline : copy.headlines[band],
     lines: lines.slice(0, ROAST_TEXT_LIMITS.lines),
     translation: copy.translation,
   };

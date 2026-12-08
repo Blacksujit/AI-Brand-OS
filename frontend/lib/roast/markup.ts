@@ -1,8 +1,8 @@
 /**
  * Splits a post into plain and "slop" segments so the UI can mark the flagged phrases in red.
- * Pure: no value imports, so node:test can run it directly.
+ * Pure: the only value import is the scorer's phrase pattern, so a counted phrase is always marked.
  */
-import type { GenericnessSignal } from "@/lib/voice/genericness";
+import { phraseSource, type GenericnessSignal } from "@/lib/voice/genericness";
 
 export interface MarkupSegment {
   text: string;
@@ -17,10 +17,9 @@ const COUNT_ONLY_LABELS: ReadonlySet<string> = new Set(["Emoji bullet list"]);
 const WORD_CHAR = /\w/;
 
 function phrasePattern(phrase: string): string {
-  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const start = WORD_CHAR.test(phrase.charAt(0)) ? "\\b" : "";
   const end = WORD_CHAR.test(phrase.charAt(phrase.length - 1)) ? "\\b" : "";
-  return `${start}${escaped}${end}`;
+  return `${start}${phraseSource(phrase)}${end}`;
 }
 
 /** The phrases worth marking in the post text, derived from the score's signals. */

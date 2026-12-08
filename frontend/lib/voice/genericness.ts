@@ -1,5 +1,5 @@
 /**
- * Deterministic "how AI-generic does this read" score. Pure: no imports, lexicon injected.
+ * Deterministic "how AI-generic does this read" score. Pure: no imports, word lists injected.
  * 0 = reads human and specific, 100 = reads like a template.
  */
 
@@ -18,6 +18,8 @@ export interface GenericnessReport {
 const MAX_SCORE = 100;
 const CLICHE_POINTS = 8;
 const CLICHE_CAP = 48;
+const SAYING_POINTS = 8;
+const SAYING_CAP = 24;
 const EM_DASH_POINTS = 3;
 const EM_DASH_CAP = 12;
 const HASHTAG_THRESHOLD = 3;
@@ -31,13 +33,14 @@ const UNIFORM_RHYTHM_CV = 0.25;
 
 const EMOJI_LINE_START = /^\s*(\p{Extended_Pictographic}|[✅➡️👉🚀🔥💡])/u;
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Regex source for a phrase. Phones and Word type ’ where the lists have ', so either one matches. */
+export function phraseSource(phrase: string): string {
+  return phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]");
 }
 
 export function findCliches(text: string, lexicon: readonly string[]): string[] {
   const lower = text.toLowerCase();
-  return lexicon.filter((phrase) => new RegExp(`(?<!\\w)${escapeRegExp(phrase.toLowerCase())}(?!\\w)`).test(lower));
+  return lexicon.filter((phrase) => new RegExp(`(?<!\\w)${phraseSource(phrase.toLowerCase())}(?!\\w)`).test(lower));
 }
 
 export function sentenceLengths(text: string): number[] {
@@ -54,7 +57,11 @@ export function coefficientOfVariation(values: number[]): number {
   return Math.sqrt(variance) / mean;
 }
 
-export function scoreGenericness(text: string, lexicon: readonly string[]): GenericnessReport {
+export function scoreGenericness(
+  text: string,
+  lexicon: readonly string[],
+  sayings: readonly string[] = [],
+): GenericnessReport {
   const signals: GenericnessSignal[] = [];
 
   const cliches = findCliches(text, lexicon);
@@ -63,6 +70,15 @@ export function scoreGenericness(text: string, lexicon: readonly string[]): Gene
       label: "Stock AI phrases",
       hits: cliches,
       points: Math.min(cliches.length * CLICHE_POINTS, CLICHE_CAP),
+    });
+  }
+
+  const saidBefore = findCliches(text, sayings);
+  if (saidBefore.length > 0) {
+    signals.push({
+      label: "Common sayings",
+      hits: saidBefore,
+      points: Math.min(saidBefore.length * SAYING_POINTS, SAYING_CAP),
     });
   }
 

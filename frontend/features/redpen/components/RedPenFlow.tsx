@@ -213,6 +213,26 @@ export function RedPenFlow() {
     </>
   );
 
+  // At 0 the card alone reads like the end, so the fix moves to its top, with its own status (spec 008 US2).
+  const atZero = roast?.scored === true && roast.score === 0;
+  const fixPrompt = roast && !questions && (
+    <div className="max-w-2xl border border-foreground bg-[var(--sheet)] p-6 sm:p-8">
+      <h3 className="text-2xl font-extrabold text-foreground">
+        {atZero ? REDPEN_COPY.fixTitleAtZero : REDPEN_COPY.fixTitle}
+      </h3>
+      <p className="mt-2 text-muted-foreground">{REDPEN_COPY.fixBody}</p>
+      <button
+        type="button"
+        onClick={() => void runQuestions()}
+        disabled={busy !== null}
+        className={`${SOLID_BUTTON} mt-5 text-lg`}
+      >
+        {REDPEN_COPY.fixButton}
+      </button>
+      {atZero && status}
+    </div>
+  );
+
   return (
     <section id="roast" className="theme-paper scroll-mt-12 bg-background text-foreground">
       <div className="mx-auto max-w-5xl px-6 pb-20 pt-10 sm:pt-16">
@@ -265,26 +285,18 @@ export function RedPenFlow() {
           {roast && (
             <div className="mt-12 space-y-10">
               {roast.scored ? (
-                <RoastCard key={roast.share.token ?? roastedPost} result={roast} post={roastedPost} />
+                <RoastCard
+                  key={roast.share.token ?? roastedPost}
+                  result={roast}
+                  post={roastedPost}
+                  nextStep={atZero ? fixPrompt : undefined}
+                />
               ) : (
                 // Not English: the plain reason instead of a false 0; questions below still work (spec 002 US4).
                 <p className="max-w-2xl border-l-4 border-[var(--pen)] pl-4 text-lg text-foreground">{roast.message}</p>
               )}
 
-              {!questions && (
-                <div className="max-w-2xl border border-foreground bg-[var(--sheet)] p-6 sm:p-8">
-                  <h3 className="text-2xl font-extrabold text-foreground">{REDPEN_COPY.fixTitle}</h3>
-                  <p className="mt-2 text-muted-foreground">{REDPEN_COPY.fixBody}</p>
-                  <button
-                    type="button"
-                    onClick={() => void runQuestions()}
-                    disabled={busy !== null}
-                    className={`${SOLID_BUTTON} mt-5 text-lg`}
-                  >
-                    {REDPEN_COPY.fixButton}
-                  </button>
-                </div>
-              )}
+              {!atZero && fixPrompt}
 
               {roast.scored && (
                 <div>
@@ -317,7 +329,7 @@ export function RedPenFlow() {
           {paywallAt("fixes")}
         </div>
 
-        {roast && <div className="max-w-3xl">{status}</div>}
+        {roast && !(atZero && fixPrompt) && <div className="max-w-3xl">{status}</div>}
 
         <div ref={rewriteRef} className="scroll-mt-8">
           {paywall !== "fixes" && busy === null && notice && <div className="mt-10">{notice}</div>}
