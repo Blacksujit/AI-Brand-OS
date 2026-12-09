@@ -116,6 +116,20 @@ test("a failed model call, or no model at all, uses nothing on any route (US1 #3
   assert.deepEqual([(await sendRoast("10.4.0.1")).body.source, (await sendRoast("10.4.0.1")).body.source], ["ai", "ai"]);
 });
 
+test("a free visitor's failed rewrites leave every free fix (spec 007 ADR-007)", async () => {
+  modelWorks = false;
+  // More failures than the free allowance (3): one charged failure would refuse a success below.
+  for (let i = 0; i < 4; i++) {
+    const failed = await sendRewrite("10.6.0.1");
+    assert.equal(failed.status, 503);
+    assert.equal(failed.body.error, "unavailable");
+  }
+  modelWorks = true;
+  const written = [await sendRewrite("10.6.0.1"), await sendRewrite("10.6.0.1"), await sendRewrite("10.6.0.1")];
+  assert.deepEqual(written.map((r) => [r.status, r.body.remaining]), [[200, 2], [200, 1], [200, 0]]);
+  assert.equal((await sendRewrite("10.6.0.1")).status, 402);
+});
+
 test("a rewrite by the backup model uses one fix; when both models refuse it uses none", async () => {
   process.env.GROQ_API_KEY = "test-key";
   const realWarn = console.warn;

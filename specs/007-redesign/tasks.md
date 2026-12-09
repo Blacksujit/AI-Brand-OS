@@ -21,9 +21,9 @@ from the canvas into `features/redpen/copy.ts`. "Founder" marks a step only the 
       give Home; the Pro code, `busy` and `error` are never written
 - [x] T006 [P] `lib/sources/takeOut.ts`. Tests: the number in one sentence, in two sentences, not found (text unchanged),
       sentence at the start and the end, line breaks kept
-- [ ] T007 Route test: a rewrite that fails after the reservation leaves the free count where it was (ADR-007). If it
+- [x] T007 Route test: a rewrite that fails after the reservation leaves the free count where it was (ADR-007). If it
       fails, stop: the "didn't use a free post" line can't ship until it passes
-- [ ] T008 Add the new test files to the `test` script; `npm test` green
+- [x] T008 Add the new test files to the `test` script; `npm test` green
 
 ## 3. Hooks
 
