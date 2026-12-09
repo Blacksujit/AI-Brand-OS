@@ -103,6 +103,8 @@ export const STEP_COPY = {
     placeholder: "Paste a LinkedIn or X post here…",
     label: "Your draft",
     paste: "Paste",
+    pasting: "Reading it…",
+    pastingSlow: "Taking longer than usual. Your draft is safe.",
   },
   marked: {
     title: "What your draft says",

@@ -5,6 +5,7 @@ import { ROAST_LIMITS } from "@/lib/roast/schema";
 import { STEP_COPY } from "@/features/redpen/copy";
 import { LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
 import { LivePenInput } from "@/features/redpen/components/LivePenInput";
+import { useEffect, useState } from "react";
 import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
 
 interface DraftStepProps {
@@ -45,8 +46,23 @@ export function DraftStep({ headingRef, inputRef, post, onEdit, onPaste, busy, e
         </p>
       )}
       <button type="submit" disabled={busy || post.trim() === ""} className={`${LARGE_SOLID_BUTTON} mt-6`}>
-        {copy.paste}
+        {busy ? copy.pasting : copy.paste}
       </button>
+      <p aria-live="polite" className="mt-3 min-h-6 text-sm text-muted-foreground">
+        {busy && <SlowNote text={copy.pastingSlow} />}
+      </p>
     </form>
   );
+}
+
+const SLOW_AFTER_MS = 6_000;
+
+/** Appears only when the wait runs long, so a quick answer shows nothing extra. */
+function SlowNote({ text }: { text: string }) {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setLate(true), SLOW_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return late ? <>{text}</> : null;
 }
