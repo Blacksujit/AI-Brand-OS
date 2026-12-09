@@ -17,3 +17,11 @@ export const LABEL = "rounded-[4px] border border-foreground px-2 py-0.5 text-sm
 /** One-line answer on a rule. Pencil, not hairline: the rule is the field's only edge. */
 export const LINE_INPUT =
   "block min-h-[44px] w-full border-0 border-b border-muted-foreground bg-transparent px-0 py-2 text-foreground placeholder:text-muted-foreground focus:border-foreground";
+
+/** The one primary action on a step screen: 52px tall, 18px text (spec 007 canvas). Phones and desktop alike. */
+export const LARGE_SOLID_BUTTON =
+  "inline-flex min-h-[52px] items-center justify-center rounded-[4px] border border-foreground bg-foreground px-8 py-3 text-lg font-bold text-background transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-60";
+/** A step's `h1`: focused on each move, so no outline; the headline face comes from the component. */
+export const STEP_HEADING = "text-foreground focus:outline-none";
+/** The column every step sits in. */
+export const STEP_COLUMN = "mx-auto w-full max-w-5xl px-6 pb-20 pt-10 sm:pt-16";

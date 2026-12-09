@@ -43,7 +43,7 @@ export interface FlowActions {
 }
 
 /**
- * The flow's three requests (roast, questions, rewrite) and the saved Pro code. Moved out of RedPenFlow unchanged
+ * The flow's three requests (roast, questions, rewrite) and the saved Pro code. Moved out of the old RedPenFlow unchanged
  * (spec 007 T009), so the old page and the step screens send exactly the same requests.
  */
 export function useFlowActions({ state, dispatch, vault, voice, onLanded }: FlowActionsInput): FlowActions {

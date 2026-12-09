@@ -34,20 +34,20 @@ from the canvas into `features/redpen/copy.ts`. "Founder" marks a step only the 
 
 ## 4. Screens (each checked at 390 and 1440 against its canvas screen before the next)
 
-- [ ] T012 `HomeStep`: headline, subline, "I have a draft" (filled), privacy line and link, the made-up example (beside the
+- [x] T012 `HomeStep`: headline, subline, "I have a draft" (filled), privacy line and link, the made-up example (beside the
       headline on desktop)
-- [ ] T013 `DraftStep`: "Paste your draft", the live red pen input, "Paste" (filled), "No draft? Tell us what happened"
+- [x] T013 `DraftStep`: "Paste your draft", the live red pen input, "Paste" (filled), "No draft? Tell us what happened"
       hidden until slice 2
-- [ ] T014 `MarkedStep`: score and band, the marked draft, "What it actually says", "Fix it" (filled), "Share score"
+- [x] T014 `MarkedStep`: score and band, the marked draft, "What it actually says", "Fix it" (filled), "Share score"
       (today's `ShareBar`); the not-English message case
-- [ ] T015 `WaitStep`: questions loading and writing your post, the user's own words shown, slow line after 8 s
-- [ ] T016 `QuestionStep`: quoted phrase, "N of M", one input, Next / Write my post, Skip, Write it now (ADR-004); the
+- [x] T015 `WaitStep`: questions loading and writing your post, the user's own words shown, slow line after 8 s
+- [x] T016 `QuestionStep`: quoted phrase, "N of M", one input, Next / Write my post, Skip, Write it now (ADR-004); the
       fallback-questions note kept
-- [ ] T017 `PostStep`: editable post with tappable sentence sources, untraced number with "Take it out", "Post on
+- [x] T017 `PostStep`: editable post with tappable sentence sources, untraced number with "Take it out", "Post on
       LinkedIn" (filled), Copy, score change, "Share before and after", "Versions for X and Threads (Pro)" with the
       locked-tap panel, the saved-code notice, "Saved facts and voice" link opening today's vault and voice parts
-- [ ] T018 `LimitStep` (402, today's `Paywall`) and `FailedStep` ("Try again", "Change my answers")
-- [ ] T019 `StepFlow` renders the current step; `OfferPage` uses it; delete `RedPenFlow.tsx` and `FixQuestions.tsx`;
+- [x] T018 `LimitStep` (402, today's `Paywall`) and `FailedStep` ("Try again", "Change my answers")
+- [x] T019 `StepFlow` renders the current step; `OfferPage` uses it; delete `RedPenFlow.tsx` and `FixQuestions.tsx`;
       nothing imports them
 
 ## 5. Checks
