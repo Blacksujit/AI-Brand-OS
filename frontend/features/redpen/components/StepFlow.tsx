@@ -40,7 +40,7 @@ export function StepFlow() {
 
   const ready = useFlowPersistence(state, dispatch);
   useStepHistory({ step, questionIndex, dispatch, ready, headingRef });
-  const slow = useSlowAfter(busy === "questions" || busy === "rewrite");
+  const slow = useSlowAfter(busy === "roast" || busy === "questions" || busy === "rewrite");
   const { runRoast, runQuestions, runRewrite, tapLocked, rewriteAnswers, rewriteFacts } = useFlowActions({
     state,
     dispatch,
@@ -60,12 +60,13 @@ export function StepFlow() {
   function screen(): ReactNode {
     const items = questions?.items ?? [];
 
-    if (busy === "questions" || (busy === "rewrite" && step !== "post")) {
+    if (busy === "roast" || busy === "questions" || (busy === "rewrite" && step !== "post")) {
       return (
         <WaitStep
+          key={busy}
           headingRef={headingRef}
-          kind={busy === "questions" ? "questions" : "rewrite"}
-          draft={roastedPost}
+          kind={busy}
+          draft={busy === "roast" ? post : roastedPost}
           questions={items}
           answers={answers}
           slow={slow}
@@ -217,7 +218,9 @@ export function StepFlow() {
 
   return (
     <section id="roast" className="theme-paper bg-background text-foreground">
-      <div className={STEP_COLUMN}>{screen()}</div>
+      <div key={`${busy ?? ""}|${paywall ?? ""}|${step}|${questionIndex}`} className={`${STEP_COLUMN} step-enter`}>
+        {screen()}
+      </div>
     </section>
   );
 }
