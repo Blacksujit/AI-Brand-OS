@@ -29,7 +29,9 @@ interface PaywallProps {
 export function Paywall({ initialCode, onUseCode, busy, error, copy = REDPEN_COPY }: PaywallProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   // The caller scrolls; focus alone would jump.
-  useEffect(() => titleRef.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    titleRef.current?.focus({ preventScroll: true });
+  }, []);
 
   return (
     <section aria-label={copy.paywallTitle} className="max-w-2xl border border-foreground bg-[var(--sheet)] p-6 sm:p-8">

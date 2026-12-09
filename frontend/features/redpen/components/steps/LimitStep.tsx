@@ -21,7 +21,9 @@ interface LimitStepProps {
 export function LimitStep({ headingRef, initialCode, onUseCode, busy, error, notice }: LimitStepProps) {
   const copy = STEP_COPY.limit;
   const wrapper = useRef<HTMLDivElement>(null);
-  useEffect(() => wrapper.current?.scrollIntoView({ block: "start" }), []);
+  useEffect(() => {
+    wrapper.current?.scrollIntoView({ block: "start" });
+  }, []);
   return (
     <div ref={wrapper} className="max-w-2xl">
       <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
