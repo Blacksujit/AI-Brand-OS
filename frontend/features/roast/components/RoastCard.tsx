@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { scoreBand } from "@/lib/roast/band";
+import { mergePhrases } from "@/lib/judge/merge";
 import { markablePhrases } from "@/lib/roast/markup";
 import type { ScoredRoastResponse } from "@/lib/roast/schema";
 import { MarkedPost } from "@/features/roast/components/MarkedPost";
@@ -21,7 +22,7 @@ interface RoastCardProps {
 /** The marked-up post: red headline, struck phrases, circled score, margin notes and the plain translation. */
 export function RoastCard({ result, post, nextStep, onRetry, retrying = false }: RoastCardProps) {
   const band = scoreBand(result.score);
-  const phrases = markablePhrases(result.signals);
+  const phrases = mergePhrases(markablePhrases(result.signals), result.judgeSpans ?? []);
   const { headline, lines, translation } = result.roast;
 
   return (

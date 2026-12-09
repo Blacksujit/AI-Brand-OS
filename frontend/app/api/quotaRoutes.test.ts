@@ -83,7 +83,8 @@ test("at once, Studio and roasts stay inside their limits too", async () => {
   const roasts = await Promise.all(Array.from({ length: 6 }, () => sendRoast("10.1.0.2")));
   assert.ok(roasts.every((r) => r.status === 200));
   assert.equal(roasts.filter((r) => r.body.source === "ai").length, 2);
-  assert.equal(modelCalls, 2);
+  // Two model calls per allowed roast (the roast and the judge); refused roasts make none.
+  assert.equal(modelCalls, 4);
 });
 
 test("free fixes count down to a refusal, per visitor", async () => {
@@ -195,4 +196,41 @@ test("roast: with the day's roasts used up the answer is rules-only and not retr
   const over = await sendRoast("10.1.0.10");
   assert.equal(over.body.source, "rules-only");
   assert.equal(over.body.retryable, false);
+});
+
+test("roast with the judge on: its label sets the score and its spans come back, only if found in the post", async () => {
+  process.env.JUDGE_ENABLED = "true";
+  const judged = JSON.stringify({
+    label: "specific",
+    score: 80,
+    spans: [{ text: "changed how our team hires", reason: "plain" }, { text: "words not in the post", reason: "invented" }],
+  });
+  globalThis.fetch = async (_url, init) => {
+    const body = String(init?.body ?? "");
+    const reply = body.includes("<<<POST") ? judged : MODEL_REPLY;
+    return Response.json({ candidates: [{ content: { parts: [{ text: reply }] } }] });
+  };
+  try {
+    const result = await sendRoast("10.1.0.20");
+    assert.equal(result.body.source, "ai");
+    assert.equal(result.body.score, 19);
+    assert.deepEqual(result.body.judgeSpans, [{ text: "changed how our team hires", reason: "plain" }]);
+  } finally {
+    delete process.env.JUDGE_ENABLED;
+  }
+});
+
+test("roast with the judge on but failing: the rules score stays and no spans are invented", async () => {
+  process.env.JUDGE_ENABLED = "true";
+  globalThis.fetch = async (_url, init) => {
+    if (String(init?.body ?? "").includes("<<<POST")) return new Response("{}", { status: 400 });
+    return Response.json({ candidates: [{ content: { parts: [{ text: MODEL_REPLY }] } }] });
+  };
+  try {
+    const result = await sendRoast("10.1.0.21");
+    assert.equal(result.body.source, "ai");
+    assert.deepEqual(result.body.judgeSpans, []);
+  } finally {
+    delete process.env.JUDGE_ENABLED;
+  }
 });
