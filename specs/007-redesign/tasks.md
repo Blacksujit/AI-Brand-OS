@@ -8,18 +8,18 @@ from the canvas into `features/redpen/copy.ts`. "Founder" marks a step only the 
 ## 1. Setup
 
 - [x] T001 Branch `007-redesign` from `origin/main`
-- [ ] T002 Green baseline: `npm test`, lint, `tsc`, `next build`; note the counts here
+- [x] T002 Green baseline: `npm test` 318/318, lint clean, `tsc` 0 errors, `next build` OK (2026-12-09)
 
 ## 2. Logic (no browser)
 
-- [ ] T003 `lib/flow`: `step`, `questionIndex`, actions `goTo`, `next`, `skip`; roast, questions and rewrite successes move
+- [x] T003 `lib/flow`: `step`, `questionIndex`, actions `goTo`, `next`, `skip`; roast, questions and rewrite successes move
       the step. Tests: every existing reducer test still passes unchanged; each step reached in order; Back (`goTo`) after
       each step keeps the draft and every answer; a new roast still clears the fix; reset keeps the code
-- [ ] T004 `lib/flow/steps.ts`: `reachableStep` (no post without a rewrite, no question past the last, no marked without a
+- [x] T004 `lib/flow/steps.ts`: `reachableStep` (no post without a rewrite, no question past the last, no marked without a
       roast) and `canWriteNow` (one answer with text). Tests for each stale Back entry and for all-skipped
-- [ ] T005 [P] `lib/flow/persist.ts` with storage passed in. Tests: round trip; bad JSON, old version and over 200 KB all
+- [x] T005 [P] `lib/flow/persist.ts` with storage passed in. Tests: round trip; bad JSON, old version and over 200 KB all
       give Home; the Pro code, `busy` and `error` are never written
-- [ ] T006 [P] `lib/sources/takeOut.ts`. Tests: the number in one sentence, in two sentences, not found (text unchanged),
+- [x] T006 [P] `lib/sources/takeOut.ts`. Tests: the number in one sentence, in two sentences, not found (text unchanged),
       sentence at the start and the end, line breaks kept
 - [ ] T007 Route test: a rewrite that fails after the reservation leaves the free count where it was (ADR-007). If it
       fails, stop: the "didn't use a free post" line can't ship until it passes

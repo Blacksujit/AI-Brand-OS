@@ -7,7 +7,7 @@
     "build": "next build --no-lint",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --import ./test/alias.mjs --test lib/voice/genericness.test.ts lib/studio/quota.test.ts lib/roast/roast.test.ts lib/roast/score.test.ts lib/roast/markup.test.ts lib/fix/fix.test.ts lib/fix/savedCode.test.ts lib/llm/backup.test.ts lib/channels/limits.test.ts lib/payments/upi.test.ts lib/flow/reducer.test.ts lib/voice/fingerprint.test.ts lib/storage/local.test.ts lib/gate/gate.test.ts lib/vault/vault.test.ts lib/sources/sources.test.ts lib/brief/brief.test.ts lib/design/tokens.test.ts lib/quota/keys.test.ts lib/quota/upstashStore.test.ts lib/quota/fallbackStore.test.ts lib/http/clientIp.test.ts app/api/_shared/quotaStore.test.ts app/api/quotaRoutes.test.ts",
+    "test": "node --import ./test/alias.mjs --test lib/voice/genericness.test.ts lib/studio/quota.test.ts lib/roast/roast.test.ts lib/roast/score.test.ts lib/roast/markup.test.ts lib/fix/fix.test.ts lib/fix/savedCode.test.ts lib/llm/backup.test.ts lib/channels/limits.test.ts lib/payments/upi.test.ts lib/flow/reducer.test.ts lib/flow/steps.test.ts lib/flow/persist.test.ts lib/sources/takeOut.test.ts lib/voice/fingerprint.test.ts lib/storage/local.test.ts lib/gate/gate.test.ts lib/vault/vault.test.ts lib/sources/sources.test.ts lib/brief/brief.test.ts lib/design/tokens.test.ts lib/quota/keys.test.ts lib/quota/upstashStore.test.ts lib/quota/fallbackStore.test.ts lib/http/clientIp.test.ts app/api/_shared/quotaStore.test.ts app/api/quotaRoutes.test.ts",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
