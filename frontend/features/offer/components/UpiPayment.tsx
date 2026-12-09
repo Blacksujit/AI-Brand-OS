@@ -39,6 +39,13 @@ export async function UpiPayment({ item, upiId, payeeName, supportEmail }: UpiPa
     errorCorrectionLevel: "M",
     margin: 4,
   });
+  // A PNG copy to save: UPI apps scan saved images from the gallery, but not SVGs. Same URI, so the same payment.
+  const qrPng = await QRCode.toDataURL(uri, {
+    type: "image/png",
+    errorCorrectionLevel: "M",
+    margin: 4,
+    width: 512,
+  });
   const amount = `₹${formatInr(item.amountInr)}`;
 
   return (
@@ -52,12 +59,20 @@ export async function UpiPayment({ item, upiId, payeeName, supportEmail }: UpiPa
           dangerouslySetInnerHTML={{ __html: qrSvg }}
         />
         <figcaption className="mt-1 text-center text-sm font-bold text-black">{amount}</figcaption>
+        <a
+          href={qrPng}
+          download="plainspoke-upi-qr.png"
+          className="mt-2 flex min-h-[44px] items-center justify-center border border-black text-sm font-bold text-black underline-offset-4 hover:underline"
+        >
+          Save QR code
+        </a>
       </figure>
 
       <ol className="list-decimal space-y-5 pl-5 leading-relaxed">
         <li>
           <span className="md:hidden">
-            Copy this UPI ID. Paying from another phone? Scan the code below instead.
+            Copy this UPI ID. Or save the QR code below, then open your UPI app&apos;s scanner and pick the image from
+            your gallery.
           </span>
           <span className="hidden md:inline">
             Scan the code with GPay, PhonePe, Paytm or your bank&apos;s app. Or copy this UPI ID.
