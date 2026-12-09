@@ -31,5 +31,7 @@ export const ROASTER_COPY = {
   again: "Roast another post",
   translationLabel: "What it actually says:",
   noMarks: "Nothing to strike. The score comes from the shape of the post, not single phrases.",
-  fallbackNote: "The AI judge is resting, so this one is a quick automatic verdict. The score is still the real score.",
+  quickCheck: "Quick check only: this is what the word checks found.",
+  quickCheckBusy: "Quick check only. The editor is busy.",
+  retry: "Try again",
 } as const;

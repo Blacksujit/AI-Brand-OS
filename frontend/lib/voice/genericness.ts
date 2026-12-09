@@ -87,7 +87,7 @@ export function scoreGenericness(
     signals.push({ label: "Em dashes", hits: [`${emDashes}×`], points: Math.min(emDashes * EM_DASH_POINTS, EM_DASH_CAP) });
   }
 
-  const hashtags = text.match(/#\w+/g) ?? [];
+  const hashtags = text.match(/#[A-Za-z]\w*/g) ?? [];
   if (hashtags.length >= HASHTAG_THRESHOLD) {
     signals.push({ label: "Hashtag pile", hits: hashtags.slice(0, 5), points: HASHTAG_POINTS });
   }

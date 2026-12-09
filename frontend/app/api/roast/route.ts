@@ -53,6 +53,8 @@ export async function POST(request: NextRequest): Promise<NextResponse<RoastResp
   const band = scoreBand(report.score);
 
   let roast: Roast | null = null;
+  // Asking again can only help when the model was asked and failed; no key or no quota left will not change.
+  let retryable = false;
   const llm = createLlmFromEnv(LLM_TIMEOUT_MS);
   const turn = llm ? await roastQuota.reserve(clientIp(request, process.env.EDGE_SECRET), undefined) : null;
   if (llm && turn?.allowed) {
@@ -60,10 +62,14 @@ export async function POST(request: NextRequest): Promise<NextResponse<RoastResp
       roast = await new Roaster(llm).roast(post, report);
     } catch (error: unknown) {
       await turn.release();
-      console.error(`[roast] model roast failed: ${error instanceof Error ? error.message : "unknown"}`);
+      retryable = true;
+      // Class and message only, never the post (it is the user's text).
+      console.error(
+        `[roast] model failed, rules-only: ${error instanceof Error ? `${error.name}: ${error.message}` : "unknown"}`,
+      );
     }
   }
-  const source: ScoredRoastResponse["source"] = roast ? "ai" : "fallback";
+  const source: ScoredRoastResponse["source"] = roast ? "ai" : "rules-only";
   const finalRoast = roast ?? fallbackRoast(report, band.key, FALLBACK_ROAST_COPY);
 
   const signer = createCardSignerFromEnv();
@@ -76,6 +82,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<RoastResp
     signals: report.signals,
     roast: finalRoast,
     source,
+    retryable,
     share: { token },
   });
 }

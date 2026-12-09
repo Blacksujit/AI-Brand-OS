@@ -13,10 +13,13 @@ interface RoastCardProps {
   post: string;
   /** The next step, shown above the post and notes. Used at score 0, where the card alone looks like the end. */
   nextStep?: ReactNode;
+  /** Asks the model again. Shown only when the result is rules-only and asking again can work. */
+  onRetry?: () => void;
+  retrying?: boolean;
 }
 
 /** The marked-up post: red headline, struck phrases, circled score, margin notes and the plain translation. */
-export function RoastCard({ result, post, nextStep }: RoastCardProps) {
+export function RoastCard({ result, post, nextStep, onRetry, retrying = false }: RoastCardProps) {
   const band = scoreBand(result.score);
   const phrases = markablePhrases(result.signals);
   const { headline, lines, translation } = result.roast;
@@ -53,9 +56,27 @@ export function RoastCard({ result, post, nextStep }: RoastCardProps) {
       </div>
 
       <div className="mt-10 max-w-2xl">
-        <p className="text-sm text-muted-foreground">{ROASTER_COPY.translationLabel}</p>
-        <p className="mt-1 text-xl leading-snug text-foreground sm:text-2xl">{translation}</p>
-        {result.source === "fallback" && <p className="mt-4 text-xs text-muted-foreground">{ROASTER_COPY.fallbackNote}</p>}
+        {translation && (
+          <>
+            <p className="text-sm text-muted-foreground">{ROASTER_COPY.translationLabel}</p>
+            <p className="mt-1 text-xl leading-snug text-foreground sm:text-2xl">{translation}</p>
+          </>
+        )}
+        {result.source !== "ai" && (
+          <p role="status" className="mt-4 text-sm text-muted-foreground">
+            {result.retryable ? ROASTER_COPY.quickCheckBusy : ROASTER_COPY.quickCheck}
+            {result.retryable && onRetry && (
+              <button
+                type="button"
+                onClick={onRetry}
+                disabled={retrying}
+                className="ml-2 underline underline-offset-4 disabled:opacity-60"
+              >
+                {ROASTER_COPY.retry}
+              </button>
+            )}
+          </p>
+        )}
       </div>
     </div>
   );

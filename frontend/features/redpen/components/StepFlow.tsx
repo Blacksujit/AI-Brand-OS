@@ -190,6 +190,7 @@ export function StepFlow() {
           roast={roast}
           post={roastedPost}
           onFix={() => void runQuestions()}
+          onRetry={() => void runRoast(roastedPost)}
           onBack={() => dispatch({ type: "goTo", step: "draft" })}
           busy={busy !== null}
           error={error}

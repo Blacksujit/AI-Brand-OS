@@ -14,13 +14,14 @@ interface MarkedStepProps {
   roast: RoastResponse;
   post: string;
   onFix: () => void;
+  onRetry: () => void;
   onBack: () => void;
   busy: boolean;
   error: string | null;
 }
 
 /** The marked draft with its score and plain translation; "Fix it" is the one primary action. */
-export function MarkedStep({ headingRef, roast, post, onFix, onBack, busy, error }: MarkedStepProps) {
+export function MarkedStep({ headingRef, roast, post, onFix, onRetry, onBack, busy, error }: MarkedStepProps) {
   const copy = STEP_COPY.marked;
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
@@ -30,7 +31,7 @@ export function MarkedStep({ headingRef, roast, post, onFix, onBack, busy, error
       <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
       <div className="mt-8">
         {roast.scored ? (
-          <RoastCard key={roast.share.token ?? post} result={roast} post={post} />
+          <RoastCard key={roast.share.token ?? post} result={roast} post={post} onRetry={onRetry} retrying={busy} />
         ) : (
           // Not English: the plain reason instead of a false 0; questions still work (spec 002 US4).
           <p className="max-w-2xl border-l-4 border-[var(--pen)] pl-4 text-lg text-foreground">{roast.message}</p>

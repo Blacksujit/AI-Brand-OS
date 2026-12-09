@@ -39,7 +39,10 @@ export interface ScoredRoastResponse {
   band: BandKey;
   signals: GenericnessSignal[];
   roast: Roast;
-  source: "ai" | "fallback";
+  /** `rules-only`: the model could not read it, so `roast` is the plain list of what the rules found. */
+  source: "ai" | "rules-only";
+  /** True when asking again may work (the model was busy or slow); false when the model was not asked. */
+  retryable: boolean;
   share: { token: string | null };
 }
 

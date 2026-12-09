@@ -103,11 +103,11 @@ test("a failed model call, or no model at all, uses nothing on any route (US1 #3
   modelWorks = false;
   const failed = [await sendRewrite("10.4.0.1", "TWO"), await sendBrief("10.4.0.1", "TWO"), await sendStudio("10.4.0.1", "TWO")];
   assert.deepEqual(failed.map((r) => r.status), [503, 503, 502]);
-  for (let i = 0; i < 3; i++) assert.equal((await sendRoast("10.4.0.1")).body.source, "fallback");
+  for (let i = 0; i < 3; i++) assert.equal((await sendRoast("10.4.0.1")).body.source, "rules-only");
   delete process.env.GEMINI_API_KEY;
   const offline = [await sendRewrite("10.4.0.1", "TWO"), await sendBrief("10.4.0.1", "TWO"), await sendStudio("10.4.0.1", "TWO")];
   assert.deepEqual(offline.map((r) => r.status), [503, 503, 503]);
-  for (let i = 0; i < 3; i++) assert.equal((await sendRoast("10.4.0.1")).body.source, "fallback");
+  for (let i = 0; i < 3; i++) assert.equal((await sendRoast("10.4.0.1")).body.source, "rules-only");
 
   modelWorks = true;
   process.env.GEMINI_API_KEY = "test-key";
@@ -171,4 +171,28 @@ test("with an edge secret set, made-up addresses share the sender's allowance (U
   } finally {
     delete process.env.EDGE_SECRET;
   }
+});
+
+test("roast: a failing model gives a rules-only result, no canned roast, and keeps the user's turn", async () => {
+  modelWorks = false;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const failed = await sendRoast("10.1.0.9");
+    assert.equal(failed.status, 200);
+    assert.equal(failed.body.source, "rules-only");
+    assert.equal(failed.body.retryable, true);
+    assert.equal(failed.body.roast.translation, "");
+  }
+  // ROAST_FREE_DAILY is 2: three failures in a row must not have used it up.
+  modelWorks = true;
+  const recovered = await sendRoast("10.1.0.9");
+  assert.equal(recovered.body.source, "ai");
+  assert.equal(recovered.body.retryable, false);
+});
+
+test("roast: with the day's roasts used up the answer is rules-only and not retryable", async () => {
+  await sendRoast("10.1.0.10");
+  await sendRoast("10.1.0.10");
+  const over = await sendRoast("10.1.0.10");
+  assert.equal(over.body.source, "rules-only");
+  assert.equal(over.body.retryable, false);
 });
