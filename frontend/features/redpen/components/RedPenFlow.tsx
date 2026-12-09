@@ -3,16 +3,15 @@
 import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
-import { flowReducer, INITIAL_FLOW_STATE, opensPaywall } from "@/lib/flow/reducer";
 import type { FlowBusy, PaywallPlace } from "@/lib/flow/types";
-import { roastPost, shareUrl } from "@/features/roast/api";
 import { CURSED_EXAMPLES } from "@/features/roast/examples";
 import { LOADING_LINE_INTERVAL_MS, LOADING_LINES, ROASTER_COPY } from "@/features/roast/copy";
 import { headlineFont, penFont } from "@/features/roast/fonts";
 import { RoastCard } from "@/features/roast/components/RoastCard";
 import { ShareBar } from "@/features/roast/components/ShareBar";
-import { forgetAccessCode, loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
-import { fetchQuestions, rewritePost } from "@/features/redpen/api";
+import { shareUrl } from "@/features/roast/api";
+import { flowReducer, INITIAL_FLOW_STATE } from "@/lib/flow/reducer";
+import { useFlowActions } from "@/features/redpen/useFlowActions";
 import { FIX_LOADING_LINES, REDPEN_COPY, REWRITE_LOADING_LINES } from "@/features/redpen/copy";
 import { CHIP_BUTTON, SOLID_BUTTON, TEXT_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
 import { scrollToRef, useLoadingLine } from "@/features/redpen/ui";
@@ -20,18 +19,11 @@ import { LivePenInput } from "@/features/redpen/components/LivePenInput";
 import { FixQuestions } from "@/features/redpen/components/FixQuestions";
 import { Paywall } from "@/features/redpen/components/Paywall";
 import { RewriteResult } from "@/features/redpen/components/RewriteResult";
-import { promptExemplars } from "@/lib/voice/fingerprint";
-import { DEFAULT_VOICE_METRICS } from "@/lib/voice/metrics";
 import { useVoiceProfile } from "@/features/voice/useVoiceProfile";
 import { VoiceSheet } from "@/features/voice/components/VoiceSheet";
-import type { FixAnswer, FixRewriteRequest } from "@/lib/fix/schema";
-import { rewriteWithSavedCode, type RewriteResult as RewriteOutcome } from "@/lib/fix/savedCode";
 import { useFactVault } from "@/features/vault/useFactVault";
 import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
 import { VaultSheet } from "@/features/vault/components/VaultSheet";
-import { selectFacts, toRewriteFacts } from "@/lib/vault/select";
-import { VAULT_LIMITS, type Fact } from "@/lib/vault/vault";
-import { VOICE_STOPWORDS } from "@/lib/voice/stopwords";
 
 const LOADING: Record<Exclude<FlowBusy, null>, readonly string[]> = {
   roast: LOADING_LINES,
@@ -70,10 +62,6 @@ export function RedPenFlow() {
   const [origin, setOrigin] = useState("");
   const voice = useVoiceProfile(accessCode.trim() !== "");
   const vault = useFactVault(accessCode.trim() !== "");
-  // The answers sent with the latest successful rewrite: the ones the save prompt keeps.
-  const [rewriteAnswers, setRewriteAnswers] = useState<FixAnswer[]>([]);
-  // The facts sent with the last rewrite, in request order: fact chips read their date from here.
-  const [rewriteFacts, setRewriteFacts] = useState<Fact[]>([]);
   const loadingLine = useLoadingLine(busy !== null, busy ? LOADING[busy] : LOADING_LINES, LOADING_LINE_INTERVAL_MS);
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -81,87 +69,19 @@ export function RedPenFlow() {
   const questionsRef = useRef<HTMLDivElement>(null);
   const rewriteRef = useRef<HTMLDivElement>(null);
   const paywallRef = useRef<HTMLDivElement>(null);
+  const landingRefs = { roast: roastRef, questions: questionsRef, rewrite: rewriteRef, paywall: paywallRef };
+
+  const { runRoast, runQuestions, runRewrite, tapLocked, rewriteAnswers, rewriteFacts } = useFlowActions({
+    state,
+    dispatch,
+    vault,
+    voice,
+    onLanded: (landing) => scrollToRef(landingRefs[landing]),
+  });
 
   useEffect(() => {
     setOrigin(window.location.origin);
-    dispatch({ type: "codeLoaded", code: loadAccessCode() });
   }, []);
-
-  async function runRoast(text: string, fillInput = false): Promise<void> {
-    dispatch({ type: "roastStarted", post: fillInput ? text : undefined });
-    const outcome = await roastPost(text);
-    if (!outcome.ok) {
-      dispatch({ type: outcome.refused ? "roastRefused" : "roastFailed", message: outcome.message });
-      return;
-    }
-    dispatch({ type: "roastSucceeded", roast: outcome.data, post: text });
-    scrollToRef(roastRef);
-  }
-
-  async function runQuestions(): Promise<void> {
-    dispatch({ type: "questionsStarted" });
-    const outcome = await fetchQuestions(roastedPost);
-    if (!outcome.ok) {
-      dispatch({ type: "questionsFailed", message: outcome.message });
-      return;
-    }
-    dispatch({
-      type: "questionsSucceeded",
-      items: outcome.data.questions,
-      fallback: outcome.data.source === "fallback",
-    });
-    scrollToRef(questionsRef);
-  }
-
-  /** Sends with the saved code, or without one if the server refuses it. Returns the code that counted. */
-  async function sendWithSavedCode(request: FixRewriteRequest): Promise<{ outcome: RewriteOutcome; code: string }> {
-    const { outcome, codeProblem } = await rewriteWithSavedCode(rewritePost, request);
-    if (!codeProblem) return { outcome, code: request.accessCode ?? "" };
-    // An unknown code stays saved: the mistake may be in our list of codes, and the next visit tries it again.
-    if (codeProblem === "expired") forgetAccessCode();
-    dispatch({
-      type: codeProblem === "used_up" ? "savedCodeUsedUp" : "savedCodeDropped",
-      notice: REDPEN_COPY.savedCodeNotice[codeProblem],
-    });
-    return { outcome, code: "" };
-  }
-
-  /** `typed` is a code just entered in the Pro panel, and where; without it the saved code is used. */
-  async function runRewrite(typed?: { code: string; at: PaywallPlace }): Promise<void> {
-    if (!questions) return;
-    const from = typed?.at ?? "fixes";
-    dispatch({ type: "rewriteStarted" });
-    const sent = questions.items.map((question) => ({ ...question, answer: (answers[question.id] ?? "").trim() }));
-    const chosen = selectFacts(vault.facts, roastedPost, VAULT_LIMITS.perRequest, VOICE_STOPWORDS);
-    const facts = toRewriteFacts(chosen);
-    const request: FixRewriteRequest = {
-      post: roastedPost,
-      answers: sent,
-      accessCode: (typed?.code ?? accessCode.trim()) || undefined,
-      voice: voice.profile
-        ? { exemplars: promptExemplars(voice.profile, DEFAULT_VOICE_METRICS), stats: voice.profile.stats }
-        : undefined,
-      facts: facts.length > 0 ? facts : undefined,
-    };
-    const { outcome, code } = typed
-      ? { outcome: await rewritePost(request), code: typed.code }
-      : await sendWithSavedCode(request);
-    if (outcome.ok) {
-      if (code) saveAccessCode(code);
-      setRewriteAnswers(sent);
-      setRewriteFacts(chosen);
-      dispatch({ type: "rewriteSucceeded", result: outcome.data, code });
-      scrollToRef(rewriteRef);
-      return;
-    }
-    dispatch({ type: "rewriteFailed", message: outcome.message, status: outcome.status, code, from });
-    if (opensPaywall(outcome.status, code)) scrollToRef(paywallRef);
-  }
-
-  function tapLocked(): void {
-    dispatch({ type: "lockedTapped" });
-    scrollToRef(paywallRef);
-  }
 
   const notice = codeNotice && (
     <p role="alert" className="mb-6 max-w-2xl border-l-4 border-[var(--pen)] pl-4 text-foreground">

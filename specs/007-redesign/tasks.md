@@ -27,10 +27,10 @@ from the canvas into `features/redpen/copy.ts`. "Founder" marks a step only the 
 
 ## 3. Hooks
 
-- [ ] T009 `useFlowActions`: roast, questions and rewrite moved out of `RedPenFlow` without behaviour change (saved code,
+- [x] T009 `useFlowActions`: roast, questions and rewrite moved out of `RedPenFlow` without behaviour change (saved code,
       vault facts, voice exemplars, paywall on 402 and a rejected code)
-- [ ] T010 `useStepHistory`: `pushState` per step, `popstate` to `goTo`, focus on the step's `h1`, scroll to top
-- [ ] T011 [P] `useSlowAfter(8000)` for both waits; `useFlowPersistence` wiring ADR-003 on load and on change
+- [x] T010 `useStepHistory`: `pushState` per step, `popstate` to `goTo`, focus on the step's `h1`, scroll to top
+- [x] T011 [P] `useSlowAfter(8000)` for both waits; `useFlowPersistence` wiring ADR-003 on load and on change
 
 ## 4. Screens (each checked at 390 and 1440 against its canvas screen before the next)
 
