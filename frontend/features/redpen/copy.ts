@@ -116,6 +116,7 @@ export const STEP_COPY = {
   roasting: {
     title: "Reading your draft",
     note: "Your draft is safe. Nothing is posted anywhere.",
+    early: "First marks from the quick check. The full read may add or remove some.",
   },
   /** What each wait is doing, in order. The screen moves down the list on a timer and never ticks a step off. */
   pipeline: {

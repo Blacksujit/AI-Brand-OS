@@ -1,6 +1,9 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useMemo, type RefObject } from "react";
+import { slopReport } from "@/lib/roast/score";
+import { markablePhrases } from "@/lib/roast/markup";
+import { MarkedPost } from "@/features/roast/components/MarkedPost";
 import type { FixQuestion } from "@/lib/fix/schema";
 import { STEP_COPY } from "@/features/redpen/copy";
 import { usePipelineStage } from "@/features/redpen/usePipelineStage";
@@ -23,6 +26,8 @@ export function WaitStep({ headingRef, kind, draft, questions, answers, slow }: 
   const stage = usePipelineStage(stages.length);
   const title = kind === "roast" ? STEP_COPY.roasting.title : kind === "questions" ? copy.looking : copy.writing;
   const note = kind === "roast" ? STEP_COPY.roasting.note : kind === "questions" ? copy.lookingNote : copy.writingNote;
+  // The quick rule check runs in the browser, so the pen can strike the stock phrases before the full read lands.
+  const phrases = useMemo(() => (kind === "roast" ? markablePhrases(slopReport(draft.trim()).signals) : []), [kind, draft]);
   const given = questions.filter((question) => (answers[question.id] ?? "").trim() !== "");
   return (
     <div className="max-w-3xl">
@@ -44,8 +49,14 @@ export function WaitStep({ headingRef, kind, draft, questions, answers, slow }: 
         ))}
       </ol>
       <section className="mt-8">
-        <h2 className="text-sm text-muted-foreground">{copy.yourDraft}</h2>
-        <p className="mt-1 whitespace-pre-wrap border-l-4 border-muted-foreground pl-4 text-[17px] text-foreground">{draft}</p>
+        <h2 className="text-sm text-muted-foreground">{kind === "roast" ? STEP_COPY.roasting.early : copy.yourDraft}</h2>
+        {kind === "roast" ? (
+          <div className="mt-2">
+            <MarkedPost text={draft} phrases={phrases} />
+          </div>
+        ) : (
+          <p className="mt-1 whitespace-pre-wrap border-l-4 border-muted-foreground pl-4 text-[17px] text-foreground">{draft}</p>
+        )}
       </section>
       {kind === "rewrite" && given.length > 0 && (
         <section className="mt-8">
