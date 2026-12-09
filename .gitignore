@@ -68,3 +68,4 @@ htmlcov/
 
 # Local Netlify folder
 .netlify
+.private/

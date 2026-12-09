@@ -4,9 +4,13 @@ The product is an editor marking up your post. Every screen should look like tha
 Source of truth for tokens: `frontend/app/globals.css` (`.theme-paper`). History and rationale: `docs/mvp/02_SLOP_SCORE_SPEC.md` §8.
 
 ## Overview
-- One job per screen. One primary button per state: **Roast it → Fix it → Rewrite → Post it**.
+- One job per screen, and each step **replaces** the one before (spec 007). One filled button per screen:
+  **Tell us what happened / I have a draft → Fix it → Next (one question at a time) → Post on LinkedIn**.
 - The output is the UI: the user's own post, marked up, is the result. No dashboards around it.
 - Progressive disclosure: the next step appears only after the user acts. Nothing below the fold competes with the flow.
+- Screens are drawn on the design canvas (https://claude.ai/artifact/N7Zdgerg9Ro6AjghKimVFe), phone 390 and desktop 1440.
+  A built screen counts as done only when it matches its canvas screen. Desktop keeps the phone's order in one column,
+  except Home, which puts the example beside the headline.
 
 ## Colors
 OKLCH, defined once in `:root`. `.theme-paper` points the shared names (`--background`, `--foreground`, ...) at them.
@@ -36,13 +40,17 @@ Also banned: eyebrow labels, section numbers, em-dashes in UI copy, filler words
 - Radius 4px max.
 
 ## Components
-- **Primary button**: ink fill, paper text, 4px radius, no arrow glyph. One per state; an open Pro panel has its own.
+- **Primary button**: ink fill, paper text, 4px radius, no arrow glyph, 52px tall, 18px bold, full width on phones. One per
+  screen, at the bottom of the screen; secondary links sit above it (canvas Share, founder's edit). An open Pro panel has its own.
 - **Secondary**: 1px ink outline, or a text link with underline offset 4.
 - **Tap target**: 44px tall on phones. Links inside a sentence are exempt.
 - **Chip**: 1px pencil border; hover turns border and text red.
 - **Sheet**: panel with hairline rules; the textarea line-height equals the rule spacing (32px).
 - **Margin note**: Nanum Pen, red, slight rotation (−2°).
 - **Question card**: the quoted phrase highlighted (highlighter + strike), the question in ink, a one-line input on a pencil rule.
+  One question per screen with "1 of 3", Next (primary), Skip and "Write it now" (links).
+- **Wait state**: shows the user's own words being worked on, never a spinner alone; after 8 s it says it is slow.
+- **Step heading**: every step has one h1 that takes focus when the step changes.
 - **Plan row**: pricing is one ruled list: name, what's in it, price and button.
 - **Pro panel**: opens only on a tap that needs Pro, next to what was tapped. Never on arrival, never two.
 
