@@ -1,0 +1,170 @@
+// Run: node --import ./test/alias.mjs --test lib/flow/persist.test.ts
+// The tab keeps the work (spec 007 FR-005, plan ADR-003).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import type { RoastResponse } from "@/lib/roast/schema";
+import type { FixQuestion, FixRewriteResponse } from "@/lib/fix/schema";
+import { flowReducer, INITIAL_FLOW_STATE } from "./reducer.ts";
+import { FLOW_STORAGE_KEY, FLOW_STORAGE_MAX_CHARS, restoreFlow, saveFlow, type KeyValueStore } from "./persist.ts";
+import type { FlowAction, FlowState } from "./types.ts";
+
+class MemoryStore implements KeyValueStore {
+  values = new Map<string, string>();
+  failWrites = false;
+  getItem(key: string): string | null {
+    return this.values.get(key) ?? null;
+  }
+  setItem(key: string, value: string): void {
+    if (this.failWrites) throw new Error("QuotaExceededError");
+    this.values.set(key, value);
+  }
+  removeItem(key: string): void {
+    this.values.delete(key);
+  }
+}
+
+const ROAST = { scored: true, score: 71, share: { token: "t" } } as unknown as RoastResponse;
+const QUESTIONS: FixQuestion[] = [
+  { id: "q1", quote: "seamless", ask: "What was slow?" },
+  { id: "q2", quote: "insights", ask: "What did you find?" },
+];
+const RESULT = {
+  post: "A furniture store hired me.",
+  unsupported: [],
+  sentences: [],
+  names: [],
+  versions: [],
+  locked: [],
+} as unknown as FixRewriteResponse;
+
+function run(actions: FlowAction[], from: FlowState = INITIAL_FLOW_STATE): FlowState {
+  return actions.reduce(flowReducer, from);
+}
+
+const ON_Q2 = run([
+  { type: "goTo", step: "draft" },
+  { type: "edit", post: "Thrilled" },
+  { type: "roastStarted" },
+  { type: "roastSucceeded", roast: ROAST, post: "Thrilled" },
+  { type: "questionsStarted" },
+  { type: "questionsSucceeded", items: QUESTIONS, fallback: true },
+  { type: "answer", id: "q1", answer: "9 s, now 2" },
+  { type: "next" },
+  { type: "answer", id: "q2", answer: "half typ" },
+  { type: "codeLoaded", code: "SECRET-PRO" },
+]);
+
+function reload(store: KeyValueStore): FlowState {
+  const saved = restoreFlow(store);
+  return saved ? flowReducer(INITIAL_FLOW_STATE, { type: "restored", saved }) : INITIAL_FLOW_STATE;
+}
+
+test("a reload on question 2 comes back to question 2 with every answer", () => {
+  const store = new MemoryStore();
+  saveFlow(store, ON_Q2);
+  const back = reload(store);
+  assert.equal(back.step, "question");
+  assert.equal(back.questionIndex, 1);
+  assert.deepEqual(back.answers, ON_Q2.answers);
+  assert.equal(back.post, "Thrilled");
+  assert.equal(back.roastedPost, "Thrilled");
+  assert.deepEqual(back.roast, ROAST);
+  assert.deepEqual(back.questions, ON_Q2.questions);
+});
+
+test("a reload on the post keeps the post and its edits", () => {
+  const store = new MemoryStore();
+  const posted = run([
+    { type: "rewriteStarted" },
+    { type: "rewriteSucceeded", result: RESULT, code: "" },
+    { type: "editRewrite", text: "edited" },
+  ], ON_Q2);
+  saveFlow(store, posted);
+  const back = reload(store);
+  assert.equal(back.step, "post");
+  assert.equal(back.rewrite?.text, "edited");
+});
+
+test("the Pro code, the busy state, the error and the Pro panel are never saved", () => {
+  const store = new MemoryStore();
+  saveFlow(store, { ...ON_Q2, busy: "rewrite", error: "boom", paywall: "fixes", rejectedCode: "TYPO", codeNotice: "n" });
+  const raw = store.getItem(FLOW_STORAGE_KEY) ?? "";
+  assert.doesNotMatch(raw, /SECRET-PRO|TYPO|boom|"busy"|"paywall"|"codeNotice"/);
+  const back = reload(store);
+  assert.equal(back.busy, null);
+  assert.equal(back.error, null);
+  assert.equal(back.paywall, null);
+  assert.equal(back.accessCode, "");
+});
+
+test("restoring keeps the code loaded from localStorage", () => {
+  const store = new MemoryStore();
+  saveFlow(store, ON_Q2);
+  const saved = restoreFlow(store);
+  assert.ok(saved);
+  const withCode = run([{ type: "codeLoaded", code: "PRO" }, { type: "restored", saved }]);
+  assert.equal(withCode.accessCode, "PRO");
+});
+
+test("bad JSON, another version, a wrong shape or nothing saved all start at Home", () => {
+  const cases = [
+    "{not json",
+    JSON.stringify({ version: 999, step: "question" }),
+    JSON.stringify({ version: 1, step: "nowhere" }),
+    JSON.stringify({ version: 1, step: "question", answers: "not an object" }),
+    JSON.stringify({ version: 1, step: "question", post: 5 }),
+    JSON.stringify({ version: 1, step: "question", answers: { q1: 5 } }),
+    JSON.stringify(null),
+    JSON.stringify([1, 2]),
+  ];
+  for (const raw of cases) {
+    const store = new MemoryStore();
+    store.setItem(FLOW_STORAGE_KEY, raw);
+    assert.equal(restoreFlow(store), null, raw);
+  }
+  assert.equal(restoreFlow(new MemoryStore()), null);
+});
+
+test("saved data whose step lost its data is clamped to a step that has it", () => {
+  const store = new MemoryStore();
+  store.setItem(
+    FLOW_STORAGE_KEY,
+    JSON.stringify({ version: 1, step: "post", questionIndex: 0, post: "x", roastedPost: "", roast: null, questions: null, answers: {}, rewrite: null }),
+  );
+  assert.equal(reload(store).step, "draft");
+});
+
+test("over the size cap nothing is saved and the old copy goes, so a reload never brings back stale work", () => {
+  const store = new MemoryStore();
+  saveFlow(store, ON_Q2);
+  saveFlow(store, { ...ON_Q2, post: "x".repeat(FLOW_STORAGE_MAX_CHARS) });
+  assert.equal(store.getItem(FLOW_STORAGE_KEY), null);
+  store.setItem(FLOW_STORAGE_KEY, JSON.stringify({ version: 1, step: "home", post: "y".repeat(FLOW_STORAGE_MAX_CHARS) }));
+  assert.equal(restoreFlow(store), null);
+});
+
+test("Home with nothing typed clears the saved copy", () => {
+  const store = new MemoryStore();
+  saveFlow(store, ON_Q2);
+  saveFlow(store, { ...INITIAL_FLOW_STATE, accessCode: "PRO" });
+  assert.equal(store.getItem(FLOW_STORAGE_KEY), null);
+});
+
+test("storage that refuses writes or reads (private mode, full) never throws", () => {
+  const store = new MemoryStore();
+  store.failWrites = true;
+  assert.doesNotThrow(() => saveFlow(store, ON_Q2));
+  const broken: KeyValueStore = {
+    getItem: () => {
+      throw new Error("SecurityError");
+    },
+    setItem: () => {
+      throw new Error("SecurityError");
+    },
+    removeItem: () => {
+      throw new Error("SecurityError");
+    },
+  };
+  assert.equal(restoreFlow(broken), null);
+  assert.doesNotThrow(() => saveFlow(broken, INITIAL_FLOW_STATE));
+});

@@ -25,6 +25,22 @@ export function createLlmFromEnv(timeoutMs: number): LlmClient | null {
   return new GeminiClient({ apiKey, model, timeoutMs });
 }
 
+/** Must end before the questions route's maxDuration of 20 s, with the fallback questions still to build. */
+const QUESTIONS_TIME = { totalMs: 15_000, primaryMs: 7_000, backupMs: 6_000 } as const;
+
+/**
+ * The client for one round of questions: Gemini, then Groq when Gemini is busy, over its limit or too slow.
+ * Slow counts here because the route has a deterministic fallback and a visitor is waiting on this screen.
+ */
+export function createQuestionsLlmFromEnv(onEvent: (message: string) => void): LlmClient | null {
+  const { totalMs, primaryMs, backupMs } = QUESTIONS_TIME;
+  const primary = createLlmFromEnv(primaryMs);
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  if (!primary || !apiKey) return primary;
+  const backup = new GroqTextClient({ apiKey, model: BACKUP_MODEL, timeoutMs: backupMs });
+  return new BackupLlm({ primary, backup, totalMs, backupMs, alsoOnTimeout: true, onEvent });
+}
+
 /** The client for one rewrite: Gemini, with Groq behind it when GROQ_API_KEY is set. Null without a Gemini key. */
 export function createRewriteLlmFromEnv(onEvent: (message: string) => void): LlmClient | null {
   const { totalMs, primaryMs, backupMs } = REWRITE_TIME;

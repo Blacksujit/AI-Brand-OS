@@ -1,5 +1,6 @@
 import type { RoastResponse } from "@/lib/roast/schema";
 import type { FixQuestion, FixRewriteResponse } from "@/lib/fix/schema";
+import type { SavedFlow } from "@/lib/flow/persist";
 
 /** Which request is in flight; one at a time. */
 export type FlowBusy = "roast" | "questions" | "rewrite" | null;
@@ -9,6 +10,12 @@ export type FlowBusy = "roast" | "questions" | "rewrite" | null;
  * so it cannot drift from the data. `paywall` and `error` are overlays on top of a phase, not phases.
  */
 export type FlowPhase = "idle" | "marked" | "questions_ready" | "answering" | "rewriting" | "done";
+
+/**
+ * The screen the visitor is on (spec 007 plan ADR-001): one step per screen. Stored, unlike the phase, because Back can
+ * return to an earlier step while its data stays. Waits, the limit screen and the failed screen are drawn over a step.
+ */
+export type FlowStep = "home" | "draft" | "marked" | "question" | "post";
 
 /**
  * Where the Pro panel is open (spec 005 ADR-002): under the questions, for a rewrite that needs Pro, or under the
@@ -48,6 +55,9 @@ export interface FlowState {
   codeNotice: string | null;
   busy: FlowBusy;
   error: string | null;
+  step: FlowStep;
+  /** The question on screen, from 0; kept when leaving the questions so Back returns to it. */
+  questionIndex: number;
 }
 
 export type FlowAction =
@@ -75,4 +85,12 @@ export type FlowAction =
   /** The visitor tapped a channel version that needs Pro. */
   | { type: "lockedTapped" }
   | { type: "editRewrite"; text: string }
+  /** Back, Forward or a link; clamped to a step whose data is there (`reachableStep`). */
+  | { type: "goTo"; step: FlowStep; questionIndex?: number }
+  /** Next question; stays on the last one. */
+  | { type: "next" }
+  /** Sends the current question's answer empty and moves on. */
+  | { type: "skip" }
+  /** The tab's saved work, read back after a reload (plan ADR-003). */
+  | { type: "restored"; saved: SavedFlow }
   | { type: "reset" };

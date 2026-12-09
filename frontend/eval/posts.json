@@ -1,0 +1,10 @@
+[
+  {
+    "id": "founder-callcoach-launch",
+    "source": "founder",
+    "reviewed": false,
+    "label": "specific",
+    "struck": ["#WhipScribeBuildathon #Hacks #AI #founders #AIEnthusiasts #hackathon #builder"],
+    "text": "and somehow, we made it to #1.\n\nfounders take like 20 investor calls a week. nobody ever re-listens to them. somewhere in there you said \"i guarantee you'll double your return\" and that's just… out there now\nso i built CallCoach-AI\n\n→ 4 AI judges grade every call (compliance, tension, clarity, action items)\n→ it finds the exact second you messed up. hit play and hear it\n→ Spotter checks your line BEFORE the call and gives you a safer version\n→ Griot lets you ask questions across all your calls and cites the timestamps\n→ sends it all to Slack / Notion / HubSpot, plus a CLI + MCP for the nerds\nbuilt on top of @Whipscribe. their API did the heavy lifting on transcripts\n\n#WhipScribeBuildathon #Hacks #AI #founders #AIEnthusiasts #hackathon #builder"
+  }
+]

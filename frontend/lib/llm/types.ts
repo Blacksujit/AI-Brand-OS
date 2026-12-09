@@ -15,10 +15,13 @@ export interface LlmClient {
 
 export class LlmError extends Error {
   readonly status?: number;
+  /** The call ran out of time (no answer at all), as opposed to the provider refusing it. */
+  readonly timedOut: boolean;
 
-  constructor(message: string, status?: number) {
+  constructor(message: string, status?: number, timedOut = false) {
     super(message);
     this.status = status;
+    this.timedOut = timedOut;
     this.name = "LlmError";
   }
 }

@@ -68,6 +68,30 @@ test("text goes to the backup only for load or limits, not for other failures", 
   }
 });
 
+test("a timeout goes to the backup only when the caller opted in", async () => {
+  const slow = new LlmError("The operation was aborted due to timeout", undefined, true);
+  const off = setup([slow], ["second"]);
+  await assert.rejects(off.llm.complete(REQUEST), slow);
+  assert.equal(off.backup.calls.length, 0);
+
+  let clock = 0;
+  const primary: LlmClient = { complete: async () => { clock += 7_000; throw slow; } };
+  const backup: LlmClient = { complete: async () => "second" };
+  const log: string[] = [];
+  const llm = new BackupLlm({ primary, backup, totalMs: 15_000, backupMs: 6_000, alsoOnTimeout: true, now: () => clock, onEvent: (m) => log.push(m) });
+  assert.equal(await llm.complete(REQUEST), "second");
+  assert.equal(log.length, 1);
+});
+
+test("an opted-in timeout with no time left for the backup still fails with the timeout", async () => {
+  const slow = new LlmError("timeout", undefined, true);
+  let clock = 0;
+  const primary: LlmClient = { complete: async () => { clock += 14_500; throw slow; } };
+  const backup: LlmClient = { complete: async () => "second" };
+  const llm = new BackupLlm({ primary, backup, totalMs: 15_000, backupMs: 6_000, alsoOnTimeout: true, now: () => clock, onEvent: () => {} });
+  await assert.rejects(llm.complete(REQUEST), slow);
+});
+
 test("when the backup fails too, the first model's error counts and it is asked again next time", async () => {
   for (const failure of [new LlmError("bad key", 401), new LlmError("model gone", 404), new LlmError("busy", 429), new LlmError("timeout")]) {
     const { llm, primary, log } = setup([BUSY, "first"], [failure]);

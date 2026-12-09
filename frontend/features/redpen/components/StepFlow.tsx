@@ -1,0 +1,223 @@
+"use client";
+
+import { useReducer, useRef, type ReactNode } from "react";
+import { flowReducer, INITIAL_FLOW_STATE } from "@/lib/flow/reducer";
+import { canWriteNow } from "@/lib/flow/steps";
+import { REDPEN_COPY } from "@/features/redpen/copy";
+import { STEP_COLUMN } from "@/features/redpen/styles";
+import { useFlowActions } from "@/features/redpen/useFlowActions";
+import { useFlowPersistence } from "@/features/redpen/useFlowPersistence";
+import { useSlowAfter } from "@/features/redpen/useSlowAfter";
+import { useStepHistory } from "@/features/redpen/useStepHistory";
+import { Paywall } from "@/features/redpen/components/Paywall";
+import { HomeStep } from "@/features/redpen/components/steps/HomeStep";
+import { DraftStep } from "@/features/redpen/components/steps/DraftStep";
+import { MarkedStep } from "@/features/redpen/components/steps/MarkedStep";
+import { WaitStep } from "@/features/redpen/components/steps/WaitStep";
+import { QuestionStep } from "@/features/redpen/components/steps/QuestionStep";
+import { PostStep } from "@/features/redpen/components/steps/PostStep";
+import { LimitStep } from "@/features/redpen/components/steps/LimitStep";
+import { FailedStep } from "@/features/redpen/components/steps/FailedStep";
+import { useVoiceProfile } from "@/features/voice/useVoiceProfile";
+import { VoiceSheet } from "@/features/voice/components/VoiceSheet";
+import { useFactVault } from "@/features/vault/useFactVault";
+import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
+import { VaultSheet } from "@/features/vault/components/VaultSheet";
+
+/**
+ * The homepage flow, one screen per step (spec 007): Home, Draft, Marked, questions one at a time, Post.
+ * The step comes from the reducer; Back and Forward follow it (useStepHistory) and a reload keeps the tab's work
+ * (useFlowPersistence). Waits, the limit screen and the failed screen are drawn over the step they belong to.
+ */
+export function StepFlow() {
+  const [state, dispatch] = useReducer(flowReducer, INITIAL_FLOW_STATE);
+  const { post, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, codeNotice, busy, error, step, questionIndex } =
+    state;
+  const voice = useVoiceProfile(accessCode.trim() !== "");
+  const vault = useFactVault(accessCode.trim() !== "");
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  const ready = useFlowPersistence(state, dispatch);
+  useStepHistory({ step, questionIndex, dispatch, ready, headingRef });
+  const slow = useSlowAfter(busy === "questions" || busy === "rewrite");
+  const { runRoast, runQuestions, runRewrite, tapLocked, rewriteAnswers, rewriteFacts } = useFlowActions({
+    state,
+    dispatch,
+    vault,
+    voice,
+  });
+
+  // Nothing draws until the tab's saved work is back, so a reload never flashes Home before the step it was on.
+  if (!ready) return <section id="roast" className="theme-paper min-h-[60vh] bg-background" aria-busy="true" />;
+
+  const notice: ReactNode = codeNotice && (
+    <p role="alert" className="mt-4 max-w-2xl border-l-4 border-[var(--pen)] pl-4 text-foreground">
+      {codeNotice}
+    </p>
+  );
+
+  function screen(): ReactNode {
+    const items = questions?.items ?? [];
+
+    if (busy === "questions" || (busy === "rewrite" && step !== "post")) {
+      return (
+        <WaitStep
+          headingRef={headingRef}
+          kind={busy === "questions" ? "questions" : "rewrite"}
+          draft={roastedPost}
+          questions={items}
+          answers={answers}
+          slow={slow}
+        />
+      );
+    }
+
+    if (paywall === "fixes") {
+      return (
+        <LimitStep
+          headingRef={headingRef}
+          initialCode={rejectedCode || accessCode}
+          onUseCode={(code) => void runRewrite({ code, at: "fixes" })}
+          busy={busy !== null}
+          error={error}
+          notice={notice}
+        />
+      );
+    }
+
+    if (step === "question" && questions && !rewrite && error && busy === null) {
+      return (
+        <FailedStep
+          headingRef={headingRef}
+          questions={items}
+          answers={answers}
+          error={error}
+          onTryAgain={() => void runRewrite()}
+          onChange={() => dispatch({ type: "goTo", step: "question", questionIndex: 0 })}
+          busy={busy !== null}
+        />
+      );
+    }
+
+    if (step === "post" && rewrite) {
+      return (
+        <PostStep
+          headingRef={headingRef}
+          rewrite={rewrite}
+          onEdit={(text) => dispatch({ type: "editRewrite", text })}
+          onLockedTap={tapLocked}
+          paywall={
+            paywall === "channels" ? (
+              <div className="mt-10">
+                <Paywall
+                  initialCode={rejectedCode || accessCode}
+                  onUseCode={(code) => void runRewrite({ code, at: "channels" })}
+                  busy={busy !== null}
+                  error={error}
+                  copy={REDPEN_COPY.lockedPaywall}
+                />
+              </div>
+            ) : null
+          }
+          answers={rewriteAnswers}
+          facts={rewriteFacts}
+          notice={notice}
+          savePrompt={
+            rewriteAnswers.some((item) => item.answer !== "") ? (
+              <div className="mt-10">
+                <VaultSavePrompt
+                  savedFor={rewrite.result}
+                  onSave={() => vault.saveAnswers(rewriteAnswers)}
+                  storageRefused={vault.storageRefused}
+                />
+              </div>
+            ) : null
+          }
+          tools={
+            <>
+              <VoiceSheet
+                profile={voice.profile}
+                maxPosts={voice.maxPosts}
+                onSave={voice.save}
+                onRemove={voice.clear}
+                onRewriteInVoice={voice.profile && !rewrite.result.voiced ? () => void runRewrite() : undefined}
+                busy={busy !== null}
+              />
+              {/* Always shown: on a new browser the vault is empty and import is how facts come back. */}
+              <VaultSheet
+                facts={vault.facts}
+                onEdit={vault.edit}
+                onRemove={vault.remove}
+                onExport={vault.exportFile}
+                onImport={vault.importFile}
+                storageRefused={vault.storageRefused}
+              />
+            </>
+          }
+          scoreShare={roast?.scored ? { score: roast.score, headline: roast.roast.headline, token: roast.share.token } : null}
+          onStartOver={() => dispatch({ type: "reset" })}
+        />
+      );
+    }
+
+    if (step === "question" && questions) {
+      const question = items[questionIndex];
+      if (question) {
+        return (
+          <QuestionStep
+            headingRef={headingRef}
+            question={question}
+            index={questionIndex}
+            count={items.length}
+            answer={answers[question.id] ?? ""}
+            onAnswer={(answer) => dispatch({ type: "answer", id: question.id, answer })}
+            onNext={() => dispatch({ type: "next" })}
+            onSkip={() => dispatch({ type: "skip" })}
+            canWriteNow={canWriteNow(state)}
+            onWrite={() => void runRewrite()}
+            fallback={questions.fallback}
+            busy={busy !== null}
+          />
+        );
+      }
+    }
+
+    if (step === "marked" && roast) {
+      return (
+        <MarkedStep
+          headingRef={headingRef}
+          roast={roast}
+          post={roastedPost}
+          onFix={() => void runQuestions()}
+          onRetry={() => void runRoast(roastedPost)}
+          onBack={() => dispatch({ type: "goTo", step: "draft" })}
+          busy={busy !== null}
+          error={error}
+        />
+      );
+    }
+
+    if (step === "draft") {
+      return (
+        <DraftStep
+          headingRef={headingRef}
+          inputRef={inputRef}
+          post={post}
+          onEdit={(text) => dispatch({ type: "edit", post: text })}
+          onPaste={() => void runRoast(post)}
+          busy={busy !== null}
+          error={error}
+        />
+      );
+    }
+
+    return <HomeStep headingRef={headingRef} onHaveDraft={() => dispatch({ type: "goTo", step: "draft" })} />;
+  }
+
+  return (
+    <section id="roast" className="theme-paper bg-background text-foreground">
+      <div className={STEP_COLUMN}>{screen()}</div>
+    </section>
+  );
+}

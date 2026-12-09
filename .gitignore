@@ -68,3 +68,7 @@ htmlcov/
 
 # Local Netlify folder
 .netlify
+.private/
+
+# private eval material (own exported posts)
+frontend/eval/private/

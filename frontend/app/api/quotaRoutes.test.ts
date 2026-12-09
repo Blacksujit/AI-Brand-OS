@@ -83,7 +83,8 @@ test("at once, Studio and roasts stay inside their limits too", async () => {
   const roasts = await Promise.all(Array.from({ length: 6 }, () => sendRoast("10.1.0.2")));
   assert.ok(roasts.every((r) => r.status === 200));
   assert.equal(roasts.filter((r) => r.body.source === "ai").length, 2);
-  assert.equal(modelCalls, 2);
+  // Two model calls per allowed roast (the roast and the judge); refused roasts make none.
+  assert.equal(modelCalls, 4);
 });
 
 test("free fixes count down to a refusal, per visitor", async () => {
@@ -103,17 +104,31 @@ test("a failed model call, or no model at all, uses nothing on any route (US1 #3
   modelWorks = false;
   const failed = [await sendRewrite("10.4.0.1", "TWO"), await sendBrief("10.4.0.1", "TWO"), await sendStudio("10.4.0.1", "TWO")];
   assert.deepEqual(failed.map((r) => r.status), [503, 503, 502]);
-  for (let i = 0; i < 3; i++) assert.equal((await sendRoast("10.4.0.1")).body.source, "fallback");
+  for (let i = 0; i < 3; i++) assert.equal((await sendRoast("10.4.0.1")).body.source, "rules-only");
   delete process.env.GEMINI_API_KEY;
   const offline = [await sendRewrite("10.4.0.1", "TWO"), await sendBrief("10.4.0.1", "TWO"), await sendStudio("10.4.0.1", "TWO")];
   assert.deepEqual(offline.map((r) => r.status), [503, 503, 503]);
-  for (let i = 0; i < 3; i++) assert.equal((await sendRoast("10.4.0.1")).body.source, "fallback");
+  for (let i = 0; i < 3; i++) assert.equal((await sendRoast("10.4.0.1")).body.source, "rules-only");
 
   modelWorks = true;
   process.env.GEMINI_API_KEY = "test-key";
   assert.equal((await sendRewrite("10.4.0.1", "TWO")).body.remaining, 1);
   assert.equal((await sendStudio("10.4.0.1", "TWO")).body.remaining, 1);
   assert.deepEqual([(await sendRoast("10.4.0.1")).body.source, (await sendRoast("10.4.0.1")).body.source], ["ai", "ai"]);
+});
+
+test("a free visitor's failed rewrites leave every free fix (spec 007 ADR-007)", async () => {
+  modelWorks = false;
+  // More failures than the free allowance (3): one charged failure would refuse a success below.
+  for (let i = 0; i < 4; i++) {
+    const failed = await sendRewrite("10.6.0.1");
+    assert.equal(failed.status, 503);
+    assert.equal(failed.body.error, "unavailable");
+  }
+  modelWorks = true;
+  const written = [await sendRewrite("10.6.0.1"), await sendRewrite("10.6.0.1"), await sendRewrite("10.6.0.1")];
+  assert.deepEqual(written.map((r) => [r.status, r.body.remaining]), [[200, 2], [200, 1], [200, 0]]);
+  assert.equal((await sendRewrite("10.6.0.1")).status, 402);
 });
 
 test("a rewrite by the backup model uses one fix; when both models refuse it uses none", async () => {
@@ -156,5 +171,66 @@ test("with an edge secret set, made-up addresses share the sender's allowance (U
     assert.deepEqual(left, [2, 1, 0, 402]);
   } finally {
     delete process.env.EDGE_SECRET;
+  }
+});
+
+test("roast: a failing model gives a rules-only result, no canned roast, and keeps the user's turn", async () => {
+  modelWorks = false;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const failed = await sendRoast("10.1.0.9");
+    assert.equal(failed.status, 200);
+    assert.equal(failed.body.source, "rules-only");
+    assert.equal(failed.body.retryable, true);
+    assert.equal(failed.body.roast.translation, "");
+  }
+  // ROAST_FREE_DAILY is 2: three failures in a row must not have used it up.
+  modelWorks = true;
+  const recovered = await sendRoast("10.1.0.9");
+  assert.equal(recovered.body.source, "ai");
+  assert.equal(recovered.body.retryable, false);
+});
+
+test("roast: with the day's roasts used up the answer is rules-only and not retryable", async () => {
+  await sendRoast("10.1.0.10");
+  await sendRoast("10.1.0.10");
+  const over = await sendRoast("10.1.0.10");
+  assert.equal(over.body.source, "rules-only");
+  assert.equal(over.body.retryable, false);
+});
+
+test("roast with the judge on: its label sets the score and its spans come back, only if found in the post", async () => {
+  process.env.JUDGE_ENABLED = "true";
+  const judged = JSON.stringify({
+    label: "specific",
+    score: 80,
+    spans: [{ text: "changed how our team hires", reason: "plain" }, { text: "words not in the post", reason: "invented" }],
+  });
+  globalThis.fetch = async (_url, init) => {
+    const body = String(init?.body ?? "");
+    const reply = body.includes("<<<POST") ? judged : MODEL_REPLY;
+    return Response.json({ candidates: [{ content: { parts: [{ text: reply }] } }] });
+  };
+  try {
+    const result = await sendRoast("10.1.0.20");
+    assert.equal(result.body.source, "ai");
+    assert.equal(result.body.score, 19);
+    assert.deepEqual(result.body.judgeSpans, [{ text: "changed how our team hires", reason: "plain" }]);
+  } finally {
+    delete process.env.JUDGE_ENABLED;
+  }
+});
+
+test("roast with the judge on but failing: the rules score stays and no spans are invented", async () => {
+  process.env.JUDGE_ENABLED = "true";
+  globalThis.fetch = async (_url, init) => {
+    if (String(init?.body ?? "").includes("<<<POST")) return new Response("{}", { status: 400 });
+    return Response.json({ candidates: [{ content: { parts: [{ text: MODEL_REPLY }] } }] });
+  };
+  try {
+    const result = await sendRoast("10.1.0.21");
+    assert.equal(result.body.source, "ai");
+    assert.deepEqual(result.body.judgeSpans, []);
+  } finally {
+    delete process.env.JUDGE_ENABLED;
   }
 });

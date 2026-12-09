@@ -1,3 +1,4 @@
+import { reachableStep } from "@/lib/flow/steps";
 import type { FlowAction, FlowPhase, FlowState } from "./types";
 
 /** Pure state machine for the homepage red-pen flow (spec 05 §6). Side effects (fetch, scroll, storage) stay in the component. */
@@ -15,6 +16,8 @@ export const INITIAL_FLOW_STATE: FlowState = {
   codeNotice: null,
   busy: null,
   error: null,
+  step: "home",
+  questionIndex: 0,
 };
 
 /** The fix-related fields a new roast or a reset throws away. */
@@ -24,6 +27,7 @@ const CLEARED_FIX = {
   rewrite: null,
   paywall: null,
   rejectedCode: "",
+  questionIndex: 0,
 } satisfies Partial<FlowState>;
 
 /** 402: out of free fixes. 400 with a code: the code is wrong, so the code field must show again. */
@@ -39,6 +43,10 @@ export function phaseOf(state: FlowState): FlowPhase {
     return answered ? "answering" : "questions_ready";
   }
   return state.roast ? "marked" : "idle";
+}
+
+function lastIndexCapped(state: FlowState, index: number): number {
+  return Math.min(index, Math.max(0, (state.questions?.items.length ?? 1) - 1));
 }
 
 export function flowReducer(state: FlowState, action: FlowAction): FlowState {
@@ -58,13 +66,20 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
         error: null,
       };
     case "roastSucceeded":
-      return { ...state, ...CLEARED_FIX, roast: action.roast, roastedPost: action.post, busy: null };
+      return { ...state, ...CLEARED_FIX, roast: action.roast, roastedPost: action.post, busy: null, step: "marked" };
     case "questionsStarted":
       return { ...state, busy: "questions", error: null };
     case "questionsSucceeded":
-      return { ...state, questions: { items: action.items, fallback: action.fallback }, answers: {}, busy: null };
+      return {
+        ...state,
+        questions: { items: action.items, fallback: action.fallback },
+        answers: {},
+        busy: null,
+        step: "question",
+        questionIndex: 0,
+      };
     case "roastRefused":
-      return { ...state, ...CLEARED_FIX, roast: null, roastedPost: "", busy: null, error: action.message };
+      return { ...state, ...CLEARED_FIX, roast: null, roastedPost: "", busy: null, error: action.message, step: "draft" };
     case "roastFailed":
     case "questionsFailed":
       return { ...state, busy: null, error: action.message };
@@ -84,6 +99,7 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
         paywall: null,
         rewrite: { result: action.result, text: action.result.post, paid: action.code !== "" },
         busy: null,
+        step: "post",
       };
     case "rewriteFailed": {
       const failed = { ...state, busy: null, error: action.message };
@@ -96,6 +112,23 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
       return state.rewrite?.result.locked.length ? { ...state, paywall: "channels", error: null } : state;
     case "editRewrite":
       return state.rewrite ? { ...state, rewrite: { ...state.rewrite, text: action.text } } : state;
+    case "goTo":
+      return { ...state, ...reachableStep(state, action.step, action.questionIndex), paywall: null, error: null };
+    case "next":
+      return { ...state, questionIndex: lastIndexCapped(state, state.questionIndex + 1) };
+    case "skip": {
+      const current = state.questions?.items[state.questionIndex];
+      if (!current) return state;
+      return {
+        ...state,
+        answers: { ...state.answers, [current.id]: "" },
+        questionIndex: lastIndexCapped(state, state.questionIndex + 1),
+      };
+    }
+    case "restored": {
+      const merged = { ...state, ...action.saved };
+      return { ...merged, ...reachableStep(merged, action.saved.step, action.saved.questionIndex) };
+    }
     case "reset":
       // An in-flight request keeps its busy state; its result still lands when it returns.
       return { ...INITIAL_FLOW_STATE, accessCode: state.accessCode, busy: state.busy };
