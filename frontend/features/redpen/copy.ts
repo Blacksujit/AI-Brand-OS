@@ -102,7 +102,7 @@ export const STEP_COPY = {
     sub: "We cross out what sounds like AI as you paste.",
     placeholder: "Paste a LinkedIn or X post here…",
     label: "Your draft",
-    paste: "Paste",
+    paste: "Roast it",
     pasting: "Reading it…",
     pastingSlow: "Taking longer than usual. Your draft is safe.",
   },

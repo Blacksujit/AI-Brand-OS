@@ -18,7 +18,7 @@ interface DraftStepProps {
   error: string | null;
 }
 
-/** Paste the draft; the red pen marks it as it goes in. "Paste" sends it to be scored. */
+/** Paste the draft; the red pen marks it as it goes in. "Roast it" sends it to be scored. */
 export function DraftStep({ headingRef, inputRef, post, onEdit, onPaste, busy, error }: DraftStepProps) {
   const copy = STEP_COPY.draft;
   function submit(event: FormEvent<HTMLFormElement>): void {
