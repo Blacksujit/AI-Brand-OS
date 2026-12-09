@@ -1,5 +1,5 @@
 import { isBusy } from "@/lib/llm/busy";
-import { DailyLimitError, type CompletionRequest, type LlmClient } from "@/lib/llm/types";
+import { DailyLimitError, LlmError, type CompletionRequest, type LlmClient } from "@/lib/llm/types";
 
 /** With less time than this left, the backup could not answer anyway. */
 const MIN_BACKUP_MS = 1_000;
@@ -11,6 +11,8 @@ export interface BackupOptions {
   totalMs: number;
   /** Longest a single backup call may take. */
   backupMs: number;
+  /** Also ask the backup when the first model gives no answer in time. Off by default: rewrites keep their budget. */
+  alsoOnTimeout?: boolean;
   /** Told when the backup is used or fails; never given the author's text. */
   onEvent: (message: string) => void;
   /** Clock in ms; replaced in tests. */
@@ -49,7 +51,8 @@ export class BackupLlm implements LlmClient {
     try {
       return await this.askPrimary(request);
     } catch (error: unknown) {
-      const refused = isBusy(error) || error instanceof DailyLimitError;
+      const timedOut = this.options.alsoOnTimeout === true && error instanceof LlmError && error.timedOut;
+      const refused = isBusy(error) || error instanceof DailyLimitError || timedOut;
       if (!refused || this.left() < MIN_BACKUP_MS) throw error;
       return this.replace(request, error);
     }

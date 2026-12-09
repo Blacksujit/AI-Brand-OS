@@ -42,7 +42,11 @@ export class GeminiClient implements LlmClient {
         },
       }),
     }).catch((error: unknown) => {
-      throw new LlmError(error instanceof Error ? error.message : "Network error");
+      throw new LlmError(
+        error instanceof Error ? error.message : "Network error",
+        undefined,
+        error instanceof Error && error.name === "TimeoutError",
+      );
     });
 
     if (await isDailyLimit(response)) throw new DailyLimitError("Gemini's daily limit is used up");

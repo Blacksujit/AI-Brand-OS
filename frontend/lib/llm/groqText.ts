@@ -51,7 +51,8 @@ export class GroqTextClient implements LlmClient {
     } catch (error: unknown) {
       if (error instanceof LlmError) throw error;
       if (error instanceof SyntaxError) throw new LlmError("Groq's reply was unreadable");
-      throw new LlmError(error instanceof Error && error.name === "TimeoutError" ? "Groq took too long" : "Groq could not be reached");
+      const timedOut = error instanceof Error && error.name === "TimeoutError";
+      throw new LlmError(timedOut ? "Groq took too long" : "Groq could not be reached", undefined, timedOut);
     }
     const text = reply?.choices?.[0]?.message?.content;
     if (!text) throw new LlmError("Groq returned no text");

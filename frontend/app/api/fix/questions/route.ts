@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { gatePost, type NotAPostResponse } from "@/app/api/_shared/gateResponse";
-import { createLlmFromEnv } from "@/lib/llm/fromEnv";
+import { createQuestionsLlmFromEnv } from "@/lib/llm/fromEnv";
 import { FixCoach } from "@/lib/fix/coach";
 import { SOURCE_LEXICON } from "@/lib/sources/defaults";
 import { fallbackQuestions } from "@/lib/fix/core";
@@ -10,9 +10,6 @@ import { slopReport } from "@/lib/roast/score";
 
 export const runtime = "nodejs";
 export const maxDuration = 20;
-
-// Two calls and the 1.5 s wait after a slow 503 (see retryWhenBusy) must fit in maxDuration: 18.5 s at most.
-const LLM_TIMEOUT_MS = 8_500;
 
 /** Interview questions for a post. Free and never fails: deterministic questions when the model is unavailable. */
 export async function POST(request: NextRequest): Promise<NextResponse<FixQuestionsResponse | FixErrorResponse | NotAPostResponse>> {
@@ -32,7 +29,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixQuesti
   const report = slopReport(post);
 
   let questions: FixQuestion[] | null = null;
-  const llm = createLlmFromEnv(LLM_TIMEOUT_MS);
+  const llm = createQuestionsLlmFromEnv((message) => console.warn(`[fix/questions] ${message}`));
   if (llm) {
     try {
       questions = await new FixCoach(llm, SOURCE_LEXICON).questions(post, report);
