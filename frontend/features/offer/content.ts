@@ -78,6 +78,27 @@ export const proPlan: Plan & { price: { inr: number; item: PayableItemId }; peri
 };
 
 /** One line under Pro on the pricing page; the cap of ten is kept by hand (spec 018 §4). */
+export const FOUNDING_SEATS_TOTAL = 10;
+/** Edited by hand when a UPI payment with a UTR arrives, in the same change that issues the code. There is no live count. */
+export const FOUNDING_SEATS_TAKEN = 0;
+
+export function seatsLeft(total: number = FOUNDING_SEATS_TOTAL, taken: number = FOUNDING_SEATS_TAKEN): number {
+  return Math.max(0, total - taken);
+}
+
+/** Only the founding seat is capped. */
+export function isSoldOut(item: PayableItemId, left: number = seatsLeft()): boolean {
+  return item === "founding-pro" && left === 0;
+}
+
+export function seatsLine(left: number = seatsLeft(), total: number = FOUNDING_SEATS_TOTAL): string {
+  return left === 0 ? "All founding seats are taken." : `${left} of ${total} seats left.`;
+}
+
+/** Shown above the QR: payments are never refunded, so the buyer is told before paying. */
+export const PAY_NOTICE =
+  "Try it on your own draft first. Payments are non-refundable, so pay only once you have seen it work for you.";
+
 export const foundingSeat = {
   summary: "Tried Plainspoke with us? Pro for 12 months, 10 seats.",
   priceInr: payableItems["founding-pro"].amountInr,
