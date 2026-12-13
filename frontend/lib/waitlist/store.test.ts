@@ -36,7 +36,14 @@ test("a network failure and a timeout both become WaitlistStoreError", async () 
   const slow = make(((_: string, init: RequestInit) => new Promise((_, reject) => {
     init.signal?.addEventListener("abort", () => reject(init.signal?.reason));
   })) as unknown as typeof fetch);
-  await assert.rejects(slow.add({ email: "a@x.com", note: null }), /timed out/);
+  // AbortSignal.timeout's timer does not keep Node alive and this fake fetch holds no socket, so on a quiet CI runner
+  // the loop would exit before it fires. A real fetch keeps the loop alive; this stands in for it.
+  const keepAlive = setTimeout(() => {}, 2_000);
+  try {
+    await assert.rejects(slow.add({ email: "a@x.com", note: null }), /timed out/);
+  } finally {
+    clearTimeout(keepAlive);
+  }
 });
 
 test("createWaitlistStore is null unless both settings are set", () => {
