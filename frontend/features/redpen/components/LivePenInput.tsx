@@ -71,7 +71,7 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <div className="ruled-sheet relative focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground">
+      <div className="ruled-sheet relative border border-foreground shadow-[6px_6px_0_var(--ink)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground">
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 select-none overflow-hidden text-transparent ${TEXT_BOX}`}

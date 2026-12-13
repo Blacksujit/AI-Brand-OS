@@ -21,7 +21,6 @@ import { RewriteResult } from "@/features/redpen/components/RewriteResult";
 import { LABEL, TEXT_BUTTON } from "@/features/redpen/styles";
 import { scrollToRef, useLoadingLine } from "@/features/redpen/ui";
 import { LOADING_LINE_INTERVAL_MS } from "@/features/roast/copy";
-import { headlineFont } from "@/features/roast/fonts";
 import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
 import { useFactVault } from "@/features/vault/useFactVault";
 import { VoiceSheet } from "@/features/voice/components/VoiceSheet";
@@ -58,7 +57,7 @@ function Intro() {
           {BRIEF_COPY.proLink}
         </Link>
       </p>
-      <h1 className={`${headlineFont.className} mt-4 text-[48px] leading-[0.9] tracking-tight text-foreground sm:text-[72px]`}>
+      <h1 className={`font-display uppercase mt-4 text-[48px] leading-[0.9] text-foreground sm:text-[72px]`}>
         {BRIEF_COPY.title} <span className="whitespace-nowrap">{BRIEF_COPY.titleEnd}</span>
       </h1>
       <p className="mt-5 max-w-[60ch] text-lg text-muted-foreground">{BRIEF_COPY.body}</p>

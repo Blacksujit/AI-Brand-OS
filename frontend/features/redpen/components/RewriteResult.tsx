@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { scoreBand } from "@/lib/roast/band";
 import type { FixRewriteResponse } from "@/lib/fix/schema";
 import { PenScore } from "@/features/roast/components/PenScore";
-import { penFont } from "@/features/roast/fonts";
 import { REDPEN_COPY } from "@/features/redpen/copy";
 import { PostActions } from "@/features/redpen/components/PostActions";
 import { BetaNote } from "@/features/redpen/components/BetaNote";
@@ -93,7 +92,7 @@ export function RewriteResult({ result, text, onTextChange, paid, onLockedTap, p
           )}
           {result.unsupported.length > 0 && (
             <div>
-              <p className={`${penFont.className} -rotate-2 text-[28px] leading-none text-[var(--pen)]`}>
+              <p className={`font-hand -rotate-2 text-[30px] font-bold leading-none text-[var(--pen)]`}>
                 {REDPEN_COPY.checkTitle}: {result.unsupported.join(", ")}
               </p>
               <p className="mt-2 text-sm text-muted-foreground">{copy.checkBody}</p>

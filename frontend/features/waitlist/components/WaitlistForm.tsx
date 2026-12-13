@@ -6,7 +6,6 @@ import { joinWaitlist } from "@/lib/waitlist/client";
 import { MAX_NOTE_LENGTH } from "@/lib/waitlist/email";
 import { WAITLIST_PAGE_COPY as copy } from "@/features/waitlist/copy";
 import { LARGE_SOLID_BUTTON, LINE_INPUT, TEXT_LINK } from "@/features/redpen/styles";
-import { headlineFont } from "@/features/roast/fonts";
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "joined" } | { kind: "error"; message: string };
 
@@ -34,7 +33,7 @@ export function WaitlistForm() {
   if (status.kind === "joined") {
     return (
       <div role="status" className="mt-8">
-        <h2 ref={doneRef} tabIndex={-1} className={`${headlineFont.className} text-[44px] leading-[0.95] tracking-tight focus:outline-none`}>
+        <h2 ref={doneRef} tabIndex={-1} className={`font-display uppercase text-[44px] leading-[0.95] focus:outline-none`}>
           {copy.doneTitle}
         </h2>
         <p className="mt-4 max-w-[44ch] text-lg text-muted-foreground">{copy.doneBody}</p>

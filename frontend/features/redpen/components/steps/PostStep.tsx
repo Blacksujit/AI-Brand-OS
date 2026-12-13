@@ -9,7 +9,6 @@ import type { AskedAnswer, Fact } from "@/lib/vault/vault";
 import { PenScore } from "@/features/roast/components/PenScore";
 import { ShareBar } from "@/features/roast/components/ShareBar";
 import { shareUrl } from "@/features/roast/api";
-import { penFont } from "@/features/roast/fonts";
 import { REDPEN_COPY, STEP_COPY } from "@/features/redpen/copy";
 import { OUTLINE_BUTTON, TEXT_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
 import { PostActions } from "@/features/redpen/components/PostActions";
@@ -90,7 +89,7 @@ export function PostStep(props: PostStepProps) {
           )}
           {untraced.map((item) => (
             <div key={item}>
-              <p className={`${penFont.className} -rotate-2 text-[28px] leading-none text-[var(--pen)]`}>
+              <p className={`font-hand -rotate-2 text-[30px] font-bold leading-none text-[var(--pen)]`}>
                 {copy.untracedTitle(item)}
               </p>
               <p className="mt-2 text-sm text-muted-foreground">{copy.untracedBody}</p>

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
 import { STEP_COPY } from "@/features/redpen/copy";
 import { LARGE_SOLID_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
-import { penFont } from "@/features/roast/fonts";
 import { SampleCard } from "@/features/sample/components/SampleCard";
 import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
 import { canSubmitPost, LivePenInput } from "@/features/redpen/components/LivePenInput";
@@ -93,7 +92,7 @@ export function HomeStep({ headingRef, inputRef, post, onEdit, onRoast, busy, er
                     {pair.asked}
                   </p>
                 )}
-                <p className={`${penFont.className} text-[15px] leading-snug text-muted-foreground`}>{pair.said}</p>
+                <p className={`font-hand text-[19px] font-bold leading-snug text-muted-foreground`}>{pair.said}</p>
                 <p className="mt-1 text-[19px] font-bold leading-snug text-foreground">{pair.wrote}</p>
               </li>
             ))}
