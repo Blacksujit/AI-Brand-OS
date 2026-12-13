@@ -15,7 +15,7 @@ export const LOADING_LINE_INTERVAL_MS = 1400;
 export const ROASTER_COPY = {
   heroStrike: "Thrilled to announce",
   heroStrikeNote: "nobody is thrilled",
-  titleLead: "Paste a post. We'll mark the AI slop",
+  titleLead: "Paste a post. We'll mark the generic phrases",
   titleRed: "in red.",
   subtitle:
     "Then we ask what really happened and rewrite it with only your facts. No invented numbers, no fake stories. Free, no signup.",
