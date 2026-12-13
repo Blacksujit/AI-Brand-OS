@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { INVITE_GATE_COPY as copy } from "@/features/invite/copy";
 import { LARGE_SOLID_BUTTON, LINE_INPUT, TEXT_LINK, STEP_COLUMN, STEP_HEADING } from "@/features/redpen/styles";
-import { OfferHeader } from "@/features/offer/components/OfferHeader";
+import { OfferShell } from "@/features/offer/components/OfferShell";
 
 /** Asks for the access code. A refusal keeps what was typed; the page opens only after the server set the cookie. */
 export function InviteGate() {
@@ -39,9 +39,8 @@ export function InviteGate() {
   }
 
   return (
-    <>
-      <OfferHeader />
-      <main className={STEP_COLUMN}>
+    <OfferShell>
+      <div className={STEP_COLUMN}>
         <h1 className={`font-display uppercase ${STEP_HEADING} text-[54px] leading-[0.92] sm:text-[72px]`}>{copy.title}</h1>
         <p className="mt-6 max-w-[48ch] text-lg text-muted-foreground">{copy.sub}</p>
         <form onSubmit={submit} className="mt-8 max-w-md" noValidate>
@@ -75,7 +74,7 @@ export function InviteGate() {
             </Link>
           </p>
         </form>
-      </main>
-    </>
+      </div>
+    </OfferShell>
   );
 }
