@@ -22,7 +22,8 @@ OKLCH, defined once in `:root`. `.theme-paper` points the shared names (`--backg
 | pencil `--pencil` | `oklch(.5 .02 260)` | secondary text, counters, input edges |
 | hairline `--hairline` | `oklch(.88 .012 85)` | sheet rules, list separators; never the only edge of an input |
 | pen `--pen` | `oklch(.56 .2 28)` | **editor marks only**: strikes, score circle, margin notes, "check this"; also error text and chip hover |
-| highlight `--highlight` | `oklch(.93 .13 100)` | behind flagged phrases |
+| highlight `--highlight` | `oklch(.93 .13 100)` | second accent: highlighter behind flagged phrases only, never a button fill or text colour |
+| tape `--tape` | `oklch(.87 .06 90)` | the tape strip on the taped sample card |
 
 Red never decorates UI chrome (no red buttons, labels, links or focus rings). Fixed values: the paper look does not switch with dark mode.
 No pure black or white, except the UPI QR code, which stays black on white so cameras read it.
@@ -30,13 +31,14 @@ No pure black or white, except the UPI QR code, which stays black on white so ca
 Also banned: eyebrow labels, section numbers, em-dashes in UI copy, filler words (Elevate, Seamless, Unleash), grey-bordered cards, tinted icon squares. Every control: 8 interactive states + loading/empty/error.
 
 ## Typography
-- Headline: Sofia Sans Extra Condensed 800, tight leading (0.9).
+- Headline: Anton 400 (`.font-display`, `--font-display`), uppercase where the mockup does, tight leading (0.9).
 - Body/UI: Sofia Sans.
-- Nanum Pen Script ≥ 24px: only for the editor's handwriting (score, verdicts, margin notes).
+- Caveat 500/700 (`.font-hand`, `--font-hand`), 21px and up: only for the editor's handwriting (logo, score, verdicts, margin notes, stamp tag). Notes stay under 3 words.
+- All fonts are OFL and loaded with next/font (self-hosted at build).
 - Measure ≤ 60ch for prose.
 
 ## Elevation & depth
-- No shadows. The sheet has a 1px ink edge.
+- No shadows, except a hard offset ink shadow (no blur) on buttons and the taped card. The sheet has a 1px ink edge.
 - Radius 4px max.
 
 ## Components
@@ -46,7 +48,7 @@ Also banned: eyebrow labels, section numbers, em-dashes in UI copy, filler words
 - **Tap target**: 44px tall on phones. Links inside a sentence are exempt.
 - **Chip**: 1px pencil border; hover turns border and text red.
 - **Sheet**: panel with hairline rules; the textarea line-height equals the rule spacing (32px).
-- **Margin note**: Nanum Pen, red, slight rotation (−2°).
+- **Margin note**: Caveat, red, slight rotation (−2°).
 - **Question card**: the quoted phrase highlighted (highlighter + strike), the question in ink, a one-line input on a pencil rule.
   One question per screen with "1 of 3", Next (primary), Skip and "Write it now" (links).
 - **Wait state**: shows the user's own words being worked on, never a spinner alone; after 8 s it says it is slow.
@@ -62,7 +64,7 @@ One moment per state change: the red strike / circle draws in (0.45–0.6s, `cub
 - Do show before → after scores side by side.
 - Don't use uppercase eyebrows, mono labels, gradients, emoji, or "→" on buttons.
 - Don't show pricing, FAQ or marketing sections on the homepage.
-- Don't add a second accent colour.
+- Don't add a third accent colour. Yellow is the only second accent, and only as the highlighter.
 
 ## Phone-test findings (2026-12-09, PR #30) — apply in the UI pass, after features
 
