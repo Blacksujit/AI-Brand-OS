@@ -60,7 +60,7 @@ export function GET(request: NextRequest): ImageResponse {
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            <div style={{ display: "flex", fontSize: 80, fontWeight: 800, lineHeight: 1.05 }}>Does your post sound like AI?</div>
+            <div style={{ display: "flex", fontSize: 80, fontWeight: 800, lineHeight: 1.05 }}>How generic is your post?</div>
             <div style={{ display: "flex", fontSize: 36, opacity: 0.75 }}>Paste it. Get a score and a roast. Free.</div>
           </div>
         )}

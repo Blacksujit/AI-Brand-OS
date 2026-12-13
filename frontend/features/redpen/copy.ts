@@ -99,7 +99,7 @@ export const STEP_COPY = {
   },
   draft: {
     title: "Paste your draft",
-    sub: "We cross out what sounds like AI as you paste.",
+    sub: "We cross out generic phrases as you paste.",
     placeholder: "Paste a LinkedIn or X post here…",
     label: "Your draft",
     paste: "Roast it",
@@ -120,7 +120,7 @@ export const STEP_COPY = {
   },
   /** What each wait is doing, in order. The screen moves down the list on a timer and never ticks a step off. */
   pipeline: {
-    roast: ["Reading it", "Marking what sounds like AI", "Checking each phrase"],
+    roast: ["Reading it", "Marking generic phrases", "Checking each phrase"],
     questions: ["Reading it", "Finding what's missing", "Choosing the shortest questions"],
     rewrite: ["Reading what you told us", "Writing only from your words", "Checking every sentence has a source"],
   },

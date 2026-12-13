@@ -15,7 +15,7 @@ function tokenParam(searchParams: SharePageProps["searchParams"]): string {
 export function generateMetadata({ searchParams }: SharePageProps): Metadata {
   const token = tokenParam(searchParams);
   const card = readCardToken(token);
-  const title = card ? `Slop Score ${Math.round(card.s)}/100: “${card.h}”` : "Slop Score: does your post sound like AI?";
+  const title = card ? `Slop Score ${Math.round(card.s)}/100: “${card.h}”` : "Slop Score: how generic is your post?";
   const description = "Paste any post, get a score and a roast. Free, no signup.";
   const image = `/api/og?c=${encodeURIComponent(token)}`;
   return {
@@ -50,7 +50,7 @@ export default function SharePage({ searchParams }: SharePageProps) {
             <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl">“{card.h}”</h1>
           </>
         ) : (
-          <h1 className="mt-8 text-4xl font-extrabold leading-tight">Does your post sound like AI?</h1>
+          <h1 className="mt-8 text-4xl font-extrabold leading-tight">How generic is your post?</h1>
         )}
         <Link
           href="/#roast"
