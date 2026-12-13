@@ -392,3 +392,116 @@
     font-family: var(--font-hand), cursive;
   }
 }
+
+/* Sample card (spec 020 PR b). Hidden states are the default; data-state="done" is the finished page. */
+@layer components {
+  .sample-card {
+    background: var(--sheet);
+    border: 1px solid var(--ink);
+    padding: 44px 20px 40px;
+    transform: rotate(1.2deg);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .sample-card::before,
+  .sample-card::after {
+    content: "";
+    position: absolute;
+    top: -12px;
+    width: 84px;
+    height: 26px;
+    background: var(--tape);
+    opacity: 0.92;
+    box-shadow: 0 1px 2px oklch(0 0 0 / 0.2);
+  }
+  .sample-card::before {
+    left: -14px;
+    transform: rotate(-32deg);
+  }
+  .sample-card::after {
+    right: -14px;
+    transform: rotate(28deg);
+  }
+  .sample-text {
+    font-size: 18px;
+    line-height: 52px;
+    font-weight: 600;
+    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 51px, var(--hairline) 51px, var(--hairline) 52px);
+  }
+  .sample-mark {
+    position: relative;
+    white-space: nowrap;
+  }
+  .sample-strike {
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    top: 55%;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--pen);
+    transform-origin: left center;
+    transform: scaleX(0) rotate(-1deg);
+  }
+  .sample-ring {
+    position: absolute;
+    inset: -3px -6px;
+    border: 3px solid var(--pen);
+    border-radius: 40% 60% 55% 45%;
+    opacity: 0;
+  }
+  .sample-note {
+    position: absolute;
+    left: 0;
+    top: -18px;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--pen);
+    white-space: nowrap;
+    opacity: 0;
+    transform: rotate(-4deg);
+    pointer-events: none;
+  }
+  @media (max-width: 600px) {
+    .sample-note {
+      left: auto;
+      right: 0;
+    }
+  }
+  .sample-stamp {
+    position: absolute;
+    right: 4px;
+    bottom: -12px;
+    border: 4px double var(--pen);
+    border-radius: 6px;
+    background: oklch(0.99 0.008 85 / 0.6);
+    color: var(--pen);
+    font-size: 28px;
+    line-height: 1;
+    padding: 8px 12px;
+    opacity: 0;
+    transform: rotate(-11deg);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .sample-pen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 44px;
+    height: 44px;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .sample-card[data-state="done"] .sample-strike {
+    transform: scaleX(1) rotate(-1deg);
+  }
+  .sample-card[data-state="done"] .sample-ring,
+  .sample-card[data-state="done"] .sample-note {
+    opacity: 1;
+  }
+  .sample-card[data-state="done"] .sample-stamp {
+    opacity: 0.92;
+  }
+}

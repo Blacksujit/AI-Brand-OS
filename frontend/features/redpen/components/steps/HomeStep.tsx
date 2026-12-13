@@ -6,6 +6,7 @@ import { ROAST_LIMITS } from "@/lib/roast/schema";
 import { STEP_COPY } from "@/features/redpen/copy";
 import { LARGE_SOLID_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
 import { penFont } from "@/features/roast/fonts";
+import { SampleCard } from "@/features/sample/components/SampleCard";
 import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
 import { canSubmitPost, LivePenInput } from "@/features/redpen/components/LivePenInput";
 
@@ -75,27 +76,30 @@ export function HomeStep({ headingRef, inputRef, post, onEdit, onRoast, busy, er
         </p>
       </div>
 
-      <section aria-labelledby="home-example">
-        <h2 id="home-example" className="text-xl font-extrabold text-foreground">
-          {copy.exampleTitle}
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">{copy.exampleNote}</p>
-        <ul className="mt-6 space-y-6">
-          {copy.pairs.map((pair) => (
-            <li key={pair.wrote} className="relative">
-              <PenArrow />
-              {"asked" in pair && (
-                <p className="text-sm text-muted-foreground">
-                  {copy.asked}
-                  {pair.asked}
-                </p>
-              )}
-              <p className={`${penFont.className} text-[15px] leading-snug text-muted-foreground`}>{pair.said}</p>
-              <p className="mt-1 text-[19px] font-bold leading-snug text-foreground">{pair.wrote}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div>
+        <SampleCard pasteTargetId="home-roast-post" />
+        <section aria-labelledby="home-example" className="mt-10">
+          <h2 id="home-example" className="text-xl font-extrabold text-foreground">
+            {copy.exampleTitle}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">{copy.exampleNote}</p>
+          <ul className="mt-6 space-y-6">
+            {copy.pairs.map((pair) => (
+              <li key={pair.wrote} className="relative">
+                <PenArrow />
+                {"asked" in pair && (
+                  <p className="text-sm text-muted-foreground">
+                    {copy.asked}
+                    {pair.asked}
+                  </p>
+                )}
+                <p className={`${penFont.className} text-[15px] leading-snug text-muted-foreground`}>{pair.said}</p>
+                <p className="mt-1 text-[19px] font-bold leading-snug text-foreground">{pair.wrote}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </div>
   );
 }
