@@ -9,5 +9,20 @@ export const WAITLIST_PAGE_COPY = {
   doneTitle: "You're on the list.",
   doneBody: "We'll email you when your invite is ready. Nothing else, no newsletter.",
   privacy: "We use your email only to send your invite. It stays with us, and we delete it if you ask.",
+  demoLabel: "Try it on your own draft",
+  demoPlaceholder: "Paste a LinkedIn or X post here…",
+  demoPrivacy: "This quick check runs in your browser. Your text is not saved and not sent with your email.",
+  demoMarked: (n: number) =>
+    `${n} generic ${n === 1 ? "phrase" : "phrases"} marked in the quick check. The questions and the rewrite come with your invite.`,
+  demoNone: "Nothing generic found by the quick check. The invite adds the full read and the rewrite.",
+  demoNotEnglish: "The quick check reads English only. Your invite still lets you try questions and a rewrite.",
+  skipTitle: "Want in sooner?",
+  skipIntro: "You can skip the line by paying by UPI. It is optional. We check each payment by hand, then email you a code.",
+  skipTitles: { "pro-month": "Pro pass, 30 days", "founding-pro": "Founding seat, 12 months" },
+  skipDetails: {
+    "pro-month": "Pro for 30 days. One UPI payment, no auto-renew.",
+    "founding-pro": "Pro for 12 months. 10 seats, one UPI payment, no auto-renew, and a 15-minute session where we watch you use it.",
+  },
+  skipButton: (price: string) => `Pay ${price}`,
   noteCount: (n: number, max: number) => `${n}/${max}`,
 } as const;

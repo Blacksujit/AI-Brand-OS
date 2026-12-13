@@ -155,6 +155,7 @@ export const STEP_COPY = {
     untracedBody: "You didn't tell us this number. Correct it, or take it out before you post.",
     takeOut: "Take it out",
     savedTools: "Saved facts and voice",
+    briefLink: "Turn your week into posts: Monday brief (Pro)",
     startOver: "Start with another post",
   },
   limit: {

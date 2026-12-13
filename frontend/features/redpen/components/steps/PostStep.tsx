@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, type ReactNode, type RefObject } from "react";
+import Link from "next/link";
 import { scoreBand } from "@/lib/roast/band";
 import { takeOut } from "@/lib/sources/takeOut";
 import type { FlowRewrite } from "@/lib/flow/types";
@@ -10,7 +11,7 @@ import { ShareBar } from "@/features/roast/components/ShareBar";
 import { shareUrl } from "@/features/roast/api";
 import { penFont } from "@/features/roast/fonts";
 import { REDPEN_COPY, STEP_COPY } from "@/features/redpen/copy";
-import { OUTLINE_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
+import { OUTLINE_BUTTON, TEXT_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
 import { PostActions } from "@/features/redpen/components/PostActions";
 import { ChannelVersions } from "@/features/redpen/components/ChannelVersions";
 import { BetaNote } from "@/features/redpen/components/BetaNote";
@@ -122,6 +123,12 @@ export function PostStep(props: PostStepProps) {
       <ChannelVersions versions={result.versions} locked={result.locked} onLockedTap={onLockedTap} paywall={paywall} />
 
       {savePrompt}
+
+      <p className="mt-6">
+        <Link href="/brief" className={TEXT_LINK}>
+          {copy.briefLink}
+        </Link>
+      </p>
 
       <div className="mt-10">
         <button type="button" aria-expanded={toolsOpen} onClick={() => setToolsOpen((open) => !open)} className={TEXT_BUTTON}>
