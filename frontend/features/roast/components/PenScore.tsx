@@ -1,5 +1,3 @@
-import { penFont } from "@/features/roast/fonts";
-
 interface PenScoreProps {
   score: number;
   verdict: string;
@@ -27,12 +25,12 @@ export function PenScore({ score, verdict }: PenScoreProps) {
         </svg>
         <span
           aria-hidden="true"
-          className={`${penFont.className} absolute inset-0 flex items-center justify-center text-[76px] leading-none text-[var(--pen)]`}
+          className="font-hand absolute inset-0 flex items-center justify-center text-[84px] font-bold leading-none text-[var(--pen)]"
         >
           {score}
         </span>
       </div>
-      <p aria-hidden="true" className={`${penFont.className} -mt-1 pl-3 text-[32px] leading-none text-[var(--pen)]`}>
+      <p aria-hidden="true" className="result-stamp font-display">
         {verdict}
       </p>
     </div>

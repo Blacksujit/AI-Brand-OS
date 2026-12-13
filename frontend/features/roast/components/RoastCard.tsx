@@ -6,7 +6,6 @@ import type { ScoredRoastResponse } from "@/lib/roast/schema";
 import { MarkedPost } from "@/features/roast/components/MarkedPost";
 import { PenScore } from "@/features/roast/components/PenScore";
 import { ROASTER_COPY } from "@/features/roast/copy";
-import { penFont } from "@/features/roast/fonts";
 
 interface RoastCardProps {
   result: ScoredRoastResponse;
@@ -27,7 +26,7 @@ export function RoastCard({ result, post, nextStep, onRetry, retrying = false }:
 
   return (
     <div>
-      <h3 className={`${penFont.className} text-[34px] leading-tight text-[var(--pen)] sm:text-[42px]`}>
+      <h3 className="font-hand text-[36px] font-bold leading-tight text-[var(--pen)] sm:text-[44px]">
         &ldquo;{headline}&rdquo;
       </h3>
 
@@ -40,7 +39,7 @@ export function RoastCard({ result, post, nextStep, onRetry, retrying = false }:
             {lines.map((line, index) => (
               <li
                 key={`${index}-${line}`}
-                className={`${penFont.className} text-[24px] leading-[1.1] text-[var(--pen)]`}
+                className="font-hand text-[24px] font-bold leading-[1.1] text-[var(--pen)]"
               >
                 {line}
               </li>

@@ -505,3 +505,20 @@
     opacity: 0.92;
   }
 }
+
+/* Verdict stamp on the marked result (spec 020 PR c). Real text, plain border, no filters. */
+@layer components {
+  .result-stamp {
+    display: inline-block;
+    margin-top: 4px;
+    border: 4px double var(--pen);
+    border-radius: 6px;
+    padding: 4px 12px;
+    color: var(--pen);
+    font-size: 26px;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transform: rotate(-5deg);
+  }
+}
