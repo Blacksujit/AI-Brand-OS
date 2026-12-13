@@ -1,0 +1,35 @@
+name: Auto-ready
+
+# A draft PR from the owner's own branch is marked ready and set to squash-merge as soon as it is
+# opened or updated. GitHub then merges it only once the checks the main-branch ruleset requires
+# (PR Title, Lint Frontend, Test Frontend, Build Frontend) pass. A failing check blocks the merge.
+# The ready/auto-merge steps run here, in one job, because events made with the workflow token do
+# not start other workflows (auto-merge.yml would never see the ready_for_review).
+# To keep a PR as a draft (needs a human yes first), add the `no-automerge` label BEFORE opening it
+# (`gh pr create --draft --label no-automerge`); removing the label later releases it.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, unlabeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  ready:
+    name: Mark ready and enable auto-merge
+    if: >-
+      github.event.pull_request.draft == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      !contains(github.event.pull_request.labels.*.name, 'no-automerge')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark ready, then squash-merge once required checks pass
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          gh pr ready "$PR_URL"
+          gh pr merge --auto --squash --delete-branch "$PR_URL"
