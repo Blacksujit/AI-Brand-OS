@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useLayoutEffect, useMemo, type RefObject } from "react";
 import { slopReport } from "@/lib/roast/score";
-import { markablePhrases, markupSegments, withoutHashtags } from "@/lib/roast/markup";
+import { markablePhrases, markupSegments } from "@/lib/roast/markup";
 import { REDPEN_COPY } from "@/features/redpen/copy";
 import { classifyPost } from "@/lib/gate/classify";
 import { DEFAULT_GATE_RULES, DEFAULT_GATE_WORDS } from "@/lib/gate/defaults";
@@ -17,8 +17,6 @@ interface LivePenInputProps {
   placeholder: string;
   label: string;
   minRows?: number;
-  /** The waitlist quick check: no hashtag marks and no score line (the page words its own summary). */
-  quick?: boolean;
 }
 
 const MIN_ROWS = 7;
@@ -36,14 +34,11 @@ export function canSubmitPost(value: string): boolean {
  * A transparent mirror behind the textarea carries the highlights; the textarea grows
  * instead of scrolling, so the two never need scroll syncing.
  */
-export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeholder, label, minRows = MIN_ROWS, quick = false }: LivePenInputProps) {
+export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeholder, label, minRows = MIN_ROWS }: LivePenInputProps) {
   const deferred = useDeferredValue(value);
   // Score the trimmed text, as /api/roast does, so the live score matches the roast.
   const report = useMemo(() => slopReport(deferred.trim()), [deferred]);
-  const phrases = useMemo(() => {
-    const found = markablePhrases(report.signals);
-    return quick ? withoutHashtags(found) : found;
-  }, [report, quick]);
+  const phrases = useMemo(() => markablePhrases(report.signals), [report]);
   // Same gate as /api/roast: no live score for a paste the roast would refuse or not score.
   const verdict = useMemo(() => classifyPost(deferred.trim(), DEFAULT_GATE_RULES, DEFAULT_GATE_WORDS), [deferred]);
   const scorable = verdict.kind === "post";
@@ -99,7 +94,7 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-4 text-xs tabular-nums text-muted-foreground">
         <span aria-live="polite">
-          {!quick && value.trim() ? (scorable ? REDPEN_COPY.liveScore(report.score, markedCount) : feedback) : ""}
+          {value.trim() ? (scorable ? REDPEN_COPY.liveScore(report.score, markedCount) : feedback) : ""}
         </span>
         <span>
           {value.length}/{maxLength}

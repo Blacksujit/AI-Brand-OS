@@ -32,11 +32,6 @@ export function markablePhrases(signals: readonly GenericnessSignal[]): string[]
   return phrases;
 }
 
-/** Hashtags are often fine on a good post, so a quick check leaves them unmarked. */
-export function withoutHashtags(phrases: readonly string[]): string[] {
-  return phrases.filter((phrase) => !phrase.startsWith("#"));
-}
-
 /** Case-insensitive; overlapping matches merge into one marked segment. */
 export function markupSegments(text: string, phrases: readonly string[]): MarkupSegment[] {
   if (!text) return [];
