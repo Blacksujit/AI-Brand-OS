@@ -23,3 +23,13 @@ export function parseNote(raw: unknown): { ok: true; note: string | null } | { o
   if (note.length > MAX_NOTE_LENGTH) return { ok: false };
   return { ok: true, note: note || null };
 }
+
+/**
+ * A campaign tag such as `li-post-1` from `?ref=`. It says which post or channel brought a visitor, never who.
+ * Anything else is dropped, not rejected: a bad tag must never stop someone joining.
+ */
+export function parseRef(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const tag = value.trim().toLowerCase();
+  return /^[a-z0-9][a-z0-9_-]{0,31}$/.test(tag) ? tag : null;
+}

@@ -20,6 +20,16 @@ test("add posts the row with the ignore-duplicates preference and the key in hea
   assert.ok(!String(seen?.url).includes(KEY));
 });
 
+test("a source is sent only when there is one", async () => {
+  const bodies: unknown[] = [];
+  const store = make((async (_u: string, init: RequestInit) => {
+    bodies.push(init.body);
+    return new Response(null, { status: 201 });
+  }) as unknown as typeof fetch);
+  await store.add({ email: "a@x.com", note: null, source: "li-post-1" });
+  assert.equal(bodies[0], JSON.stringify({ email: "a@x.com", note: null, source: "li-post-1" }));
+});
+
 test("a non-2xx answer throws our own error without the email or key in its message", async () => {
   const store = make((async () => new Response(`{"message":"a@x.com ${KEY}"}`, { status: 401 })) as unknown as typeof fetch);
   await assert.rejects(store.add({ email: "a@x.com", note: null }), (error: unknown) => {

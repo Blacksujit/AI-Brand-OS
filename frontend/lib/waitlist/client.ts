@@ -4,7 +4,7 @@ const OFFLINE = "Couldn't reach us. Check your connection and try again.";
 
 /** One call to /api/waitlist. Always answers with a message a visitor can act on, and never "joined" on a failure. */
 export async function joinWaitlist(
-  input: { email: string; note: string; website: string },
+  input: { email: string; note: string; website: string; ref?: string },
   fetchImpl: typeof fetch = fetch,
 ): Promise<JoinOutcome> {
   let response: Response;
