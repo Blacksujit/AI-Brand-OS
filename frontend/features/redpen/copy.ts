@@ -139,6 +139,7 @@ export const STEP_COPY = {
     write: "Write my post",
     skip: "Skip",
     writeNow: "Write it now",
+    skipAndWrite: "Skip and write",
     needOne: "Answer at least one, even in a few words.",
     placeholder: "One line is enough",
   },

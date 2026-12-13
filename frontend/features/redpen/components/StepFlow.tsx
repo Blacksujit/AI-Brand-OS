@@ -213,7 +213,17 @@ export function StepFlow() {
       );
     }
 
-    return <HomeStep headingRef={headingRef} onHaveDraft={() => dispatch({ type: "goTo", step: "draft" })} />;
+    return (
+      <HomeStep
+        headingRef={headingRef}
+        inputRef={inputRef}
+        post={post}
+        onEdit={(text) => dispatch({ type: "edit", post: text })}
+        onRoast={() => void runRoast(post)}
+        busy={busy !== null}
+        error={error}
+      />
+    );
   }
 
   return (

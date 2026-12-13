@@ -33,14 +33,7 @@ export function RoastCard({ result, post, nextStep, onRetry, retrying = false }:
 
       {nextStep && <div className="mt-6">{nextStep}</div>}
 
-      <div className="mt-4 grid gap-8 md:grid-cols-[minmax(0,1fr)_220px]">
-        <div>
-          <MarkedPost text={post} phrases={phrases} />
-          {phrases.length === 0 && result.score > 0 && (
-            <p className="mt-3 text-sm text-muted-foreground">{ROASTER_COPY.noMarks}</p>
-          )}
-        </div>
-
+      <div className="mt-4 grid gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="flex flex-col gap-5">
           <PenScore score={result.score} verdict={band.title} />
           <ul className="space-y-4">
@@ -54,6 +47,13 @@ export function RoastCard({ result, post, nextStep, onRetry, retrying = false }:
             ))}
           </ul>
         </aside>
+
+        <div>
+          <MarkedPost text={post} phrases={phrases} />
+          {phrases.length === 0 && result.score > 0 && (
+            <p className="mt-3 text-sm text-muted-foreground">{ROASTER_COPY.noMarks}</p>
+          )}
+        </div>
       </div>
 
       <div className="mt-10 max-w-2xl">

@@ -14,7 +14,7 @@ interface StepHeadingProps {
 /** The step's single `h1`. It takes focus on each move (useStepHistory), so screen readers hear the new step. */
 export function StepHeading({ headingRef, children, big = false }: StepHeadingProps) {
   const size = big
-    ? "text-[66px] leading-[0.9] lg:text-[112px]"
+    ? "text-[66px] leading-[0.9] lg:text-[88px]"
     : "text-[44px] leading-[0.95] sm:text-[60px]";
   return (
     <h1 ref={headingRef} tabIndex={-1} className={`${headlineFont.className} ${STEP_HEADING} ${size} tracking-tight`}>
