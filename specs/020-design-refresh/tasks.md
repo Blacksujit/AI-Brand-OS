@@ -18,7 +18,7 @@ Each PR: from origin/main, npm test, tsc, lint, build, browser check at 390 and 
 - [x] T7 features/redpen: SampleCard component (taped card, marks from a fixed list, stamp), CSS in globals or a module; marks rendered as semantic text with aria labels (plan D5).
 - [x] T8 Pure module for the sample (text, marked phrases, notes) with a unit test: every marked phrase occurs in the text exactly once.
 - [x] T9 Home hero (HomeStep) and waitlist hero use SampleCard; buttons "Mark this sample" / "Paste mine"; reduced motion shows the final state; sample height reserved (CLS 0).
-- [ ] T10 LivePenInput restyle (border, offset shadow), focus states visible, 44px targets.
+- [x] T10 LivePenInput restyle (border, offset shadow), focus states visible, 44px targets.
 - [x] T11 Show mockups to 2 or 3 consultants BEFORE this PR is merged (founder-owned).
 
 ## PR c: marked result and share card
@@ -31,4 +31,3 @@ Each PR: from origin/main, npm test, tsc, lint, build, browser check at 390 and 
 ## After each deploy
 - [ ] T15 Live smoke on plainspoke.sujit.top: pages 200, no console errors, Lighthouse vs T0.2.
   - 2026-12-13 after #45: /, /waitlist, /try, /pricing all 200; a11y 100 and best-practices 100 on / and /pricing; CLS 0.01 to 0.03 comes from the host "Powered by Netlify" badge. LCP not comparable to T0 (TTFB 1.9 to 2.1 s vs 0.4 s then, runs vary a lot). Console errors not checked. Signed share card not seen live.
-- [ ] T10 stays open (LivePenInput restyle was not done).
