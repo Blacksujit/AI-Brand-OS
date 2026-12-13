@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isPayableItemId, payableItems, type PayableItemId } from "@/features/offer/content";
+import { isPayableItemId, isSoldOut, PAY_NOTICE, payableItems, seatsLine, type PayableItemId } from "@/features/offer/content";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { UpiPayment } from "@/features/offer/components/UpiPayment";
 import { SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
@@ -45,7 +45,14 @@ export default function PayPage({ params }: PayPageProps) {
         <h1 className={`font-display uppercase mt-4 text-[48px] leading-[0.9] sm:text-[72px]`}>{item.name}</h1>
         <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{item.covers}</p>
 
+        {params.item === "founding-pro" ? <p className="mt-3 text-sm font-bold">{seatsLine()}</p> : null}
+
         <div className="mt-10">
+          {isSoldOut(params.item) ? (
+            <p className="text-muted-foreground">The founding seats are all taken. Pro for 30 days is on the pricing page.</p>
+          ) : (
+            <>
+              <p className="mb-8 border-l-4 border-foreground pl-4 font-bold leading-relaxed">{PAY_NOTICE}</p>
           {upiId ? (
             <UpiPayment item={item} upiId={upiId} payeeName={siteConfig.name} supportEmail={email} />
           ) : email ? (
@@ -57,6 +64,8 @@ export default function PayPage({ params }: PayPageProps) {
             </a>
           ) : (
             <p className="text-muted-foreground">Payments open soon.</p>
+          )}
+            </>
           )}
         </div>
       </section>

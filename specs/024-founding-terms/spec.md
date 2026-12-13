@@ -1,6 +1,6 @@
 # 024 Founding page terms and seat counter (one page)
 
-Status: DRAFT, needs founder approval before any code.
+Status: approved by founder 2026-12-14 (wording and hand-edited counter as written); built.
 
 ## Why
 Founder decision 2026-12-14: no refunds (disputes), so the protection is "try it on your draft before paying". Today the only refund line is the last sentence of step 4 on the pay page ("Payments are non-refundable"), after the buyer has already paid. A buyer who finds it later has a dispute case. The founding seat also says "Ten seats" but shows no count.

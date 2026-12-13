@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { chargePromise, faqs, foundingSeat, freePlan, proPlan } from "@/features/offer/content";
+import { chargePromise, faqs, foundingSeat, freePlan, isSoldOut, proPlan, seatsLine } from "@/features/offer/content";
 import { PayButton } from "@/features/offer/components/PayButton";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { formatInr, PlanRow, Price } from "@/features/offer/components/PlanRow";
@@ -31,9 +31,12 @@ function Pricing() {
 
         <PlanRow name="Founding seat" summary={foundingSeat.summary}>
           <Price inr={foundingSeat.priceInr} per="for 12 months, paid by UPI" />
-          <div className="mt-5">
-            <PayButton item={foundingSeat.item} label={`Pay ₹${formatInr(foundingSeat.priceInr)}`} variant="outline" />
-          </div>
+          <p className="mt-2 text-sm font-bold">{seatsLine()}</p>
+          {isSoldOut(foundingSeat.item) ? null : (
+            <div className="mt-5">
+              <PayButton item={foundingSeat.item} label={`Pay ₹${formatInr(foundingSeat.priceInr)}`} variant="outline" />
+            </div>
+          )}
         </PlanRow>
 
       </div>
