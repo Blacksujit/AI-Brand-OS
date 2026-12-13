@@ -2,7 +2,7 @@ name: Auto-merge
 
 # Turns on GitHub auto-merge (squash) for the owner's own PRs. GitHub then merges the PR
 # by itself once the checks the main-branch ruleset requires (PR Title, Lint Frontend,
-# Test Frontend) pass. Fork PRs, other authors' PRs, drafts and PRs labelled
+# Test Frontend, Build Frontend) pass. Fork PRs, other authors' PRs, drafts and PRs labelled
 # `no-automerge` are left for a manual merge. Merged branches are deleted by branch-sweep.yml.
 on:
   pull_request:
