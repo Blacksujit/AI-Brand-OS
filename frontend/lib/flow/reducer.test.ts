@@ -298,3 +298,12 @@ test("a used-up code gives a free result but stays active: the Pro period hasn't
   assert.equal(state.codeNotice, "used up");
   assert.equal(state.rewrite?.paid, false);
 });
+
+test("going back one question keeps every answer and the position moves to the earlier question", () => {
+  const second = run([...ASKED, { type: "answer", id: "q1", answer: "40 teams" }, { type: "next" }]);
+  assert.equal(second.questionIndex, 1);
+  const back = run([{ type: "goTo", step: "question", questionIndex: second.questionIndex - 1 }], second);
+  assert.equal(back.step, "question");
+  assert.equal(back.questionIndex, 0);
+  assert.equal(back.answers.q1, "40 teams");
+});

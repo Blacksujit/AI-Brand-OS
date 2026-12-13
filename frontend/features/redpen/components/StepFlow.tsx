@@ -175,6 +175,7 @@ export function StepFlow() {
             onAnswer={(answer) => dispatch({ type: "answer", id: question.id, answer })}
             onNext={() => dispatch({ type: "next" })}
             onSkip={() => dispatch({ type: "skip" })}
+            onBack={() => dispatch({ type: "goTo", step: "question", questionIndex: questionIndex - 1 })}
             canWriteNow={canWriteNow(state)}
             onWrite={() => void runRewrite()}
             fallback={questions.fallback}

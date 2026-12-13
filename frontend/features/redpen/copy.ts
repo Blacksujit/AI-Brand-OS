@@ -136,6 +136,7 @@ export const STEP_COPY = {
   question: {
     of: (n: number, m: number) => `${n} of ${m}`,
     next: "Next",
+    back: "Previous question",
     write: "Write my post",
     skip: "Skip",
     writeNow: "Write it now",
