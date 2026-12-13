@@ -123,7 +123,7 @@ export function SampleCard({ pasteTargetId }: SampleCardProps) {
   }
 
   return (
-    <section aria-labelledby="sample-title" className="relative px-2 pb-6 pt-6">
+    <section aria-labelledby="sample-title" className="relative overflow-x-clip px-4 pb-6 pt-6">
       <h2 id="sample-title" className="sr-only">
         {copy.title}
       </h2>
@@ -153,7 +153,7 @@ export function SampleCard({ pasteTargetId }: SampleCardProps) {
           <path d="M4 40 L8 30 L14 36 Z" fill="var(--pen)" />
         </svg>
       </div>
-      <p className="mt-5 text-sm text-muted-foreground">{copy.note}</p>
+      <p className="mt-8 text-sm text-muted-foreground">{copy.note}</p>
       <div className="mt-4 flex flex-wrap gap-3">
         {!reduced && (
           <button type="button" onClick={state === "playing" ? finish : replay} className={LARGE_SOLID_BUTTON}>
