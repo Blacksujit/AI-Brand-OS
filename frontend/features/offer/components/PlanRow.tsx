@@ -18,16 +18,22 @@ interface PlanRowProps {
   audience?: string;
   summary: string;
   includes?: readonly string[];
+  /** The plan to look at first: sits on a sheet with a hard offset shadow. */
+  featured?: boolean;
   /** The price and its button. */
   children: ReactNode;
 }
 
 /** One line of the pricing list (spec 005 ADR-003): who it's for, what's in it, what it costs. */
-export function PlanRow({ name, audience, summary, includes = [], children }: PlanRowProps) {
+export function PlanRow({ name, audience, summary, includes = [], featured = false, children }: PlanRowProps) {
   return (
-    <article className="grid gap-x-10 gap-y-5 border-t border-[var(--hairline)] py-10 md:grid-cols-[200px_minmax(0,1fr)_280px]">
+    <article
+      className={`grid gap-x-10 gap-y-5 py-10 md:grid-cols-[200px_minmax(0,1fr)_280px] ${
+        featured ? "plan-featured my-6 px-5 sm:px-8" : "border-t border-[var(--hairline)]"
+      }`}
+    >
       <div>
-        <h2 className="text-2xl font-extrabold">{name}</h2>
+        <h2 className="font-display text-3xl uppercase">{name}</h2>
         {audience && <p className="mt-1 text-sm text-muted-foreground">{audience}</p>}
       </div>
       <div className="max-w-[60ch]">
