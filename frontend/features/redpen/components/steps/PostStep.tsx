@@ -79,16 +79,10 @@ export function PostStep(props: PostStepProps) {
         </div>
 
         <aside className="flex flex-col gap-5">
-          {result.before !== null && result.after !== null && (
-            <p className="flex items-baseline gap-3 text-muted-foreground">
-              <span className="text-sm">{REDPEN_COPY.beforeLabel}</span>
-              <span className="pen-strike-bare text-3xl font-bold tabular-nums">{result.before}</span>
-            </p>
-          )}
           {result.after !== null && (
             <div>
               <span className="text-sm text-muted-foreground">
-                {result.before === null ? REDPEN_COPY.scoreLabel : REDPEN_COPY.afterLabel}
+                {REDPEN_COPY.scoreLabel}
               </span>
               <PenScore score={result.after} verdict={scoreBand(result.after).title} />
             </div>
