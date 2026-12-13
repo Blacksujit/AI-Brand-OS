@@ -506,6 +506,15 @@
   }
 }
 
+/* Featured plan on the pricing page (spec 020 PR d). Hard offset shadow is allowed on the card only. */
+@layer components {
+  .plan-featured {
+    background: var(--sheet);
+    border: 1px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+}
+
 /* Verdict stamp on the marked result (spec 020 PR c). Real text, plain border, no filters. */
 @layer components {
   .result-stamp {

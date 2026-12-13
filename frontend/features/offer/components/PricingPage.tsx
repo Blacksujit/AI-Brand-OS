@@ -5,12 +5,11 @@ import { OfferShell } from "@/features/offer/components/OfferShell";
 import { formatInr, PlanRow, Price } from "@/features/offer/components/PlanRow";
 import { ProPurchase } from "@/features/offer/components/ProPurchase";
 import { OUTLINE_BUTTON } from "@/features/redpen/styles";
-import { headlineFont } from "@/features/roast/fonts";
 
 function Pricing() {
   return (
     <section className="mx-auto max-w-5xl px-6 pb-16 pt-10 sm:pt-16">
-      <h1 className={`${headlineFont.className} text-[48px] leading-[0.9] tracking-tight text-foreground sm:text-[72px]`}>
+      <h1 className="font-display text-[44px] uppercase leading-[0.95] text-foreground sm:text-[72px]">
         Post like you, every week.
       </h1>
       <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">
@@ -26,7 +25,7 @@ function Pricing() {
           </Link>
         </PlanRow>
 
-        <PlanRow name={proPlan.name} audience={proPlan.audience} summary={proPlan.summary} includes={proPlan.includes}>
+        <PlanRow featured name={proPlan.name} audience={proPlan.audience} summary={proPlan.summary} includes={proPlan.includes}>
           <ProPurchase />
         </PlanRow>
 
@@ -45,7 +44,7 @@ function Pricing() {
 function Faq() {
   return (
     <section id="faq" className="mx-auto max-w-3xl scroll-mt-12 px-6 pb-20">
-      <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Questions</h2>
+      <h2 className="font-display text-3xl uppercase sm:text-4xl">Questions</h2>
       <dl className="mt-6 divide-y divide-[var(--hairline)]">
         {faqs.map((item) => (
           <div key={item.q} className="py-5">
