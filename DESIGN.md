@@ -63,3 +63,14 @@ One moment per state change: the red strike / circle draws in (0.45–0.6s, `cub
 - Don't use uppercase eyebrows, mono labels, gradients, emoji, or "→" on buttons.
 - Don't show pricing, FAQ or marketing sections on the homepage.
 - Don't add a second accent colour.
+
+## Phone-test findings (2026-12-09, PR #30) — apply in the UI pass, after features
+
+Founder tested slice 1 on a phone. These are requirements for the proper UI/UX build; none is being coded now.
+
+1. **Show the pipeline.** Every wait names real stages in plain words (reading, finding what's missing, writing in your voice, checking every line is yours). Buttons must visibly lead somewhere; no silent transitions.
+2. **No technical or legal copy on screens.** No AI vendor names, no "AI handles this" or privacy lines in the flow. Terms and Privacy live in the footer only.
+3. **Rename and rethink "Paste".** It means "send for scoring", which a user can't guess. Decide the action (likely score on paste) in the spec.
+4. **Mobile movement is rough.** Screen-to-screen jumps, scroll position and layout shifts need a pass at 360 to 430. Note which screen: not yet identified.
+5. **Viral feel is not there yet.** Home-as-product, the reveal and the share card (see the 12-09 direction in HANDOVER) are still the plan.
+6. **Plain-language copy.** Some lines are vague; audit all copy for a non-technical reader.

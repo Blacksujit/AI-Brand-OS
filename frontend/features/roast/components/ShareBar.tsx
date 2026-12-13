@@ -45,10 +45,10 @@ export function ShareBar({ score, headline, url }: ShareBarProps) {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <a href={xHref} target="_blank" rel="noopener noreferrer" className={OUTLINE}>
+      <a href={xHref} target="_blank" rel="noopener noreferrer" className={`${OUTLINE} hidden sm:inline-flex`}>
         Post on X
       </a>
-      <a href={linkedInHref} target="_blank" rel="noopener noreferrer" className={OUTLINE}>
+      <a href={linkedInHref} target="_blank" rel="noopener noreferrer" className={`${OUTLINE} hidden sm:inline-flex`}>
         Share on LinkedIn
       </a>
       <button type="button" onClick={copy} className={OUTLINE}>

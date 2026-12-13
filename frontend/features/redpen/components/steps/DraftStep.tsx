@@ -4,7 +4,7 @@ import type { FormEvent, RefObject } from "react";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
 import { STEP_COPY } from "@/features/redpen/copy";
 import { LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
-import { LivePenInput } from "@/features/redpen/components/LivePenInput";
+import { canSubmitPost, LivePenInput } from "@/features/redpen/components/LivePenInput";
 import { useEffect, useState } from "react";
 import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
 
@@ -45,7 +45,11 @@ export function DraftStep({ headingRef, inputRef, post, onEdit, onPaste, busy, e
           {error}
         </p>
       )}
-      <button type="submit" disabled={busy || post.trim() === ""} className={`${LARGE_SOLID_BUTTON} mt-6`}>
+      <button
+        type="submit"
+        disabled={busy || post.trim() === "" || !canSubmitPost(post)}
+        className={`${LARGE_SOLID_BUTTON} mt-6`}
+      >
         {busy ? copy.pasting : copy.paste}
       </button>
       <p aria-live="polite" className="mt-3 min-h-6 text-sm text-muted-foreground">

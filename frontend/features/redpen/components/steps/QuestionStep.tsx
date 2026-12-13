@@ -67,6 +67,11 @@ export function QuestionStep(props: QuestionStepProps) {
             {copy.skip}
           </button>
         )}
+        {last && !hasAnswerHere && canWriteNow && (
+          <button type="button" onClick={onWrite} disabled={busy} className={TEXT_BUTTON}>
+            {copy.skipAndWrite}
+          </button>
+        )}
         {!last && canWriteNow && (
           <button type="button" onClick={onWrite} disabled={busy} className={TEXT_BUTTON}>
             {copy.writeNow}

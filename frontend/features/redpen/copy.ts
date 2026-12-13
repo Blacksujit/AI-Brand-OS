@@ -113,6 +113,17 @@ export const STEP_COPY = {
     shareScore: "Share score",
     back: "Edit my draft",
   },
+  roasting: {
+    title: "Reading your draft",
+    note: "Your draft is safe. Nothing is posted anywhere.",
+    early: "First marks from the quick check. The full read may add or remove some.",
+  },
+  /** What each wait is doing, in order. The screen moves down the list on a timer and never ticks a step off. */
+  pipeline: {
+    roast: ["Reading it", "Marking what sounds like AI", "Checking each phrase"],
+    questions: ["Reading it", "Finding what's missing", "Choosing the shortest questions"],
+    rewrite: ["Reading what you told us", "Writing only from your words", "Checking every sentence has a source"],
+  },
   asking: {
     looking: "Looking for what's missing",
     lookingNote: "Reading it through. A few short questions are next.",
@@ -128,6 +139,7 @@ export const STEP_COPY = {
     write: "Write my post",
     skip: "Skip",
     writeNow: "Write it now",
+    skipAndWrite: "Skip and write",
     needOne: "Answer at least one, even in a few words.",
     placeholder: "One line is enough",
   },
