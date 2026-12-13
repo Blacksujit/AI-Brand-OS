@@ -1,6 +1,8 @@
 export interface WaitlistEntry {
   email: string;
   note: string | null;
+  /** Campaign tag from `?ref=`. Left out, the table default `web` applies. */
+  source?: string;
 }
 
 /** The port the route depends on. Adding the same email twice is not an error: both look the same to the visitor. */
@@ -33,7 +35,7 @@ export class SupabaseWaitlistStore implements WaitlistStore {
     this.options = options;
   }
 
-  async add({ email, note }: WaitlistEntry): Promise<void> {
+  async add({ email, note, source }: WaitlistEntry): Promise<void> {
     const { url, serviceKey, timeoutMs, fetch } = this.options;
     let response: Response;
     try {
@@ -46,7 +48,7 @@ export class SupabaseWaitlistStore implements WaitlistStore {
           // A repeat email is skipped with the same 201, so the answer never says who is already on the list.
           prefer: "resolution=ignore-duplicates,return=minimal",
         },
-        body: JSON.stringify({ email, note }),
+        body: JSON.stringify(source ? { email, note, source } : { email, note }),
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (error: unknown) {

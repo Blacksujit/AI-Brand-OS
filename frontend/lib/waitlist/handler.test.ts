@@ -23,6 +23,21 @@ test("a valid email is stored lowercased with its note", async () => {
   assert.deepEqual(added, [{ email: "ana@x.com", note: "pricing posts" }]);
 });
 
+test("a ref tag is stored as the source, and a missing or bad one is left out", async () => {
+  const { deps, added } = setup();
+  await handleWaitlist(send({ email: "a@x.com", ref: " LI-Post-1 " }), "ip", deps);
+  await handleWaitlist(send({ email: "b@x.com" }), "ip", deps);
+  const bad = await handleWaitlist(send({ email: "c@x.com", ref: "<script>alert(1)</script>" }), "ip", deps);
+  await handleWaitlist(send({ email: "d@x.com", ref: "x".repeat(33) }), "ip", deps);
+  assert.equal(bad.status, 200);
+  assert.deepEqual(added, [
+    { email: "a@x.com", note: null, source: "li-post-1" },
+    { email: "b@x.com", note: null },
+    { email: "c@x.com", note: null },
+    { email: "d@x.com", note: null },
+  ]);
+});
+
 test("the same email twice gets the same answer", async () => {
   const { deps } = setup();
   const first = await handleWaitlist(send({ email: "a@x.com" }), "ip", deps);

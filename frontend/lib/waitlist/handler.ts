@@ -1,4 +1,4 @@
-import { parseEmail, parseNote } from "@/lib/waitlist/email";
+import { parseEmail, parseNote, parseRef } from "@/lib/waitlist/email";
 import type { WaitlistStore } from "@/lib/waitlist/store";
 
 export const WAITLIST_COPY = {
@@ -62,7 +62,8 @@ export async function handleWaitlist(rawBody: string, ip: string, { store, allow
     return fail(503, "unavailable", WAITLIST_COPY.unavailable);
   }
   try {
-    await store.add({ email: email.email, note: note.note });
+    const source = parseRef(fields.ref);
+    await store.add(source ? { email: email.email, note: note.note, source } : { email: email.email, note: note.note });
   } catch (error: unknown) {
     log(`[waitlist] store failed: ${error instanceof Error ? error.message : "unknown"}`);
     return fail(503, "unavailable", WAITLIST_COPY.unavailable);

@@ -21,7 +21,8 @@ export function WaitlistForm() {
     event.preventDefault();
     if (status.kind === "sending") return;
     setStatus({ kind: "sending" });
-    const outcome = await joinWaitlist({ email, note, website });
+    const ref = new URLSearchParams(window.location.search).get("ref") ?? undefined;
+    const outcome = await joinWaitlist({ email, note, website, ref });
     if (outcome.kind === "joined") {
       setStatus({ kind: "joined" });
       requestAnimationFrame(() => doneRef.current?.focus());
