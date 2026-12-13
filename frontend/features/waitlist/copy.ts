@@ -1,6 +1,6 @@
 export const WAITLIST_PAGE_COPY = {
   title: "Say it plain. Early invites are going out.",
-  sub: "Paste a draft. Plainspoke marks the generic phrases, asks what really happened, and rewrites from your details. Leave your email and we'll send your invite.",
+  sub: "Plainspoke marks the generic phrases in your drafts, asks what really happened, and rewrites from your details. Leave your email and we'll send your invite.",
   emailLabel: "Your email",
   noteLabel: "What do you post about? (optional)",
   notePlaceholder: "Pricing lessons for freelance designers",
@@ -9,13 +9,6 @@ export const WAITLIST_PAGE_COPY = {
   doneTitle: "You're on the list.",
   doneBody: "We'll email you when your invite is ready. Nothing else, no newsletter.",
   privacy: "We use your email only to send your invite. It stays with us, and we delete it if you ask.",
-  demoLabel: "Try it on your own draft",
-  demoPlaceholder: "Paste a LinkedIn or X post here…",
-  demoPrivacy: "This quick check runs in your browser. Your text is not saved and not sent with your email.",
-  demoMarked: (n: number) =>
-    `${n} generic ${n === 1 ? "phrase" : "phrases"} marked in the quick check. The questions and the rewrite come with your invite.`,
-  demoNone: "Nothing generic found by the quick check. The invite adds the full read and the rewrite.",
-  demoNotEnglish: "The quick check reads English only. Your invite still lets you try questions and a rewrite.",
   skipTitle: "Want in sooner?",
   skipIntro: "You can skip the line by paying by UPI. It is optional. We check each payment by hand, then email you a code.",
   skipTitles: { "pro-month": "Pro pass, 30 days", "founding-pro": "Founding seat, 12 months" },
