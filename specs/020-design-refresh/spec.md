@@ -1,5 +1,5 @@
 # Spec 020: design refresh ("funky, creative, visual-designer")
-Status: DRAFT, awaiting founder approval. Date 2026-12-13.
+Status: APPROVED. Direction A (editor's desk) and yellow second accent chosen by founder 2026-12-13. Plan and tasks in this folder await approval.
 
 ## 1. Why
 Founder 12-13: cannot see the vibe in the UI. Wants it funky, creative, made like a visual designer would, striking enough that a creative person is triggered and wants to pay.
@@ -45,7 +45,10 @@ Not "looks cool". Measure after deploy, on the waitlist page: share of visitors 
 - Font licences: verify each before use.
 - Scope creep into features: not allowed here.
 
-## 9. Open questions for the founder
+## 9. Decisions and open questions
+Decided 12-13: direction A (editor's desk, docs/design/020/a-desk.html); highlighter yellow is a second accent.
+Still open: can 2 or 3 consultants see the mockups before build (does not block tokens, blocks PR b).
+Original questions:
 1. Highlighter yellow as a second accent: yes or no?
 2. Is a tilted, collage "desk" look right, or do you picture something else (e.g. brutalist, riso zine)? One reference site helps most.
 3. Can you show the mockups to 2 or 3 consultants before we build?
