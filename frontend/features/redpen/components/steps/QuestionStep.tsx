@@ -15,6 +15,8 @@ interface QuestionStepProps {
   onAnswer: (answer: string) => void;
   onNext: () => void;
   onSkip: () => void;
+  /** Back to the question before this one; answers stay. */
+  onBack: () => void;
   /** At least one answer has text (ADR-004): the server refuses a rewrite with none. */
   canWriteNow: boolean;
   onWrite: () => void;
@@ -24,7 +26,7 @@ interface QuestionStepProps {
 
 /** One question: the user's own phrase struck through, the question, one line to answer. */
 export function QuestionStep(props: QuestionStepProps) {
-  const { headingRef, question, index, count, answer, onAnswer, onNext, onSkip, canWriteNow, onWrite, fallback, busy } = props;
+  const { headingRef, question, index, count, answer, onAnswer, onNext, onSkip, onBack, canWriteNow, onWrite, fallback, busy } = props;
   const copy = STEP_COPY.question;
   const last = index === count - 1;
   const hasAnswerHere = answer.trim() !== "";
@@ -62,6 +64,11 @@ export function QuestionStep(props: QuestionStepProps) {
         <button type="submit" disabled={mainDisabled} className={LARGE_SOLID_BUTTON}>
           {last ? copy.write : copy.next}
         </button>
+        {index > 0 && (
+          <button type="button" onClick={onBack} disabled={busy} className={TEXT_BUTTON}>
+            {copy.back}
+          </button>
+        )}
         {!last && (
           <button type="button" onClick={onSkip} disabled={busy} className={TEXT_BUTTON}>
             {copy.skip}
