@@ -16,7 +16,7 @@ export default function CancellationPage() {
 
       <h2>Pro</h2>
       <p>
-        Pro doesn&apos;t renew automatically, so there is nothing to cancel. Each payment covers one month or one year.
+        Pro doesn&apos;t renew automatically, so there is nothing to cancel. Each payment covers one period: 30 days, or 12 months for a founding seat.
         When the period ends, you can pay again to continue, or do nothing and go back to the free plan. Payments
         already made are not refunded.
       </p>

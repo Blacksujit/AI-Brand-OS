@@ -159,7 +159,7 @@ export const STEP_COPY = {
   limit: {
     title: "That's your free posts for today",
     body: "Keep this tab open and finish tomorrow, or finish now with Pro. Your answers stay here.",
-    price: "Pro ₹499 a month",
+    price: "Pro ₹149 for 30 days",
     priceBody: "200 posts a month, each also written for X and Threads. Pay by UPI. It never renews by itself.",
     getPro: "Get Pro",
     useCode: "Already have a code?",
