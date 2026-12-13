@@ -9,8 +9,8 @@ import { SAMPLE_COPY as copy } from "@/features/sample/copy";
 type State = "idle" | "playing" | "done";
 
 interface SampleCardProps {
-  /** Id of the field the "Paste mine" button moves you to. */
-  pasteTargetId: string;
+  /** Id of the field the "Paste mine" button moves you to. Without it the button is not shown. */
+  pasteTargetId?: string;
 }
 
 const EASE = "cubic-bezier(0.6, 0, 0.2, 1)";
@@ -135,7 +135,7 @@ export function SampleCard({ pasteTargetId }: SampleCardProps) {
   }
 
   function pasteMine(): void {
-    const target = document.getElementById(pasteTargetId);
+    const target = pasteTargetId ? document.getElementById(pasteTargetId) : null;
     target?.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
     target?.focus({ preventScroll: true });
   }
@@ -178,9 +178,11 @@ export function SampleCard({ pasteTargetId }: SampleCardProps) {
             {state === "playing" ? copy.skip : copy.mark}
           </button>
         )}
-        <button type="button" onClick={pasteMine} className={`${OUTLINE_BUTTON} min-h-[52px] text-lg`}>
-          {copy.paste}
-        </button>
+        {pasteTargetId && (
+          <button type="button" onClick={pasteMine} className={`${OUTLINE_BUTTON} min-h-[52px] text-lg`}>
+            {copy.paste}
+          </button>
+        )}
       </div>
     </section>
   );
