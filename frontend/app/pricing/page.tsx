@@ -5,7 +5,7 @@ import { proPlan } from "@/features/offer/content";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: `Roasts are free. Pro: every post fixed and ready for LinkedIn, X and Threads, ₹${formatInr(proPlan.prices.month.inr)} a month.`,
+  description: `Roasts are free. Pro: every post fixed and ready for LinkedIn, X and Threads, ₹${formatInr(proPlan.price.inr)} for 30 days.`,
 };
 
 export default function Pricing() {

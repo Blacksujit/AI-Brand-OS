@@ -39,7 +39,7 @@ export function WaitlistForm() {
         </h2>
         <p className="mt-4 max-w-[44ch] text-lg text-muted-foreground">{copy.doneBody}</p>
         <Link href="/try" className={`${TEXT_LINK} mt-6 inline-block`}>
-          Have an invite link? Open Plainspoke
+          Got an access code? Enter it
         </Link>
       </div>
     );

@@ -3,10 +3,8 @@
  * Prices are product decisions (docs/mvp/04_PREMIUM_SPEC.md §8, decisions 7 and 8: INR only, paid by UPI).
  */
 
-export type BillingInterval = "month" | "year";
-
 /** Everything a buyer can pay for; each one has a /pay/<id> page. */
-export type PayableItemId = "pro-month" | "pro-year" | "done-for-you";
+export type PayableItemId = "pro-month" | "founding-pro" | "done-for-you";
 
 export interface PayableItem {
   name: string;
@@ -19,15 +17,15 @@ export interface PayableItem {
 
 export const payableItems: Record<PayableItemId, PayableItem> = {
   "pro-month": {
-    name: "Plainspoke Pro, monthly",
-    amountInr: 499,
-    covers: "Pro for one month from the day we confirm your payment. It doesn't renew by itself.",
+    name: "Plainspoke Pro, 30 days",
+    amountInr: 149,
+    covers: "Pro for 30 days from the day we confirm your payment. It doesn't renew by itself.",
     afterPayment: "We match the UTR to the payment and email you a Pro code.",
   },
-  "pro-year": {
-    name: "Plainspoke Pro, yearly",
-    amountInr: 4990,
-    covers: "Pro for one year from the day we confirm your payment. It doesn't renew by itself.",
+  "founding-pro": {
+    name: "Plainspoke Pro, founding seat",
+    amountInr: 999,
+    covers: "Pro for 12 months from the day we confirm your payment. Ten seats, for people who tried Plainspoke with us. It doesn't renew by itself.",
     afterPayment: "We match the UTR to the payment and email you a Pro code.",
   },
   "done-for-you": {
@@ -40,11 +38,6 @@ export const payableItems: Record<PayableItemId, PayableItem> = {
 
 export function isPayableItemId(value: string): value is PayableItemId {
   return Object.hasOwn(payableItems, value);
-}
-
-export interface PlanPrice {
-  inr: number;
-  item: PayableItemId;
 }
 
 export interface Plan {
@@ -68,23 +61,27 @@ export const freePlan: Plan = {
   ],
 };
 
-export const proPlan: Plan & { prices: Record<BillingInterval, PlanPrice>; monthlyFixes: number } = {
+export const proPlan: Plan & { price: { inr: number; item: PayableItemId }; periodFixes: number } = {
   id: "pro",
   name: "Pro",
   audience: "Founders and consultants who post every week",
   summary: "Every post fixed, in your words, ready for LinkedIn, X and Threads.",
   includes: [
-    "200 fixes a month",
+    "200 fixes in your 30 days",
     "Every fix written for LinkedIn, X and Threads, each within the limit",
     "Monday brief: no draft needed, answer three questions about your week and get one post",
     "Before and after Slop Score, invented numbers flagged",
     "No auto-renew: you pay again only if you want more",
   ],
-  monthlyFixes: 200,
-  prices: {
-    month: { inr: payableItems["pro-month"].amountInr, item: "pro-month" },
-    year: { inr: payableItems["pro-year"].amountInr, item: "pro-year" },
-  },
+  periodFixes: 200,
+  price: { inr: payableItems["pro-month"].amountInr, item: "pro-month" },
+};
+
+/** One line under Pro on the pricing page; the cap of ten is kept by hand (spec 018 §4). */
+export const foundingSeat = {
+  summary: "Tried Plainspoke with us? Pro for 12 months, 10 seats.",
+  priceInr: payableItems["founding-pro"].amountInr,
+  item: "founding-pro" as PayableItemId,
 };
 
 export const agencyPlan: Plan & { inr: number } = {
@@ -118,10 +115,10 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "Does it renew automatically? How do I cancel?",
-    a: "It doesn't renew. Each payment covers one month or one year, so there's nothing to cancel: when the period ends, pay again to keep Pro, or don't and you're back on Free.",
+    a: "It doesn't renew. Each payment covers one period (30 days, or 12 months for a founding seat), so there's nothing to cancel: when it ends, pay again to keep Pro, or don't and you're back on Free.",
   },
   {
-    q: 'What does "200 fixes a month" mean?',
+    q: 'What does "200 fixes in your 30 days" mean?',
     a: "One fix is the questions plus the rewrite of one post, with all its channel versions. Roasts don't count, and a Monday brief counts as one fix. 200 is far more than a weekly poster uses; it's there so the service stays fast for everyone. If you do use them all, you still get the free plan's 3 fixes a day.",
   },
   {

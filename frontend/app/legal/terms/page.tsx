@@ -27,7 +27,7 @@ export default function TermsPage() {
           <strong>Free:</strong> Slop Score checks and a few fixes a day, with no signup.
         </li>
         <li>
-          <strong>Pro:</strong> a monthly or yearly plan with a set number of fixes per period, as shown on the{" "}
+          <strong>Pro:</strong> a 30-day or 12-month pass with a set number of fixes per period, as shown on the{" "}
           <Link href="/pricing">pricing page</Link>. Each payment covers one period, starting when we confirm the
           payment. It doesn&apos;t renew automatically: to continue, you pay again. Unused fixes don&apos;t carry over.
         </li>

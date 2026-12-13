@@ -1,18 +1,13 @@
 import Link from "next/link";
-import { agencyPlan, chargePromise, doneForYou, faqs, freePlan, proPlan } from "@/features/offer/content";
+import { chargePromise, faqs, foundingSeat, freePlan, proPlan } from "@/features/offer/content";
 import { PayButton } from "@/features/offer/components/PayButton";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { formatInr, PlanRow, Price } from "@/features/offer/components/PlanRow";
 import { ProPurchase } from "@/features/offer/components/ProPurchase";
 import { OUTLINE_BUTTON } from "@/features/redpen/styles";
 import { headlineFont } from "@/features/roast/fonts";
-import { siteConfig } from "@/lib/config/site";
 
 function Pricing() {
-  const waitlist = siteConfig.supportEmail
-    ? `mailto:${siteConfig.supportEmail}?subject=${encodeURIComponent(`${siteConfig.name} Agency waitlist`)}`
-    : null;
-
   return (
     <section className="mx-auto max-w-5xl px-6 pb-16 pt-10 sm:pt-16">
       <h1 className={`${headlineFont.className} text-[48px] leading-[0.9] tracking-tight text-foreground sm:text-[72px]`}>
@@ -35,23 +30,13 @@ function Pricing() {
           <ProPurchase />
         </PlanRow>
 
-        <PlanRow name={agencyPlan.name} audience={agencyPlan.audience} summary={agencyPlan.summary} includes={agencyPlan.includes}>
-          <Price inr={agencyPlan.inr} per="/ month" />
-          {waitlist ? (
-            <a href={waitlist} className={`${OUTLINE_BUTTON} mt-5 w-full`}>
-              Join the waitlist
-            </a>
-          ) : (
-            <p className="mt-5 text-sm text-muted-foreground">Waitlist opens soon</p>
-          )}
-        </PlanRow>
-
-        <PlanRow name={doneForYou.name} summary={doneForYou.summary}>
-          <Price inr={doneForYou.priceInr} per="paid once by UPI" />
+        <PlanRow name="Founding seat" summary={foundingSeat.summary}>
+          <Price inr={foundingSeat.priceInr} per="for 12 months, paid by UPI" />
           <div className="mt-5">
-            <PayButton item={doneForYou.item} label={`Pay ₹${formatInr(doneForYou.priceInr)}`} variant="outline" />
+            <PayButton item={foundingSeat.item} label={`Pay ₹${formatInr(foundingSeat.priceInr)}`} variant="outline" />
           </div>
         </PlanRow>
+
       </div>
     </section>
   );

@@ -5,7 +5,7 @@ const DAILY_KEPT_DAYS = 2;
 const CODE_KEPT_DAYS = 7;
 
 /** Each scope has its own allowance. Fixes and Monday briefs share "fix" (spec 004 ADR-004). */
-export type QuotaScope = "fix" | "roast" | "studio" | "waitlist";
+export type QuotaScope = "fix" | "roast" | "studio" | "waitlist" | "invite";
 
 /** The name of one count, and when the store may delete it. */
 export interface QuotaKey {
