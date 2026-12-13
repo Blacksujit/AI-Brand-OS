@@ -80,7 +80,7 @@ export const STEP_COPY = {
     title: "Something happened at work. Turn it into a post.",
     sub: "Tell us in your own words. We ask what's missing and write only what's true.",
     haveDraft: "I have a draft",
-    privacy: "AI from Google and Groq handles this. They may keep or review it, so leave out anything confidential.",
+    privacy: "Leave out anything confidential.",
     privacyLink: "Privacy",
     exampleTitle: "What was said, and what we wrote",
     exampleNote: "A made-up example. Every line comes from something said.",

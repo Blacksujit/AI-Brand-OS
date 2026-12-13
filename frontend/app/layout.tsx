@@ -27,7 +27,7 @@ const caveat = Caveat({
   variable: "--font-hand",
 });
 
-const SITE_TITLE = `${siteConfig.name}: posts that sound like you, not like AI`;
+const SITE_TITLE = `${siteConfig.name}: posts that sound like you`;
 const SITE_DESCRIPTION =
   "Paste a post. We mark the generic phrases in red, ask what really happened, and rewrite it for LinkedIn, X and Threads with only your facts. No invented numbers, no fake stories. Free to try, no signup.";
 
