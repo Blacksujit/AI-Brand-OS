@@ -99,13 +99,31 @@ export function SampleCard({ pasteTargetId }: SampleCardProps) {
       return stop;
     }
     let cancelled = false;
+    let observer: IntersectionObserver | undefined;
     const start = (): void => {
-      if (!cancelled) play();
+      if (cancelled) return;
+      const card = cardRef.current;
+      if (!card || typeof IntersectionObserver === "undefined") {
+        play();
+        return;
+      }
+      // Wait until the card is on screen, so a card below the fold is not marked before anyone sees it.
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            observer?.disconnect();
+            play();
+          }
+        },
+        { threshold: 0.6 },
+      );
+      observer.observe(card);
     };
     if (document.fonts?.ready) void document.fonts.ready.then(start);
     else start();
     return () => {
       cancelled = true;
+      observer?.disconnect();
       stop();
     };
   }, [play, stop]);
