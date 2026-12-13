@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>020 B: loud type and stamp</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7e6;--ink:#0d0d0d;--pen:#ff3b1f;--hi:#d6ff3d;--line:3px solid var(--ink)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 18px/1.45 'Bricolage Grotesque',system-ui,sans-serif;overflow-x:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,48px);border-bottom:var(--line);background:var(--hi)}
+.logo{font:800 24px 'Bricolage Grotesque'}nav a{margin-left:18px;color:var(--ink);font-weight:800;text-decoration:underline;text-decoration-thickness:3px}
+.belt{border-bottom:var(--line);background:var(--ink);color:var(--bg);overflow:hidden;white-space:nowrap;padding:10px 0;font:800 20px 'Bricolage Grotesque'}
+.belt div{display:inline-block;animation:run 24s linear infinite}
+.belt s{text-decoration-color:var(--pen);text-decoration-thickness:4px;margin:0 22px}
+@keyframes run{to{transform:translateX(-50%)}}
+.hero{padding:clamp(24px,5vw,64px) clamp(16px,4vw,48px);display:grid;gap:32px;max-width:1300px;margin:auto}
+@media(min-width:960px){.hero{grid-template-columns:1.3fr 1fr}}
+h1{font:800 clamp(52px,11vw,150px)/.88 'Bricolage Grotesque';letter-spacing:-.045em}
+h1 em{font-style:normal;background:var(--pen);color:var(--bg);padding:0 .12em;display:inline-block;transform:rotate(-2deg)}
+h1 u{text-decoration:none;position:relative}
+h1 u:after{content:"";position:absolute;left:-2%;right:-2%;top:48%;height:.09em;background:var(--ink);transform:rotate(-2deg)}
+.lede{font-size:21px;max-width:34ch;margin:22px 0}
+.btn{display:inline-block;font:800 20px 'Bricolage Grotesque';background:var(--ink);color:var(--hi);border:var(--line);padding:16px 26px;box-shadow:8px 8px 0 var(--pen);cursor:pointer;transition:.12s}
+.btn:hover{transform:translate(4px,4px);box-shadow:4px 4px 0 var(--pen)}
+.panel{align-self:start;border:var(--line);background:#fff;box-shadow:10px 10px 0 var(--ink);position:relative}
+.bar{border-bottom:var(--line);padding:8px 14px;font:800 14px 'Bricolage Grotesque';display:flex;justify-content:space-between;background:var(--hi)}
+.txt{padding:20px;font-size:20px;line-height:1.5}
+.k{position:relative;display:inline}
+.k.on{background:var(--hi);}
+.k.on:after{content:attr(data-n);position:absolute;top:-16px;right:-8px;background:var(--pen);color:#fff;font:800 12px/1 'Bricolage Grotesque';padding:4px 6px;border-radius:99px}
+.k.on{text-decoration:line-through;text-decoration-color:var(--pen);text-decoration-thickness:4px}
+.score{display:flex;align-items:center;gap:16px;border-top:var(--line);padding:14px 20px}
+.big{white-space:nowrap;font:800 56px/1 'Bricolage Grotesque';color:var(--pen);transition:.3s}
+.verdict{font:400 28px 'Permanent Marker',cursive;transform:rotate(-3deg);color:var(--ink)}
+.rubber{position:absolute;right:-12px;bottom:-22px;border:5px solid var(--pen);color:var(--pen);font:800 26px/1 'Bricolage Grotesque';text-transform:uppercase;padding:8px 12px;transform:rotate(9deg) scale(0);transition:.28s cubic-bezier(.3,1.7,.5,1);background:#fff9}
+.scored .rubber{transform:rotate(9deg) scale(1)}
+.try{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+textarea{width:100%;min-height:90px;font:inherit;border:var(--line);padding:12px;background:#fff;margin-top:18px;box-shadow:6px 6px 0 var(--ink)}
+@media(prefers-reduced-motion:reduce){.belt div{animation:none}*{transition:none!important}}
+</style></head><body>
+<header><div class="logo">Plainspoke*</div><nav><a href="#">Waitlist</a><a href="#">Pricing</a></nav></header>
+<div class="belt" aria-hidden="true"><div><s>In today's fast-paced world</s><s>thrilled to announce</s><s>Let that sink in</s><s>game-changer</s><s>unlock your potential</s><s>In today's fast-paced world</s><s>thrilled to announce</s><s>Let that sink in</s><s>game-changer</s><s>unlock your potential</s></div></div>
+<main class="hero">
+ <section>
+  <h1>Say <u>something</u>.<br><em>Anything.</em></h1>
+  <p class="lede">Plainspoke marks the phrases anyone could have written, asks what actually happened, and writes it back in your words.</p>
+  <div class="try"><span class="btn" id="go" role="button" tabindex="0">Strike the sample</span></div>
+  <textarea placeholder="Or paste your own draft..." aria-label="Your draft"></textarea>
+ </section>
+ <section class="panel" id="p" aria-label="Sample">
+  <div class="bar"><span>DRAFT.TXT</span><span id="cnt">0 marks</span></div>
+  <div class="txt">
+   <span class="k" data-n="1">I'm thrilled to announce</span> my new role. <span class="k" data-n="2">In today's fast-paced world</span> teams need leaders who listen. Last week a client told me we shipped nothing for six weeks. <span class="k" data-n="3">Let that sink in.</span>
+  </div>
+  <div class="score"><div class="big" id="sc">--</div><div class="verdict" id="vd">tap strike</div></div>
+  <div class="rubber">Generic</div>
+ </section>
+</main>
+<script>
+const p=document.getElementById('p'),go=document.getElementById('go');let on=false;
+function run(){on=!on;p.querySelectorAll('.k').forEach((k,i)=>setTimeout(()=>k.classList.toggle('on',on),on?i*350:0));
+ setTimeout(()=>{p.classList.toggle('scored',on);document.getElementById('sc').textContent=on?'3 hits':'--';document.getElementById('vd').textContent=on?'the client line is the post.':'tap strike';document.getElementById('cnt').textContent=on?'3 marks':'0 marks'},on?1200:0);go.textContent=on?'Reset':'Strike the sample'}
+go.onclick=run;go.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')run()};
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(run,1000);else run();
+</script></body></html>
