@@ -17,7 +17,7 @@ Started 2026-12-10. Nothing else gets built until this has an answer.
 5. What did they do the last time a post felt generic? (usually: ask ChatGPT)
 
 ## The ask for money (same call, after the result)
-"If this were Rs 199 a month, would you pay today?" If yes: send the UPI QR now and record it. "Maybe later" counts as no.
+"It's Rs 149 for 30 days, one UPI payment, no auto-renewal. Would you pay that today?" If yes: send the UPI QR now and record it. If they want the founding seat (Rs 999 for 12 months, 10 seats), send /pay/founding-pro. "Maybe later" counts as no.
 
 ## Decision rule
 - 2 or more of 5 pay or commit with a date: the product exists. Build only what those two asked for.
