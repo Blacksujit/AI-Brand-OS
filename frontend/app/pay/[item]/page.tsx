@@ -5,7 +5,6 @@ import { isPayableItemId, payableItems, type PayableItemId } from "@/features/of
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { UpiPayment } from "@/features/offer/components/UpiPayment";
 import { SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
-import { headlineFont } from "@/features/roast/fonts";
 import { siteConfig } from "@/lib/config/site";
 import { isValidUpiId } from "@/lib/payments/upi";
 
@@ -43,7 +42,7 @@ export default function PayPage({ params }: PayPageProps) {
         <Link href="/pricing" className={TEXT_BUTTON}>
           Back to pricing
         </Link>
-        <h1 className={`${headlineFont.className} mt-4 text-[48px] leading-[0.9] tracking-tight sm:text-[72px]`}>{item.name}</h1>
+        <h1 className={`font-display uppercase mt-4 text-[48px] leading-[0.9] sm:text-[72px]`}>{item.name}</h1>
         <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{item.covers}</p>
 
         <div className="mt-10">
