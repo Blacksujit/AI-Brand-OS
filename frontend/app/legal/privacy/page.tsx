@@ -9,7 +9,7 @@ export default function PrivacyPage() {
   const email = displayOrMissing(siteConfig.supportEmail, "NEXT_PUBLIC_SUPPORT_EMAIL");
 
   return (
-    <LegalPage title="Privacy Policy" updated="8 December 2026">
+    <LegalPage title="Privacy Policy" updated="13 December 2026">
       <p>
         This policy explains what {siteConfig.name} (run by {seller}) collects and why. We collect as little as we can
         and use it only to deliver what you ordered.
@@ -18,6 +18,10 @@ export default function PrivacyPage() {
       <h2>What we collect</h2>
       <ul>
         <li>Your email address and name, so we can deliver your order and contact you about it.</li>
+        <li>
+          If you join the waitlist: your email address and, if you type one, the short note about what you write about.
+          We use them only to send you an invite.
+        </li>
         <li>The material you send us: links, repositories, changelogs, past posts and your answers to our questions.</li>
         <li>
           If you pay: your name, UPI ID, the amount and the transaction ID (UTR), as UPI shows them to us, and the email
@@ -63,6 +67,10 @@ export default function PrivacyPage() {
         </li>
         <li>Hosting: Netlify, with Cloudflare in front of our own domain.</li>
         <li>
+          Waitlist: your email and note are stored in a Supabase database that only our server can read. We don&apos;t
+          send it anything else.
+        </li>
+        <li>
           Usage counts: Upstash stores the scrambled addresses and codes with their numbers. We don&apos;t send it your
           text, name or email.
         </li>
@@ -76,6 +84,10 @@ export default function PrivacyPage() {
       <p>
         The daily count for your internet address is deleted within 3 days. The count for an access code is deleted 7
         days after the code ends. If a code has no end date, its count is kept.
+      </p>
+      <p>
+        Waitlist emails and notes are kept in our database until you ask us to remove them. We don&apos;t send waitlist emails to anyone else, and we don&apos;t email you for anything
+        except your invite.
       </p>
       <p>
         Facts and example posts you choose to save are kept in your own browser, not on our servers, until you delete

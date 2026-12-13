@@ -12,6 +12,9 @@ export function OfferHeader() {
         <Link href="/brief" className="inline-flex min-h-[44px] items-center hover:text-foreground">
           Monday brief
         </Link>
+        <Link href="/waitlist" className="inline-flex min-h-[44px] items-center hover:text-foreground">
+          Waitlist
+        </Link>
         <Link href="/pricing" className="inline-flex min-h-[44px] items-center hover:text-foreground">
           Pricing
         </Link>
