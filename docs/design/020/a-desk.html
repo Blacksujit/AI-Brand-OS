@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>020 A: the editor's desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>html,body{overflow-x:clip}
+:root{--paper:#f6f0e4;--ink:#16140f;--pen:#e0301e;--hi:#ffe14d;--tape:#e9d9a6}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.5 Inter,system-ui,sans-serif;overflow-x:hidden;
+background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1px);background-size:6px 6px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px clamp(18px,5vw,64px)}
+.logo{font:700 26px Caveat,cursive;transform:rotate(-2deg)}
+nav a{margin-left:20px;color:var(--ink);font-weight:600;font-size:15px}
+.wrap{display:grid;grid-template-columns:1fr;gap:28px;padding:10px clamp(18px,5vw,64px) 60px;max-width:1280px;margin:auto}
+@media(min-width:900px){.wrap{grid-template-columns:1.05fr 1fr;align-items:center;gap:56px;padding-top:30px}}
+h1{font:400 clamp(48px,7.4vw,100px)/.94 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.01em}
+h1 .hl{background:linear-gradient(transparent 52%,var(--hi) 52% 92%,transparent 92%);padding:0 .08em}
+h1 .pen{color:var(--pen);display:inline-block;transform:rotate(-3deg)}
+.sub{font-size:19px;max-width:30ch;margin:20px 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+button{font:600 17px Inter;border:2.5px solid var(--ink);background:var(--ink);color:var(--paper);padding:14px 22px;border-radius:4px;cursor:pointer;box-shadow:4px 4px 0 var(--pen);transition:transform .12s,box-shadow .12s}
+button:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--pen)}
+button.alt{background:var(--paper);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.desk{position:relative;padding:18px 4px 40px}
+.card{position:relative;background:#fffdf7;padding:30px 26px 34px;transform:rotate(1.6deg);box-shadow:0 1px 0 #0001,0 18px 30px -12px #0005;
+background-image:repeating-linear-gradient(transparent 0 49px,#7aa6d433 49px 50px);font:600 19px/50px Inter;padding-top:44px}
+.card:before,.card:after{content:"";position:absolute;width:92px;height:28px;background:var(--tape);opacity:.9;top:-12px;left:-18px;transform:rotate(-34deg);box-shadow:0 1px 2px #0003}
+.card:after{left:auto;right:-18px;transform:rotate(30deg)}
+.card .tag{font:700 22px Caveat;color:#7a6a3a;display:block;position:absolute;top:8px;left:26px;line-height:1.2}
+.m{position:relative;white-space:normal}
+.m:after{content:"";position:absolute;left:-2px;top:52%;height:3px;width:0;background:var(--pen);border-radius:2px;transform:rotate(-1.2deg);transition:width .45s cubic-bezier(.6,0,.2,1);transition-delay:calc(var(--i)*.28s)}
+.marked .m:after{width:calc(100% + 4px)}
+.m .note{position:absolute;left:0;top:-20px;font:700 21px/1 Caveat;color:var(--pen);white-space:nowrap;opacity:0;transform:rotate(-4deg) translateY(6px);transition:.35s;transition-delay:calc(var(--i)*.28s + .3s);pointer-events:none}
+.marked .m .note{opacity:1;transform:rotate(-4deg)}
+@media(max-width:600px){.m .note{left:auto;right:0}}
+.circ{box-shadow:0 0 0 0 transparent;border-radius:40% 60% 55% 45%;transition:.5s .9s}
+.marked .circ{box-shadow:0 0 0 3px var(--pen);padding:0 6px}
+.stamp{position:absolute;right:-6px;bottom:-4px;border:5px double var(--pen);color:var(--pen);font:400 34px/1 Anton;text-transform:uppercase;padding:8px 14px;border-radius:6px;transform:rotate(-11deg) scale(2.2);opacity:0;transition:transform .25s cubic-bezier(.3,1.6,.5,1) 1.7s,opacity .1s 1.7s;mix-blend-mode:multiply;background:#fffdf780}
+.marked .stamp{transform:rotate(-11deg) scale(1);opacity:.92}
+.hint{font:700 24px Caveat;color:var(--pen);margin-top:14px;transform:rotate(-2deg)}
+.sticker{position:absolute;left:-10px;bottom:-22px;background:var(--hi);font:700 22px Caveat;padding:8px 14px;border-radius:50%;transform:rotate(-8deg);box-shadow:2px 3px 0 var(--ink)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.pad{margin-top:8px}textarea{width:100%;min-height:96px;font:inherit;padding:14px;border:2.5px solid var(--ink);border-radius:4px;background:#fffdf7;margin-top:14px}
+</style></head><body>
+<header><div class="logo">Plainspoke</div><nav><a href="#">Waitlist</a><a href="#">Pricing</a></nav></header>
+<main class="wrap">
+ <section>
+  <h1>Your post<br>says <span class="hl">nothing.</span><br><span class="pen">Fix it.</span></h1>
+  <p class="sub">Paste a draft. The red pen strikes the generic phrases, asks what really happened, and rewrites from your words.</p>
+  <div class="cta"><button id="go">Mark this sample</button><button class="alt" onclick="document.getElementById('ta').focus()">Paste mine</button></div>
+  <textarea id="ta" placeholder="Paste a LinkedIn or X post here..." aria-label="Your draft"></textarea>
+ </section>
+ <section class="desk" id="desk" aria-label="Sample draft">
+  <div class="card">
+   <span class="tag">draft_v3_final_FINAL</span>
+   <span class="m" style="--i:0">I'm thrilled to announce<span class="note">who isn't?</span></span> that my journey of growth continues.
+   <span class="m" style="--i:1">In today's fast-paced world<span class="note">since when?</span></span>, it's not about working harder, it's about <span class="m circ" style="--i:2">working smarter<span class="note">say HOW</span></span>.
+   Here are 5 lessons I learned. <span class="m" style="--i:3">Let that sink in.<span class="note">no.</span></span>
+   <span class="stamp">Says nothing</span>
+  </div>
+  <div class="sticker">your turn →</div>
+ </section>
+</main>
+<script>
+const d=document.getElementById('desk');const g=document.getElementById('go');
+function mark(){d.classList.toggle('marked');g.textContent=d.classList.contains('marked')?'Unmark':'Mark this sample'}
+g.onclick=mark;
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(mark,900);else{d.classList.add('marked')}
+</script></body></html>

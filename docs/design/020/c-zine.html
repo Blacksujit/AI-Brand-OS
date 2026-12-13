@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>020 C: zine / riso</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Special+Elite&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f4efe6;--pink:#ff4f9a;--blue:#2742ff;--ink:#1b1b2f}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 'Special Elite','Courier New',monospace;overflow-x:hidden;
+background-image:radial-gradient(var(--pink) 1px,transparent 1.4px);background-size:14px 14px;background-position:0 0;background-blend-mode:multiply}
+body:before{content:"";position:fixed;inset:0;background:var(--paper);opacity:.93;pointer-events:none;z-index:-1}
+header{display:flex;justify-content:space-between;padding:18px clamp(16px,4vw,56px);font-size:15px}
+.logo{font:400 18px 'Rubik Mono One';color:var(--blue)}nav a{margin-left:18px;color:var(--ink)}
+.wrap{max-width:1200px;margin:auto;padding:10px clamp(16px,4vw,56px) 70px;display:grid;gap:34px}
+@media(min-width:940px){.wrap{grid-template-columns:1fr 1fr;align-items:start}.wrap>.copy.after{grid-column:2}.wrap>section:first-child{grid-row:span 2}}.after{transform:rotate(-1.4deg);box-shadow:8px 8px 0 var(--pink);opacity:0;transition:.5s 1.4s}.on-all~.after,.show .after{opacity:1}
+h1{font:400 clamp(40px,7.6vw,96px)/1.02 'Rubik Mono One';color:var(--blue);text-shadow:4px 4px 0 var(--pink);letter-spacing:-.02em;text-transform:uppercase}
+h1 span{display:inline-block}
+.rn{background:var(--paper);color:var(--ink);padding:0 .1em;border:3px solid var(--ink);text-shadow:none;margin:0 2px}
+.lede{margin:22px 0;max-width:36ch;font-size:19px}
+.btn{display:inline-block;background:var(--pink);color:var(--ink);font:400 18px 'Rubik Mono One';padding:14px 20px;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--blue);cursor:pointer;transition:.12s}
+.btn:hover{transform:rotate(-2deg) scale(1.03)}
+.copy{font-size:21px;line-height:2.1;background:#fff;border:3px solid var(--ink);padding:22px;position:relative;transform:rotate(1.2deg);filter:contrast(1.05);box-shadow:-8px 8px 0 var(--blue)}
+.copy:before{content:"FIG. 1 / photocopied";position:absolute;top:-14px;left:14px;background:var(--ink);color:var(--paper);font-size:12px;padding:2px 8px}
+.s{position:relative;transition:.3s}
+.s.on{color:transparent;text-shadow:none;background:var(--ink);cursor:default;user-select:none}
+.s.on:after{content:attr(data-r);position:absolute;left:0;top:-24px;color:var(--pink);font:700 22px/1 Caveat;white-space:nowrap;transform:rotate(-3deg)}.s{box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.s.on{padding:0 3px}
+.note{font:700 26px Caveat;color:var(--pink);transform:rotate(-4deg);display:inline-block;margin-top:10px}
+.mis{position:absolute;right:-12px;bottom:-26px;font:400 20px 'Rubik Mono One';color:var(--ink);z-index:3;transform:rotate(7deg);background:var(--pink);padding:6px 10px;border:3px solid var(--ink);opacity:0;transition:.3s .9s}
+.on-all .mis{opacity:1}
+textarea{width:100%;min-height:90px;font:inherit;border:3px dashed var(--ink);padding:12px;background:var(--paper);margin-top:20px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="logo">PLAINSPOKE</div><nav><a href="#">Waitlist</a><a href="#">Pricing</a></nav></header>
+<main class="wrap">
+ <section>
+  <h1><span class="rn" style="transform:rotate(-3deg)">Black</span> <span>out</span> <span class="rn" style="transform:rotate(2deg)">the</span> <span style="transform:rotate(-1deg)">filler.</span></h1>
+  <p class="lede">Paste your draft. We redact the phrases anyone could have written, ask what really happened, and print it again in your voice.</p>
+  <span class="btn" id="go" role="button" tabindex="0">Redact the sample</span>
+  <textarea placeholder="Or paste your own draft..." aria-label="Your draft"></textarea>
+ </section>
+ <section class="copy" id="c" aria-label="Sample">
+  <p><span class="s" data-r="who isn't?">I'm thrilled to announce</span> that I'm starting a consultancy. <span class="s" data-r="since when?">In today's fast-paced world</span> clients want results. Last month I fixed a checkout that took 9 seconds to load. <span class="s" data-r="no.">Let that sink in.</span></p>
+  <div class="note">the 9 seconds is the post →</div>
+  <div class="mis">3 redacted</div>
+ </section>
+ <section class="copy after" id="a" aria-label="Rewrite"><p><b style="font-family:'Rubik Mono One';color:var(--blue);font-size:13px">REPRINTED FROM YOUR ANSWERS</b><br>Last month I fixed a checkout that took 9 seconds to load. It loads in 2 now. The furniture store never saw the redesign they asked for.</p></section>
+</main>
+<script>
+const c=document.getElementById('c'),go=document.getElementById('go');let on=false;
+function run(){on=!on;c.classList.toggle('on-all',on);document.getElementById('a').style.opacity=on?1:0;c.querySelectorAll('.s').forEach((s,i)=>setTimeout(()=>s.classList.toggle('on',on),on?i*380:0));go.textContent=on?'Put it back':'Redact the sample'}
+go.onclick=run;go.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')run()};
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(run,900);else run();
+</script></body></html>
