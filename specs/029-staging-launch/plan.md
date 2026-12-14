@@ -1,6 +1,6 @@
 # 029 Staging, then the complete launch: status and plan
 
-Status: APPROVED by the founder 2026-12-14 (answers in section 3). S1 done (#66), S2 done (#67), build font flake fixed (#69), 015 task status (#68). Netlify branch deploy for staging enabled by the founder 12-14.
+Status: APPROVED by the founder 2026-12-14 (answers in section 3). S1 done (#66), S2 done (#67), build font flake fixed (#69), 015 task status (#68). Netlify branch deploy for staging enabled by the founder 12-14. Branch-deploy env set 12-14: SUPABASE_URL (all), SUPABASE_SERVICE_ROLE_KEY and UPSTASH_REDIS_REST_TOKEN (same as production), UPSTASH_REDIS_REST_URL, QUOTA_NAMESPACE=live (code adds -staging), its own QUOTA_HASH_SECRET, WAITLIST_ONLY=true. Not set on staging: INVITE_CODES (invite gate stays closed) and EDGE_SECRET (staging is not behind Cloudflare). Cloudflare header rule fixed 12-14 (#71).
 Inputs: docs/mvp/08_FEATURE_LIST.md, docs/gtm/11_GTM_STRATEGY.md, docs/BETA_SHIP_SPEC.md, docs/BETA_BUILD_PLAN.md, specs/*, and the code on main at 54aaca6. Each row was checked against the code or the live site on 12-14, not only the docs.
 
 ## 1. Conclusion
