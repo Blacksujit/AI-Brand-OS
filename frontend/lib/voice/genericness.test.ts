@@ -20,7 +20,7 @@ test("cliches and hashtags score generic", () => {
     LEXICON,
   );
   const labels = report.signals.map((s) => s.label);
-  assert.ok(labels.includes("Stock AI phrases"));
+  assert.ok(labels.includes("Stock phrases"));
   assert.ok(labels.includes("Hashtag pile"));
   assert.ok(labels.includes("Em dashes"));
   assert.equal(report.signals[0].hits.length, 4);

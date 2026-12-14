@@ -34,7 +34,7 @@ test("ignores empty phrases, regex characters and phrases absent from the text",
 
 test("markablePhrases maps the em-dash signal to the dash and drops count-only hits", () => {
   const phrases = markablePhrases([
-    { label: "Stock AI phrases", hits: ["delve"], points: 8 },
+    { label: "Stock phrases", hits: ["delve"], points: 8 },
     { label: "Em dashes", hits: ["3×"], points: 9 },
     { label: "Emoji bullet list", hits: ["4 lines"], points: 6 },
     { label: "Hashtag pile", hits: ["#AI", "#growth"], points: 6 },
