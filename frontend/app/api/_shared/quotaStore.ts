@@ -1,3 +1,4 @@
+import { currentStage, type Stage } from "@/lib/config/stage";
 import { FallbackQuotaStore } from "@/lib/quota/fallbackStore";
 import { QuotaKeys, type QuotaScope } from "@/lib/quota/keys";
 import { UpstashQuotaStore } from "@/lib/quota/upstashStore";
@@ -15,13 +16,16 @@ export interface QuotaBackend {
 }
 
 export interface QuotaBackendDeps {
+  /** Staging counts under `<namespace>-staging`, so testing never spends a real visitor's allowance. */
+  stage: Stage;
   fetch: typeof fetch;
   log: (line: string) => void;
 }
 
 /** Upstash when every setting is there; otherwise memory, per server and gone on a restart. */
-export function createQuotaBackend(env: Readonly<Record<string, string | undefined>>, { fetch, log }: QuotaBackendDeps): QuotaBackend {
-  const [url = "", token = "", namespace = "", secret = ""] = SETTINGS.map((name) => env[name]?.trim());
+export function createQuotaBackend(env: Readonly<Record<string, string | undefined>>, { stage, fetch, log }: QuotaBackendDeps): QuotaBackend {
+  const [url = "", token = "", baseNamespace = "", secret = ""] = SETTINGS.map((name) => env[name]?.trim());
+  const namespace = stage === "production" ? baseNamespace : `${baseNamespace}-staging`;
   const memory = new MemoryQuotaStore();
   const keys = (scope: QuotaScope): QuotaKeys => new QuotaKeys({ namespace, scope, secret });
 
@@ -40,6 +44,7 @@ const shared = globalThis as typeof globalThis & { plainspokeQuota?: QuotaBacken
 
 export function createQuotaGuard(scope: QuotaScope, policy: QuotaPolicy): QuotaGuard {
   shared.plainspokeQuota ??= createQuotaBackend(process.env, {
+    stage: currentStage(),
     fetch: (input, init) => fetch(input, init),
     log: (line) => console.error(line),
   });

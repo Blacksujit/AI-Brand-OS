@@ -9,7 +9,8 @@ name: Auto-ready
 # (`gh pr create --draft --label no-automerge`); removing the label later releases it.
 on:
   pull_request:
-    branches: [main]
+    # Feature PRs target staging (ADR-029-1). A PR into main is a release and waits for the founder.
+    branches: [staging]
     types: [opened, reopened, synchronize, unlabeled]
 
 permissions:

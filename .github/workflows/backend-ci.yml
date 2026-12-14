@@ -5,10 +5,10 @@ name: Backend CI
 # 350 ruff errors, docker build): fix before the backend is used again.
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
     paths: ["backend/**", "docker-compose.yml", "frontend/Dockerfile*"]
   pull_request:
-    branches: [main]
+    branches: [main, staging]
     paths: ["backend/**", "docker-compose.yml", "frontend/Dockerfile*"]
 
 env:
