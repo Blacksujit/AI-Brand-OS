@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { scoreBand } from "@/lib/roast/band";
 import { readCardToken } from "@/lib/roast/signerFromEnv";
 import { siteConfig } from "@/lib/config/site";
+import { OG_CACHE_HEADERS } from "./cacheHeaders";
 
 export const runtime = "nodejs";
 
@@ -88,6 +89,6 @@ export function GET(request: NextRequest): ImageResponse {
         </div>
       </div>
     ),
-    { ...SIZE, headers: { "cache-control": "public, max-age=86400, immutable" } },
+    { ...SIZE, headers: OG_CACHE_HEADERS },
   );
 }
