@@ -6,7 +6,8 @@ name: Auto-merge
 # `no-automerge` are left for a manual merge. Merged branches are deleted by branch-sweep.yml.
 on:
   pull_request:
-    branches: [main]
+    # Feature PRs target staging (ADR-029-1). A PR into main is a release and waits for the founder.
+    branches: [staging]
     types: [opened, reopened, synchronize, ready_for_review, unlabeled]
 
 permissions:

@@ -27,7 +27,8 @@ jobs:
             --json headRefName,headRefOid,isCrossRepository \
             --jq '.[] | select(.isCrossRepository | not) | [.headRefName, .headRefOid] | @tsv' |
           while IFS=$'\t' read -r branch merged_sha; do
-            [ "$branch" = "$DEFAULT_BRANCH" ] && continue
+            # staging is the head of every release PR into main; it must outlive its merges (ADR-029-1).
+            [ "$branch" = "$DEFAULT_BRANCH" ] || [ "$branch" = "staging" ] && continue
             current_sha=$(gh api "repos/$REPO/git/ref/heads/$branch" --jq .object.sha 2>/dev/null) || continue
             if [ "$current_sha" != "$merged_sha" ]; then
               echo "Kept $branch: it has commits after its PR merged."

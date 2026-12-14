@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SupabaseWaitlistStore, WaitlistStoreError, createWaitlistStore } from "@/lib/waitlist/store";
+import { SupabaseWaitlistStore, WaitlistStoreError, createWaitlistStore, waitlistTable } from "@/lib/waitlist/store";
 
 const KEY = "service-role-secret";
 const make = (fetchImpl: typeof fetch) =>
-  new SupabaseWaitlistStore({ url: "https://p.supabase.co/", serviceKey: KEY, timeoutMs: 50, fetch: fetchImpl });
+  new SupabaseWaitlistStore({ url: "https://p.supabase.co/", serviceKey: KEY, table: "waitlist_signups", timeoutMs: 50, fetch: fetchImpl });
 
 test("add posts the row with the ignore-duplicates preference and the key in headers only", async () => {
   let seen: { url: string; init: RequestInit } | undefined;
@@ -57,8 +57,25 @@ test("a network failure and a timeout both become WaitlistStoreError", async () 
 });
 
 test("createWaitlistStore is null unless both settings are set", () => {
-  assert.equal(createWaitlistStore({}), null);
-  assert.equal(createWaitlistStore({ SUPABASE_URL: "https://p.supabase.co" }), null);
-  assert.equal(createWaitlistStore({ SUPABASE_URL: "https://p.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "  " }), null);
-  assert.ok(createWaitlistStore({ SUPABASE_URL: "https://p.supabase.co", SUPABASE_SERVICE_ROLE_KEY: KEY }));
+  assert.equal(createWaitlistStore({}, "production"), null);
+  assert.equal(createWaitlistStore({ SUPABASE_URL: "https://p.supabase.co" }, "production"), null);
+  assert.equal(createWaitlistStore({ SUPABASE_URL: "https://p.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "  " }, "production"), null);
+  assert.ok(createWaitlistStore({ SUPABASE_URL: "https://p.supabase.co", SUPABASE_SERVICE_ROLE_KEY: KEY }, "production"));
+});
+
+test("production writes to the real list; staging, and anything not production, to its own table", async () => {
+  assert.equal(waitlistTable("production"), "waitlist_signups");
+  assert.equal(waitlistTable("staging"), "waitlist_signups_staging");
+  const urls: string[] = [];
+  const fetchImpl = (async (url: string) => {
+    urls.push(url);
+    return new Response(null, { status: 201 });
+  }) as unknown as typeof fetch;
+  const env = { SUPABASE_URL: "https://p.supabase.co", SUPABASE_SERVICE_ROLE_KEY: KEY };
+  await createWaitlistStore(env, "production", fetchImpl)?.add({ email: "a@x.com", note: null });
+  await createWaitlistStore(env, "staging", fetchImpl)?.add({ email: "a@x.com", note: null });
+  assert.deepEqual(urls, [
+    "https://p.supabase.co/rest/v1/waitlist_signups?on_conflict=email",
+    "https://p.supabase.co/rest/v1/waitlist_signups_staging?on_conflict=email",
+  ]);
 });

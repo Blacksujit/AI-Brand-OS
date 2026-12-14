@@ -11,10 +11,11 @@ const FULL = {
 };
 const NOW = new Date("2026-12-10T10:00:00Z");
 
-function setup(env: Record<string, string | undefined>) {
+function setup(env: Record<string, string | undefined>, stage: "production" | "staging" = "production") {
   const lines: string[] = [];
   const sent: string[] = [];
   const backend = createQuotaBackend(env, {
+    stage,
     log: (line) => void lines.push(line),
     fetch: async (_url, init) => {
       sent.push(String(init?.body));
@@ -56,4 +57,13 @@ test("pasted settings with spaces around them still work", async () => {
   const { backend, sent } = setup({ ...FULL, QUOTA_NAMESPACE: " preview\n" });
   await backend.store.add(backend.keys("roast").daily("203.0.113.5", NOW));
   assert.match(sent[0] ?? "", /"preview:roast:/);
+});
+
+test("staging counts under its own namespace; production keeps the configured one", async () => {
+  const prod = setup(FULL, "production");
+  const staging = setup(FULL, "staging");
+  await prod.backend.store.add(prod.backend.keys("fix").daily("203.0.113.5", NOW));
+  await staging.backend.store.add(staging.backend.keys("fix").daily("203.0.113.5", NOW));
+  assert.match(prod.sent[0] ?? "", /"INCR","preview:fix:[0-9a-f]{64}"/);
+  assert.match(staging.sent[0] ?? "", /"INCR","preview-staging:fix:[0-9a-f]{64}"/);
 });
