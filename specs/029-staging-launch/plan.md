@@ -66,7 +66,7 @@ Consequences: one extra merge step per release; env vars must be set per deploy 
 | S1 | Staging branch, workflow targets, Netlify branch deploy + env, Supabase staging project, Upstash namespace, noindex | Me; you set Netlify/Supabase env if MCP cannot | staging URL serves the staging commit; a test signup lands in the staging table only; counts use the staging namespace |
 | S2 | Remove old BrandOS pages and their dead code (frontend only) | Me | Those URLs return 404 on staging; tests, typecheck, lint, build pass; /, /try, /waitlist, /pricing, /studio, /brief, /r, /pay unchanged |
 | S3 | #65 live check, on staging | Me | Questions never ask a client name; rewrite grammatical; no false name note; low band reads well |
-| S4 | Full acceptance walk on staging (BETA_SHIP_SPEC section 5), 390 and 1440 | Me | Every row passes or has a written exclusion; fixes go through staging |
+| S4 | Full acceptance walk on staging (BETA_SHIP_SPEC section 5), 390 and 1440. DONE 12-15, see section 7 | Me | Every row passes or has a written exclusion; fixes go through staging |
 | S5 | Doc drift: 015 tasks, 08 feature list | Me | Docs match the code |
 | S6 | Cloudflare rule + EDGE_SECRET (009 T024-T026), then TTFB (P4) | You give access, I test | Made-up IP headers do not reset counts; two networks get separate allowances; median first byte under 1 s |
 | S7 | One real UPI payment from a second device, code redeemed | You | Payment with UTR recorded, code opens Pro |
@@ -84,3 +84,29 @@ Consequences: one extra merge step per release; env vars must be set per deploy 
 1. Does "complete product" for this launch include accounts/sync (F22) or learning from edits (F19)? My recommendation: no. Ship the hardened product; revisit after 3 paying users.
 2. Approve the staging design (section 3), including a second free Supabase project.
 3. Day 2 needs Cloudflare access and a second phone for the payment test. Are both available?
+
+## 7. S4 result (2026-12-15, staging, Playwright)
+Gates on e9cb928: npm test 451/451, typecheck, lint, build pass. Every row below ran at 390 px; the result page also at 1440 px. No sideways scroll at either width.
+
+| Check | Result |
+|---|---|
+| Public routes | 200 for every public page; /content /login /app 404; noindex header on staging |
+| Roast: valid, junk, Hindi | Pass. Junk is refused inline with the button disabled; Hindi gets "reads English only" and can still go on |
+| Questions: next, back, skip, reload | Pass. Reload brings back the same question with the answer kept. No client name asked |
+| Free limit | Pass. Heading says "free posts", the alert below says "free fixes" (wording mismatch, open) |
+| Rewrite, source chips, edit | Pass. Chips open to the question asked; after an edit, "your edits aren't checked" shows and the LinkedIn link carries the edit |
+| Invented number and name (mocked response) | Flagged with "Take it out", which removes the sentence. Names were called "number": fixed in #75 |
+| Saved facts | Pass. Save, reload, download, delete, load back ("Added 1 fact, 2 were already there"), bad file gives a clear, announced message |
+| Questions and rewrite errors (mocked 503) | Pass. Error shown as an alert, answers kept, retry works, and a failed rewrite does not use a fix |
+| Pay page, share card | Pass. ₹149, QR and UPI ID; /api/og 200 image/png |
+| Console | Only the browser's own lines for expected 402/503 responses |
+
+Not tested in the browser: rules-only roast fallback (the model call is server side; unit tests cover it); waitlist signup (checked 12-14 against waitlist_signups_staging).
+
+Open findings, not fixed:
+- Made-up X-Forwarded-For gives a new free allowance on staging and production. S6 (EDGE_SECRET, 009 T025) closes it.
+- Groq key on branch deploys returns 401, so questions fall back when Gemini is slow.
+- Numbers are compared without % or units, so "40%" in a rewrite is not flagged when the user said "40 minutes". Documented in lib/fix/core.ts; a product call.
+- "Google Sheets" gives a name note for "Sheets".
+- A roast headline named Gmail, which the draft never mentioned.
+- The failed-rewrite screen says "didn't use a free post" and then "didn't use a fix".
