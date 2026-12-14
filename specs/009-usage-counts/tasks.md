@@ -113,5 +113,8 @@ T010 need T008; T011 and T012 need T006, T007 and T010.
 - **T024 failed and was rolled back.** Cloudflare showed the rule as active, but requests through plainspoke.sujit.top
   arrived without the header, so visitors were counted by Cloudflare server. With the right header sent by hand they were
   counted correctly, so the Netlify value and the code are fine. `EDGE_SECRET` is empty on the live site again.
+- Cause found 2026-12-14: the rule's match was `http.host eq " plainspoke.sujit.top"`, with a space before the host,
+  so it matched no request. The match is now `http.host eq "plainspoke.sujit.top"`; the header value is unchanged.
+  T024 is left open until `EDGE_SECRET` is set in Netlify again and T025 passes.
 - T025: with `EDGE_SECRET` set, plainspoke.netlify.app gave 2, 1, 0, refused for made-up addresses. Two networks not tested.
 - Not tested yet: a paid code running out on the live site.
