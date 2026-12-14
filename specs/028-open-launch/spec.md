@@ -37,6 +37,10 @@ I can draft each invite as a Gmail draft (as done for outreach); the founder sen
 Passed: paste -> roast -> 3 questions -> rewrite (every sentence traced to an answer) -> share/post links -> vault save (3 facts) -> `/brief` asks for a Pro code with answers kept -> `/pricing`. Production `/`, `/try`, `/pricing`, `/brief`, `/waitlist`, `/pay/{pro-month,founding-pro,done-for-you}` return 200. Local `/pay/*` 500 is a Next dev worker crash, not a production fault.
 Open items: "Sheets" (as in Google Sheets) is flagged as a name before posting, a harmless false positive. The beta feedback link shows the founder's personal Gmail.
 
+## Founder answers (2026-12-14)
+1. B2: yes, "usually within 2 days" ships as written.
+2. B: yes, I draft the invites as Gmail drafts and the founder sends them.
+
 ## Founder questions
 1. B2: is "usually within 2 days" a promise you can keep, or should the line give another timeframe?
 2. B: OK for me to draft the 3 invite emails as Gmail drafts for you to send?

@@ -7,7 +7,7 @@ export const WAITLIST_PAGE_COPY = {
   submit: "Join the waitlist",
   sending: "Joining...",
   doneTitle: "You're on the list.",
-  doneBody: "We'll email you when your invite is ready. Nothing else, no newsletter.",
+  doneBody: "We read every signup and send invites by hand, usually within 2 days. Nothing else, no newsletter.",
   privacy: "We use your email only to send your invite. It stays with us, and we delete it if you ask.",
   skipTitle: "Want in sooner?",
   skipIntro: "You can skip the line by paying by UPI. It is optional. We check each payment by hand, then email you a code.",
