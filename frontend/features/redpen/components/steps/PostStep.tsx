@@ -92,7 +92,7 @@ export function PostStep(props: PostStepProps) {
               <p className={`font-hand -rotate-2 text-[30px] font-bold leading-none text-[var(--pen)]`}>
                 {copy.untracedTitle(item)}
               </p>
-              <p className="mt-2 text-sm text-muted-foreground">{copy.untracedBody}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{copy.untracedBody(item)}</p>
               <button type="button" onClick={() => onEdit(takeOut(text, item))} className={`${OUTLINE_BUTTON} mt-3`}>
                 {copy.takeOut}
               </button>
