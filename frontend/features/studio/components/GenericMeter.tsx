@@ -3,7 +3,7 @@ import type { GenericnessReport } from "@/lib/voice/genericness";
 const VERDICT_TEXT: Record<GenericnessReport["verdict"], string> = {
   human: "Reads like a person",
   mixed: "Some template smell",
-  generic: "Reads like AI",
+  generic: "Reads like a template",
 };
 
 const VERDICT_COLOR: Record<GenericnessReport["verdict"], string> = {

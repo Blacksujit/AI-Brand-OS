@@ -63,7 +63,7 @@ test("parseRoast rejects bad output", () => {
 });
 
 const COPY = {
-  lines: { "Stock AI phrases": "Classics: {hits}.", "Em dashes": "{hits} dashes." },
+  lines: { "Stock phrases": "Classics: {hits}.", "Em dashes": "{hits} dashes." },
   cleanLines: ["clean 1", "clean 2", "clean 3"],
   cleanHeadline: "C",
   headlines: { slop: "S", generic: "G", mixed: "M", human: "H" },
@@ -77,7 +77,7 @@ test("fallbackRoast orders signals by weight and fills hits", () => {
       verdict: "mixed",
       signals: [
         { label: "Em dashes", hits: ["2×"], points: 6 },
-        { label: "Stock AI phrases", hits: ["delve", "journey"], points: 16 },
+        { label: "Stock phrases", hits: ["delve", "journey"], points: 16 },
       ],
     },
     "mixed",

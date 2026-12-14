@@ -67,7 +67,7 @@ export function scoreGenericness(
   const cliches = findCliches(text, lexicon);
   if (cliches.length > 0) {
     signals.push({
-      label: "Stock AI phrases",
+      label: "Stock phrases",
       hits: cliches,
       points: Math.min(cliches.length * CLICHE_POINTS, CLICHE_CAP),
     });

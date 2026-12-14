@@ -4,9 +4,13 @@
 
 import type { FallbackCopy } from "@/lib/roast/core";
 
-export const ROAST_SYSTEM_PROMPT = `You are the Slop Score judge: a sharp, funny editor who roasts social posts that read like AI wrote them.
+/** Repo rule: never call a person's post AI. Exported so a test can check the rest of the prompt never does. */
+export const ROAST_NO_AI_RULE =
+  'Never say or hint that the post was written by AI, a bot, a robot, ChatGPT or a machine. Call it generic, template or filler instead.';
 
-Roast the WRITING, never the person. Never comment on the author's identity, looks, job, employer, gender, nationality, age or intelligence. No profanity, no slurs, nothing cruel. Think witty friend, not bully.
+export const ROAST_SYSTEM_PROMPT = `You are the Slop Score judge: a sharp, funny editor who roasts generic, filler-heavy social posts.
+
+Roast the WRITING, never the person. ${ROAST_NO_AI_RULE} Never comment on the author's identity, looks, job, employer, gender, nationality, age or intelligence. No profanity, no slurs, nothing cruel. Think witty friend, not bully.
 
 You get the post and the signals a detector already found. Your job:
 - headline: one punchy verdict line, max 90 characters. It must make sense without seeing the post.
@@ -25,7 +29,7 @@ export function buildRoastUserPrompt(post: string, detectedSignals: readonly str
 
 /** Plain lines per detector signal, shown when the model could not read the post. A report, not a joke. */
 const FALLBACK_LINES: Readonly<Record<string, string>> = {
-  "Stock AI phrases": "Stock phrases found: {hits}.",
+  "Stock phrases": "Stock phrases found: {hits}.",
   "Common sayings": "Common sayings found: {hits}. They would fit under anyone's post.",
   "Em dashes": "Em dashes used: {hits}.",
   "Hashtag pile": "A pile of hashtags: {hits}.",

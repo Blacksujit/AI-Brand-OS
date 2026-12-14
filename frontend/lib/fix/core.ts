@@ -20,7 +20,7 @@ export interface FallbackQuestionCopy {
   generic: readonly string[];
 }
 
-const CLICHE_LABELS: ReadonlySet<string> = new Set(["Stock AI phrases", "Common sayings"]);
+const CLICHE_LABELS: ReadonlySet<string> = new Set(["Stock phrases", "Common sayings"]);
 const NO_NUMBERS_LABEL = "No concrete numbers";
 
 function clip(value: string, max: number): string {

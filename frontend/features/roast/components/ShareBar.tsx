@@ -2,15 +2,12 @@
 
 import { useState } from "react";
 import { Check, Link2, Share2 } from "lucide-react";
+import { shareText } from "@/lib/roast/share";
 
 interface ShareBarProps {
   score: number;
   headline: string;
   url: string;
-}
-
-function shareText(score: number, headline: string): string {
-  return `My post scored ${score}/100 on the Slop Score 🤖\n\n"${headline}"\n\nHow sloppy is yours?`;
 }
 
 const BUTTON =

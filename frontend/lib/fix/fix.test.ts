@@ -61,7 +61,7 @@ test("parseQuestions clips long asks", () => {
 test("fallbackQuestions anchors to cliche hits, then fills to at least two", () => {
   const questions = fallbackQuestions(
     POST,
-    report([{ label: "Stock AI phrases", hits: ["thrilled to announce"], points: 8 }]),
+    report([{ label: "Stock phrases", hits: ["thrilled to announce"], points: 8 }]),
     COPY,
   );
   assert.ok(questions.length >= 2 && questions.length <= 3);
@@ -74,7 +74,7 @@ test("fallbackQuestions anchors to cliche hits, then fills to at least two", () 
 test("fallbackQuestions never asks the same question twice", () => {
   const questions = fallbackQuestions(
     POST,
-    report([{ label: "Stock AI phrases", hits: ["thrilled to announce", "game-changer"], points: 16 }]),
+    report([{ label: "Stock phrases", hits: ["thrilled to announce", "game-changer"], points: 16 }]),
     COPY,
   );
   assert.ok(questions.length >= 2);
