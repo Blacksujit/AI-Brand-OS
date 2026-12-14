@@ -16,6 +16,7 @@ const SECRET = "test-secret-at-least-16-chars";
 
 test("scoreBand maps boundaries and clamps", () => {
   assert.equal(scoreBand(0).key, "human");
+  assert.equal(scoreBand(0).title, "All you");
   assert.equal(scoreBand(19).key, "human");
   assert.equal(scoreBand(20).key, "mixed");
   assert.equal(scoreBand(45).key, "generic");

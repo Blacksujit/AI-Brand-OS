@@ -16,7 +16,7 @@ const BANDS: readonly (ScoreBand & { min: number })[] = [
   { min: 70, key: "slop", title: "Certified slop", emoji: "🧽", color: "#E5484D" },
   { min: 45, key: "generic", title: "Smells like a template", emoji: "🫠", color: "#F76B15" },
   { min: 20, key: "mixed", title: "Mostly you, a bit of filler", emoji: "🤏", color: "#FFB224" },
-  { min: 0, key: "human", title: "Suspiciously human", emoji: "🧠", color: "#30A46C" },
+  { min: 0, key: "human", title: "All you", emoji: "🧠", color: "#30A46C" },
 ];
 
 export function clampScore(score: number): number {

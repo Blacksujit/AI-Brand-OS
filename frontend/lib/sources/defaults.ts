@@ -4,6 +4,7 @@ import {
   SOURCE_ACRONYMS,
   SOURCE_DAYS,
   SOURCE_MONTHS,
+  SOURCE_PLACES,
   SOURCE_PLATFORMS,
   SOURCE_PRONOUNS,
   SOURCE_SENTENCE_START,
@@ -21,5 +22,6 @@ export const SOURCE_LEXICON: SourceLexicon = {
     ...SOURCE_COMMON_WORDS.split(" "),
   ]),
   notNames: new Set([...SOURCE_PRONOUNS, ...SOURCE_DAYS, ...SOURCE_MONTHS, ...SOURCE_ACRONYMS, ...SOURCE_PLATFORMS]),
+  places: new Set(SOURCE_PLACES),
   thresholds: { linkingDetails: 3, minSupport: 0.4 },
 };

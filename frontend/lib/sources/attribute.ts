@@ -38,6 +38,8 @@ export interface SourceLexicon {
   sentenceStart: ReadonlySet<string>;
   /** Exact-case tokens never treated as names: I, days, months, acronyms, platforms. */
   notNames: ReadonlySet<string>;
+  /** Lowercase places (cities, states, countries): names, but left out of the "OK to publish?" note. */
+  places: ReadonlySet<string>;
   /** Start values from research R3, tuned on the fixtures. */
   thresholds: { linkingDetails: number; minSupport: number };
 }

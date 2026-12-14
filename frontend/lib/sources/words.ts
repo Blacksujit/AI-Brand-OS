@@ -13,8 +13,8 @@ export const SOURCE_SENTENCE_START: readonly string[] = [
   "three", "today", "tomorrow", "turns", "two", "what", "what's", "when", "where", "which", "while", "who", "why",
   "with", "within", "without", "yesterday", "yet",
   // Work words missing from the SCOWL common list (common-words.ts).
-  "fintech", "offboarding", "onboarded", "onboarding", "roadmap", "roadmaps", "standup", "standups", "startup",
-  "startups", "upsell", "workflow", "workflows",
+  "analytics", "demo", "demos", "ecommerce", "fintech", "inbound", "offboarding", "onboarded", "onboarding", "roadmap", "roadmaps", "standup", "standups", "startup",
+  "startups", "upsell", "webinar", "webinars", "workflow", "workflows",
 ];
 
 export const SOURCE_DAYS: readonly string[] = [
@@ -43,3 +43,29 @@ export const SOURCE_PLATFORMS: readonly string[] = [
 
 /** The pronoun "I" and its contractions. */
 export const SOURCE_PRONOUNS: readonly string[] = ["I", "I'm", "I’m", "I've", "I’ve", "I'd", "I’d", "I'll", "I’ll"];
+
+/**
+ * Lowercase cities, states and countries. Not a client's identity, so the "OK to publish?" note skips them;
+ * they still count as names when checking a rewrite for places the author never gave.
+ */
+export const SOURCE_PLACES: readonly string[] = [
+  // India: cities
+  "mumbai", "bombay", "delhi", "new delhi", "bengaluru", "bangalore", "hyderabad", "chennai", "kolkata", "pune",
+  "ahmedabad", "surat", "jaipur", "lucknow", "kanpur", "nagpur", "indore", "bhopal", "patna", "vadodara", "nashik",
+  "aurangabad", "coimbatore", "kochi", "cochin", "thiruvananthapuram", "trivandrum", "mysuru", "mysore", "mangaluru",
+  "mangalore", "hubli", "visakhapatnam", "vizag", "vijayawada", "bhubaneswar", "chandigarh", "ludhiana", "amritsar",
+  "gurugram", "gurgaon", "noida", "faridabad", "ghaziabad", "thane", "navi mumbai", "goa", "panaji", "guwahati",
+  "dehradun", "ranchi", "raipur", "jodhpur", "udaipur", "agra", "varanasi", "madurai", "kolhapur", "rajkot",
+  // India: states and union territories
+  "maharashtra", "karnataka", "kerala", "gujarat", "rajasthan", "punjab", "haryana", "bihar", "odisha", "assam",
+  "telangana", "andhra pradesh", "tamil nadu", "uttar pradesh", "madhya pradesh", "west bengal", "uttarakhand",
+  "jharkhand", "chhattisgarh", "himachal pradesh", "kashmir",
+  // Countries and regions
+  "india", "pakistan", "bangladesh", "sri lanka", "nepal", "singapore", "malaysia", "indonesia", "thailand",
+  "vietnam", "philippines", "japan", "china", "korea", "australia", "new zealand", "dubai", "uae", "saudi arabia",
+  "qatar", "germany", "france", "spain", "italy", "netherlands", "ireland", "canada", "mexico", "brazil", "nigeria",
+  "kenya", "south africa", "europe", "asia", "africa", "america",
+  // Business hubs abroad
+  "london", "new york", "san francisco", "bay area", "silicon valley", "seattle", "boston", "austin", "chicago",
+  "los angeles", "toronto", "berlin", "paris", "amsterdam", "tokyo", "sydney", "melbourne", "abu dhabi",
+];

@@ -16,7 +16,7 @@ import {
   type SourceLexicon,
   type SourceText,
 } from "@/lib/sources/attribute";
-import { namesIn, unsupportedNames } from "@/lib/sources/names";
+import { namesToConfirm, unsupportedNames } from "@/lib/sources/names";
 
 /** Points a voiced draft may score above the author's baseline before it is retried: one signal (spec 05 §6.1). */
 export const VOICE_BASELINE_SLACK = 10;
@@ -36,7 +36,7 @@ export interface RewriteOutcome {
   unsupported: string[];
   /** Where each sentence of the main post came from (spec 003). */
   sentences: SentenceAttribution[];
-  /** Every name in the main post, sourced or not, first appearance first (spec 003 FR-007). */
+  /** Every name in the main post but places, sourced or not, first appearance first (spec 003 FR-007). */
   names: string[];
 }
 
@@ -169,6 +169,6 @@ export async function writeGrounded(request: GroundedRequest): Promise<RewriteOu
     versions: draft.versions,
     unsupported: problems ? [...new Set([...problems.numbers, ...problems.names])] : [],
     sentences: attributeSentences(draft.post, sources, lexicon),
-    names: namesIn(draft.post, lexicon),
+    names: namesToConfirm(draft.post, lexicon),
   };
 }

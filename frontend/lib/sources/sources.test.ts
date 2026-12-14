@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { contentWords, numberKey, numbersIn, splitSentences } from "./text.ts";
-import { hasCasedScript, nameKey, namesIn, unsupportedNames } from "./names.ts";
+import { hasCasedScript, nameKey, namesIn, namesToConfirm, unsupportedNames } from "./names.ts";
 import { attributeSentences, type SentenceAttribution, type SourceLexicon, type SourceText } from "./attribute.ts";
 import { SOURCE_LEXICON } from "./defaults.ts";
 
@@ -88,12 +88,31 @@ const LEX: SourceLexicon = {
   stopwords: STOP,
   sentenceStart: new Set(["today", "here", "here's", "the", "we", "what", "last"]),
   notNames: new Set(["I", "Monday", "December", "AI", "CEO", "LinkedIn"]),
+  places: new Set(["pune"]),
   thresholds: { linkingDetails: 3, minSupport: 0.4 },
 };
 
 test("namesIn skips I, days, months, acronyms, platforms and capitalised sentence starters", () => {
   const text = "Today I posted on LinkedIn. Here the CEO said AI helps. We met Monday in December.";
   assert.deepEqual(namesIn(text, LEX), []);
+});
+
+// Live QA 12-14: "Contains a name: Pune, Demo" on a rewrite whose only name-like words were a city and a sentence opener.
+const LIVE_REWRITE =
+  "We cut a B2B office furniture supplier in Pune down from a 9-step lead form to 3 fields.\n\n" +
+  "We also made reps call back within one hour.\n\nDemo bookings went from about 12 a month to 31 in eight weeks.";
+
+test("namesToConfirm leaves a city and a work word out of the publish note", () => {
+  assert.deepEqual(namesToConfirm(LIVE_REWRITE, SOURCE_LEXICON), []);
+});
+
+test("namesToConfirm still lists a client next to a city", () => {
+  assert.deepEqual(namesToConfirm("We moved Brightdesk to Pune.", LEX), ["Brightdesk"]);
+});
+
+test("unsupportedNames still catches a city the author never gave", () => {
+  const sources = ["We cut the lead form for a furniture supplier in Pune."];
+  assert.deepEqual(unsupportedNames("We cut the lead form for a furniture supplier in Mumbai.", sources, SOURCE_LEXICON), ["Mumbai"]);
 });
 
 test("namesIn skips a common English word that opens a sentence", () => {
