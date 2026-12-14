@@ -152,7 +152,9 @@ export const STEP_COPY = {
     shareBefore: "Share before and after",
     channels: "Versions for X and Threads (Pro)",
     untracedTitle: (item: string) => `where is ${item} from?`,
-    untracedBody: "You didn't tell us this number. Correct it, or take it out before you post.",
+    /** The flagged item is a number or a name (lib/fix/grounded.ts); a number always holds a digit. */
+    untracedBody: (item: string) =>
+      `You didn't tell us this ${/\d/.test(item) ? "number" : "name"}. Correct it, or take it out before you post.`,
     takeOut: "Take it out",
     savedTools: "Saved facts and voice",
     briefLink: "Turn your week into posts: Monday brief (Pro)",
