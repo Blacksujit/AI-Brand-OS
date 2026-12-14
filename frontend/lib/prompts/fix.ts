@@ -10,7 +10,7 @@ import { buildVoiceSection, VOICE_PROMPT_VERSION, voiceRetryNote } from "@/lib/p
 import type { RewriteFact } from "@/lib/vault/vault";
 import type { RewriteVoice } from "@/lib/voice/fingerprint";
 
-export const FIX_PROMPT_VERSION = "fix-3";
+export const FIX_PROMPT_VERSION = "fix-4";
 
 /** A prompt's version plus the shared sections it was sent with: base[+voice-n][+vault-n]. */
 export function composePromptVersion(base: string, { voiced, withFacts }: { voiced: boolean; withFacts: boolean }): string {
@@ -30,6 +30,7 @@ Ask 2 or 3 short questions that pull out exactly those details. Rules:
 - Each question targets ONE vague phrase. Put that phrase in "quote", copied EXACTLY from the post (same words, 2 to 8 words).
 - "ask" is one plain question, max 120 characters, answerable in one line. Ask for a number, a concrete example, a before/after, or who it was for.
 - Never ask about feelings ("how did it feel"), never ask yes/no questions, never ask for hashtags or emojis.
+- Never ask for the name of a client, customer, company or person: authors are told to leave out anything confidential. Ask what kind instead (their industry, size or city).
 - Start with the phrase that hides the most important missing detail.
 
 Return JSON only:
@@ -53,6 +54,7 @@ You get the original post and the author's answers to interview questions. Rules
 - Leave out sayings. A general line that would fit under anyone's post ("change is the only constant", "believe in yourself", "the impact has been huge") is not a claim, even when it is the author's opening or closing line. Don't reword it, and don't add one of your own. What stays: what happened, an opinion the author backs with a reason or with what happened to them, a real feeling tied to an event, thanks to a person, and advice specific enough to act on.
 - Keep the topic, the thing being announced or taught, and any call to action or link. A reader who never saw the original must still know what this post is about.
 - Lead with the most concrete detail from the answers, not with an announcement.
+- Every sentence must be correct English on its own. Answers are notes, not sentences: build each one into a full sentence instead of dropping it into a slot where it doesn't fit ("We cut a furniture supplier down from a long form" is wrong; "For a furniture supplier, we cut a long form down" is right).
 - Length: roughly the original's without its sayings, in short paragraphs, at least ${REWRITE_MIN_PARAGRAPHS}, separated by a blank line (write "\\n\\n" between paragraphs inside the JSON string). When the facts are thin, write a short complete post (what it is, the concrete detail, what it changes for the reader in the author's words, and their ask if they had one), never a single sentence. Two facts make two paragraphs. Then give the author's ask in full if they had one (every step and the link), and stop. Make it shorter rather than padding it with invented reasons or sayings.
 - Keep the author's language, stance and person (I/we).
 - Remove stock phrases even when they are the author's closer (thrilled to announce, game-changer, excited to share, let that sink in, journey, unlock, leverage, synergy, in today's fast-paced world), emoji bullet lists, hashtag piles and em dashes.

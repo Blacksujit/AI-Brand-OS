@@ -10,7 +10,13 @@ import { FixCoach } from "./coach.ts";
 import { SOURCE_LEXICON } from "../sources/defaults.ts";
 import { splitSentences } from "../sources/text.ts";
 import { fixRewriteRequestSchema, type FixAnswer } from "./schema.ts";
-import { buildFixRewriteUserPrompt, NO_REWRITE_PROBLEMS, rewritePromptVersion } from "../prompts/fix.ts";
+import {
+  buildFixRewriteUserPrompt,
+  FIX_QUESTIONS_SYSTEM_PROMPT,
+  FIX_REWRITE_SYSTEM_PROMPT,
+  NO_REWRITE_PROBLEMS,
+  rewritePromptVersion,
+} from "../prompts/fix.ts";
 
 const POST =
   "Thrilled to announce our new release! It is a game-changer for teams. We worked hard on performance and the results speak for themselves.";
@@ -163,11 +169,19 @@ test("saved facts go in their own section after the answers", () => {
   assert.ok(prompt.includes(`Q: ${FACT_14.question}\nA: ${FACT_14.text}`));
 });
 
+test("the questions never ask for a client's name, which the brief tells authors to leave out", () => {
+  assert.match(FIX_QUESTIONS_SYSTEM_PROMPT, /Never ask for the name of a client/);
+});
+
+test("the rewrite asks for answers built into full sentences", () => {
+  assert.match(FIX_REWRITE_SYSTEM_PROMPT, /Every sentence must be correct English on its own/);
+});
+
 test("the prompt version names voice and vault when they were used", () => {
-  assert.equal(rewritePromptVersion({ voiced: false, withFacts: false }), "fix-3");
-  assert.equal(rewritePromptVersion({ voiced: true, withFacts: false }), "fix-3+voice-1");
-  assert.equal(rewritePromptVersion({ voiced: false, withFacts: true }), "fix-3+vault-1");
-  assert.equal(rewritePromptVersion({ voiced: true, withFacts: true }), "fix-3+voice-1+vault-1");
+  assert.equal(rewritePromptVersion({ voiced: false, withFacts: false }), "fix-4");
+  assert.equal(rewritePromptVersion({ voiced: true, withFacts: false }), "fix-4+voice-1");
+  assert.equal(rewritePromptVersion({ voiced: false, withFacts: true }), "fix-4+vault-1");
+  assert.equal(rewritePromptVersion({ voiced: true, withFacts: true }), "fix-4+voice-1+vault-1");
 });
 
 function fakeLlm(reply: string): LlmClient & { calls: CompletionRequest[] } {

@@ -98,3 +98,8 @@ export function unsupportedNames(text: string, sources: readonly string[], lexic
   const sourceWords = sources.map(nameWords);
   return namesIn(text, lexicon).filter((name) => !isNameSourced(name, sourceWords));
 }
+
+/** Names worth a second look before publishing, as `namesIn` finds them, minus places: a city never identifies a client. */
+export function namesToConfirm(text: string, lexicon: SourceLexicon): string[] {
+  return namesIn(text, lexicon).filter((name) => !lexicon.places.has(nameKey(name)));
+}
