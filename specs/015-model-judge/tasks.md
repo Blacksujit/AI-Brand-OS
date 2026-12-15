@@ -21,6 +21,6 @@ Gate: T001-T004 must pass the spec's success criteria before T005+ touch the UI.
 
 ## Phase 4 - Checks
 - [x] T012 Quota store across restarts / instances: read `quotaStore.ts`, test with Upstash env on and off; report only. Done: Superseded by spec 009: counts live in Upstash with a memory fallback (quotaStore.ts).
-- [ ] T013 Update README/DESIGN.md copy; full gates: npm test, tsc, lint, next build. Open: copy check moved to 029 S5.
+- [x] T013 Update README/DESIGN.md copy; full gates: npm test, tsc, lint, next build. Done 12-15 in 029 S5: README score, fallback and promise sections now describe the judge; DESIGN.md needed no change.
 
 Not covered: learning from edits (013), voice, vault.

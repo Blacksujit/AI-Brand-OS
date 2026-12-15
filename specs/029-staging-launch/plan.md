@@ -67,7 +67,7 @@ Consequences: one extra merge step per release; env vars must be set per deploy 
 | S2 | Remove old BrandOS pages and their dead code (frontend only) | Me | Those URLs return 404 on staging; tests, typecheck, lint, build pass; /, /try, /waitlist, /pricing, /studio, /brief, /r, /pay unchanged |
 | S3 | #65 live check, on staging | Me | Questions never ask a client name; rewrite grammatical; no false name note; low band reads well |
 | S4 | Full acceptance walk on staging (BETA_SHIP_SPEC section 5), 390 and 1440. DONE 12-15, see section 7 | Me | Every row passes or has a written exclusion; fixes go through staging |
-| S5 | Doc drift: 015 tasks, 08 feature list | Me | Docs match the code |
+| S5 | Doc drift: 015 tasks, 08 feature list. DONE 12-15: README rewritten where it said the score never uses a model, "free, no signup", numbers-only check, 155 tests; DESIGN.md had no drift | Me | Docs match the code |
 | S6 | Cloudflare rule + EDGE_SECRET (009 T024-T026), then TTFB (P4) | You give access, I test | Made-up IP headers do not reset counts; two networks get separate allowances; median first byte under 1 s |
 | S7 | One real UPI payment from a second device, code redeemed | You | Payment with UTR recorded, code opens Pro |
 | S8 | Judge label spot-check (20 rows) | You, 20 minutes | Agreement noted in specs/015 |

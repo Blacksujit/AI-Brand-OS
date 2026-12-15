@@ -32,7 +32,7 @@
   <img src="./docs/images/roast-verdict.png" alt="A launch post with every cliché struck through in red, a Slop Score of 78 circled, and a one-line translation: We launched a software thing with AI features. Stay tuned." width="90%" />
 </p>
 
-<p align="center"><sub>A real roast from the live site. The score comes from the shape of the post, not from a model's opinion.</sub></p>
+<p align="center"><sub>A real roast from the live site. Every struck phrase is a word-for-word quote from the post.</sub></p>
 
 ## Why this exists
 
@@ -46,16 +46,17 @@ Plainspoke goes the other way. It doesn't make up a better story for you. It fin
 
 | | |
 |---|---|
-| **Slop Score** | A 0–100 score for how template-like a post reads. It's deterministic: the same text always gets the same score, from cliché density, sentence rhythm and other text signals. It never calls a model. |
-| **Red pen** | Every cliché in the post is struck through. A short roast says what each one costs you, and a single line gives the post's actual content: *"We launched a software thing with AI features."* |
+| **Slop Score** | A 0–100 score for how template-like a post reads. A model reads the post and quotes the exact spans it objects to; a quote that isn't in your post is dropped. When the model is down, you get the rule score from cliché density, sentence rhythm and other text signals, labelled *"Quick check only"*, never passed off as a reading. |
+| **Red pen** | Every cliché in the post is struck through, from the model's quotes and the cliché list together. A short roast says what each one costs you, and a single line gives the post's actual content: *"We launched a software thing with AI features."* |
 | **Fix it** | Two or three questions, each tied to a vague phrase in your post (*"what did the team actually build?"*). The rewrite uses only your answers. |
-| **Invented-number check** | A number in the rewrite that you never gave sends the draft back for another try. If it survives, it's flagged in red, never quietly kept. |
+| **Source per sentence** | Every rewritten sentence shows the answer or saved fact it came from. A sentence with no source is marked *"check this"*. |
+| **Invented-number and name check** | A number or name in the rewrite that you never gave sends the draft back for another try. If it survives, it's flagged in red, never quietly kept. |
 | **Fact vault** | Your answers are kept as facts **in your browser** and reused in later posts, so you never answer the same question twice. You can export and import them as a file. |
 | **Junk filter** | Gibberish, code, abuse or a lone emoji is turned away before anything is scored or sent to a model. |
 | **One post, three channels** | The rewrite is fitted to LinkedIn, X and Threads, each counted the way that network counts characters (X weights links and wide characters). |
 | **Share card** | Share your score on X or LinkedIn with a signed image card. |
 
-It's free with no signup, and our server doesn't store your posts. They are sent to Google's Gemini API, and Google may keep them and use them to improve its products. If Gemini is busy, a rewrite goes to Groq instead. Leave out anything confidential. [Pro](https://plainspoke.sujit.top/pricing) raises the daily fix limit for people who post every week.
+The hosted app is in a private beta: [join the waitlist](https://plainspoke.sujit.top) and we send invite codes by hand. Our server doesn't store your posts. They are sent to Google's Gemini API, and Google may keep them and use them to improve its products. If Gemini is busy, questions and rewrites go to Groq instead. Leave out anything confidential. [Pro](https://plainspoke.sujit.top/pricing) raises the daily fix limit for people who post every week.
 
 ## How it works
 
@@ -63,30 +64,31 @@ It's free with no signup, and our server doesn't store your posts. They are sent
 flowchart LR
     P[Your post] --> G{Junk filter}
     G -- not a post --> X[Polite refusal, no model call]
-    G -- post --> S[Slop Score<br/>deterministic]
+    G -- post --> S[Slop Score<br/>model reading + rule check]
     S --> R[Red pen + roast]
     R --> Q[2–3 questions<br/>anchored to your words]
     Q --> A[Your answers]
     V[(Fact vault<br/>in your browser)] --> W
     A --> V
     A --> W[Rewrite from your facts only]
-    W --> C{Invented-number check}
+    W --> C{Invented number<br/>and name check}
     C --> O[LinkedIn · X · Threads]
 ```
 
 Plainspoke is designed so that a model's mistake can't reach your post silently:
 
-- **The score never comes from a model.** `lib/voice/genericness.ts` is a pure function over the text. Same input, same score.
+- **The model's reading must quote your post.** `lib/judge/` keeps only spans found word for word in your text, and the shown score stays inside the band of the model's verdict, so the number can't contradict it. The rule score (`lib/roast/score.ts`) is a pure function: same input, same score.
 - **Questions must quote your post.** A model question whose quote isn't in your text is dropped. If the model fails, deterministic questions built from the score's signals are used instead.
-- **Rewrites are checked, not trusted.** A draft with numbers that aren't in your post, answers or saved facts is sent back once. Any that remain are flagged in red.
-- **The app keeps working without a model.** With no API key, or when the model is down, roasts and questions fall back to deterministic versions. You get a plainer verdict, and the score stays the same.
+- **Rewrites are checked, not trusted.** A draft with numbers or names that aren't in your post, answers or saved facts is sent back once. Any that remain are flagged in red.
+- **The app keeps working without a model, and says so.** With no API key, or when the model is down, the score is the rule score, labelled *"Quick check only"* (with a retry button when the model was busy), and questions come from the score's signals. A failed model call doesn't use up your daily turn.
 
 ## What we promise, and what we don't
 
 Plainspoke is honest by design, and that includes being honest about its limits.
 
-- ✅ We promise: the score is reproducible, every question is anchored to your text, numbers you never gave are flagged, and your facts are saved only in your browser (a rewrite sends the ones it uses to the model).
-- ❌ We don't promise: that every invented *claim* is caught. Today the check catches numbers. Per-sentence sources, which show the answer each sentence came from, are being built now (spec 003).
+- ✅ We promise: every struck phrase is a quote from your post, every question is anchored to your text, numbers and names you never gave are flagged, each sentence shows its source, and your facts are saved only in your browser (a rewrite sends the ones it uses to the model).
+- ❌ We don't promise: the same score every time. A model reads the post, so a second reading can land a few points away; only the rule score in "Quick check only" mode is exactly repeatable.
+- ❌ We don't promise: that every invented *claim* is caught. The check catches numbers and names. A made-up claim in plain words, with no number or name in it, gets marked *"check this"* only when it has no source.
 - ❌ We don't promise that any post will go viral.
 
 ## Run it locally in a minute
@@ -114,12 +116,16 @@ GEMINI_API_KEY=your-key        # free key from Google AI Studio
 |---|---|---|
 | `GEMINI_API_KEY` | Model-written roasts, questions and rewrites | unset (deterministic fallback) |
 | `GEMINI_MODEL` | Picking a different Gemini model | `gemini-3.5-flash-lite` |
-| `GROQ_API_KEY` | A backup model for rewrites when Gemini is busy or over its limit | unset (no backup) |
+| `GROQ_API_KEY` | A backup model for questions and rewrites when Gemini is busy, over its limit or (for questions) too slow | unset (no backup) |
+| `JUDGE_ENABLED` | Set to `false` to score with the rules only | on when a Gemini key is set |
 | `ROAST_CARD_SECRET` | Signing share-card URLs | unset |
 | `FIX_FREE_DAILY` / `ROAST_FREE_DAILY` | Free daily limits per visitor | see `lib/studio` |
 | `STUDIO_ACCESS_CODES` | Pro codes, as `CODE:limit[:YYYY-MM-DD],...` | unset |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `QUOTA_NAMESPACE`, `QUOTA_HASH_SECRET` | Usage counts that survive a restart; set all four | unset (counted in memory) |
 | `EDGE_SECRET` | Trusting Cloudflare's visitor address; needs a matching Cloudflare rule ([settings](docs/gtm/08-beta-launch.md#5-usage-counts-settings-spec-009)) | unset |
+| `WAITLIST_ONLY` | `true` shows the waitlist at `/` and puts `/try` behind an invite code | unset (product open at `/`) |
+| `INVITE_CODES` | Comma-separated invite codes for `/try`; needs `QUOTA_HASH_SECRET` | unset |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Storing waitlist signups (`supabase/migrations/`) | unset (signups refused) |
 | `NEXT_PUBLIC_SITE_URL` | Absolute links and share cards | `http://localhost:3000` |
 | `NEXT_PUBLIC_SUPPORT_EMAIL`, `NEXT_PUBLIC_SELLER_NAME`, `NEXT_PUBLIC_UPI_ID` | Contact, legal and payment pages on a hosted copy | unset |
 
@@ -127,9 +133,10 @@ GEMINI_API_KEY=your-key        # free key from Google AI Studio
 
 ```bash
 cd frontend
-npm test          # node:test, 155 tests, about 1 second
+npm test          # node:test, about 450 tests, a few seconds
 npm run lint
 npm run typecheck
+npm run build
 ```
 
 The core logic lives in pure modules with no network access and no clock, so tests run directly under `node --test` and need no browser.
@@ -138,16 +145,21 @@ The core logic lives in pure modules with no network access and no clock, so tes
 
 ```
 frontend/
-├── app/                 Next.js App Router pages and API routes (/api/roast, /api/fix/*, /api/og)
-├── features/            UI by feature: roast, fix flow, vault, offer/pricing
+├── app/                 Next.js App Router pages and API routes (/api/roast, /api/fix/*, /api/brief, /api/waitlist, /api/invite, /api/og)
+├── features/            UI by feature: red pen flow, roast, sources, vault, brief, waitlist, invite, offer/pricing
 └── lib/
-    ├── voice/           Slop Score: genericness, cliché lexicon, voice fingerprint
+    ├── judge/           The model's reading: quoted spans, verdict, score kept inside the verdict's band
+    ├── voice/           Rule signals: genericness, cliché lexicon, voice fingerprint
     ├── gate/            Junk filter: rules and word lists as data
-    ├── roast/           Roast parsing, deterministic fallback, signed share cards
-    ├── fix/             Questions, rewrite, invented-number check
+    ├── roast/           Rule score, roast parsing, deterministic fallback, signed share cards
+    ├── fix/             Questions, rewrite, invented number and name check
+    ├── sources/         Source per sentence and name matching
+    ├── quota/           Daily limits, in Upstash or in memory
+    ├── waitlist/        Signup validation and storage
+    ├── invite/          Invite codes and the /try cookie
     ├── vault/           Fact vault: pure model, browser storage, export/import
     ├── channels/        Per-network character counting and fitting
-    ├── llm/             Gemini, with Groq as the rewrite backup, over REST behind a small LlmClient interface
+    ├── llm/             Gemini, with Groq as the backup for questions and rewrites, over REST behind a small LlmClient interface
     └── prompts/         Prompts live here as data, never inline in code
 specs/                   Spec-driven feature work: spec → plan (ADRs) → tasks
 docs/                    Product specs, brand, research
@@ -157,9 +169,10 @@ docs/                    Product specs, brand, research
 
 ## Roadmap
 
-Beta ships **10 December 2026**.
+Private beta: waitlist open, invites sent by hand.
 
 - [x] Slop Score, red pen and roast
+- [x] A model reads the post, with an honest "Quick check only" fallback ([spec 015](./specs/015-model-judge))
 - [x] Fix it: anchored questions and a rewrite from your answers
 - [x] Junk filter ([spec 002](./specs/002-junk-filter))
 - [x] Fact vault in the browser, with export and import ([spec 001](./specs/001-fact-vault))
