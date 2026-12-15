@@ -17,7 +17,7 @@ Gate: T001-T004 must pass the spec's success criteria before T005+ touch the UI.
 - [x] T008 `lib/judge/merge.ts` + tests: model + rule spans, origin tags, vault facts never struck. Done: lib/judge/merge.ts + merge.test.ts
 - [x] T009 Wire judge into `/api/roast` behind `JUDGE_ENABLED`; backup client Gemini -> Groq. Done: commit c78ddbd; JUDGE_ENABLED=false turns it off
 - [x] T010 Red-pen markup uses merged spans; "common phrase" vs model reason shown. Done: RoastCard uses merged spans (c78ddbd)
-- [ ] T011 Browser check at 390 and 1440: slow model, down model, `#1` post, not-English post. Open: moved to the 029 S4 acceptance walk on staging.
+- [x] T011 Browser check at 390 and 1440: slow model, down model, `#1` post, not-English post. Done 12-15 on staging (029 S4 + S5): not-English and 1440 in S4; down model (mocked rules-only, retryable) shows "Quick check only. The editor is busy." + Try again; slow model (mocked 8 s) shows the reading steps, then the full roast; `#1`, `#2024` give no signal from the real server.
 
 ## Phase 4 - Checks
 - [x] T012 Quota store across restarts / instances: read `quotaStore.ts`, test with Upstash env on and off; report only. Done: Superseded by spec 009: counts live in Upstash with a memory fallback (quotaStore.ts).
