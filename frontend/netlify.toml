@@ -3,6 +3,9 @@
 [build]
   command = "npm run build"
   publish = ".next"
+  # Exit 1 = build, 0 = skip. Staging builds on every commit, so env changes and doc-only merges still reach it.
+  # Other branches keep Netlify's default: skip when nothing under frontend/ changed (first build: diff fails, so it builds).
+  ignore = 'if [ "$BRANCH" = "staging" ]; then exit 1; fi; git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- .'
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"

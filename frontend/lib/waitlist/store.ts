@@ -1,3 +1,5 @@
+import type { Stage } from "@/lib/config/stage";
+
 export interface WaitlistEntry {
   email: string;
   note: string | null;
@@ -23,11 +25,18 @@ export interface SupabaseWaitlistOptions {
   url: string;
   /** Server only. Never a NEXT_PUBLIC value. */
   serviceKey: string;
+  /** waitlist_signups in production; staging writes to its own copy so test rows never reach the real list. */
+  table: string;
   timeoutMs: number;
   fetch: typeof fetch;
 }
 
-/** Writes to `waitlist_signups` over Supabase's REST API (supabase/migrations/20261213_waitlist.sql). */
+/** The table a stage writes to (supabase/migrations/20261213_waitlist.sql, 20261214_waitlist_staging.sql). */
+export function waitlistTable(stage: Stage): string {
+  return stage === "production" ? "waitlist_signups" : "waitlist_signups_staging";
+}
+
+/** Writes one row over Supabase's REST API. */
 export class SupabaseWaitlistStore implements WaitlistStore {
   private readonly options: SupabaseWaitlistOptions;
 
@@ -36,10 +45,10 @@ export class SupabaseWaitlistStore implements WaitlistStore {
   }
 
   async add({ email, note, source }: WaitlistEntry): Promise<void> {
-    const { url, serviceKey, timeoutMs, fetch } = this.options;
+    const { url, serviceKey, table, timeoutMs, fetch } = this.options;
     let response: Response;
     try {
-      response = await fetch(`${url.replace(/\/+$/, "")}/rest/v1/waitlist_signups?on_conflict=email`, {
+      response = await fetch(`${url.replace(/\/+$/, "")}/rest/v1/${table}?on_conflict=email`, {
         method: "POST",
         headers: {
           apikey: serviceKey,
@@ -61,10 +70,11 @@ export class SupabaseWaitlistStore implements WaitlistStore {
 /** Null when the settings are missing: the route then says so instead of pretending to save (spec 017 R6). */
 export function createWaitlistStore(
   env: Readonly<Record<string, string | undefined>>,
+  stage: Stage,
   fetchImpl: typeof fetch = fetch,
 ): WaitlistStore | null {
   const url = env.SUPABASE_URL?.trim();
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !serviceKey) return null;
-  return new SupabaseWaitlistStore({ url, serviceKey, timeoutMs: 4_000, fetch: fetchImpl });
+  return new SupabaseWaitlistStore({ url, serviceKey, table: waitlistTable(stage), timeoutMs: 4_000, fetch: fetchImpl });
 }

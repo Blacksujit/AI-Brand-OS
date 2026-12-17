@@ -40,7 +40,7 @@ count="$(echo "$commits" | wc -l | tr -d ' ')"
 [ "${#title}" -le 72 ] || { echo "title is ${#title} chars; max 72" >&2; exit 1; }
 
 body="$(mktemp)"; trap 'rm -f "$body"' EXIT
-strip_trailers() { grep -v -E '^(Co-[Aa]uthored-[Bb]y|Signed-off-by):' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'; }
+strip_trailers() { { grep -v -E '^(Co-[Aa]uthored-[Bb]y|Signed-off-by):' || true; } | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'; }
 
 {
   echo "## What and why"; echo

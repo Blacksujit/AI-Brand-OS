@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anton, Caveat, Sofia_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -7,22 +7,23 @@ import { ThemeScript } from "@/components/theme/ThemeScript";
 import { siteConfig } from "@/lib/config/site";
 import "./globals.css";
 
-const sofiaSans = Sofia_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Self-hosted (app/fonts, SIL OFL): fetching them from Google at build time failed now and then and broke builds.
+const sofiaSans = localFont({
+  src: "./fonts/sofia-sans-latin.woff2",
+  weight: "400 700",
   variable: "--font-sofia-sans",
 });
 
-const anton = Anton({
-  subsets: ["latin"],
+const anton = localFont({
+  src: "./fonts/anton-latin.woff2",
   weight: "400",
   display: "swap",
   variable: "--font-display",
 });
 
-const caveat = Caveat({
-  subsets: ["latin"],
-  weight: ["500", "700"],
+const caveat = localFont({
+  src: "./fonts/caveat-latin.woff2",
+  weight: "500 700",
   display: "swap",
   variable: "--font-hand",
 });
