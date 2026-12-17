@@ -2,6 +2,7 @@ import { retryWhenBusy, type Wait } from "@/lib/llm/busy";
 import type { CompletionRequest, LlmClient } from "@/lib/llm/types";
 import { buildRoastUserPrompt, ROAST_SYSTEM_PROMPT } from "@/lib/prompts/roast";
 import { parseRoast } from "@/lib/roast/core";
+import { withFaithfulSummary } from "@/lib/roast/factGuard";
 import type { Roast } from "@/lib/roast/schema";
 import type { GenericnessReport } from "@/lib/voice/genericness";
 
@@ -26,6 +27,6 @@ export class Roaster {
       temperature: ROAST_TEMPERATURE,
     };
     const raw = await retryWhenBusy(() => this.llm.complete(request), this.wait);
-    return parseRoast(raw);
+    return withFaithfulSummary(parseRoast(raw), post);
   }
 }
