@@ -39,12 +39,12 @@ Each string is edited where it lives. Moving inline strings into copy modules is
 - Conflict: none. The two added spec lines were approved 2026-12-18.
 
 ## 4. Tasks
-- [ ] T1 Guard test first (ADR-1), added to the package.json test list. Run: fails on today's code, listing each hit.
-- [ ] T2 [P] C1 in copy modules: redpen copy (live score, score label, result title), share text, offer content (3 lines).
-- [ ] T3 [P] C1/C2 inline: og card, /r page and title, terms, PenScore aria-label, ShareBar title, layout title and
+- [x] T1 Guard test first (ADR-1), added to the package.json test list. Run: fails on today's code, listing each hit.
+- [x] T2 [P] C1 in copy modules: redpen copy (live score, score label, result title), share text, offer content (3 lines).
+- [x] T3 [P] C1/C2 inline: og card, /r page and title, terms, PenScore aria-label, ShareBar title, layout title and
       description.
-- [ ] T4 Spec amendment (approved): band title, roast prompt role + rule.
-- [ ] T5 Gates: T1 passes; npm test (count = before + new), lint, typecheck, next build.
-- [ ] T6 Diff check: no price, plan, pay, scoring or route file changed. "Never say" table from research 10 grepped.
+- [x] T4 Spec amendment (approved): band title, roast prompt role + rule.
+- [x] T5 Gates: T1 passes; npm test (count = before + new), lint, typecheck, next build.
+- [x] T6 Diff check: no price, plan, pay, scoring or route file changed. "Never say" table from research 10 grepped.
 - [ ] T7 Staging at 390 and 1440 px: landing, roast result (3 real roasts, read the model text), /api/og, /r, /pricing,
       /waitlist. Then mark #82 ready via scripts/pr.sh.
