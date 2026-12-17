@@ -1,6 +1,6 @@
 # 032 The roast summary must not change the post's facts (V1.1.1)
 
-Status: DRAFT, needs founder approval (section 6) before any code.
+Status: APPROVED 2026-12-18 by the founder: T1 + T2; a dropped summary hides the block.
 Source: staging and production roasts run 2026-12-18 during the 031 T7 check and for this spec.
 
 ## 1. Problem
