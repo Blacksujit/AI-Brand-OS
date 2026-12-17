@@ -10,7 +10,7 @@ const LOOP_PATH =
 /** The score inside a hand-drawn red circle, with the verdict written underneath. */
 export function PenScore({ score, verdict }: PenScoreProps) {
   return (
-    <div className="flex flex-col items-start" role="img" aria-label={`Slop score ${score} out of 100: ${verdict}`}>
+    <div className="flex flex-col items-start" role="img" aria-label={`Generic score ${score} out of 100, lower is better: ${verdict}`}>
       <div className="relative h-[140px] w-[170px]">
         <svg viewBox="0 0 170 140" className="absolute inset-0 h-full w-full" aria-hidden="true">
           <path

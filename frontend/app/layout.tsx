@@ -28,9 +28,9 @@ const caveat = localFont({
   variable: "--font-hand",
 });
 
-const SITE_TITLE = `${siteConfig.name}: posts that sound like you`;
+const SITE_TITLE = `${siteConfig.name}: posts only you could have written`;
 const SITE_DESCRIPTION =
-  "Paste a post. We mark the generic phrases in red, ask what really happened, and rewrite it for LinkedIn, X and Threads with only your facts. No invented numbers, no fake stories. Free to try, no signup.";
+  "Turn this week's real work into a post. We mark the generic phrases, ask what really happened, and rewrite it for LinkedIn, X and Threads with only your facts. Every line shows where it came from. Free to try, no signup.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
