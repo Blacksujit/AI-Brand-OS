@@ -37,7 +37,7 @@ export function GET(request: NextRequest): ImageResponse {
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, letterSpacing: 4 }}>
           <div style={{ width: 20, height: 20, borderRadius: 10, background: accent }} />
-          SLOP SCORE
+          SPECIFICS CHECK
         </div>
 
         {card && band ? (
@@ -84,8 +84,8 @@ export function GET(request: NextRequest): ImageResponse {
         )}
 
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 28, opacity: 0.8 }}>
-          <div>How sloppy is yours?</div>
-          <div style={{ display: "flex", color: accent, fontWeight: 700 }}>{`${siteConfig.name} · Slop Score`}</div>
+          <div>Check yours</div>
+          <div style={{ display: "flex", color: accent, fontWeight: 700 }}>{`${siteConfig.name} · Specifics check`}</div>
         </div>
       </div>
     ),

@@ -34,9 +34,21 @@ function shownStrings(value: unknown, path: string, out: Array<[string, string]>
   for (const [key, child] of Object.entries(value)) shownStrings(child, `${path}.${key}`, out, seen);
 }
 
+/** The one place the word may appear: the prompt rule that forbids it. Never shown to visitors. */
+const ALLOWED = [roastPrompts.ROAST_WORD_RULE];
+
 function hits(strings: Array<[string, string]>): string[] {
-  return strings.filter(([, text]) => BANNED.test(text)).map(([path, text]) => `${path}: ${text}`);
+  return strings
+    .filter(([, text]) => BANNED.test(ALLOWED.reduce((rest, allowed) => rest.split(allowed).join(""), text)))
+    .map(([path, text]) => `${path}: ${text}`);
 }
+
+test("the word rule is in the roast prompt, and is the only exemption", () => {
+  assert.ok(roastPrompts.ROAST_SYSTEM_PROMPT.includes(roastPrompts.ROAST_WORD_RULE));
+  assert.deepEqual(hits([["sample", `${roastPrompts.ROAST_WORD_RULE} Certified slop.`]]), [
+    `sample: ${roastPrompts.ROAST_WORD_RULE} Certified slop.`,
+  ]);
+});
 
 test("copy modules never say slop or sloppy", () => {
   const strings: Array<[string, string]> = [];
@@ -66,7 +78,7 @@ function withoutComments(source: string): string {
 }
 
 test("inline page copy never says slop or sloppy", () => {
-  const root = new URL("../../", import.meta.url);
+  const root = new URL("../", import.meta.url);
   const found: string[] = [];
   for (const file of INLINE_FILES) {
     const lines = withoutComments(readFileSync(fileURLToPath(new URL(file, root)), "utf8")).split("\n");

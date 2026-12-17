@@ -14,7 +14,7 @@ export const REWRITE_LOADING_LINES: readonly string[] = [
 ];
 
 export const REDPEN_COPY = {
-  liveScore: (score: number, marked: number) => `Slop score ${score}/100 · ${marked} marked`,
+  liveScore: (score: number, marked: number) => `Generic score ${score}/100 · ${marked} marked`,
   fixTitleAtZero: "No buzzwords or common sayings found. Your own details can still make it stronger.",
   fixTitle: "The fix is in what only you know.",
   fixBody: "Answer two or three quick questions. We rewrite the post with your real details and nothing made up.",
@@ -27,12 +27,12 @@ export const REDPEN_COPY = {
   needOneAnswer: "Answer at least one question, even in a few words.",
   rewriteButton: "Rewrite",
   fallbackNote: "The AI editor is resting, so these are standard questions. They still work.",
-  resultTitle: "Your post, with the slop taken out",
+  resultTitle: "Your post, with your details in",
   voicedNote: (baseline: number | null) =>
     baseline === null ? "Written in your voice." : `Written in your voice. Your own posts score ${baseline}.`,
   beforeLabel: "Before",
   afterLabel: "After",
-  scoreLabel: "Slop score",
+  scoreLabel: "Specifics check: generic score, lower is better",
   editHint: "It's yours now. Edit anything before you post.",
   checkTitle: "check these",
   checkBody: "We couldn't find these numbers or names in your post, answers or saved facts. Fix or remove them before posting.",

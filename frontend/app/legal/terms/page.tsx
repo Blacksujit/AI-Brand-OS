@@ -24,7 +24,7 @@ export default function TermsPage() {
       </p>
       <ul>
         <li>
-          <strong>Free:</strong> Slop Score checks and a few fixes a day, with no signup.
+          <strong>Free:</strong> Specifics checks and a few fixes a day, with no signup.
         </li>
         <li>
           <strong>Pro:</strong> a 30-day or 12-month pass with a set number of fixes per period, as shown on the{" "}

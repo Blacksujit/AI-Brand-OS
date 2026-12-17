@@ -54,7 +54,7 @@ export const freePlan: Plan = {
   audience: "Try it on your next post",
   summary: "See how generic a post reads, and fix a few a day.",
   includes: [
-    "Unlimited Slop Score roasts",
+    "Unlimited specifics checks",
     "3 fixes a day (questions + a rewrite with your details)",
     "LinkedIn version, with copy and open-in-LinkedIn",
     "No signup",
@@ -70,7 +70,7 @@ export const proPlan: Plan & { price: { inr: number; item: PayableItemId }; peri
     "200 fixes in your 30 days",
     "Every fix written for LinkedIn, X and Threads, each within the limit",
     "Monday brief: no draft needed, answer three questions about your week and get one post",
-    "Before and after Slop Score, invented numbers flagged",
+    "Generic score before and after, invented numbers flagged",
     "No auto-renew: you pay again only if you want more",
   ],
   periodFixes: 200,
@@ -144,7 +144,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "Will the rewrite sound like AI?",
-    a: "It keeps your words and your stance and swaps the fluff for your real details. You see the Slop Score before and after, so you don't have to trust us, and you can edit everything before posting.",
+    a: "It keeps your words and your stance and swaps the fluff for your real details. You see the generic score before and after, so you don't have to trust us, and you can edit everything before posting.",
   },
   {
     q: "Do you post on my behalf?",
