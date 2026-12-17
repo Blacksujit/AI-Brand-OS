@@ -19,6 +19,8 @@ The test's pass signal is people paying, so the copy they read is part of the te
 | Offer: `features/offer/content.ts` | "Unlimited Slop Score roasts", "Before and after Slop Score", FAQ answer |
 | Terms: `app/legal/terms/page.tsx` | "Slop Score checks" |
 | Site title/description: `app/layout.tsx` | "posts that sound like you"; "We mark the generic phrases in red..." |
+| Top score band: `lib/roast/band.ts` (shown on the roast result) | "Certified slop" (added 2026-12-18, PROPOSED) |
+| Roast model prompt: `lib/prompts/roast.ts` ROAST_SYSTEM_PROMPT | "You are the Slop Score judge", so model headlines can say "slop" (added 2026-12-18, PROPOSED) |
 
 Internal names (`slopReport`, `GenericnessReport`, route names) are not shown to users and stay.
 
@@ -27,12 +29,14 @@ Internal names (`slopReport`, `GenericnessReport`, route names) are not shown to
 - Result title: "Your post, with your details in".
 - Share text: "My draft's generic score: N/100. "<headline>" Check yours:" (no "sloppy").
 - Share card and /r page: "SPECIFICS CHECK" and "Check yours"; /r title "Specifics check N/100".
+- PROPOSED 2026-12-18 (found while planning): top band title "Certified slop" becomes "Mostly template". Band keys, ranges, colours and emoji stay.
+- PROPOSED 2026-12-18: the roast prompt calls the model "the specifics judge" and gains one rule next to the no-AI rule: never use the words slop or sloppy. Roast output is otherwise unchanged; the rule only removes the word from model text.
 
 **C2. Headline promise.** Site title: "Plainspoke: posts only you could have written". Description leads with this week's real work and "every line shows where it came from", keeps "Free to try". Pricing h1 stays "Post like you, every week." (already the weekly routine).
 
 **C3. Withdrawn.** The founder keeps the current prices (2026-12-18). No price, plan or pay page changes.
 
-**C4. A guard test, so the copy cannot drift back.** One test reads every user-facing copy module listed in section 2 (plus `lib/prompts/roast.ts` fallback lines) and fails on whole-word "slop" or "sloppy". It fails on today's code.
+**C4. A guard test, so the copy cannot drift back.** One test reads every user-facing copy module listed in section 2 (plus `lib/prompts/roast.ts` fallback lines, and if approved the band titles and the roast system prompt) and fails on whole-word "slop" or "sloppy". It fails on today's code.
 
 ## 4. Acceptance
 - C4 test fails before, passes after; npm test, lint, typecheck, build pass.
