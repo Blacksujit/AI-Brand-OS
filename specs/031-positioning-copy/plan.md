@@ -46,5 +46,13 @@ Each string is edited where it lives. Moving inline strings into copy modules is
 - [x] T4 Spec amendment (approved): band title, roast prompt role + rule.
 - [x] T5 Gates: T1 passes; npm test (count = before + new), lint, typecheck, next build.
 - [x] T6 Diff check: no price, plan, pay, scoring or route file changed. "Never say" table from research 10 grepped.
-- [ ] T7 Staging at 390 and 1440 px: landing, roast result (3 real roasts, read the model text), /api/og, /r, /pricing,
+- [x] T7 Staging at 390 and 1440 px: landing, roast result (3 real roasts, read the model text), /api/og, /r, /pricing,
       /waitlist. Then mark #82 ready via scripts/pr.sh.
+
+## 5. T7 result (2026-12-18, staging after #85)
+- /, /pricing, /waitlist, /r, /try at 390 and 1440 px: rendered text has no "slop"/"sloppy", no horizontal overflow; title "Plainspoke: posts only you could have written".
+- Prices unchanged: /pricing shows the same Rs 149 and Rs 999 figures as production.
+- 3 real roasts via /api/roast (generic 100, specific 10, mixed 25), all source "ai": the model wrote "template"/"filler", never "slop". The only "slop" seen was the internal band key and a quote of the user's own words (ADR-2).
+- /try result: "MOSTLY TEMPLATE" stamp; aria-label "Generic score 100 out of 100, lower is better: Mostly template".
+- /api/og: "SPECIFICS CHECK", "Check yours", "Plainspoke · Specifics check".
+- Seen, out of scope: the mixed roast's "translation" misread the post ("tweeted", "views" for LinkedIn replies).
