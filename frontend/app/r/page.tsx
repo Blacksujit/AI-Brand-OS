@@ -15,7 +15,7 @@ function tokenParam(searchParams: SharePageProps["searchParams"]): string {
 export function generateMetadata({ searchParams }: SharePageProps): Metadata {
   const token = tokenParam(searchParams);
   const card = readCardToken(token);
-  const title = card ? `Slop Score ${Math.round(card.s)}/100: “${card.h}”` : "Slop Score: how generic is your post?";
+  const title = card ? `Specifics check ${Math.round(card.s)}/100: “${card.h}”` : "Specifics check: how generic is your post?";
   const description = "Paste any post, get a score and a roast. Free, no signup.";
   const image = `/api/og?c=${encodeURIComponent(token)}`;
   return {
@@ -34,7 +34,7 @@ export default function SharePage({ searchParams }: SharePageProps) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-[#141413] px-6 py-16 text-[#F3F0EE]">
       <div className="w-full max-w-xl text-center">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-[#F3F0EE]/60">Someone shared their Slop Score</p>
+        <p className="font-mono text-xs uppercase tracking-[0.3em] text-[#F3F0EE]/60">Someone shared their specifics check</p>
         {card && band ? (
           <>
             <div

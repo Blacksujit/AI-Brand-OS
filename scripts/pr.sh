@@ -38,6 +38,9 @@ fi
 count="$(echo "$commits" | wc -l | tr -d ' ')"
 [ -n "$title" ] || title="$(git log -1 --format=%s "$(echo "$commits" | head -1)")"
 [ "${#title}" -le 72 ] || { echo "title is ${#title} chars; max 72" >&2; exit 1; }
+# Same rule as the PR Title job in .github/workflows/ci.yml.
+echo "$title" | grep -Eq '^(feat|fix|docs|test|refactor|perf|chore|ci|build|style|revert)(\([a-z0-9-]+\))?!?: .+' \
+  || { echo "title must look like type(scope): summary (see ci.yml PR Title)" >&2; exit 1; }
 
 body="$(mktemp)"; trap 'rm -f "$body"' EXIT
 strip_trailers() { { grep -v -E '^(Co-[Aa]uthored-[Bb]y|Signed-off-by):' || true; } | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'; }
@@ -84,10 +87,12 @@ strip_trailers() { { grep -v -E '^(Co-[Aa]uthored-[Bb]y|Signed-off-by):' || true
 
 if [ "$dry" -eq 1 ]; then echo "TITLE: $title"; echo; cat "$body"; exit 0; fi
 
-if gh pr view "$branch" --json number -q .number >/dev/null 2>&1; then
-  gh pr edit "$branch" --title "$title" --body-file "$body"
-  [ "$ready" -eq 1 ] && gh pr ready "$branch"
-  gh pr view "$branch" --json url -q .url
+# Only an OPEN PR is reused: gh pr view <branch> also finds a merged one and would rewrite its history.
+open_pr=$(gh pr list --head "$branch" --state open --json number -q '.[0].number' 2>/dev/null || true)
+if [ -n "$open_pr" ]; then
+  gh pr edit "$open_pr" --title "$title" --body-file "$body"
+  [ "$ready" -eq 1 ] && gh pr ready "$open_pr"
+  gh pr view "$open_pr" --json url -q .url
 else
   draft="--draft"; [ "$ready" -eq 1 ] && draft=""
   gh pr create $draft --base "${base#origin/}" --head "$branch" --title "$title" --body-file "$body"
