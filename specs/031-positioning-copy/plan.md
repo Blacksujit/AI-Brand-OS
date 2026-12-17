@@ -28,7 +28,7 @@ Each string is edited where it lives. Moving inline strings into copy modules is
 ### ADR-2: model text is guarded by the prompt, not by rewriting output
 - Context: the roast headline and lines come from the model. Post-filtering its text would change sentences after the
   fact and could break the quoted phrases the lines must contain.
-- Decision (if the spec amendment is approved): rename the role in the prompt and add a "never use slop/sloppy" rule,
+- Decision (approved 2026-12-18): rename the role in the prompt and add a "never use slop/sloppy" rule,
   like the existing no-AI rule. The guard test checks the prompt string itself.
 - Consequences: not a hard guarantee. A post that itself contains "slop" can still be quoted back. Checked on staging
   with 3 real roasts (sec 4).
@@ -36,14 +36,14 @@ Each string is edited where it lives. Moving inline strings into copy modules is
 ## 3. Compliance check
 - Spec C1/C2/C4: covered by T2-T5. C3 withdrawn: no price/plan/pay file is touched (T6 checks the diff).
 - Constitution / CLAUDE.md: prompts stay in `lib/prompts` (not hardcoded); no new dependency; typed TS; no duplicate copy.
-- Conflict: none. Open: the two PROPOSED lines in the spec need the founder's yes before T4.
+- Conflict: none. The two added spec lines were approved 2026-12-18.
 
 ## 4. Tasks
 - [ ] T1 Guard test first (ADR-1), added to the package.json test list. Run: fails on today's code, listing each hit.
 - [ ] T2 [P] C1 in copy modules: redpen copy (live score, score label, result title), share text, offer content (3 lines).
 - [ ] T3 [P] C1/C2 inline: og card, /r page and title, terms, PenScore aria-label, ShareBar title, layout title and
       description.
-- [ ] T4 Spec amendment, after approval: band title, roast prompt role + rule.
+- [ ] T4 Spec amendment (approved): band title, roast prompt role + rule.
 - [ ] T5 Gates: T1 passes; npm test (count = before + new), lint, typecheck, next build.
 - [ ] T6 Diff check: no price, plan, pay, scoring or route file changed. "Never say" table from research 10 grepped.
 - [ ] T7 Staging at 390 and 1440 px: landing, roast result (3 real roasts, read the model text), /api/og, /r, /pricing,
