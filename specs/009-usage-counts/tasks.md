@@ -65,11 +65,11 @@ reason before the code is written.
 
 - [x] T022 **Founder**: live settings in Netlify, without `EDGE_SECRET`
 - [x] T023 With the founder's OK: merge. Then use one fix with a test code, redeploy, and see the count kept
-- [ ] T024 **Founder**: create the Cloudflare rule that sets `x-plainspoke-edge` on every request to
+- [x] T024 **Founder**: create the Cloudflare rule that sets `x-plainspoke-edge` on every request to
       `plainspoke.sujit.top`, then set `EDGE_SECRET` in Netlify and redeploy
-- [ ] T025 Made-up addresses on both live addresses, including a made-up `cf-connecting-ip` (SC-002). Two networks,
+- [x] T025 Made-up addresses on both live addresses, including a made-up `cf-connecting-ip` (SC-002). Two networks,
       such as home and mobile data, get separate allowances (SC-005). **If either fails, empty `EDGE_SECRET` and redeploy**
-- [ ] T026 Write the results here, with what was not tested
+- [x] T026 Write the results here, with what was not tested
 
 ## Order
 
@@ -117,4 +117,16 @@ T010 need T008; T011 and T012 need T006, T007 and T010.
   so it matched no request. The match is now `http.host eq "plainspoke.sujit.top"`; the header value is unchanged.
   T024 is left open until `EDGE_SECRET` is set in Netlify again and T025 passes.
 - T025: with `EDGE_SECRET` set, plainspoke.netlify.app gave 2, 1, 0, refused for made-up addresses. Two networks not tested.
+- T024 done 2026-12-17: `EDGE_SECRET` rotated to a new value in the Cloudflare rule and in Netlify Production, live with
+  the v1 release deploy (#81, 6b24462d, published 20:30Z).
+- T025 passed 2026-12-17, 20:33-20:40Z, on that deploy, with curl and real rewrites:
+  - plainspoke.sujit.top: made-up `x-forwarded-for`, `x-nf-client-connection-ip` and a wrong `x-plainspoke-edge`
+    never reset the count (0 left, then 402). A made-up `cf-connecting-ip` is refused by Cloudflare itself (403).
+  - plainspoke.netlify.app: the same made-up headers gave 1, 0, refused, carrying on the count from
+    plainspoke.sujit.top. So the visitor is the same person through Cloudflare and direct, which needs the header to match.
+  - Trap: this machine switches between IPv6 and IPv4 per connection, and each gets its own allowance. That looked
+    like a reset until Netlify's request log showed two real addresses; `curl -4` / `curl -6` pinned it.
+  - SC-005: IPv4 and IPv6 of one home line got separate allowances. Mobile data was not tested.
+  - Production smoke on the same deploy: every public page 200, old pages (/content, /login, /app, /history, /knowledge,
+    /settings, /workspace, /register) 404, median TTFB 0.79-0.91 s from Pune.
 - Not tested yet: a paid code running out on the live site.
