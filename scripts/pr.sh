@@ -38,6 +38,9 @@ fi
 count="$(echo "$commits" | wc -l | tr -d ' ')"
 [ -n "$title" ] || title="$(git log -1 --format=%s "$(echo "$commits" | head -1)")"
 [ "${#title}" -le 72 ] || { echo "title is ${#title} chars; max 72" >&2; exit 1; }
+# Same rule as the PR Title job in .github/workflows/ci.yml.
+echo "$title" | grep -Eq '^(feat|fix|docs|test|refactor|perf|chore|ci|build|style|revert)(\([a-z0-9-]+\))?!?: .+' \
+  || { echo "title must look like type(scope): summary (see ci.yml PR Title)" >&2; exit 1; }
 
 body="$(mktemp)"; trap 'rm -f "$body"' EXIT
 strip_trailers() { { grep -v -E '^(Co-[Aa]uthored-[Bb]y|Signed-off-by):' || true; } | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'; }
