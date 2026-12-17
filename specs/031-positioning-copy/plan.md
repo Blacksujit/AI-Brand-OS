@@ -17,7 +17,7 @@ Each string is edited where it lives. Moving inline strings into copy modules is
 ### ADR-1: the guard test checks shown text, not raw source
 - Context: "slop" is also an internal name (`key: "slop"`, `slopReport`, doc comments, the `common-words` list). A plain
   file grep would fail on those, and renaming internals is out of scope (spec sec 2).
-- Decision: one test, `lib/copy/noSlopWord.test.ts`, in two parts.
+- Decision: one test, `test/noSlopWord.test.ts`, in two parts.
   1. Copy modules are imported and every string value they export is walked recursively (functions are called with a
      sample score and headline). Object keys are not checked, so `slop:` keys pass and their values are checked.
   2. Inline files (the six above) are read as text, comments removed, then checked for whole-word `slop`/`sloppy`,

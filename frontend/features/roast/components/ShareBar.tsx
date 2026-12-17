@@ -34,7 +34,7 @@ export function ShareBar({ score, headline, url }: ShareBarProps) {
   async function nativeShare(): Promise<void> {
     if (typeof navigator.share !== "function") return copy();
     try {
-      await navigator.share({ title: "My Slop Score", text, url });
+      await navigator.share({ title: "My specifics check", text, url });
     } catch {
       // User cancelled the share sheet; nothing to do.
     }

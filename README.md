@@ -46,7 +46,7 @@ Plainspoke goes the other way. It doesn't make up a better story for you. It fin
 
 | | |
 |---|---|
-| **Slop Score** | A 0–100 score for how template-like a post reads. A model reads the post and quotes the exact spans it objects to; a quote that isn't in your post is dropped. When the model is down, you get the rule score from cliché density, sentence rhythm and other text signals, labelled *"Quick check only"*, never passed off as a reading. |
+| **Specifics check** | A 0–100 generic score (lower is better) for how template-like a post reads. A model reads the post and quotes the exact spans it objects to; a quote that isn't in your post is dropped. When the model is down, you get the rule score from cliché density, sentence rhythm and other text signals, labelled *"Quick check only"*, never passed off as a reading. |
 | **Red pen** | Every cliché in the post is struck through, from the model's quotes and the cliché list together. A short roast says what each one costs you, and a single line gives the post's actual content: *"We launched a software thing with AI features."* |
 | **Fix it** | Two or three questions, each tied to a vague phrase in your post (*"what did the team actually build?"*). The rewrite uses only your answers. |
 | **Source per sentence** | Every rewritten sentence shows the answer or saved fact it came from. A sentence with no source is marked *"check this"*. |
@@ -64,7 +64,7 @@ The hosted app is in a private beta: [join the waitlist](https://plainspoke.suji
 flowchart LR
     P[Your post] --> G{Junk filter}
     G -- not a post --> X[Polite refusal, no model call]
-    G -- post --> S[Slop Score<br/>model reading + rule check]
+    G -- post --> S[Specifics check<br/>model reading + rule check]
     S --> R[Red pen + roast]
     R --> Q[2–3 questions<br/>anchored to your words]
     Q --> A[Your answers]
@@ -171,7 +171,7 @@ docs/                    Product specs, brand, research
 
 Private beta: waitlist open, invites sent by hand.
 
-- [x] Slop Score, red pen and roast
+- [x] Specifics check, red pen and roast
 - [x] A model reads the post, with an honest "Quick check only" fallback ([spec 015](./specs/015-model-judge))
 - [x] Fix it: anchored questions and a rewrite from your answers
 - [x] Junk filter ([spec 002](./specs/002-junk-filter))
@@ -179,7 +179,7 @@ Private beta: waitlist open, invites sent by hand.
 - [x] Source per sentence: every rewritten sentence shows the answer it came from, and unsourced claims are marked in red ([spec 003](./specs/003-source-per-sentence))
 - [x] Monday brief (Pro): three questions about your week, one post from your answers ([spec 004](./specs/004-monday-brief))
 
-**Coming next, open source:** `plainspoke-lint`, the Slop Score as a CLI (`npx plainspoke-lint post.md`), a GitHub Action, and a README badge. **Not released yet.** Watch the repo to hear when it ships.
+**Coming next, open source:** `plainspoke-lint`, the specifics check as a CLI (`npx plainspoke-lint post.md`), a GitHub Action, and a README badge. **Not released yet.** Watch the repo to hear when it ships.
 
 ## Contributing
 
