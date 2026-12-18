@@ -5,7 +5,8 @@ export const runtime = "nodejs";
 export const maxDuration = 10;
 export const dynamic = "force-dynamic";
 
-/** DELETE /api/sync: everything the signed-in user stored, every person and kind ("delete everything"). */
+/** DELETE /api/sync: everything the signed-in user stored ("delete everything"). With ?person=<id>[&kind=<kind>]: only that person's data. */
 export function DELETE(request: NextRequest): Promise<NextResponse> {
-  return runSync(request, { kind: null, person: null });
+  const params = request.nextUrl.searchParams;
+  return runSync(request, { kind: params.get("kind"), person: params.get("person") });
 }

@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LocalJsonStore, type JsonStore } from "@/lib/storage/local";
+import { notifySaved } from "@/features/sync/notifySaved";
+import { browserSyncDeps } from "@/features/sync/deps";
+import { removePersonRemote } from "@/lib/sync/client";
 import { FLOW_STORAGE_KEY } from "@/lib/flow/persist";
 import { BRIEF_DRAFT_STORAGE_KEY } from "@/lib/brief/draft";
 import {
@@ -56,7 +59,7 @@ export function usePeople(): PeopleState {
 
   useEffect(() => {
     try {
-      storeRef.current = new LocalJsonStore(window.localStorage, PEOPLE_STORAGE_KEY, parsePeople);
+      storeRef.current = new LocalJsonStore(window.localStorage, PEOPLE_STORAGE_KEY, parsePeople, notifySaved);
       setPeople(storeRef.current.load() ?? defaultPeople(PEOPLE_COPY.author));
     } catch {
       storeRef.current = null;
@@ -95,6 +98,8 @@ export function usePeople(): PeopleState {
       if (next === people) return;
       clearKeys(window.localStorage, PERSON_LOCAL_KEYS, id);
       clearKeys(window.sessionStorage, PERSON_TAB_KEYS, id);
+      // Best effort and a no-op when signed out (the server answers 401); "delete everything" is the backstop.
+      void removePersonRemote(browserSyncDeps(), id);
       if (next.activeId !== people.activeId) {
         commit(next);
         return;

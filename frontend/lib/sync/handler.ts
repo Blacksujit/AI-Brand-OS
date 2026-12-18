@@ -41,7 +41,15 @@ export async function handleSync(request: SyncRequest, deps: SyncDeps): Promise<
 
   try {
     if (request.method === "DELETE") {
-      await store.deleteAll();
+      // No target at all = delete everything. Any target must be valid: a bad one is refused, never widened.
+      if (request.person === null && request.kind === null) {
+        await store.deleteAll();
+        return reply(200, undefined, { deleted: true });
+      }
+      const person = parsePersonId(request.person);
+      const kind = request.kind === null ? undefined : parseKind(request.kind);
+      if (!person || kind === null) return reply(400, "badTarget");
+      await store.deletePerson(person, kind);
       return reply(200, undefined, { deleted: true });
     }
     const kind = parseKind(request.kind);

@@ -8,6 +8,7 @@ class FakeStore implements BlobStore {
   rows = new Map<string, StoredBlob>();
   puts: Array<{ personId: string; kind: string; version: number | null }> = [];
   deleted = 0;
+  deletedPeople: Array<{ personId: string; kind: string | undefined }> = [];
   failWith: Error | null = null;
   putResult: PutResult | null = null;
   private check() {
@@ -27,6 +28,11 @@ class FakeStore implements BlobStore {
     if (this.putResult) return this.putResult;
     this.rows.set(`${personId}/${kind}`, { body: body as Record<string, unknown>, version: (expectedVersion ?? 0) + 1, updatedAt: "t" });
     return { ok: true, version: (expectedVersion ?? 0) + 1 };
+  }
+  async deletePerson(personId: string, kind?: string) {
+    this.check();
+    this.deletedPeople.push({ personId, kind });
+    for (const key of [...this.rows.keys()]) if (key.startsWith(`${personId}/`) && (!kind || key.endsWith(`/${kind}`))) this.rows.delete(key);
   }
   async deleteAll() {
     this.check();
@@ -139,4 +145,42 @@ test("DELETE removes everything of this user", async () => {
   const result = await handleSync({ method: "DELETE", kind: null, person: null, rawBody: "" }, deps);
   assert.equal(result.status, 200);
   assert.equal(store.deleted, 1);
+});
+
+const del = (person: string | null, kind: string | null = null): SyncRequest => ({ method: "DELETE", kind, person, rawBody: "" });
+
+test("DELETE with a person removes only that person, every kind", async () => {
+  const { store, deps } = setup();
+  store.rows.set("p-1/vault", { body: {}, version: 1, updatedAt: "t" });
+  store.rows.set("p-1/voice", { body: {}, version: 1, updatedAt: "t" });
+  store.rows.set("me/vault", { body: {}, version: 1, updatedAt: "t" });
+  assert.equal((await handleSync(del("p-1"), deps)).status, 200);
+  assert.equal(store.deleted, 0);
+  assert.deepEqual(store.deletedPeople, [{ personId: "p-1", kind: undefined }]);
+  assert.deepEqual([...store.rows.keys()], ["me/vault"]);
+});
+
+test("DELETE with a person and a kind removes that one kind", async () => {
+  const { store, deps } = setup();
+  store.rows.set("p-1/vault", { body: {}, version: 1, updatedAt: "t" });
+  store.rows.set("p-1/voice", { body: {}, version: 1, updatedAt: "t" });
+  assert.equal((await handleSync(del("p-1", "voice"), deps)).status, 200);
+  assert.deepEqual(store.deletedPeople, [{ personId: "p-1", kind: "voice" }]);
+  assert.deepEqual([...store.rows.keys()], ["p-1/vault"]);
+});
+
+test("DELETE with a bad person or kind is 400 and never falls back to deleting everything", async () => {
+  const { store, deps } = setup();
+  store.rows.set("me/vault", { body: {}, version: 1, updatedAt: "t" });
+  for (const request of [del("../x"), del("A B"), del("p-1", "nope"), del("", null), del(null, "vault")]) {
+    assert.equal((await handleSync(request, deps)).status, 400, JSON.stringify(request));
+  }
+  assert.equal(store.deleted + store.deletedPeople.length, 0);
+  assert.equal(store.rows.size, 1);
+});
+
+test("signed-out DELETE with a person is 401 and deletes nothing", async () => {
+  const { store, deps } = setup({ userId: null });
+  assert.equal((await handleSync(del("p-1"), deps)).status, 401);
+  assert.equal(store.deletedPeople.length, 0);
 });

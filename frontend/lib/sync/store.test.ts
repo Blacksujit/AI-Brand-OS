@@ -75,6 +75,22 @@ test("deleteAll removes only this user's rows", async () => {
   assert.equal(calls[0]!.url, `https://p.supabase.co/rest/v1/user_blobs?user_id=eq.${UID}`);
 });
 
+test("deletePerson removes one person's rows, optionally one kind, only this user's", async () => {
+  const { store, calls } = make(() => new Response(null, { status: 204 }));
+  await store.deletePerson("p-1");
+  await store.deletePerson("p-1", "voice");
+  assert.equal(calls[0]!.init.method, "DELETE");
+  assert.equal(calls[0]!.url, `https://p.supabase.co/rest/v1/user_blobs?user_id=eq.${UID}&person_id=eq.p-1`);
+  assert.equal(calls[1]!.url, `https://p.supabase.co/rest/v1/user_blobs?user_id=eq.${UID}&person_id=eq.p-1&kind=eq.voice`);
+});
+
+test("deletePerson refuses an unusable person or kind before any request", async () => {
+  const { store, calls } = make(() => new Response(null, { status: 204 }));
+  await assert.rejects(store.deletePerson("a&user_id=neq.x"), SyncStoreError);
+  await assert.rejects(store.deletePerson("p-1", "nope" as never), SyncStoreError);
+  assert.equal(calls.length, 0);
+});
+
 test("staging reads and writes its own table", async () => {
   const { store, calls } = make(() => json([]), "user_blobs_staging");
   await store.get("me", "vault");
