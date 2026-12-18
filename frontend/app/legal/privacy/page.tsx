@@ -90,8 +90,14 @@ export default function PrivacyPage() {
         except your invite.
       </p>
       <p>
-        Facts and example posts you choose to save are kept in your own browser, not on our servers, until you delete
-        them. The ones a rewrite uses are sent with it and handled like the rest of your text.
+        Facts and example posts you choose to save are kept in your own browser until you delete them. The ones a
+        rewrite uses are sent with it and handled like the rest of your text.
+      </p>
+      <p>
+        If you sign in, your people, facts and voice profile are also copied to our database so they reach your other
+        devices. They are stored as plain text, separated by account so no other user can read them through the app,
+        but whoever runs Plainspoke can read them in the database. Your drafts are not copied. &quot;Delete everything&quot;
+        on your account page removes every copy and signs you out.
       </p>
       <p>
         Answers you type on the Monday brief are kept in that browser tab so a reload doesn&apos;t lose them. They are

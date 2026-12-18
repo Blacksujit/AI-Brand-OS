@@ -54,7 +54,7 @@ Gmail SMTP is the fallback for anyone without a Google account. Founder-side con
 a Google Cloud OAuth client (consent screen + redirect URI from Supabase), then its client ID and secret entered in Supabase
 Auth > Providers > Google. Section 7's SMTP blocker no longer applies to slice 2.
 
-## 9. Slice 3: client sync (DRAFT 2026-12-18, needs founder approval)
+## 9. Slice 3: client sync (APPROVED 2026-12-18, both 9.2 answers: yes people kind, accept no tombstones)
 Slices 1-2 and the sync routes are on staging (#100, #101, #102). This slice makes the browser use them.
 
 ### 9.1 Design
@@ -72,7 +72,7 @@ Slices 1-2 and the sync routes are on staging (#100, #101, #102). This slice mak
   `{ version: remembered, body }`. 409 = someone else wrote: pull, merge as above, retry once, else leave it for the next load.
   Failure is silent to the user except a small "not synced" note on /account; local data is never lost.
 - Signed-in state for the client: new `GET /api/auth/status` -> `{ signedIn: boolean }` (cookie checked server-side); sync does nothing when false.
-- Account page: "Delete everything" button (confirm step) calls `DELETE /api/sync`, then clears the remembered versions. Local data stays.
+- Account page: "Delete everything" button (confirm step) calls `DELETE /api/sync`, clears the remembered versions, then signs out (`POST /api/auth/logout`): without the sign-out the next page load would upload the local data again. Local data stays on the device.
   Privacy copy on /account and /legal/privacy: stored as plain text, the operator can technically read it, delete-everything removes it.
 
 ### 9.2 Needs a decision

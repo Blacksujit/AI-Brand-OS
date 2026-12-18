@@ -4,7 +4,7 @@ import type { Stage } from "@/lib/config/stage";
  * Rules for what a signed-in user may store on the server (spec 034). Pure: no storage, no network.
  * Everything that ends up in a query string or a table row passes one of these first.
  */
-export const BLOB_KINDS = ["vault", "voice"] as const;
+export const BLOB_KINDS = ["vault", "voice", "people"] as const;
 export type BlobKind = (typeof BLOB_KINDS)[number];
 
 /** Same characters as people ids (lib/people/people.ts), so an id can't bend a query into another person's row. */

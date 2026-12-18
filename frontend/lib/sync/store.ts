@@ -15,6 +15,8 @@ export interface BlobStore {
   put(personId: string, kind: BlobKind, body: unknown, expectedVersion: number | null): Promise<PutResult>;
   /** Ids of the people this user has anything stored for (for the people cap). */
   personIds(): Promise<string[]>;
+  /** One person's rows (every kind, or just `kind`), for removing a client. Only this user's rows can match. */
+  deletePerson(personId: string, kind?: BlobKind): Promise<void>;
   /** Everything this user stored, every person and kind ("delete everything"). */
   deleteAll(): Promise<void>;
 }
@@ -128,6 +130,14 @@ export class SupabaseBlobStore implements BlobStore {
       ids.add(row.person_id);
     }
     return [...ids];
+  }
+
+  async deletePerson(personId: string, kind?: BlobKind): Promise<void> {
+    // Validated here too: this is the last step before a value becomes part of a query string.
+    if (parsePersonId(personId) === null || (kind !== undefined && parseKind(kind) === null)) throw new SyncStoreError("unusable person or kind");
+    const filter = `user_id=eq.${this.options.userId}&person_id=eq.${personId}${kind ? `&kind=eq.${kind}` : ""}`;
+    const response = await this.send(`${this.options.table}?${filter}`, { method: "DELETE" });
+    if (!response.ok) throw new SyncStoreError(`delete rejected with status ${response.status}`);
   }
 
   async deleteAll(): Promise<void> {
