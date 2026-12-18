@@ -40,3 +40,20 @@ export function supabaseFor(request: NextRequest, { url, anonKey }: AuthEnv) {
     },
   };
 }
+
+/** Email of the signed-in user for a server-rendered page, or null. Verifies the token with Supabase, not just the cookie. */
+export async function signedInEmail(env: AuthEnv | null = authEnv()): Promise<string | null> {
+  if (!env) return null;
+  const { cookies } = await import("next/headers");
+  const store = await cookies();
+  const client = createServerClient(env.url, env.anonKey, {
+    cookies: {
+      getAll: () => store.getAll(),
+      setAll: () => {
+        // Server components cannot set cookies; refreshed sessions are written by the routes.
+      },
+    },
+  });
+  const { data, error } = await client.auth.getUser();
+  return error || !data.user?.email ? null : data.user.email;
+}
