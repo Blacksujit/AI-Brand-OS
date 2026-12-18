@@ -168,3 +168,16 @@ test("storage that refuses writes or reads (private mode, full) never throws", (
   assert.equal(restoreFlow(broken), null);
   assert.doesNotThrow(() => saveFlow(broken, INITIAL_FLOW_STATE));
 });
+
+test("each person's flow has its own key: saving one never touches another (spec 033)", () => {
+  const store = new MemoryStore();
+  const author = run([{ type: "edit", post: "My own draft" }]);
+  const client = run([{ type: "edit", post: "Client draft" }]);
+  saveFlow(store, author);
+  saveFlow(store, client, `${FLOW_STORAGE_KEY}:p-1`);
+  assert.equal(restoreFlow(store)?.post, "My own draft");
+  assert.equal(restoreFlow(store, `${FLOW_STORAGE_KEY}:p-1`)?.post, "Client draft");
+  saveFlow(store, INITIAL_FLOW_STATE, `${FLOW_STORAGE_KEY}:p-1`);
+  assert.equal(restoreFlow(store, `${FLOW_STORAGE_KEY}:p-1`), null);
+  assert.equal(restoreFlow(store)?.post, "My own draft");
+});

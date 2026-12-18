@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LocalJsonStore, type JsonStore } from "@/lib/storage/local";
+import { activePersonKey, activePersonName } from "@/features/people/activeKey";
 import {
   addFacts,
   deleteFact,
@@ -18,7 +19,7 @@ import {
 } from "@/lib/vault/vault";
 import { buildVaultFile, exportFileName, parseVaultFile, type VaultFileProblem } from "@/lib/vault/file";
 
-const VAULT_STORAGE_KEY = "plainspoke-vault";
+export const VAULT_STORAGE_KEY = "plainspoke-vault";
 
 /** Counts from the latest save or import (data-model UI state `lastSave`). */
 export type VaultSaveCounts = Omit<AddFactsResult, "vault">;
@@ -54,7 +55,7 @@ export function useFactVault(pro: boolean): FactVaultState {
 
   // Created after mount: window does not exist during server rendering. Damaged data loads empty.
   useEffect(() => {
-    storeRef.current = new LocalJsonStore(window.localStorage, VAULT_STORAGE_KEY, parseVault);
+    storeRef.current = new LocalJsonStore(window.localStorage, activePersonKey(VAULT_STORAGE_KEY), parseVault);
     setVault(storeRef.current.load() ?? emptyVault());
     setLoaded(true);
   }, []);
@@ -93,7 +94,7 @@ export function useFactVault(pro: boolean): FactVaultState {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = exportFileName(new Date());
+    link.download = exportFileName(new Date(), activePersonName());
     document.body.append(link);
     link.click();
     link.remove();

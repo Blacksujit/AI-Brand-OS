@@ -43,7 +43,9 @@ export function parseVaultFile(text: string): { facts: FactFields[] } | { proble
 }
 
 /** `plainspoke-facts-YYYY-MM-DD.json`, in the user's local date. */
-export function exportFileName(date: Date): string {
+/** `who` names a client's file (spec 033) so it isn't imported into someone else's vault; the author's has none. */
+export function exportFileName(date: Date, who?: string): string {
   const pad = (n: number): string => String(n).padStart(2, "0");
-  return `plainspoke-facts-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`;
+  const slug = (who ?? "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+  return `plainspoke-facts-${slug ? `${slug}-` : ""}${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`;
 }
