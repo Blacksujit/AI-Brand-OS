@@ -90,7 +90,12 @@ test("errors carry our words only: never a token, a key or the response body", a
   for (const failure of failures) {
     const { store } = make(
       failure === "hang"
-        ? (seen) => new Promise<Response>((_, reject) => (seen.init.signal as AbortSignal).addEventListener("abort", () => reject((seen.init.signal as AbortSignal).reason)))
+        ? (seen) => new Promise<Response>((_, reject) => {
+            const signal = seen.init.signal as AbortSignal;
+            // AbortSignal.timeout's timer is unref'd; keep the loop alive until it fires.
+            const keepAlive = setTimeout(() => {}, 5000);
+            signal.addEventListener("abort", () => { clearTimeout(keepAlive); reject(signal.reason); });
+          })
         : failure,
     );
     await assert.rejects(store.get("me", "vault"), (error: unknown) => {
