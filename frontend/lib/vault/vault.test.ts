@@ -303,3 +303,10 @@ test("exportFileName uses the local date", () => {
   assert.equal(exportFileName(new Date(2026, 11, 6, 23, 30)), "plainspoke-facts-2026-12-06.json");
   assert.equal(exportFileName(new Date(2027, 0, 9, 0, 5)), "plainspoke-facts-2027-01-09.json");
 });
+
+test("a client's export carries their name, safe for a file name (spec 033)", () => {
+  const day = new Date(2026, 11, 18, 10, 0);
+  assert.equal(exportFileName(day, "Asha Rao"), "plainspoke-facts-asha-rao-2026-12-18.json");
+  assert.equal(exportFileName(day, "../José/..\\x"), "plainspoke-facts-jose-x-2026-12-18.json");
+  assert.equal(exportFileName(day, "  "), "plainspoke-facts-2026-12-18.json");
+});

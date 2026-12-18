@@ -31,10 +31,11 @@ function isEmpty(state: FlowState): boolean {
   return state.step === "home" && state.post === "" && state.roast === null;
 }
 
-export function saveFlow(store: KeyValueStore, state: FlowState): void {
+/** `key` is the active person's copy of FLOW_STORAGE_KEY (spec 033). */
+export function saveFlow(store: KeyValueStore, state: FlowState, key: string = FLOW_STORAGE_KEY): void {
   try {
     if (isEmpty(state)) {
-      store.removeItem(FLOW_STORAGE_KEY);
+      store.removeItem(key);
       return;
     }
     const saved: SavedFlow & { version: number } = {
@@ -50,18 +51,18 @@ export function saveFlow(store: KeyValueStore, state: FlowState): void {
     };
     const raw = JSON.stringify(saved);
     if (raw.length > FLOW_STORAGE_MAX_CHARS) {
-      store.removeItem(FLOW_STORAGE_KEY);
+      store.removeItem(key);
       return;
     }
-    store.setItem(FLOW_STORAGE_KEY, raw);
+    store.setItem(key, raw);
   } catch {
     // Private mode or a full store: the tab still works, it just won't survive a reload.
   }
 }
 
-export function restoreFlow(store: KeyValueStore): SavedFlow | null {
+export function restoreFlow(store: KeyValueStore, key: string = FLOW_STORAGE_KEY): SavedFlow | null {
   try {
-    const raw = store.getItem(FLOW_STORAGE_KEY);
+    const raw = store.getItem(key);
     if (raw === null || raw.length > FLOW_STORAGE_MAX_CHARS) return null;
     return parseSaved(JSON.parse(raw));
   } catch {
