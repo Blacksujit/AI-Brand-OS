@@ -3,7 +3,8 @@
  * content word are (spec 003 research R1, R2). Pure, no value imports; word lists are passed in.
  */
 
-const SENTENCE_BREAK = /(?<=[.!?])\s+|\n+/;
+// No break after a title, "vs.", "e.g.", "i.e.", "Inc.", "Ltd." or a single capital initial ("A. Rao").
+const SENTENCE_BREAK = /(?<=[.!?])(?<!\b(?:Dr|Mr|Mrs|Ms|Prof|Sr|Jr|St|vs|Inc|Ltd|e\.g|i\.e)\.)(?<!\b[A-Z]\.)\s+|\n+/;
 
 /** Sentences split after `.`, `!` or `?` plus whitespace and at every line break; trimmed, empty pieces dropped. */
 export function splitSentences(text: string): string[] {

@@ -8,6 +8,7 @@ import {
   SOURCE_PLATFORMS,
   SOURCE_PRONOUNS,
   SOURCE_SENTENCE_START,
+  SOURCE_TITLES,
 } from "@/lib/sources/words";
 import { SOURCE_COMMON_WORDS } from "@/lib/sources/common-words";
 import { GATE_FUNCTION_WORDS } from "@/lib/gate/words";
@@ -21,7 +22,7 @@ export const SOURCE_LEXICON: SourceLexicon = {
     ...VOICE_STOPWORDS,
     ...SOURCE_COMMON_WORDS.split(" "),
   ]),
-  notNames: new Set([...SOURCE_PRONOUNS, ...SOURCE_DAYS, ...SOURCE_MONTHS, ...SOURCE_ACRONYMS, ...SOURCE_PLATFORMS]),
+  notNames: new Set([...SOURCE_PRONOUNS, ...SOURCE_DAYS, ...SOURCE_MONTHS, ...SOURCE_ACRONYMS, ...SOURCE_PLATFORMS, ...SOURCE_TITLES]),
   places: new Set(SOURCE_PLACES),
   thresholds: { linkingDetails: 3, minSupport: 0.4 },
 };
