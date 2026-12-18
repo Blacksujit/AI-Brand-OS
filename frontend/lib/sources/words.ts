@@ -38,8 +38,12 @@ export const SOURCE_ACRONYMS: readonly string[] = [
 /** Exact-case platform and tool names that say nothing about who or what the post is about. */
 export const SOURCE_PLATFORMS: readonly string[] = [
   "LinkedIn", "X", "Twitter", "Threads", "Instagram", "Facebook", "YouTube", "TikTok", "Reddit", "Google", "Slack",
-  "Notion", "GitHub", "ChatGPT", "Claude", "Gemini", "Zoom", "Excel", "Figma", "Jira", "WhatsApp", "Gmail",
+  "Notion", "GitHub", "ChatGPT", "Claude", "Gemini", "Zoom", "Excel", "Figma", "Jira", "WhatsApp", "Gmail", "Android",
+  "Calendar",
 ];
+
+/** Titles: never a name on their own; the name after one is still checked. */
+export const SOURCE_TITLES: readonly string[] = ["Dr", "Mr", "Mrs", "Ms", "Prof", "Sr", "Jr"];
 
 /** The pronoun "I" and its contractions. */
 export const SOURCE_PRONOUNS: readonly string[] = ["I", "I'm", "I’m", "I've", "I’ve", "I'd", "I’d", "I'll", "I’ll"];
