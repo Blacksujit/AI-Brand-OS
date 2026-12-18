@@ -1,0 +1,109 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { LocalJsonStore, type JsonStore } from "@/lib/storage/local";
+import { FLOW_STORAGE_KEY } from "@/lib/flow/persist";
+import { BRIEF_DRAFT_STORAGE_KEY } from "@/lib/brief/draft";
+import {
+  activePerson,
+  addPerson,
+  defaultPeople,
+  parsePeople,
+  PEOPLE_STORAGE_KEY,
+  personKey,
+  removePerson,
+  switchPerson,
+  type AddPersonProblem,
+  type People,
+  type Person,
+} from "@/lib/people/people";
+import { VAULT_STORAGE_KEY } from "@/features/vault/useFactVault";
+import { VOICE_STORAGE_KEY } from "@/features/voice/useVoiceProfile";
+import { PEOPLE_COPY } from "@/features/people/copy";
+
+/** Every store that holds one person's data. A new per-person store must be listed here so Remove deletes it. */
+const PERSON_LOCAL_KEYS = [VAULT_STORAGE_KEY, VOICE_STORAGE_KEY] as const;
+const PERSON_TAB_KEYS = [FLOW_STORAGE_KEY, BRIEF_DRAFT_STORAGE_KEY] as const;
+
+export interface PeopleState {
+  people: Person[];
+  active: Person;
+  /** False until the browser's list has been read. */
+  loaded: boolean;
+  /** Adds and switches to the new person (the page reloads), or says why not. */
+  add(name: string): AddPersonProblem | "notStored" | null;
+  /** Switches person; the page reloads so no hook keeps the previous person's data. */
+  switchTo(id: string): void;
+  /** Deletes the person and everything stored for them on this browser. The author can't be removed. */
+  remove(id: string): void;
+}
+
+function clearKeys(storage: Storage, bases: readonly string[], id: string): void {
+  for (const base of bases) {
+    try {
+      storage.removeItem(personKey(base, id));
+    } catch {
+      // Storage unavailable: nothing was stored there either.
+    }
+  }
+}
+
+/** The people this browser writes for (spec 033). Switching reloads rather than re-keying live hooks. */
+export function usePeople(): PeopleState {
+  const storeRef = useRef<JsonStore<People> | null>(null);
+  const [people, setPeople] = useState<People>(() => defaultPeople(PEOPLE_COPY.author));
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      storeRef.current = new LocalJsonStore(window.localStorage, PEOPLE_STORAGE_KEY, parsePeople);
+      setPeople(storeRef.current.load() ?? defaultPeople(PEOPLE_COPY.author));
+    } catch {
+      storeRef.current = null;
+    }
+    setLoaded(true);
+  }, []);
+
+  /** Saves, then reloads so every hook picks its keys for the new active person. */
+  const commit = useCallback((next: People): boolean => {
+    if (!storeRef.current?.save(next)) return false;
+    window.location.reload();
+    return true;
+  }, []);
+
+  const add = useCallback(
+    (name: string): AddPersonProblem | "notStored" | null => {
+      const result = addPerson(people, name, `p-${crypto.randomUUID()}`, new Date().toISOString());
+      if ("problem" in result) return result.problem;
+      return commit(result.people) ? null : "notStored";
+    },
+    [people, commit],
+  );
+
+  const switchTo = useCallback(
+    (id: string): void => {
+      if (id === people.activeId) return;
+      const next = switchPerson(people, id);
+      if (next !== people) commit(next);
+    },
+    [people, commit],
+  );
+
+  const remove = useCallback(
+    (id: string): void => {
+      const next = removePerson(people, id);
+      if (next === people) return;
+      clearKeys(window.localStorage, PERSON_LOCAL_KEYS, id);
+      clearKeys(window.sessionStorage, PERSON_TAB_KEYS, id);
+      if (next.activeId !== people.activeId) {
+        commit(next);
+        return;
+      }
+      setPeople(next);
+      storeRef.current?.save(next);
+    },
+    [people, commit],
+  );
+
+  return { people: people.people, active: activePerson(people), loaded, add, switchTo, remove };
+}

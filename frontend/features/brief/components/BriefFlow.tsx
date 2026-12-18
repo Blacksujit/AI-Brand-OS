@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { parseBriefDraft, toBriefDraft, type BriefDraft } from "@/lib/brief/draft";
+import { BRIEF_DRAFT_STORAGE_KEY, parseBriefDraft, toBriefDraft, type BriefDraft } from "@/lib/brief/draft";
 import { pickBriefQuestions, type BriefQuestion } from "@/lib/brief/questions";
 import type { BriefResponse } from "@/lib/brief/schema";
 import { BRIEF_QUESTIONS } from "@/lib/prompts/brief";
@@ -22,8 +22,11 @@ import { LABEL, TEXT_BUTTON } from "@/features/redpen/styles";
 import { scrollToRef, useLoadingLine } from "@/features/redpen/ui";
 import { LOADING_LINE_INTERVAL_MS } from "@/features/roast/copy";
 import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
+import { activePersonKey } from "@/features/people/activeKey";
 import { useFactVault } from "@/features/vault/useFactVault";
 import { VoiceSheet } from "@/features/voice/components/VoiceSheet";
+import { PeopleBar } from "@/features/people/components/PeopleBar";
+import { usePeople } from "@/features/people/usePeople";
 import { useVoiceProfile } from "@/features/voice/useVoiceProfile";
 
 /** A written post with exactly what was sent for it, so sources and saving don't follow later typing. */
@@ -34,12 +37,11 @@ interface WrittenBrief {
   facts: Fact[];
 }
 
-const DRAFT_STORAGE_KEY = "plainspoke-brief-draft";
 
 /** This tab only: the answers go when the tab closes. Null when the browser blocks storage. */
 function openDraftStore(): JsonStore<BriefDraft> | null {
   try {
-    return new LocalJsonStore(window.sessionStorage, DRAFT_STORAGE_KEY, (raw) => parseBriefDraft(raw, BRIEF_QUESTIONS));
+    return new LocalJsonStore(window.sessionStorage, activePersonKey(BRIEF_DRAFT_STORAGE_KEY), (raw) => parseBriefDraft(raw, BRIEF_QUESTIONS));
   } catch {
     return null;
   }
@@ -75,6 +77,7 @@ export function BriefFlow() {
   const [paywall, setPaywall] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const people = usePeople();
   const vault = useFactVault(accessCode !== "");
   const voice = useVoiceProfile(accessCode !== "");
   const loadingLine = useLoadingLine(busy, BRIEF_LOADING_LINES, LOADING_LINE_INTERVAL_MS);
@@ -154,6 +157,9 @@ export function BriefFlow() {
   return (
     <section className="theme-paper bg-background text-foreground">
       <div ref={topRef} className="mx-auto max-w-5xl scroll-mt-8 px-6 pb-20 pt-10 sm:pt-16">
+        <div className="mb-8 empty:hidden">
+          <PeopleBar people={people} canAdd={accessCode !== ""} />
+        </div>
         <Intro />
 
         {/* Holds the space while the saved facts are read, so nothing below jumps. */}

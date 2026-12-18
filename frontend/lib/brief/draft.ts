@@ -5,6 +5,9 @@
 import { FIX_ANSWER_MAX } from "@/lib/fix/schema";
 import { BRIEF_KINDS, type BriefQuestion } from "@/lib/brief/questions";
 
+/** sessionStorage key for this tab's brief answers; each person has their own copy (spec 033). */
+export const BRIEF_DRAFT_STORAGE_KEY = "plainspoke-brief-draft";
+
 export interface BriefDraft {
   /** The questions on screen, in order: rotation must not swap them under the answers. */
   questionIds: string[];

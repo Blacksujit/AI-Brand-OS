@@ -33,9 +33,13 @@ function bare(token: string): string {
   return token.replace(LEADING_PUNCT, "").replace(TRAILING_PUNCT, "").replace(POSSESSIVE, "").replace(TRAILING_PUNCT, "");
 }
 
+const TWO_LETTER_ACRONYM = /^\p{Lu}{2}$/u;
+
 function isCandidate(word: string, atStart: boolean, lexicon: SourceLexicon): boolean {
-  if (!UPPER_START.test(word) || lexicon.notNames.has(word)) return false;
-  return !(atStart && lexicon.sentenceStart.has(word.toLowerCase()));
+  if (!UPPER_START.test(word) || lexicon.notNames.has(word) || TWO_LETTER_ACRONYM.test(word)) return false;
+  if (!atStart) return true;
+  // "No-shows dropped": a hyphenated opener is judged by its first part.
+  return !lexicon.sentenceStart.has((word.split("-")[0] ?? word).toLowerCase());
 }
 
 function namesInSentence(sentence: string, lexicon: SourceLexicon): string[] {

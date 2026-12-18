@@ -430,3 +430,35 @@ test("attribution of a 3,000-character rewrite takes under 10 ms on average", ()
   const mean = (performance.now() - start) / runs;
   assert.ok(mean < 10, `mean ${mean.toFixed(2)} ms`);
 });
+
+// Live QA 12-18: "Dr. Kale" split into two sentences, and "Calendar, PC, Dr, Kale, Android, No-shows" were flagged as invented names.
+test("splitSentences keeps a title, initial, vs or e.g. with the word after it", () => {
+  assert.deepEqual(splitSentences("We met Dr. Kale at the clinic. Mr. Rao and Prof. Iyer joined."), [
+    "We met Dr. Kale at the clinic.",
+    "Mr. Rao and Prof. Iyer joined.",
+  ]);
+  assert.deepEqual(splitSentences("Ask A. Rao about it. Compare plans vs. tiers, e.g. the free one. Done."), [
+    "Ask A. Rao about it.",
+    "Compare plans vs. tiers, e.g. the free one.",
+    "Done.",
+  ]);
+});
+
+test("splitSentences still splits after an ordinary word that ends in a period", () => {
+  assert.deepEqual(splitSentences("We shipped Monday. Dr. Kale agreed. Nobody objected."), [
+    "We shipped Monday.",
+    "Dr. Kale agreed.",
+    "Nobody objected.",
+  ]);
+});
+
+test("namesIn does not flag a title, a two-letter acronym, a product word or a hyphenated opener", () => {
+  const text =
+    "Dr. Kale's clinic moved its Google Calendar to Android. Every PC got the app. No-shows dropped to 4 a week.";
+  assert.deepEqual(namesIn(text, SOURCE_LEXICON), ["Kale"]);
+});
+
+test("namesIn still flags an invented client, even after a title", () => {
+  assert.deepEqual(namesIn("We onboarded Brightdesk. Dr. Mehta signed.", SOURCE_LEXICON), ["Brightdesk", "Mehta"]);
+  assert.deepEqual(unsupportedNames("Dr. Mehta signed.", ["Dr. Kale signed."], SOURCE_LEXICON), ["Mehta"]);
+});

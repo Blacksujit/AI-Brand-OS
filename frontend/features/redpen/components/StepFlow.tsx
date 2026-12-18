@@ -18,6 +18,8 @@ import { QuestionStep } from "@/features/redpen/components/steps/QuestionStep";
 import { PostStep } from "@/features/redpen/components/steps/PostStep";
 import { LimitStep } from "@/features/redpen/components/steps/LimitStep";
 import { FailedStep } from "@/features/redpen/components/steps/FailedStep";
+import { PeopleBar } from "@/features/people/components/PeopleBar";
+import { usePeople } from "@/features/people/usePeople";
 import { useVoiceProfile } from "@/features/voice/useVoiceProfile";
 import { VoiceSheet } from "@/features/voice/components/VoiceSheet";
 import { useFactVault } from "@/features/vault/useFactVault";
@@ -33,6 +35,7 @@ export function StepFlow() {
   const [state, dispatch] = useReducer(flowReducer, INITIAL_FLOW_STATE);
   const { post, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, codeNotice, busy, error, step, questionIndex } =
     state;
+  const people = usePeople();
   const voice = useVoiceProfile(accessCode.trim() !== "");
   const vault = useFactVault(accessCode.trim() !== "");
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -229,6 +232,9 @@ export function StepFlow() {
 
   return (
     <section id="roast" className="theme-paper bg-background text-foreground">
+      <div className="mx-auto w-full max-w-5xl px-6 pt-6 empty:hidden">
+        <PeopleBar people={people} canAdd={accessCode.trim() !== ""} />
+      </div>
       <div key={`${busy ?? ""}|${paywall ?? ""}|${step}|${questionIndex}`} className={`${STEP_COLUMN} step-enter`}>
         {screen()}
       </div>
