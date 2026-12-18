@@ -13,6 +13,8 @@ export interface BlobStore {
   get(personId: string, kind: BlobKind): Promise<StoredBlob | null>;
   /** `expectedVersion` null = first save. A stale or already-taken version returns a conflict, never overwrites. */
   put(personId: string, kind: BlobKind, body: unknown, expectedVersion: number | null): Promise<PutResult>;
+  /** Ids of the people this user has anything stored for (for the people cap). */
+  personIds(): Promise<string[]>;
   /** Everything this user stored, every person and kind ("delete everything"). */
   deleteAll(): Promise<void>;
 }
@@ -115,6 +117,17 @@ export class SupabaseBlobStore implements BlobStore {
     if (!response.ok) throw new SyncStoreError(`write rejected with status ${response.status}`);
     const rows = await readRows(response);
     return rows.length === 0 ? { ok: false, conflict: true } : { ok: true, version: next };
+  }
+
+  async personIds(): Promise<string[]> {
+    const response = await this.send(`${this.options.table}?user_id=eq.${this.options.userId}&select=person_id&limit=200`, { method: "GET" });
+    if (!response.ok) throw new SyncStoreError(`read rejected with status ${response.status}`);
+    const ids = new Set<string>();
+    for (const row of await readRows(response)) {
+      if (typeof row.person_id !== "string") throw new SyncStoreError("read returned an unexpected row");
+      ids.add(row.person_id);
+    }
+    return [...ids];
   }
 
   async deleteAll(): Promise<void> {
