@@ -32,6 +32,7 @@ Status key: Live = on main and used in the flow. Hidden = on main, behind the ga
 | F7 | Voice fingerprint | 007 | Voice from the user's own posts guides style, never facts | Built. Not part of the evidence gate |
 | F8 | Monday brief | 004 | Three questions chosen without a model call; post only from answers and facts; needs a valid code; costs one fix | Built (#14). Linked after first rewrite only (#39) |
 | F9 | X and Threads versions (Pro) | pre-existing | Channel versions for Pro codes | Built |
+| F23 | Client workspaces ("Writing for") | 033 | Each person a consultant or ghostwriter writes for has their own facts, voice and drafts; adding needs an access code; "Me" keeps the old data; remove deletes only that person's data on this browser | Built (#95, staging). Checked on staging 12-18 at 390 px: rewrite as a client saved facts only to her vault, switch and remove worked, no console errors |
 
 ### 3.2 Access, money, counts
 | # | Feature | Spec | Key requirements | State |
@@ -61,14 +62,13 @@ Status key: Live = on main and used in the flow. Hidden = on main, behind the ga
 ## 4. Known gaps (carry into any plan)
 - No account: clearing the browser loses the vault and voice.
 - Pro codes are issued by hand after checking each UPI payment.
-- Slow first byte in production (1.2 to 8 s) behind a Cloudflare proxy; needs your Cloudflare access.
-- Signed share card, console errors on live, waitlist done state and rewrite result were never viewed live.
+- Signed share card and waitlist done state were never viewed live.
 - Judge labels not spot-checked by the founder.
 - "Powered by Netlify" badge covers the footer Contact link at 390 px (Netlify site setting).
-- Unused `quick` prop on `LivePenInput` can be deleted.
+- Sentences split at every full stop, so "Dr. Kale" shows as two sentences with their own sources (`lib/sources/text.ts`).
 
-## 5. Proposed next items (marketing phase, each needs its own short spec before code)
-These are proposals from `docs/gtm/11_GTM_STRATEGY.md`, not approved.
+## 5. Marketing-phase items
+All five shipped: P1 #54 (spec 021), P2 #55, P3 #58 (spec 024), P4 median first byte 0.79 to 0.91 s on 12-18 after the Cloudflare rule fix, P5 #56.
 | # | Item | Why | Smallest done-when |
 |---|---|---|---|
 | P1 | `ref` source on waitlist rows | See which post or person brought each signup | A signup via `?ref=x` stores `x`; no change for a missing ref; no new personal data |
