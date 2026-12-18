@@ -105,3 +105,15 @@ test("errors carry our words only: never a token, a key or the response body", a
     });
   }
 });
+
+test("personIds lists this user's distinct people and asks for nothing else", async () => {
+  const { store, calls } = make(() => json([{ person_id: "me" }, { person_id: "me" }, { person_id: "p-1" }]));
+  assert.deepEqual(await store.personIds(), ["me", "p-1"]);
+  assert.equal(calls[0]!.url, `https://p.supabase.co/rest/v1/user_blobs?user_id=eq.${UID}&select=person_id&limit=200`);
+  assert.equal(headers(calls[0]!).authorization, `Bearer ${TOKEN}`);
+});
+
+test("personIds refuses an unexpected row instead of guessing", async () => {
+  const { store } = make(() => json([{ nope: 1 }]));
+  await assert.rejects(store.personIds(), SyncStoreError);
+});
