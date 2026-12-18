@@ -53,3 +53,41 @@ Slice 2 uses Google sign-in (Supabase OAuth) first: no email sending, so no SMTP
 Gmail SMTP is the fallback for anyone without a Google account. Founder-side config, done in the dashboards (never pasted in chat):
 a Google Cloud OAuth client (consent screen + redirect URI from Supabase), then its client ID and secret entered in Supabase
 Auth > Providers > Google. Section 7's SMTP blocker no longer applies to slice 2.
+
+## 9. Slice 3: client sync (DRAFT 2026-12-18, needs founder approval)
+Slices 1-2 and the sync routes are on staging (#100, #101, #102). This slice makes the browser use them.
+
+### 9.1 Design
+- Sync is a layer around localStorage, not a rewrite of the hooks. `lib/sync/client.ts` (pure: fetch and storage injected) pulls and pushes
+  one (person, kind) at a time. The vault and voice hooks keep reading and writing localStorage exactly as today; a logged-out app is unchanged.
+- Per (person, kind) the browser remembers `{ version, hash }` of the last copy it synced (key `plainspoke-sync-<kind>-<person>`).
+- Pull (once per page load, only when signed in):
+  - no server copy: push local (create) if local has data;
+  - server version == remembered version: nothing to pull;
+  - server newer, local unchanged since last sync (hash equal): replace local with server, then reload once so the hooks re-read
+    (same reload-instead-of-rekey rule as spec 033; the second load finds nothing to change, so no loop);
+  - server newer AND local changed, or first login (nothing remembered): merge, never overwrite. Vault: union by the existing fact key.
+    Voice: keep the profile with the later `createdAt`. Write the merge locally, push it, reload once.
+- Push: after a save the browser fires a `plainspoke:saved` event (LocalJsonStore.save/clear); the sync layer waits 2 s, sends
+  `{ version: remembered, body }`. 409 = someone else wrote: pull, merge as above, retry once, else leave it for the next load.
+  Failure is silent to the user except a small "not synced" note on /account; local data is never lost.
+- Signed-in state for the client: new `GET /api/auth/status` -> `{ signedIn: boolean }` (cookie checked server-side); sync does nothing when false.
+- Account page: "Delete everything" button (confirm step) calls `DELETE /api/sync`, then clears the remembered versions. Local data stays.
+  Privacy copy on /account and /legal/privacy: stored as plain text, the operator can technically read it, delete-everything removes it.
+
+### 9.2 Needs a decision
+1. Client NAMES. The server only has person ids, so on a second device "Asha" would have no name. Recommendation: new blob kind `people`
+   (body = the people list) stored under the author's id, via one small additive migration (kind check) + `BLOB_KINDS`. Without it, a second
+   device shows clients as "Client 1, 2...". Also needs `DELETE /api/sync?person=<id>` so removing a client removes her server copy.
+2. Deletes and conflicts. Normal edits and deletes replace the server copy, so they propagate. In a true two-device conflict the union can
+   bring back a fact deleted on the other device. Accepted for the beta (rare, harmless), noted on /account? Recommendation: accept, no tombstones.
+
+### 9.3 Tests (fail first)
+Merge: vault union keeps both sides and drops duplicates; voice keeps the later; unchanged-local replace; first login with data on both sides;
+409 then merge then retry; no loop on the second load; signed out = no request; push waits for the debounce and sends the remembered version;
+a failed push keeps local data. Delete-everything calls DELETE and clears remembered versions. Real check on staging with a real session.
+
+### 9.4 Tasks
+T1 lib/sync/merge.ts (+test)  T2 lib/sync/client.ts engine (+test, fake fetch/storage)  T3 saved event in LocalJsonStore (+test)
+T4 /api/auth/status  T5 mount sync on /try and /brief (SyncMount component)  T6 people kind + migration + per-person DELETE (if 9.2.1 yes)
+T7 account page: delete-everything, sync note, privacy copy  T8 gates, PR into staging, staging check with a real sign-in.
