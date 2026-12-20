@@ -67,7 +67,10 @@ export interface Reservation {
 }
 
 export interface QuotaPolicy {
+  /** The free allowance: per UTC day, or once ever when freePeriod is "lifetime". */
   freeDailyLimit: number;
+  /** "daily" (default) resets each UTC day; "lifetime" never resets (spec 035 D1: 3 free rewrites per account). */
+  freePeriod?: "daily" | "lifetime";
   accessCodes: Map<string, AccessCode>;
 }
 
@@ -88,7 +91,8 @@ export class QuotaGuard {
     if (code && entry && this.codeStatus(code, now) === "valid") {
       return { key: this.keys.code(code, entry.expiresOn), limit: entry.limit };
     }
-    return { key: this.keys.daily(ip, now), limit: this.policy.freeDailyLimit };
+    const key = this.policy.freePeriod === "lifetime" ? this.keys.lifetime(ip) : this.keys.daily(ip, now);
+    return { key, limit: this.policy.freeDailyLimit };
   }
 
   /** Takes one use, or refuses and leaves the count as it was. */
