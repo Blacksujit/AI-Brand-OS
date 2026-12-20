@@ -74,6 +74,10 @@ Slices 1-2 and the sync routes are on staging (#100, #101, #102). This slice mak
 - Signed-in state for the client: new `GET /api/auth/status` -> `{ signedIn: boolean }` (cookie checked server-side); sync does nothing when false.
 - Account page: "Delete everything" button (confirm step) calls `DELETE /api/sync`, clears the remembered versions, then signs out (`POST /api/auth/logout`): without the sign-out the next page load would upload the local data again. Local data stays on the device.
   Privacy copy on /account and /legal/privacy: stored as plain text, the operator can technically read it, delete-everything removes it.
+- What a page load syncs (changed 2026-12-20): the people list, then the ACTIVE person's vault and voice only. Other people sync when they
+  become active (switching reloads the page) or when their own data is saved. Why: syncing everyone was 2 sequential requests per person,
+  so 25 people meant ~52 requests per load and the 2,000/day sync allowance ran out after ~38 loads. The reload guard is per person
+  (at most once a minute each), so a client's data pulled right after a switch still shows.
 
 ### 9.2 Needs a decision
 1. Client NAMES. The server only has person ids, so on a second device "Asha" would have no name. Recommendation: new blob kind `people`

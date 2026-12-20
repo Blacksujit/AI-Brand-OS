@@ -1,21 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
+import { readActivePersonId } from "@/lib/people/people";
 import { syncAll, syncKey } from "@/lib/sync/client";
+import { mayReload } from "@/lib/sync/reloadGuard";
 import { browserSyncDeps } from "@/features/sync/deps";
 import { SAVED_EVENT } from "@/features/sync/notifySaved";
 
-const RELOAD_GUARD_KEY = "plainspoke-sync-reloaded";
-const RELOAD_MIN_GAP_MS = 60_000;
 const SAVE_DEBOUNCE_MS = 2_000;
 
-/** Reload only when sync rewrote local data, and at most once a minute, so a bad loop can never trap the page. */
-function mayReload(): boolean {
+/** Reload only when sync rewrote local data (guarded per person, see lib/sync/reloadGuard). */
+function reloadAllowed(): boolean {
   try {
-    const last = Number(window.sessionStorage.getItem(RELOAD_GUARD_KEY) ?? 0);
-    if (Date.now() - last < RELOAD_MIN_GAP_MS) return false;
-    window.sessionStorage.setItem(RELOAD_GUARD_KEY, String(Date.now()));
-    return true;
+    return mayReload(window.sessionStorage, readActivePersonId(window.localStorage), Date.now());
   } catch {
     return false;
   }
@@ -31,7 +28,7 @@ export function SyncMount(): null {
 
     void syncAll(deps).then((result) => {
       signedIn = result.signedIn;
-      if (result.reload && mayReload()) window.location.reload();
+      if (result.reload && reloadAllowed()) window.location.reload();
     });
 
     const flush = (): void => {

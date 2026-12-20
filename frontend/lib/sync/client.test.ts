@@ -152,12 +152,39 @@ describe("syncAll", () => {
     assert.equal(JSON.parse(storage.getItem("plainspoke-vault")!).facts.length, 1);
   });
 
-  it("people sync first, so a client from another device gets her own vault pulled in the same run", async () => {
+  it("people sync first, so a client from another device appears, and her vault comes in once she is active", async () => {
     const { server, deps, storage } = setup();
     server.blobs.set("people|me", { version: 1, body: { version: 1, activeId: "me", people: [{ id: "me", name: "Me", addedAt: "" }, { id: "p-asha", name: "Asha", addedAt: "2026-12-01T00:00:00.000Z" }] } });
     server.blobs.set("vault|p-asha", { version: 1, body: JSON.parse(vault(fact("x", "asha fact"))) });
     await syncAll(deps);
+    const people = JSON.parse(storage.getItem("plainspoke-people")!);
+    assert.deepEqual(people.people.map((p: { id: string }) => p.id), ["me", "p-asha"]);
+    assert.equal(storage.getItem("plainspoke-vault:p-asha"), null);
+    // Switching to her reloads the page, which runs syncAll again.
+    storage.setItem("plainspoke-people", JSON.stringify({ ...people, activeId: "p-asha" }));
+    await syncAll(deps);
     assert.equal(JSON.parse(storage.getItem("plainspoke-vault:p-asha")!).facts[0].id, "x");
+  });
+
+  it("a page load syncs the people list and the active person only, whatever the number of people", async () => {
+    const { server, deps, storage } = setup();
+    const person = (id: string) => ({ id, name: id, addedAt: "2026-12-01T00:00:00.000Z" });
+    storage.setItem("plainspoke-people", JSON.stringify({ version: 1, activeId: "p-a", people: [{ id: "me", name: "Me", addedAt: "" }, person("p-a"), person("p-b")] }));
+    await syncAll(deps);
+    const gets = server.calls.filter((c) => c.startsWith("GET"));
+    assert.deepEqual(gets, [
+      "GET /api/auth/status",
+      "GET /api/sync/people?person=me",
+      "GET /api/sync/vault?person=p-a",
+      "GET /api/sync/voice?person=p-a",
+    ]);
+  });
+
+  it("an active person who was removed elsewhere falls back to the author", async () => {
+    const { server, deps, storage } = setup();
+    storage.setItem("plainspoke-people", JSON.stringify({ version: 1, activeId: "p-gone", people: [{ id: "me", name: "Me", addedAt: "" }] }));
+    await syncAll(deps);
+    assert.deepEqual(server.calls.filter((c) => c.startsWith("GET /api/sync/v")), ["GET /api/sync/vault?person=me", "GET /api/sync/voice?person=me"]);
   });
 
   it("local people removal replaces the server list when nothing else changed since last sync", async () => {
