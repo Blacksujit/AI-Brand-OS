@@ -34,7 +34,7 @@ export function supabaseFor(request: NextRequest, { url, anonKey }: AuthEnv) {
   });
   return {
     client,
-    apply: (response: NextResponse): NextResponse => {
+    apply: <T extends NextResponse>(response: T): T => {
       for (const { name, value, options } of pending) response.cookies.set(name, value, options);
       return response;
     },

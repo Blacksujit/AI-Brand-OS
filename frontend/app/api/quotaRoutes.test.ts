@@ -2,12 +2,14 @@
 // The four counted routes through their real handlers. Only the network is replaced.
 import { after, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
-import type { NextRequest } from "next/server";
+import { NextRequest } from "next/server";
 
-process.env.STUDIO_ACCESS_CODES = "ONE:1,TWO:2,FIVE:5,OLD:5:2026-01-01";
-process.env.FIX_FREE_DAILY = "3";
+process.env.STUDIO_ACCESS_CODES = "ONE:1,TWO:2,CAP:2,FIVE:5,OLD:5:2026-01-01";
+process.env.FIX_FREE_TOTAL = "3";
 process.env.ROAST_FREE_DAILY = "2";
-for (const name of ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "QUOTA_NAMESPACE", "QUOTA_HASH_SECRET", "EDGE_SECRET", "GROQ_API_KEY"]) {
+process.env.SUPABASE_URL = "https://ref.supabase.test";
+process.env.SUPABASE_ANON_KEY = "anon-test-key";
+for (const name of ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "QUOTA_NAMESPACE", "QUOTA_HASH_SECRET", "EDGE_SECRET", "GROQ_API_KEY", "MODEL_DAILY_CAP"]) {
   delete process.env[name];
 }
 
@@ -30,6 +32,32 @@ const MODEL_REPLY = JSON.stringify({
   posts: [{ format: "linkedin", text: WRITTEN }],
 });
 
+// Supabase checks a session by asking its user endpoint; here a token "user-<id>" belongs to user <id>.
+const USER_URL = "https://ref.supabase.test/auth/v1/user";
+
+/** The fake network: Supabase's user endpoint, then whatever the test gives the model. */
+function signedIn(model: typeof fetch): typeof fetch {
+  return async (input, init) => {
+    if (!String(input).startsWith(USER_URL)) return model(input, init);
+    const token = new Headers(init?.headers).get("authorization")?.replace(/^Bearer /, "") ?? "";
+    if (!token.startsWith("user-")) return Response.json({ msg: "invalid JWT" }, { status: 401 });
+    return Response.json({ id: token.slice(5), aud: "authenticated", role: "authenticated", email: `${token}@example.test` });
+  };
+}
+
+/** The session cookie @supabase/ssr reads (base64url form). `token` is what Supabase is asked to check. */
+function sessionCookie(user: string, token = `user-${user}`): string {
+  const session = {
+    access_token: token,
+    refresh_token: "refresh",
+    token_type: "bearer",
+    expires_in: 3600,
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+    user: { id: user, aud: "authenticated", role: "authenticated", email: `user-${user}@example.test` },
+  };
+  return `sb-ref-auth-token=base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`;
+}
+
 const realFetch = globalThis.fetch;
 const realError = console.error;
 let modelCalls = 0;
@@ -40,29 +68,31 @@ beforeEach(() => {
   modelWorks = true;
   process.env.GEMINI_API_KEY = "test-key";
   console.error = () => undefined;
-  globalThis.fetch = async () => {
+  globalThis.fetch = signedIn(async () => {
     modelCalls++;
     await new Promise((resolve) => setTimeout(resolve, 5));
     if (!modelWorks) return new Response("{}", { status: 400 });
     return Response.json({ candidates: [{ content: { parts: [{ text: MODEL_REPLY }] } }] });
-  };
+  });
 });
 after(() => {
   globalThis.fetch = realFetch;
   console.error = realError;
 });
 
-async function send(handler: Handler, body: object, ip: string) {
-  const request = new Request("https://example.test/api", {
+async function send(handler: Handler, body: object, ip: string, cookie?: string) {
+  const request = new NextRequest("https://example.test/api", {
     method: "POST",
-    headers: { "content-type": "application/json", "x-forwarded-for": ip },
+    headers: { "content-type": "application/json", "x-forwarded-for": ip, ...(cookie ? { cookie } : {}) },
     body: JSON.stringify(body),
   });
-  const response = await handler(request as NextRequest);
+  const response = await handler(request);
   return { status: response.status, body: (await response.json()) as Record<string, unknown> };
 }
 
-const sendRewrite = (ip: string, accessCode?: string) => send(rewrite, { post: POST, answers: [QUESTION], accessCode }, ip);
+const sendRewrite = (ip: string, accessCode?: string, cookie?: string) => send(rewrite, { post: POST, answers: [QUESTION], accessCode }, ip, cookie);
+/** A free rewrite by a signed-in account (spec 035 D1). */
+const sendFree = (ip: string, user: string) => sendRewrite(ip, undefined, sessionCookie(user));
 const sendRoast = (ip: string) => send(roast, { post: POST }, ip);
 const sendStudio = (ip: string, accessCode?: string) => send(studio, { pastPosts: POST, shipped: POST, accessCode }, ip);
 const sendBrief = (ip: string, accessCode?: string) => {
@@ -87,11 +117,37 @@ test("at once, Studio and roasts stay inside their limits too", async () => {
   assert.equal(modelCalls, 4);
 });
 
-test("free fixes count down to a refusal, per visitor", async () => {
-  for (const left of [2, 1, 0]) assert.equal((await sendRewrite("10.2.0.1")).body.remaining, left);
-  const refused = await sendRewrite("10.2.0.1");
+test("signed out, or with a session Supabase rejects, a free rewrite asks for sign-in and calls no model", async () => {
+  const signedOut = await sendRewrite("10.2.1.1");
+  assert.deepEqual([signedOut.status, signedOut.body.error], [401, "signin"]);
+  const forged = await sendRewrite("10.2.1.1", undefined, sessionCookie("victim", "forged-token"));
+  assert.deepEqual([forged.status, forged.body.error], [401, "signin"]);
+  assert.equal(modelCalls, 0);
+});
+
+test("free rewrites count down per account, from any address, and do not reset", async () => {
+  for (const [ip, left] of [["10.2.0.1", 2], ["10.2.0.2", 1], ["10.2.0.3", 0]] as const) {
+    assert.equal((await sendFree(ip, "acct-a")).body.remaining, left);
+  }
+  const refused = await sendFree("10.2.0.9", "acct-a");
   assert.deepEqual([refused.status, refused.body.error, refused.body.remaining], [402, "quota", 0]);
-  assert.equal((await sendRewrite("10.2.0.2")).body.remaining, 2);
+  assert.match(String(refused.body.message), /3 free rewrites/);
+  assert.equal((await sendFree("10.2.0.1", "acct-b")).body.remaining, 2);
+});
+
+test("a spent site-wide model cap refuses before any model call and uses no fix", async () => {
+  process.env.MODEL_DAILY_CAP = "0";
+  try {
+    const capped = await sendRewrite("10.7.0.1", "CAP");
+    assert.deepEqual([capped.status, capped.body.error], [503, "unavailable"]);
+    assert.match(String(capped.body.message), /limit for today/);
+    const roasted = await sendRoast("10.7.0.1");
+    assert.deepEqual([roasted.body.source, roasted.body.retryable], ["rules-only", false]);
+    assert.equal(modelCalls, 0);
+  } finally {
+    delete process.env.MODEL_DAILY_CAP;
+  }
+  assert.equal((await sendRewrite("10.7.0.1", "CAP")).body.remaining, 1);
 });
 
 test("a rewrite and a brief draw on one allowance; Studio has its own", async () => {
@@ -121,14 +177,14 @@ test("a free visitor's failed rewrites leave every free fix (spec 007 ADR-007)",
   modelWorks = false;
   // More failures than the free allowance (3): one charged failure would refuse a success below.
   for (let i = 0; i < 4; i++) {
-    const failed = await sendRewrite("10.6.0.1");
+    const failed = await sendFree("10.6.0.1", "acct-fail");
     assert.equal(failed.status, 503);
     assert.equal(failed.body.error, "unavailable");
   }
   modelWorks = true;
-  const written = [await sendRewrite("10.6.0.1"), await sendRewrite("10.6.0.1"), await sendRewrite("10.6.0.1")];
+  const written = [await sendFree("10.6.0.1", "acct-fail"), await sendFree("10.6.0.1", "acct-fail"), await sendFree("10.6.0.1", "acct-fail")];
   assert.deepEqual(written.map((r) => [r.status, r.body.remaining]), [[200, 2], [200, 1], [200, 0]]);
-  assert.equal((await sendRewrite("10.6.0.1")).status, 402);
+  assert.equal((await sendFree("10.6.0.1", "acct-fail")).status, 402);
 });
 
 test("a rewrite by the backup model uses one fix; when both models refuse it uses none", async () => {
@@ -137,17 +193,17 @@ test("a rewrite by the backup model uses one fix; when both models refuse it use
   console.warn = () => undefined;
   let groqWorks = false;
   let groqCalls = 0;
-  globalThis.fetch = async (input) => {
+  globalThis.fetch = signedIn(async (input) => {
     if (!String(input).startsWith("https://api.groq.com/")) return new Response("{}", { status: 503 });
     groqCalls++;
     if (!groqWorks) return new Response("{}", { status: 503 });
     return Response.json({ choices: [{ message: { content: MODEL_REPLY } }] });
-  };
+  });
   try {
-    assert.equal((await sendRewrite("10.5.0.1")).status, 503);
+    assert.equal((await sendFree("10.5.0.1", "acct-groq")).status, 503);
     assert.ok(groqCalls > 0);
     groqWorks = true;
-    const written = await sendRewrite("10.5.0.1");
+    const written = await sendFree("10.5.0.1", "acct-groq");
     assert.deepEqual([written.status, written.body.remaining], [200, 2]);
   } finally {
     delete process.env.GROQ_API_KEY;
@@ -158,17 +214,18 @@ test("a rewrite by the backup model uses one fix; when both models refuse it use
 test("with an edge secret set, made-up addresses share the sender's allowance (US2 #2)", async () => {
   process.env.EDGE_SECRET = "edge-secret";
   try {
-    const left: unknown[] = [];
-    for (const fake of ["203.0.113.1", "203.0.113.1", "203.0.113.2", "203.0.113.3"]) {
-      const request = new Request("https://example.test/api", {
+    // Roasts count per address (free rewrites count per account now), so they show whose allowance is spent.
+    const sources: unknown[] = [];
+    for (const fake of ["203.0.113.1", "203.0.113.2", "203.0.113.3"]) {
+      const request = new NextRequest("https://example.test/api", {
         method: "POST",
         headers: { "x-forwarded-for": fake, "cf-connecting-ip": fake, "x-nf-client-connection-ip": "198.51.100.7" },
-        body: JSON.stringify({ post: POST, answers: [QUESTION] }),
+        body: JSON.stringify({ post: POST }),
       });
-      const response = await rewrite(request as NextRequest);
-      left.push(response.status === 200 ? ((await response.json()) as { remaining: number }).remaining : response.status);
+      const response = await roast(request);
+      sources.push(((await response.json()) as { source: string }).source);
     }
-    assert.deepEqual(left, [2, 1, 0, 402]);
+    assert.deepEqual(sources, ["ai", "ai", "rules-only"]);
   } finally {
     delete process.env.EDGE_SECRET;
   }
