@@ -3,7 +3,7 @@
 Please don't report security problems in public issues.
 
 Report them privately through GitHub: **Security → Report a vulnerability** on this repository
-(https://github.com/Blacksujit/AI-Brand-OS/security/advisories/new). Include the steps to reproduce and what an
+(https://github.com/Blacksujit/plainspoke/security/advisories/new). Include the steps to reproduce and what an
 attacker could do.
 
 You'll get a reply within 3 working days. Things we especially want to hear about:

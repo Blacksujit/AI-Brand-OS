@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://plainspoke.sujit.top"><img src="https://img.shields.io/badge/try_it-plainspoke.sujit.top-d62f22" alt="Try it live" /></a>
-  <a href="https://github.com/Blacksujit/AI-Brand-OS/actions/workflows/ci.yml"><img src="https://github.com/Blacksujit/AI-Brand-OS/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/Blacksujit/plainspoke/actions/workflows/ci.yml"><img src="https://github.com/Blacksujit/plainspoke/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-1D2433" alt="MIT license" /></a>
   <a href="./CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-1D2433" alt="PRs welcome" /></a>
 </p>
@@ -96,7 +96,7 @@ Plainspoke is honest by design, and that includes being honest about its limits.
 You need Node 22. No API key is needed to start.
 
 ```bash
-git clone https://github.com/Blacksujit/AI-Brand-OS.git plainspoke
+git clone https://github.com/Blacksujit/plainspoke.git plainspoke
 cd plainspoke/frontend
 npm install
 npm run dev
@@ -183,7 +183,7 @@ Private beta: waitlist open, invites sent by hand.
 
 ## Contributing
 
-Bug reports, cliché suggestions for the lexicon and fixes are all welcome. The cheapest useful contribution is **a real post that got the wrong score**: [open an issue](https://github.com/Blacksujit/AI-Brand-OS/issues/new/choose) with the text and the score you expected.
+Bug reports, cliché suggestions for the lexicon and fixes are all welcome. The cheapest useful contribution is **a real post that got the wrong score**: [open an issue](https://github.com/Blacksujit/plainspoke/issues/new/choose) with the text and the score you expected.
 
 Before writing code, read [CONTRIBUTING.md](./CONTRIBUTING.md). Features go spec first, and small, tested PRs get merged fastest.
 
