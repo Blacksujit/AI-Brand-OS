@@ -1,8 +1,8 @@
 import type { FlowState, FlowStep } from "./types";
 
 /**
- * Keeps the flow's work in the tab (spec 007 FR-005, plan ADR-003): "keep this tab open and finish tomorrow" and "your
- * answers are still here" must hold after a reload. The store is passed in (sessionStorage in the browser), so this
+ * Keeps the flow's work in the tab (spec 007 FR-005, plan ADR-003): "your answers are still here" must hold
+ * after a reload and after the trip to Google sign-in (spec 035). The store is passed in (sessionStorage in the browser), so this
  * runs and is tested without one. Best effort: storage that is full, off or tampered with never breaks the page; the
  * flow then starts at Home, which is what happened before this existed.
  */
