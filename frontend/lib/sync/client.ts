@@ -1,7 +1,7 @@
 import type { KeyValueStorage } from "@/lib/storage/local";
 import type { BlobKind } from "@/lib/sync/blob";
 import { adoptPeople, mergePeople, mergeVault, mergeVoice } from "@/lib/sync/merge";
-import { DEFAULT_PERSON_ID, parsePeople, PEOPLE_STORAGE_KEY, personKey } from "@/lib/people/people";
+import { DEFAULT_PERSON_ID, parsePeople, PEOPLE_STORAGE_KEY, personKey, readActivePersonId } from "@/lib/people/people";
 import { parseVault } from "@/lib/vault/vault";
 import { parseVoiceProfile } from "@/lib/voice/fingerprint";
 
@@ -198,7 +198,7 @@ function recordResult(deps: SyncDeps, ok: boolean): void {
   }
 }
 
-/** Whole pass for one page load: people first (so clients from another device appear), then each person's vault and voice. */
+/** Whole pass for one page load: people first (so clients from another device appear), then the active person's vault and voice. */
 export async function syncAll(deps: SyncDeps): Promise<SyncResult> {
   try {
     const status = await deps.fetch("/api/auth/status");
@@ -214,14 +214,9 @@ export async function syncAll(deps: SyncDeps): Promise<SyncResult> {
     };
     if (!(await run(peopleTarget() as Target<unknown>))) return { ok: true, reload, signedIn: false };
 
-    let ids: string[] = [DEFAULT_PERSON_ID];
-    try {
-      const people = parsePeople(JSON.parse(deps.storage.getItem(PEOPLE_STORAGE_KEY) ?? "null"));
-      if (people) ids = people.people.map((person) => person.id);
-    } catch {
-      // Damaged list: sync the author only.
-    }
-    for (const id of ids) for (const t of targetsFor(id)) if (!(await run(t))) return { ok: true, reload, signedIn: false };
+    // Only the active person: with 25 people a full pass was ~52 sequential requests per load and used up
+    // the daily sync allowance. Others sync when they become active (switching reloads) or on their own save.
+    for (const t of targetsFor(readActivePersonId(deps.storage))) if (!(await run(t))) return { ok: true, reload, signedIn: false };
     recordResult(deps, ok);
     return { ok, reload, signedIn: true };
   } catch {
