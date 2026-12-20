@@ -131,6 +131,17 @@ GEMINI_API_KEY=your-key        # free key from Google AI Studio
 | `NEXT_PUBLIC_SITE_URL` | Absolute links and share cards | `http://localhost:3000` |
 | `NEXT_PUBLIC_SUPPORT_EMAIL`, `NEXT_PUBLIC_SELLER_NAME`, `NEXT_PUBLIC_UPI_ID` | Contact, legal and payment pages on a hosted copy | unset |
 
+### Daily user check
+
+`cd frontend && npm run users:daily` prints counts only (no emails, ids or buyer details) from each source whose settings are present in `frontend/.env.local` or the environment; a missing source says "not configured", a failing one makes the command exit 1. Point it at production values.
+
+| Source | Variables |
+|---|---|
+| Signups, waitlist | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` |
+| Usage (model calls, free rewrites used) | the four Upstash/quota variables above |
+| Visits (Cloudflare Web Analytics) | `CLOUDFLARE_API_TOKEN` (Account Analytics read), `CF_ACCOUNT_ID`, `CF_RUM_SITE_TAG`; `CF_RUM_HOST` defaults to `plainspoke.sujit.top` |
+| Sales | `GUMROAD_ACCESS_TOKEN` (optional) |
+
 ### Tests
 
 ```bash
