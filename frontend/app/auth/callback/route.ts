@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { eligibleCodes, proofCookieValid } from "@/lib/auth/eligibility";
+import { afterSignInUrl } from "@/lib/auth/redirects";
 import { SIGNIN_COOKIE, authEnv, supabaseFor } from "@/app/api/_shared/authServer";
 import { parseInviteCodes } from "@/lib/invite/invite";
 import { parseAccessCodes } from "@/lib/studio/quota";
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     console.warn("[signin] Google sign-in could not be completed");
     return apply(go("/login?problem=failed"));
   }
-  const response = apply(go("/account"));
+  const response = apply(NextResponse.redirect(afterSignInUrl(request.nextUrl.origin)));
   response.cookies.delete(SIGNIN_COOKIE);
   return response;
 }
