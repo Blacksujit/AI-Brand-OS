@@ -32,6 +32,10 @@ export default function PrivacyPage() {
           code is scrambled with a secret key before it is saved with the number.
         </li>
         <li>Basic server logs (such as IP address and browser type) to keep the site secure.</li>
+        <li>
+          Visit counts: which pages are opened, from which kind of device and country, and how fast they load. This uses
+          no cookies and doesn&apos;t follow you to other sites.
+        </li>
       </ul>
 
       <h2>How we use it</h2>
@@ -66,6 +70,10 @@ export default function PrivacyPage() {
           let it train AI models on them without our permission, and we don&apos;t give it.
         </li>
         <li>Hosting: Netlify, with Cloudflare in front of our own domain.</li>
+        <li>
+          Visit counts: Cloudflare Web Analytics counts page visits on our own domain without cookies. It never sees
+          what you type.
+        </li>
         <li>
           Waitlist: your email and note are stored in a Supabase database that only our server can read. We don&apos;t
           send it anything else.
