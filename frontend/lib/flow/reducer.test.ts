@@ -132,6 +132,13 @@ test("402 opens the paywall without a rejected code; other failures only set the
   ]);
   assert.equal(quota.paywall, "fixes");
   assert.equal(quota.rejectedCode, "");
+  assert.equal(quota.error, null, "running out of free posts is not an error: the paywall says it (035 S2)");
+  const usedUpCode = run([
+    ...ASKED,
+    { type: "rewriteStarted" },
+    { type: "rewriteFailed", message: "code used up", status: 402, code: "GOOD", from: "fixes" },
+  ]);
+  assert.equal(usedUpCode.error, "code used up", "a code that stopped working is still said");
   const outage = run([
     ...ASKED,
     { type: "rewriteStarted" },

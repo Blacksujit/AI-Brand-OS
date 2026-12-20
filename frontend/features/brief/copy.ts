@@ -31,6 +31,14 @@ export const BRIEF_COPY = {
   },
   paywall: {
     paywallTitle: "The Monday brief is part of Pro.",
-    paywallBody: "Your answers stay here while you enter your code. Pro also gives you 200 fixes a month. Paid by UPI, never renews by itself.",
+    paywallBody: "Answer three questions about your week and get one post, checked against what you told us. Pro also gives you 200 posts a month.",
+  },
+  /** The locked page a visitor without Pro sees instead of the form (spec 035 S2). */
+  locked: {
+    questionsLabel: "The questions you'd answer",
+    sampleLabel: "Sample post",
+    sampleNote: "Written from a made-up week, to show the shape. Yours comes from your own answers.",
+    samplePost:
+      "This week a clinic owner told me her front desk spends Monday mornings calling back missed appointments.\n\nWe moved those reminders to a text sent the evening before. Her team now starts Monday with the patients who are actually coming.\n\nSmall change. The part I keep thinking about: nobody had asked the front desk what slowed them down.",
   },
 } as const;

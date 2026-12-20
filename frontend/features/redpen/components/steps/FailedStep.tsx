@@ -29,9 +29,16 @@ export function FailedStep({ headingRef, questions, answers, error, onTryAgain, 
     <div className="max-w-2xl">
       <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
       <p className="mt-4 text-lg text-muted-foreground">{copy.body}</p>
-      <p role="alert" className="mt-4 border border-[var(--pen)] px-4 py-3 text-sm text-[var(--pen)]">
-        {error}
-      </p>
+      {signInHref ? (
+        // Asking to sign in is a next step, not a failure: no red (035 S2).
+        <p role="status" className="mt-4 border border-foreground px-4 py-3 text-sm text-foreground">
+          {error}
+        </p>
+      ) : (
+        <p role="alert" className="mt-4 border border-[var(--pen)] px-4 py-3 text-sm text-[var(--pen)]">
+          {error}
+        </p>
+      )}
       <ul className="mt-6 space-y-2">
         {given.map((question) => (
           <li key={question.id} className="border-l-4 border-muted-foreground pl-4 text-[17px] text-foreground">
