@@ -5,15 +5,17 @@
  * and nothing is blocked until a day of real traffic shows a clean log.
  * script-src needs 'unsafe-inline' because Next 14 streams page data in inline scripts; a nonce would need
  * middleware and fully dynamic rendering. The browser only ever talks to this origin (fonts are self-hosted,
- * sign-in redirects through our own routes), so everything else is 'self'.
+ * sign-in redirects through our own routes), so everything else is 'self'. The one exception is Cloudflare
+ * Web Analytics: Cloudflare's proxy injects its beacon on production pages, which loads a script and posts
+ * visit counts to Cloudflare.
  */
 const CSP_REPORT_ONLY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

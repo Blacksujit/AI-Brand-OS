@@ -47,6 +47,14 @@ for (const context of ["production", "branch-deploy"]) {
       assert.ok(csp.includes(directive), `CSP is missing "${directive}": ${csp}`);
     }
   });
+
+  test(`Cloudflare Web Analytics can load and report, nothing wider (${context})`, async () => {
+    const csp = (await headersFor(context)).get("content-security-policy-report-only") ?? "";
+    const directive = (name: string) =>
+      csp.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${name} `)) ?? "";
+    assert.equal(directive("script-src"), "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com");
+    assert.equal(directive("connect-src"), "connect-src 'self' https://cloudflareinsights.com");
+  });
 }
 
 test("only staging is marked noindex", async () => {
