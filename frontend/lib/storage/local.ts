@@ -22,12 +22,15 @@ export class LocalJsonStore<T> implements JsonStore<T> {
   private readonly storage: KeyValueStorage;
   private readonly key: string;
   private readonly parse: (raw: unknown) => T | null;
+  private readonly onSaved: ((key: string) => void) | undefined;
 
   // Plain assignments, not parameter properties: node --test strips types only.
-  constructor(storage: KeyValueStorage, key: string, parse: (raw: unknown) => T | null) {
+  /** `onSaved` runs after each successful save or clear (sync listens to it); a throwing listener never fails the write. */
+  constructor(storage: KeyValueStorage, key: string, parse: (raw: unknown) => T | null, onSaved?: (key: string) => void) {
     this.storage = storage;
     this.key = key;
     this.parse = parse;
+    this.onSaved = onSaved;
   }
 
   load(): T | null {
@@ -42,9 +45,18 @@ export class LocalJsonStore<T> implements JsonStore<T> {
   save(value: T): boolean {
     try {
       this.storage.setItem(this.key, JSON.stringify(value));
-      return true;
     } catch {
       return false;
+    }
+    this.notify();
+    return true;
+  }
+
+  private notify(): void {
+    try {
+      this.onSaved?.(this.key);
+    } catch {
+      // A listener's problem is not a storage problem.
     }
   }
 
@@ -53,6 +65,8 @@ export class LocalJsonStore<T> implements JsonStore<T> {
       this.storage.removeItem(this.key);
     } catch {
       // Storage unavailable: nothing to clear.
+      return;
     }
+    this.notify();
   }
 }

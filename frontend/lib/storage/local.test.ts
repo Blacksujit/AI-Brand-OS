@@ -51,3 +51,28 @@ test("a failed write reports false instead of throwing", () => {
   storage.failWrites = true;
   assert.equal(new LocalJsonStore(storage, "k", parseCount).save({ count: 1 }), false);
 });
+
+test("onSaved runs after a successful save, and not after a refused one", () => {
+  const storage = new FakeStorage();
+  const seen: string[] = [];
+  const store = new LocalJsonStore(storage, "k", parseCount, (key) => seen.push(key));
+  store.save({ count: 1 });
+  assert.deepEqual(seen, ["k"]);
+  storage.failWrites = true;
+  store.save({ count: 2 });
+  assert.deepEqual(seen, ["k"]);
+});
+
+test("a throwing onSaved does not turn a good save into a failure", () => {
+  const store = new LocalJsonStore(new FakeStorage(), "k", parseCount, () => {
+    throw new Error("listener broke");
+  });
+  assert.equal(store.save({ count: 1 }), true);
+});
+
+test("onSaved also runs after clear, so sync can delete the server copy", () => {
+  const seen: string[] = [];
+  const store = new LocalJsonStore(new FakeStorage(), "k", parseCount, (key) => seen.push(key));
+  store.clear();
+  assert.deepEqual(seen, ["k"]);
+});

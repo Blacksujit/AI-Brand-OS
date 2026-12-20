@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LocalJsonStore, type JsonStore } from "@/lib/storage/local";
+import { notifySaved } from "@/features/sync/notifySaved";
 import { activePersonKey, activePersonName } from "@/features/people/activeKey";
 import {
   addFacts,
@@ -55,7 +56,7 @@ export function useFactVault(pro: boolean): FactVaultState {
 
   // Created after mount: window does not exist during server rendering. Damaged data loads empty.
   useEffect(() => {
-    storeRef.current = new LocalJsonStore(window.localStorage, activePersonKey(VAULT_STORAGE_KEY), parseVault);
+    storeRef.current = new LocalJsonStore(window.localStorage, activePersonKey(VAULT_STORAGE_KEY), parseVault, notifySaved);
     setVault(storeRef.current.load() ?? emptyVault());
     setLoaded(true);
   }, []);
