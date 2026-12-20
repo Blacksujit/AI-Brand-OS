@@ -107,7 +107,9 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     case "rewriteFailed": {
       const failed = { ...state, busy: null, error: action.message, signIn: action.status === 401 };
       if (opensPaywall(action.status, action.code)) {
-        return { ...failed, paywall: action.from, rejectedCode: action.status === 400 ? action.code : "" };
+        // Out of free posts with no code tried: the paywall itself says so, so no error line (035 S2).
+        const error = action.status === 402 && action.code === "" ? null : action.message;
+        return { ...failed, error, paywall: action.from, rejectedCode: action.status === 400 ? action.code : "" };
       }
       return { ...failed, paywall: state.paywall === action.from ? action.from : null };
     }

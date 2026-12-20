@@ -47,9 +47,9 @@ export const REDPEN_COPY = {
   feedbackLink: "Tell us in one line",
   feedbackSubject: "Plainspoke beta feedback",
   again: "Fix another post",
-  paywallTitle: "Keep fixing with Pro.",
-  paywallBody: "200 fixes a month, plus every post rewritten for X and Threads. Paid by UPI, never renews by itself.",
-  paywallLink: "See Pro",
+  /** Shared by every paywall (spec 035 S2); the amount comes from features/offer/content.ts. */
+  paywallPrice: (amountInr: number) => `Pro is ₹${amountInr} for 30 days, paid by UPI. It never renews by itself.`,
+  paywallLink: "Get Pro",
   versionsTitle: "The same post, for X and Threads",
   channelName: { x: "X", threads: "Threads" },
   threadOf: (count: number) => `Thread of ${count}`,
@@ -59,8 +59,7 @@ export const REDPEN_COPY = {
   truncatedNote: "Too long for this channel, so the end was cut. Edit before posting.",
   lockedPaywall: {
     paywallTitle: "X and Threads versions are part of Pro.",
-    paywallBody:
-      "Pro writes every fix for X and Threads too, each within the limit, 200 fixes a month. Paid by UPI, never renews by itself.",
+    paywallBody: "Pro writes every post for X and Threads too, each within the length limit, and gives you 200 posts a month.",
   },
   savedCodeNotice: {
     expired: "Your Pro period has ended, so you're back on Free. Pay again to get Pro back.",
@@ -161,12 +160,12 @@ export const STEP_COPY = {
     startOver: "Start with another post",
   },
   limit: {
-    title: "That's your free posts",
+    title: "Those were your free posts",
     body: "Finish this one with Pro. Your answers stay here.",
-    price: "Pro ₹149 for 30 days",
-    priceBody: "200 posts a month, each also written for X and Threads. Pay by UPI. It never renews by itself.",
-    getPro: "Get Pro",
-    useCode: "Already have a code?",
+    paywall: {
+      paywallTitle: "Keep going with Pro.",
+      paywallBody: "200 posts a month, each also written for X and Threads, plus the Monday brief.",
+    },
   },
   failed: {
     title: "The post didn't come out right",

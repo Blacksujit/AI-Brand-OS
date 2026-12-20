@@ -14,6 +14,8 @@ import { DEFAULT_VOICE_METRICS } from "@/lib/voice/metrics";
 import { VOICE_STOPWORDS } from "@/lib/voice/stopwords";
 import { writeBrief } from "@/features/brief/api";
 import { BRIEF_COPY, BRIEF_LOADING_LINES } from "@/features/brief/copy";
+import { briefView } from "@/features/brief/briefAccess";
+import { BriefLockedPreview } from "@/features/brief/components/BriefLockedPreview";
 import { BriefQuestions } from "@/features/brief/components/BriefQuestions";
 import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
 import { Paywall } from "@/features/redpen/components/Paywall";
@@ -71,6 +73,7 @@ function Intro() {
 /** The Monday brief: three questions, then one post (spec 004). The server decides who has Pro; this only asks for the code. */
 export function BriefFlow() {
   const [accessCode, setAccessCode] = useState("");
+  const [codeRead, setCodeRead] = useState(false);
   const [questions, setQuestions] = useState<BriefQuestion[] | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [written, setWritten] = useState<WrittenBrief | null>(null);
@@ -86,7 +89,11 @@ export function BriefFlow() {
   const resultRef = useRef<HTMLDivElement>(null);
   const draftRef = useRef<JsonStore<BriefDraft> | null>(null);
 
-  useEffect(() => setAccessCode(loadAccessCode().trim()), []);
+  useEffect(() => {
+    setAccessCode(loadAccessCode().trim());
+    setCodeRead(true);
+  }, []);
+  const view = briefView(codeRead, accessCode);
 
   // Picked once, when the saved facts are known: saving answers later must not swap the questions on screen (US3 #2).
   useEffect(() => {
@@ -164,7 +171,9 @@ export function BriefFlow() {
 
         {/* Holds the space while the saved facts are read, so nothing below jumps. */}
         <div className="mt-10 min-h-[480px]">
-          {questions && (
+          {/* A typed code opens the form for this visit only; write() saves it once the server accepts it. */}
+          {view === "locked" && <BriefLockedPreview onUseCode={setAccessCode} />}
+          {view === "live" && questions && (
             <BriefQuestions
               questions={questions}
               answers={answers}
@@ -223,18 +232,20 @@ export function BriefFlow() {
           )}
         </div>
 
-        <div className="mt-14">
-          <VoiceSheet
-            profile={voice.profile}
-            maxPosts={voice.maxPosts}
-            onSave={voice.save}
-            onRemove={voice.clear}
-            onRewriteInVoice={
-              written && voice.profile && !written.result.voiced ? () => void write(accessCode) : undefined
-            }
-            busy={busy}
-          />
-        </div>
+        {view === "live" && (
+          <div className="mt-14">
+            <VoiceSheet
+              profile={voice.profile}
+              maxPosts={voice.maxPosts}
+              onSave={voice.save}
+              onRemove={voice.clear}
+              onRewriteInVoice={
+                written && voice.profile && !written.result.voiced ? () => void write(accessCode) : undefined
+              }
+              busy={busy}
+            />
+          </div>
+        )}
       </div>
     </section>
   );

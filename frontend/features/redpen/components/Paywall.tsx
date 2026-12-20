@@ -2,36 +2,40 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { payableItems } from "@/features/offer/content";
 import { REDPEN_COPY } from "@/features/redpen/copy";
 import { SOLID_BUTTON } from "@/features/redpen/styles";
 import { AccessCodeForm } from "@/features/redpen/components/AccessCodeForm";
 
 export interface PaywallCopy {
   paywallTitle: string;
+  /** What Pro gives here, in one line. The price line is shared, so leave it out. */
   paywallBody: string;
 }
 
 interface PaywallProps {
   initialCode: string;
-  /** Retries the rewrite with this code. */
+  /** Tries again with this code. */
   onUseCode: (code: string) => void;
   busy: boolean;
-  /** What the server said about the last try: out of fixes, a wrong code, an outage. */
+  /** A problem with the last try: a wrong or used-up code, an outage. */
   error: string | null;
-  /** Why Pro is needed here; the used-up free fixes by default. */
-  copy?: PaywallCopy;
+  /** Why Pro is needed here. */
+  copy: PaywallCopy;
+  /** Take focus when shown. Leave on when a tap opened it; turn off where the page already focuses a heading. */
+  autoFocus?: boolean;
 }
 
 /**
- * Why this needs Pro, a link to pricing, and the field for the code we email after payment.
- * Render it only after a tap the visitor can't finish without Pro (spec 005 US2): it takes focus when it opens.
+ * The one paywall (spec 035 S2), used at the free limit, on X/Threads versions and on /brief:
+ * what Pro gives, the price, one button to pricing, and the field for the code we email after payment.
  */
-export function Paywall({ initialCode, onUseCode, busy, error, copy = REDPEN_COPY }: PaywallProps) {
+export function Paywall({ initialCode, onUseCode, busy, error, copy, autoFocus = true }: PaywallProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   // The caller scrolls; focus alone would jump.
   useEffect(() => {
-    titleRef.current?.focus({ preventScroll: true });
-  }, []);
+    if (autoFocus) titleRef.current?.focus({ preventScroll: true });
+  }, [autoFocus]);
 
   return (
     <section aria-label={copy.paywallTitle} className="max-w-2xl border border-foreground bg-[var(--sheet)] p-6 sm:p-8">
@@ -39,6 +43,7 @@ export function Paywall({ initialCode, onUseCode, busy, error, copy = REDPEN_COP
         {copy.paywallTitle}
       </h3>
       <p className="mt-2 text-muted-foreground">{copy.paywallBody}</p>
+      <p className="mt-2 font-semibold text-foreground">{REDPEN_COPY.paywallPrice(payableItems["pro-month"].amountInr)}</p>
       <Link href="/pricing" className={`${SOLID_BUTTON} mt-5`}>
         {REDPEN_COPY.paywallLink}
       </Link>
