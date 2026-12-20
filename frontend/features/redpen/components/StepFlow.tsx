@@ -24,6 +24,7 @@ import { usePeople } from "@/features/people/usePeople";
 import { useVoiceProfile } from "@/features/voice/useVoiceProfile";
 import { VoiceSheet } from "@/features/voice/components/VoiceSheet";
 import { useFactVault } from "@/features/vault/useFactVault";
+import { useRecentPosts } from "@/features/posts/useRecentPosts";
 import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
 import { VaultSheet } from "@/features/vault/components/VaultSheet";
 
@@ -39,6 +40,7 @@ export function StepFlow() {
   const people = usePeople();
   const voice = useVoiceProfile(accessCode.trim() !== "");
   const vault = useFactVault(accessCode.trim() !== "");
+  const recent = useRecentPosts();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -50,6 +52,7 @@ export function StepFlow() {
     dispatch,
     vault,
     voice,
+    recent,
   });
 
   // Nothing draws until the tab's saved work is back, so a reload never flashes Home before the step it was on.
