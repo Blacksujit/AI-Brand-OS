@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/config/site";
-import { HeaderAccountLink } from "@/features/auth/components/HeaderAccountLink";
+import { HeaderNav } from "@/features/auth/components/HeaderNav";
 
 export function OfferHeader() {
   return (
@@ -9,15 +9,7 @@ export function OfferHeader() {
         <span className="font-hand inline-block -rotate-2 text-[26px] font-bold leading-none">{siteConfig.name}</span>
         <span className="hidden text-sm text-muted-foreground sm:inline">{siteConfig.tagline}</span>
       </Link>
-      <nav className="flex items-center gap-6 text-[15px] font-semibold text-foreground">
-        <Link href="/waitlist" className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline">
-          Waitlist
-        </Link>
-        <Link href="/pricing" className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline">
-          Pricing
-        </Link>
-        <HeaderAccountLink />
-      </nav>
+      <HeaderNav showWaitlist={process.env.WAITLIST_ONLY === "true"} />
     </header>
   );
 }
