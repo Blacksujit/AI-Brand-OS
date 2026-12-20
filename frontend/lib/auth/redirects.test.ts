@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { afterSignInUrl } from "@/lib/auth/redirects";
+import { AFTER_SIGN_OUT_PATH, afterSignInUrl } from "@/lib/auth/redirects";
+
+test("signing out lands in the editor, which works without an account, not on the waitlist home page", () => {
+  assert.equal(AFTER_SIGN_OUT_PATH, "/try");
+});
 
 test("the after-sign-in address carries its own query, so the host cannot copy ?code= onto it", () => {
   const url = afterSignInUrl("https://staging--plainspoke.netlify.app");

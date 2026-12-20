@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/config/site";
+import { HeaderAccountLink } from "@/features/auth/components/HeaderAccountLink";
 
 export function OfferHeader() {
   return (
@@ -15,6 +16,7 @@ export function OfferHeader() {
         <Link href="/pricing" className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline">
           Pricing
         </Link>
+        <HeaderAccountLink />
       </nav>
     </header>
   );
