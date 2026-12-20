@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import type { SentenceAttribution } from "@/lib/sources/attribute";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
 import type { ChannelVersion } from "@/lib/channels/limits";

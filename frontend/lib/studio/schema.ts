@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import type { GenericnessReport } from "@/lib/voice/genericness";
 
 export const STUDIO_LIMITS = {

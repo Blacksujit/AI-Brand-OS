@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import type { GenericnessSignal } from "@/lib/voice/genericness";
 import type { BandKey } from "@/lib/roast/band";
 
