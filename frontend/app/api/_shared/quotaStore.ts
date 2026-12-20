@@ -1,4 +1,7 @@
 import { currentStage, type Stage } from "@/lib/config/stage";
+import { BudgetedLlm } from "@/lib/llm/budgeted";
+import type { LlmClient } from "@/lib/llm/types";
+import { ModelBudget } from "@/lib/quota/modelBudget";
 import { FallbackQuotaStore } from "@/lib/quota/fallbackStore";
 import { QuotaKeys, type QuotaScope } from "@/lib/quota/keys";
 import { UpstashQuotaStore } from "@/lib/quota/upstashStore";
@@ -42,12 +45,28 @@ export function createQuotaBackend(env: Readonly<Record<string, string | undefin
 // (spec 004 ADR-004), also while counting in memory.
 const shared = globalThis as typeof globalThis & { plainspokeQuota?: QuotaBackend };
 
-export function createQuotaGuard(scope: QuotaScope, policy: QuotaPolicy): QuotaGuard {
+function sharedBackend(): QuotaBackend {
   shared.plainspokeQuota ??= createQuotaBackend(process.env, {
     stage: currentStage(),
     fetch: (input, init) => fetch(input, init),
     log: (line) => console.error(line),
   });
-  const { store, keys } = shared.plainspokeQuota;
+  return shared.plainspokeQuota;
+}
+
+export function createQuotaGuard(scope: QuotaScope, policy: QuotaPolicy): QuotaGuard {
+  const { store, keys } = sharedBackend();
   return new QuotaGuard(store, policy, keys(scope));
+}
+
+// Model calls per UTC day for the whole site. A roast is 2 calls, a rewrite 1 to 2, questions 1.
+const DEFAULT_MODEL_DAILY_CAP = 2000;
+
+/** Wraps a route's model client in the site-wide daily cap (spec 035 S1). MODEL_DAILY_CAP overrides the cap. */
+export function withModelBudget(llm: LlmClient | null): LlmClient | null {
+  if (!llm) return null;
+  const { store, keys } = sharedBackend();
+  const parsed = Number.parseInt(process.env.MODEL_DAILY_CAP?.trim() ?? "", 10);
+  const cap = Number.isFinite(parsed) ? parsed : DEFAULT_MODEL_DAILY_CAP;
+  return new BudgetedLlm(llm, new ModelBudget(store, keys("model"), cap));
 }

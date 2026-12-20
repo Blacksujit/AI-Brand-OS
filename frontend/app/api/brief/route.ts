@@ -1,3 +1,4 @@
+import { withModelBudget } from "@/app/api/_shared/quotaStore";
 import { NextResponse, type NextRequest } from "next/server";
 import { fixQuota } from "@/app/api/_shared/fixQuota";
 import { briefRequestSchema, type BriefErrorResponse, type BriefResponse } from "@/lib/brief/schema";
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<BriefResp
   }
   const service = new BriefService({
     quota: fixQuota,
-    llm: createLlmFromEnv(LLM_TIMEOUT_MS),
+    llm: withModelBudget(createLlmFromEnv(LLM_TIMEOUT_MS)),
     lexicon: SOURCE_LEXICON,
     onModelError: (reason) => console.error(`[brief] model failed: ${reason}`),
   });

@@ -1,3 +1,4 @@
+import { withModelBudget } from "@/app/api/_shared/quotaStore";
 import { NextResponse, type NextRequest } from "next/server";
 import { clientIp } from "@/lib/http/clientIp";
 import { gatePost, type NotAPostResponse } from "@/app/api/_shared/gateResponse";
@@ -63,7 +64,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
     return fail(402, { error: "quota", remaining: 0, message: "That's today's free fixes. Pro gives you 200 a month." });
   }
 
-  const llm = createRewriteLlmFromEnv((message) => console.warn(`[fix/rewrite] ${message}`));
+  const llm = withModelBudget(createRewriteLlmFromEnv((message) => console.warn(`[fix/rewrite] ${message}`)));
   if (!llm) {
     await fix.release();
     return fail(503, { error: "unavailable", message: "The rewriter is offline right now. Try again soon." });
