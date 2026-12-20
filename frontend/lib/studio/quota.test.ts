@@ -111,3 +111,35 @@ test("remaining never goes below zero, and an expired code counts as no code", a
   assert.deepEqual(await g.remaining("user:a", undefined, DAY), { remaining: 0, limit: 1 });
   assert.deepEqual(await g.remaining("user:a", "old", DAY), { remaining: 0, limit: 1 });
 });
+
+test("codes from a code book (Gumroad keys) are checked after the fixed codes and count with their own limit", async () => {
+  const sold = new Map([["GUM-KEY", { limit: 3, expiresOn: "2026-12-31" }], ["OLD-KEY", { limit: 3, expiresOn: "2026-12-01" }]]);
+  const lookups: string[] = [];
+  const codeBook = {
+    async lookup(code: string) {
+      lookups.push(code);
+      return sold.get(code.toUpperCase());
+    },
+  };
+  const g = new QuotaGuard(new MemoryQuotaStore(), { freeDailyLimit: 2, accessCodes: parseAccessCodes("FIXED:5"), codeBook }, KEYS);
+  assert.equal(await g.checkCode("fixed", DAY), "valid");
+  assert.deepEqual(lookups, [], "a fixed code never reaches the code book");
+  assert.equal(await g.checkCode("gum-key", DAY), "valid");
+  assert.equal(await g.checkCode("OLD-KEY", DAY), "expired");
+  assert.equal(await g.checkCode("nope", DAY), "unknown");
+  assert.equal(await g.checkCode(undefined, DAY), "unknown");
+  assert.equal((await g.reserve("1.1.1.1", "gum-key", DAY)).remaining, 2);
+  assert.equal((await g.reserve("2.2.2.2", "GUM-KEY", DAY)).remaining, 1, "counts per key, not per IP");
+  // An expired or unknown key falls back to the free allowance, as fixed codes do.
+  assert.equal((await g.reserve("3.3.3.3", "OLD-KEY", DAY)).remaining, 1);
+});
+
+test("a code book that cannot answer makes the check fail loudly, not free", async () => {
+  const codeBook = {
+    async lookup(): Promise<undefined> {
+      throw new Error("gumroad down");
+    },
+  };
+  const g = new QuotaGuard(new MemoryQuotaStore(), { freeDailyLimit: 2, accessCodes: new Map(), codeBook }, KEYS);
+  await assert.rejects(g.checkCode("ANY", DAY), /gumroad down/);
+});
