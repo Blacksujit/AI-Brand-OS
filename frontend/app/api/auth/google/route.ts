@@ -1,20 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { eligibleCodes, proofCookieValid } from "@/lib/auth/eligibility";
-import { SIGNIN_COOKIE, authEnv, supabaseFor } from "@/app/api/_shared/authServer";
-import { parseInviteCodes } from "@/lib/invite/invite";
-import { parseAccessCodes } from "@/lib/studio/quota";
+import { NEXT_COOKIE, NEXT_COOKIE_MAX_AGE_SECONDS, authEnv, supabaseFor } from "@/app/api/_shared/authServer";
+import { safeNextPath } from "@/lib/auth/redirects";
 
 export const runtime = "nodejs";
 export const maxDuration = 10;
 
-/** Starts Google sign-in, but only for someone who just entered an eligible access code. */
+/** Starts Google sign-in for anyone. `?next=` is kept only when it is one of our own pages. */
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const back = (reason: string) => NextResponse.redirect(new URL(`/login?problem=${reason}`, request.nextUrl.origin));
   const env = authEnv();
   if (!env) return back("unavailable");
-
-  const eligible = eligibleCodes(parseInviteCodes(process.env.INVITE_CODES), parseAccessCodes(process.env.STUDIO_ACCESS_CODES), new Date());
-  if (!proofCookieValid(request.cookies.get(SIGNIN_COOKIE)?.value, eligible, process.env.QUOTA_HASH_SECRET?.trim() ?? "")) return back("code");
 
   const { client, apply } = supabaseFor(request, env);
   const { data, error } = await client.auth.signInWithOAuth({
@@ -25,5 +20,16 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     console.warn("[signin] could not start Google sign-in");
     return back("unavailable");
   }
-  return apply(NextResponse.redirect(data.url));
+  const response = apply(NextResponse.redirect(data.url));
+  const next = safeNextPath(request.nextUrl.searchParams.get("next"));
+  if (next) {
+    response.cookies.set(NEXT_COOKIE, next, {
+      httpOnly: true,
+      secure: request.nextUrl.protocol === "https:",
+      sameSite: "lax",
+      path: "/",
+      maxAge: NEXT_COOKIE_MAX_AGE_SECONDS,
+    });
+  }
+  return response;
 }

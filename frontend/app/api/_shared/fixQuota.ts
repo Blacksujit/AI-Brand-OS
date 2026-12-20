@@ -1,10 +1,8 @@
 import { createQuotaGuard } from "@/app/api/_shared/quotaStore";
 import { parseAccessCodes } from "@/lib/studio/quota";
+import { FREE_REWRITES } from "@/lib/fix/freeRewrites";
 
-const DEFAULT_FREE_TOTAL = 3;
-
-/** Free rewrites per signed-in account, ever (spec 035 D1). */
-export const FREE_REWRITES = Number(process.env.FIX_FREE_TOTAL) || DEFAULT_FREE_TOTAL;
+export { FREE_REWRITES };
 
 /**
  * One allowance for rewrites and Monday briefs. Pro subscriptions and done-for-you orders issue access codes
