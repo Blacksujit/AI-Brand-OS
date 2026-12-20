@@ -14,6 +14,8 @@ export interface AddedUse {
 export interface QuotaStore {
   /** Adds 1 as one step, so uses at the same moment each get their own count. */
   add(key: QuotaKey): Promise<AddedUse>;
+  /** The count as it stands, without changing it. 0 for a key never counted. */
+  peek(key: QuotaKey): Promise<number>;
 }
 
 /** Per server instance and gone on a restart: for local runs, and the backup when the real store fails. */
@@ -22,6 +24,10 @@ export class MemoryQuotaStore implements QuotaStore {
 
   async add({ id }: QuotaKey): Promise<AddedUse> {
     return { count: this.change(id, 1), undo: async () => void this.change(id, -1) };
+  }
+
+  async peek({ id }: QuotaKey): Promise<number> {
+    return this.counts.get(id) ?? 0;
   }
 
   private change(id: string, by: number): number {
@@ -115,12 +121,24 @@ export class QuotaGuard {
     };
   }
 
+  /** What `reserve` would leave before this use, without taking one (the workspace shows it, spec 036). */
+  async remaining(ip: string, accessCode: string | undefined, now: Date = new Date()): Promise<{ remaining: number; limit: number }> {
+    const { key, limit } = this.resolve(ip, accessCode, now);
+    const count = await this.store.peek(key);
+    return { remaining: Math.max(0, limit - count), limit };
+  }
+
   /** "expired" once the UTC day after `expiresOn` begins. */
   codeStatus(accessCode: string | undefined, now: Date = new Date()): CodeStatus {
     const entry = accessCode ? this.policy.accessCodes.get(accessCode.toUpperCase()) : undefined;
     if (!entry) return "unknown";
     if (entry.expiresOn && now.toISOString().slice(0, 10) > entry.expiresOn) return "expired";
     return "valid";
+  }
+
+  /** Last day a known code works (YYYY-MM-DD), null when it never ends or is unknown. */
+  expiresOn(accessCode: string): string | null {
+    return this.policy.accessCodes.get(accessCode.toUpperCase())?.expiresOn ?? null;
   }
 
   /** True only for a code that exists and hasn't expired. */

@@ -91,3 +91,23 @@ test("lifetime policy: the free count never resets and is per subject", async ()
   assert.equal((await g.reserve("user:a", undefined, new Date("2027-03-01T10:00:00Z"))).allowed, false);
   assert.equal((await g.reserve("user:b", undefined, DAY)).allowed, true);
 });
+
+test("remaining reads the count without taking a use, for free subjects and codes", async () => {
+  const store = new MemoryQuotaStore();
+  const g = new QuotaGuard(store, { freeDailyLimit: 3, freePeriod: "lifetime", accessCodes: parseAccessCodes("PRO-1:200:2026-12-31") }, KEYS);
+  assert.deepEqual(await g.remaining("user:a", undefined, DAY), { remaining: 3, limit: 3 });
+  await g.reserve("user:a", undefined, DAY);
+  for (let i = 0; i < 3; i += 1) {
+    assert.deepEqual(await g.remaining("user:a", undefined, DAY), { remaining: 2, limit: 3 });
+  }
+  await g.reserve("user:z", "pro-1", DAY);
+  assert.deepEqual(await g.remaining("user:a", "PRO-1", DAY), { remaining: 199, limit: 200 });
+});
+
+test("remaining never goes below zero, and an expired code counts as no code", async () => {
+  const g = new QuotaGuard(new MemoryQuotaStore(), { freeDailyLimit: 1, freePeriod: "lifetime", accessCodes: parseAccessCodes("OLD:5:2026-01-01") }, KEYS);
+  await g.reserve("user:a", undefined, DAY);
+  await g.reserve("user:a", undefined, DAY);
+  assert.deepEqual(await g.remaining("user:a", undefined, DAY), { remaining: 0, limit: 1 });
+  assert.deepEqual(await g.remaining("user:a", "old", DAY), { remaining: 0, limit: 1 });
+});

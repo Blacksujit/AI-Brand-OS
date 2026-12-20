@@ -42,6 +42,14 @@ export function supabaseFor(request: NextRequest, { url, anonKey }: AuthEnv) {
   };
 }
 
+export type AuthSession = ReturnType<typeof supabaseFor>;
+
+/** The account id Supabase vouches for, or null when signed out or the token is refused. */
+export async function verifiedUserId(session: AuthSession): Promise<string | null> {
+  const { data, error } = await session.client.auth.getUser();
+  return error || !data.user?.id ? null : data.user.id;
+}
+
 /** Email of the signed-in user for a server-rendered page, or null. Verifies the token with Supabase, not just the cookie. */
 export async function signedInEmail(env: AuthEnv | null = authEnv()): Promise<string | null> {
   if (!env) return null;

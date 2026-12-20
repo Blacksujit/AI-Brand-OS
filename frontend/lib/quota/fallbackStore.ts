@@ -39,4 +39,17 @@ export class FallbackQuotaStore implements QuotaStore {
       },
     };
   }
+
+  /**
+   * The real store only. A memory count is per server, so showing it as "rewrites left" would be a made-up
+   * number; the caller says it can't tell right now instead.
+   */
+  async peek(key: QuotaKey): Promise<number> {
+    try {
+      return await this.primary.peek(key);
+    } catch (error: unknown) {
+      this.log(`[quota] a count could not be read. ${reason(error)}`);
+      throw error;
+    }
+  }
 }

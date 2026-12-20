@@ -14,7 +14,7 @@ test("signing out lands in the editor, which works without an account, not on th
 test("the after-sign-in address carries its own query, so the host cannot copy ?code= onto it", () => {
   const url = afterSignInUrl("https://staging--plainspoke.netlify.app");
   assert.equal(url.origin, "https://staging--plainspoke.netlify.app");
-  assert.equal(url.pathname, "/account");
+  assert.equal(url.pathname, "/home");
   assert.notEqual(url.search, "");
   assert.equal(url.searchParams.has("code"), false);
 });
@@ -31,5 +31,7 @@ test("anything off the allow-list is refused, so the return path is never an ope
     assert.equal(safeNextPath(bad), null, String(bad));
   }
   assert.equal(safeNextPath("/brief"), "/brief");
-  assert.equal(afterSignInUrl("https://a.test", null).pathname, "/account");
+  assert.equal(safeNextPath("/home"), "/home");
+  assert.equal(safeNextPath("/account"), "/account");
+  assert.equal(afterSignInUrl("https://a.test", null).pathname, "/home");
 });
