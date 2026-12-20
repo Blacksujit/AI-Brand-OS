@@ -16,7 +16,6 @@ dist/
 build/
 
 # Data
-backend/data/
 *.db
 *.sqlite
 

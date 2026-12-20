@@ -167,9 +167,9 @@ specs/                   Spec-driven feature work: spec → plan (ADRs) → task
 docs/                    Product specs, brand, research
 ```
 
-> **Legacy:** `backend/` and `docker-compose.yml` are the earlier BrandOS prototype (Python, FastAPI, LangGraph). The live app doesn't use them, and they'll be removed.
-
 ## Roadmap
+
+What is left before and after launch: [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 Private beta: waitlist open, invites sent by hand.
 
