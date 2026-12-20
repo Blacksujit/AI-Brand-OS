@@ -5,6 +5,7 @@ import { ACCOUNT_COPY as copy } from "@/features/auth/copy";
 import { browserSyncDeps } from "@/features/sync/deps";
 import { OUTLINE_BUTTON, SOLID_BUTTON } from "@/features/redpen/styles";
 import { deleteEverything, SYNC_NOTE_KEY } from "@/lib/sync/client";
+import { AFTER_SIGN_OUT_PATH } from "@/lib/auth/redirects";
 import { parsePeople, PEOPLE_STORAGE_KEY } from "@/lib/people/people";
 
 type Note = { at: number; ok: boolean } | null;
@@ -48,7 +49,7 @@ export function AccountSync() {
     try {
       if (!(await deleteEverything(browserSyncDeps(), personIds()))) throw new Error("refused");
       await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
-      window.location.assign("/");
+      window.location.assign(AFTER_SIGN_OUT_PATH);
     } catch {
       setFailed(true);
       setBusy(false);

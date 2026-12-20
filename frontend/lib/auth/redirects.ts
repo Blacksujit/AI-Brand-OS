@@ -6,3 +6,6 @@
 export function afterSignInUrl(origin: string): URL {
   return new URL("/account?signed_in=1", origin);
 }
+
+/** Where signing out lands: the editor works without an account, so the visitor keeps going. */
+export const AFTER_SIGN_OUT_PATH = "/try";
