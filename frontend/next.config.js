@@ -1,3 +1,5 @@
+const { securityHeaders } = require("./securityHeaders.js");
+
 // Netlify sets CONTEXT only while building ("production", "branch-deploy", "deploy-preview"); functions do not see it
 // at runtime, so it is inlined here. lib/config/stage.ts treats anything but "production" as staging (ADR-029-1).
 const deployContext = (process.env.CONTEXT || "").trim();
@@ -17,8 +19,8 @@ const nextConfig = {
   },
   async headers() {
     // Staging and previews must not be indexed next to the real site.
-    if (isProduction) return [];
-    return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+    const noindex = isProduction ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    return [{ source: "/:path*", headers: [...securityHeaders(), ...noindex] }];
   },
   async redirects() {
     // The old BrandOS landing page was retired; keep its links working.

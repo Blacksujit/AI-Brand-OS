@@ -1,5 +1,18 @@
 {
   "extends": "next/core-web-vitals",
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "zod",
+            "message": "Import z from @/lib/validation/zod: it turns off Zod's eval probe, which our CSP reports."
+          }
+        ]
+      }
+    ]
+  },
   "overrides": [
     {
       "files": ["lib/**/*.ts"],
@@ -7,6 +20,12 @@
         "no-restricted-imports": [
           "error",
           {
+            "paths": [
+              {
+                "name": "zod",
+                "message": "Import z from @/lib/validation/zod: it turns off Zod's eval probe, which our CSP reports."
+              }
+            ],
             "patterns": [
               {
                 "group": ["@/features/*", "@/app/*", "@/components/*", "react", "react-dom", "next", "next/*"],
@@ -16,6 +35,10 @@
           }
         ]
       }
+    },
+    {
+      "files": ["lib/validation/zod.ts"],
+      "rules": { "no-restricted-imports": "off" }
     }
   ]
 }
