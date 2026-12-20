@@ -161,8 +161,8 @@ export const STEP_COPY = {
     startOver: "Start with another post",
   },
   limit: {
-    title: "That's your free posts for today",
-    body: "Keep this tab open and finish tomorrow, or finish now with Pro. Your answers stay here.",
+    title: "That's your free posts",
+    body: "Finish this one with Pro. Your answers stay here.",
     price: "Pro ₹149 for 30 days",
     priceBody: "200 posts a month, each also written for X and Threads. Pay by UPI. It never renews by itself.",
     getPro: "Get Pro",
@@ -172,6 +172,12 @@ export const STEP_COPY = {
     title: "The post didn't come out right",
     body: "Your words and answers are still here, and this didn't use a free post.",
     tryAgain: "Try again",
+    change: "Change my answers",
+  },
+  signIn: {
+    title: "Sign in to get your post",
+    body: "Your words and answers stay here while you sign in.",
+    google: "Continue with Google",
     change: "Change my answers",
   },
 } as const;

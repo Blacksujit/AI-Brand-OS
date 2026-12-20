@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AFTER_SIGN_OUT_PATH, afterSignInUrl, safeNextPath } from "@/lib/auth/redirects";
+import { AFTER_SIGN_OUT_PATH, afterSignInUrl, googleSignInHref, safeNextPath } from "@/lib/auth/redirects";
+
+test("the Google sign-in link carries the return path only when there is one", () => {
+  assert.equal(googleSignInHref("/try"), "/api/auth/google?next=%2Ftry");
+  assert.equal(googleSignInHref(null), "/api/auth/google");
+});
 
 test("signing out lands in the editor, which works without an account, not on the waitlist home page", () => {
   assert.equal(AFTER_SIGN_OUT_PATH, "/try");

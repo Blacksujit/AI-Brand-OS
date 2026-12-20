@@ -15,5 +15,10 @@ export function safeNextPath(raw: string | null | undefined): ReturnPath | null 
   return RETURN_PATHS.find((path) => path === raw) ?? null;
 }
 
+/** The link that starts Google sign-in and comes back to `next` afterwards. */
+export function googleSignInHref(next: ReturnPath | null): string {
+  return next ? `/api/auth/google?next=${encodeURIComponent(next)}` : "/api/auth/google";
+}
+
 /** Where signing out lands: the editor works without an account, so the visitor keeps going. */
 export const AFTER_SIGN_OUT_PATH = "/try";

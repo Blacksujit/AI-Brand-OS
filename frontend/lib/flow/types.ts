@@ -55,6 +55,8 @@ export interface FlowState {
   codeNotice: string | null;
   busy: FlowBusy;
   error: string | null;
+  /** The server refused a free rewrite until the visitor signs in with Google (401, spec 035 D1). */
+  signIn: boolean;
   step: FlowStep;
   /** The question on screen, from 0; kept when leaving the questions so Back returns to it. */
   questionIndex: number;

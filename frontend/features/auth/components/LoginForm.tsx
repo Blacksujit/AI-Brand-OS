@@ -1,7 +1,7 @@
 import { LOGIN_COPY as copy, type LoginProblem } from "@/features/auth/copy";
 import { LARGE_SOLID_BUTTON, STEP_COLUMN, STEP_HEADING } from "@/features/redpen/styles";
 import { OfferShell } from "@/features/offer/components/OfferShell";
-import type { ReturnPath } from "@/lib/auth/redirects";
+import { googleSignInHref, type ReturnPath } from "@/lib/auth/redirects";
 
 interface LoginFormProps {
   problem: LoginProblem | null;
@@ -13,7 +13,7 @@ interface LoginFormProps {
 
 /** One step: continue with Google. Anyone can sign in (spec 035 D1). */
 export function LoginForm({ problem, free, next }: LoginFormProps) {
-  const href = next ? `/api/auth/google?next=${encodeURIComponent(next)}` : "/api/auth/google";
+  const href = googleSignInHref(next);
   return (
     <OfferShell>
       <div className={STEP_COLUMN}>

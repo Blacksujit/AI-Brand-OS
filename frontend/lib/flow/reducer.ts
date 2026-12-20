@@ -16,6 +16,7 @@ export const INITIAL_FLOW_STATE: FlowState = {
   codeNotice: null,
   busy: null,
   error: null,
+  signIn: false,
   step: "home",
   questionIndex: 0,
 };
@@ -27,6 +28,7 @@ const CLEARED_FIX = {
   rewrite: null,
   paywall: null,
   rejectedCode: "",
+  signIn: false,
   questionIndex: 0,
 } satisfies Partial<FlowState>;
 
@@ -64,6 +66,7 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
         codeNotice: null,
         busy: "roast",
         error: null,
+        signIn: false,
       };
     case "roastSucceeded":
       return { ...state, ...CLEARED_FIX, roast: action.roast, roastedPost: action.post, busy: null, step: "marked" };
@@ -86,7 +89,7 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     case "answer":
       return { ...state, answers: { ...state.answers, [action.id]: action.answer } };
     case "rewriteStarted":
-      return { ...state, codeNotice: null, busy: "rewrite", error: null };
+      return { ...state, codeNotice: null, busy: "rewrite", error: null, signIn: false };
     case "savedCodeDropped":
       return { ...state, accessCode: "", codeNotice: action.notice };
     case "savedCodeUsedUp":
@@ -102,7 +105,7 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
         step: "post",
       };
     case "rewriteFailed": {
-      const failed = { ...state, busy: null, error: action.message };
+      const failed = { ...state, busy: null, error: action.message, signIn: action.status === 401 };
       if (opensPaywall(action.status, action.code)) {
         return { ...failed, paywall: action.from, rejectedCode: action.status === 400 ? action.code : "" };
       }
@@ -113,7 +116,7 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     case "editRewrite":
       return state.rewrite ? { ...state, rewrite: { ...state.rewrite, text: action.text } } : state;
     case "goTo":
-      return { ...state, ...reachableStep(state, action.step, action.questionIndex), paywall: null, error: null };
+      return { ...state, ...reachableStep(state, action.step, action.questionIndex), paywall: null, error: null, signIn: false };
     case "next":
       return { ...state, questionIndex: lastIndexCapped(state, state.questionIndex + 1) };
     case "skip": {
