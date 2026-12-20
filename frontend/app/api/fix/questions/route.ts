@@ -1,3 +1,4 @@
+import { withModelBudget } from "@/app/api/_shared/quotaStore";
 import { NextResponse, type NextRequest } from "next/server";
 import { gatePost, type NotAPostResponse } from "@/app/api/_shared/gateResponse";
 import { createQuestionsLlmFromEnv } from "@/lib/llm/fromEnv";
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixQuesti
   const report = slopReport(post);
 
   let questions: FixQuestion[] | null = null;
-  const llm = createQuestionsLlmFromEnv((message) => console.warn(`[fix/questions] ${message}`));
+  const llm = withModelBudget(createQuestionsLlmFromEnv((message) => console.warn(`[fix/questions] ${message}`)));
   if (llm) {
     try {
       questions = await new FixCoach(llm, SOURCE_LEXICON).questions(post, report);

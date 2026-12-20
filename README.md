@@ -119,7 +119,9 @@ GEMINI_API_KEY=your-key        # free key from Google AI Studio
 | `GROQ_API_KEY` | A backup model for questions and rewrites when Gemini is busy, over its limit or (for questions) too slow | unset (no backup) |
 | `JUDGE_ENABLED` | Set to `false` to score with the rules only | on when a Gemini key is set |
 | `ROAST_CARD_SECRET` | Signing share-card URLs | unset |
-| `FIX_FREE_DAILY` / `ROAST_FREE_DAILY` | Free daily limits per visitor | see `lib/studio` |
+| `FIX_FREE_TOTAL` | Free rewrites per signed-in Google account, ever | 3 |
+| `ROAST_FREE_DAILY` | Free roasts per visitor per day | see `lib/studio` |
+| `MODEL_DAILY_CAP` | Model calls per UTC day across the whole site | 2000 |
 | `STUDIO_ACCESS_CODES` | Pro codes, as `CODE:limit[:YYYY-MM-DD],...` | unset |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `QUOTA_NAMESPACE`, `QUOTA_HASH_SECRET` | Usage counts that survive a restart; set all four | unset (counted in memory) |
 | `EDGE_SECRET` | Trusting Cloudflare's visitor address; needs a matching Cloudflare rule ([settings](docs/gtm/08-beta-launch.md#5-usage-counts-settings-spec-009)) | unset |

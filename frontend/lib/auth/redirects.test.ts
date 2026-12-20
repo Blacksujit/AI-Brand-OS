@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AFTER_SIGN_OUT_PATH, afterSignInUrl } from "@/lib/auth/redirects";
+import { AFTER_SIGN_OUT_PATH, afterSignInUrl, googleSignInHref, safeNextPath } from "@/lib/auth/redirects";
+
+test("the Google sign-in link carries the return path only when there is one", () => {
+  assert.equal(googleSignInHref("/try"), "/api/auth/google?next=%2Ftry");
+  assert.equal(googleSignInHref(null), "/api/auth/google");
+});
 
 test("signing out lands in the editor, which works without an account, not on the waitlist home page", () => {
   assert.equal(AFTER_SIGN_OUT_PATH, "/try");
@@ -12,4 +17,19 @@ test("the after-sign-in address carries its own query, so the host cannot copy ?
   assert.equal(url.pathname, "/account");
   assert.notEqual(url.search, "");
   assert.equal(url.searchParams.has("code"), false);
+});
+
+test("a return path from the allow-list brings the user back there, still with a query of our own", () => {
+  const url = afterSignInUrl("https://plainspoke.sujit.top", safeNextPath("/try"));
+  assert.equal(url.pathname, "/try");
+  assert.equal(url.origin, "https://plainspoke.sujit.top");
+  assert.equal(url.searchParams.get("signed_in"), "1");
+});
+
+test("anything off the allow-list is refused, so the return path is never an open redirect", () => {
+  for (const bad of [undefined, "", "//evil.com", "https://evil.com/try", "/try/../account", "/try?x=1", "/TRY", "\\\\evil.com", "/login"]) {
+    assert.equal(safeNextPath(bad), null, String(bad));
+  }
+  assert.equal(safeNextPath("/brief"), "/brief");
+  assert.equal(afterSignInUrl("https://a.test", null).pathname, "/account");
 });

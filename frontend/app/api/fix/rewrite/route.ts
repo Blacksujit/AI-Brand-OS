@@ -1,10 +1,12 @@
+import { withModelBudget } from "@/app/api/_shared/quotaStore";
 import { NextResponse, type NextRequest } from "next/server";
 import { clientIp } from "@/lib/http/clientIp";
 import { gatePost, type NotAPostResponse } from "@/app/api/_shared/gateResponse";
 import { isBusy } from "@/lib/llm/busy";
 import { DailyLimitError } from "@/lib/llm/types";
 import { createRewriteLlmFromEnv } from "@/lib/llm/fromEnv";
-import { fixQuota } from "@/app/api/_shared/fixQuota";
+import { FREE_REWRITES, fixQuota } from "@/app/api/_shared/fixQuota";
+import { authEnv, supabaseFor } from "@/app/api/_shared/authServer";
 import { FixCoach } from "@/lib/fix/coach";
 import { voiceCheckFor } from "@/lib/fix/voiceCheck";
 import { rewritePromptVersion } from "@/lib/prompts/fix";
@@ -22,8 +24,26 @@ function fail(status: number, body: FixErrorResponse): NextResponse<FixErrorResp
   return NextResponse.json(body, { status });
 }
 
+type RewriteReply = NextResponse<FixRewriteResponse | FixErrorResponse | NotAPostResponse>;
+type Session = ReturnType<typeof supabaseFor>;
+
 /** Rewrites a post with only the author's facts. Takes one fix, given back when the rewrite fails. */
-export async function POST(request: NextRequest): Promise<NextResponse<FixRewriteResponse | FixErrorResponse | NotAPostResponse>> {
+export async function POST(request: NextRequest): Promise<RewriteReply> {
+  const env = authEnv();
+  const session = env ? supabaseFor(request, env) : null;
+  const response = await rewrite(request, session);
+  // Keeps a session Supabase refreshed while checking it.
+  return session ? session.apply(response) : response;
+}
+
+/** The free subject: the verified account id, or null when signed out or the token is refused. */
+async function accountId(session: Session | null): Promise<string | null> {
+  if (!session) return null;
+  const { data, error } = await session.client.auth.getUser();
+  return error || !data.user?.id ? null : data.user.id;
+}
+
+async function rewrite(request: NextRequest, session: Session | null): Promise<RewriteReply> {
   const body: unknown = await request.json().catch(() => null);
   const parsed = fixRewriteRequestSchema.safeParse(body);
   if (!parsed.success) {
@@ -50,7 +70,19 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
   // Free rewrites use at most the free vault size, whatever the browser sent (spec 001 FR-011).
   const facts = freeAllowance(sentFacts, pro);
 
-  const fix = await fixQuota.reserve(clientIp(request, process.env.EDGE_SECRET), accessCode);
+  // Pro counts per code; free counts per signed-in account, so a new address never brings new rewrites.
+  let subject = clientIp(request, process.env.EDGE_SECRET);
+  if (!pro) {
+    if (!session) {
+      return fail(503, { error: "unavailable", message: "Sign-in is offline right now, so free rewrites are too. Try again soon." });
+    }
+    const id = await accountId(session);
+    if (!id) {
+      return fail(401, { error: "signin", message: `Sign in with Google to get ${FREE_REWRITES} free rewrites.` });
+    }
+    subject = `user:${id}`;
+  }
+  const fix = await fixQuota.reserve(subject, accessCode);
   if (!fix.allowed && pro) {
     return fail(402, {
       error: "code",
@@ -60,10 +92,10 @@ export async function POST(request: NextRequest): Promise<NextResponse<FixRewrit
     });
   }
   if (!fix.allowed) {
-    return fail(402, { error: "quota", remaining: 0, message: "That's today's free fixes. Pro gives you 200 a month." });
+    return fail(402, { error: "quota", remaining: 0, message: `You've used your ${FREE_REWRITES} free rewrites. Pro gives you 200 a month.` });
   }
 
-  const llm = createRewriteLlmFromEnv((message) => console.warn(`[fix/rewrite] ${message}`));
+  const llm = withModelBudget(createRewriteLlmFromEnv((message) => console.warn(`[fix/rewrite] ${message}`)));
   if (!llm) {
     await fix.release();
     return fail(503, { error: "unavailable", message: "The rewriter is offline right now. Try again soon." });

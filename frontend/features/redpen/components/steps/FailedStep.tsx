@@ -14,11 +14,16 @@ interface FailedStepProps {
   onTryAgain: () => void;
   onChange: () => void;
   busy: boolean;
+  /** Set when the server wants Google sign-in first (401): the main action becomes this link. */
+  signInHref?: string;
 }
 
-/** A rewrite that failed after the answers were given: nothing is lost and no free post was used (ADR-007). */
-export function FailedStep({ headingRef, questions, answers, error, onTryAgain, onChange, busy }: FailedStepProps) {
-  const copy = STEP_COPY.failed;
+/**
+ * A rewrite that didn't happen after the answers were given: nothing is lost and no free post was used (ADR-007).
+ * The work is kept in the tab, so after signing in the visitor comes back to these same answers.
+ */
+export function FailedStep({ headingRef, questions, answers, error, onTryAgain, onChange, busy, signInHref }: FailedStepProps) {
+  const copy = signInHref ? STEP_COPY.signIn : STEP_COPY.failed;
   const given = questions.filter((question) => (answers[question.id] ?? "").trim() !== "");
   return (
     <div className="max-w-2xl">
@@ -35,9 +40,15 @@ export function FailedStep({ headingRef, questions, answers, error, onTryAgain, 
         ))}
       </ul>
       <div className="mt-8 flex flex-wrap items-center gap-4">
-        <button type="button" onClick={onTryAgain} disabled={busy} className={LARGE_SOLID_BUTTON}>
-          {copy.tryAgain}
-        </button>
+        {signInHref ? (
+          <a href={signInHref} className={LARGE_SOLID_BUTTON}>
+            {STEP_COPY.signIn.google}
+          </a>
+        ) : (
+          <button type="button" onClick={onTryAgain} disabled={busy} className={LARGE_SOLID_BUTTON}>
+            {STEP_COPY.failed.tryAgain}
+          </button>
+        )}
         <button type="button" onClick={onChange} disabled={busy} className={TEXT_BUTTON}>
           {copy.change}
         </button>

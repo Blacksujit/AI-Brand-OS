@@ -1,8 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import type { NextRequest, NextResponse } from "next/server";
 
-export const SIGNIN_COOKIE = "ps_signin";
-export const SIGNIN_COOKIE_MAX_AGE_SECONDS = 15 * 60;
+/** Where to land after Google: one of safeNextPath's paths, held across the round trip. */
+export const NEXT_COOKIE = "ps_next";
+export const NEXT_COOKIE_MAX_AGE_SECONDS = 15 * 60;
 
 export interface AuthEnv {
   url: string;
@@ -34,7 +35,7 @@ export function supabaseFor(request: NextRequest, { url, anonKey }: AuthEnv) {
   });
   return {
     client,
-    apply: (response: NextResponse): NextResponse => {
+    apply: <T extends NextResponse>(response: T): T => {
       for (const { name, value, options } of pending) response.cookies.set(name, value, options);
       return response;
     },

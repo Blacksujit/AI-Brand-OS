@@ -1,4 +1,4 @@
-import { createQuotaGuard } from "@/app/api/_shared/quotaStore";
+import { createQuotaGuard, withModelBudget } from "@/app/api/_shared/quotaStore";
 import { clientIp } from "@/lib/http/clientIp";
 import { NextResponse, type NextRequest } from "next/server";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
@@ -21,7 +21,7 @@ const quotaGuard = createQuotaGuard("studio", {
 });
 
 function buildGenerator(): PostGenerator | null {
-  const llm = createLlmFromEnv(LLM_TIMEOUT_MS);
+  const llm = withModelBudget(createLlmFromEnv(LLM_TIMEOUT_MS));
   return llm ? new PostGenerator(llm) : null;
 }
 

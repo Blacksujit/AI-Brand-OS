@@ -141,6 +141,25 @@ test("402 opens the paywall without a rejected code; other failures only set the
   assert.equal(outage.error, "down");
 });
 
+test("401 asks for sign-in without the paywall, and the next try, a new roast or Back clears it", () => {
+  const refused = run([
+    ...ASKED,
+    { type: "answer", id: "q1", answer: "40 teams" },
+    { type: "rewriteStarted" },
+    { type: "rewriteFailed", message: "Sign in with Google to get 3 free rewrites.", status: 401, code: "", from: "fixes" },
+  ]);
+  assert.equal(refused.signIn, true);
+  assert.equal(refused.paywall, null);
+  assert.equal(refused.error, "Sign in with Google to get 3 free rewrites.");
+  assert.equal(refused.answers.q1, "40 teams", "the answers stay for after sign-in");
+  assert.equal(run([{ type: "rewriteStarted" }], refused).signIn, false);
+  assert.equal(run([{ type: "goTo", step: "question", questionIndex: 0 }], refused).signIn, false);
+  assert.equal(run([{ type: "roastStarted" }], refused).signIn, false);
+  assert.equal(run([{ type: "reset" }], refused).signIn, false);
+  const outage = run([{ type: "rewriteStarted" }, { type: "rewriteFailed", message: "down", status: 503, code: "", from: "fixes" }], refused);
+  assert.equal(outage.signIn, false, "a later outage is not a sign-in problem");
+});
+
 test("an accepted code becomes active, marks the rewrite paid and closes the paywall", () => {
   const state = run([
     ...ASKED,

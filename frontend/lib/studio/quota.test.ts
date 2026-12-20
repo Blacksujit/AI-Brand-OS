@@ -81,3 +81,13 @@ test("parseAccessCodes skips malformed dates and extra fields", () => {
   assert.deepEqual([...codes.keys()], ["D"]);
   assert.deepEqual(codes.get("D"), { limit: 5, expiresOn: "2026-12-31" });
 });
+
+test("lifetime policy: the free count never resets and is per subject", async () => {
+  const g = new QuotaGuard(new MemoryQuotaStore(), { freeDailyLimit: 3, freePeriod: "lifetime", accessCodes: new Map() }, KEYS);
+  for (const expectedLeft of [2, 1, 0]) {
+    assert.equal((await g.reserve("user:a", undefined, DAY)).remaining, expectedLeft);
+  }
+  assert.equal((await g.reserve("user:a", undefined, DAY)).allowed, false);
+  assert.equal((await g.reserve("user:a", undefined, new Date("2027-03-01T10:00:00Z"))).allowed, false);
+  assert.equal((await g.reserve("user:b", undefined, DAY)).allowed, true);
+});

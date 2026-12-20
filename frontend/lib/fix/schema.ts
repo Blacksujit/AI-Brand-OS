@@ -105,4 +105,6 @@ export type FixErrorResponse =
   | { error: "validation"; message: string }
   | { error: "code"; reason: CodeProblem; message: string }
   | { error: "quota"; message: string; remaining: 0 }
+  /** A free rewrite needs a signed-in Google account (spec 035 D1). */
+  | { error: "signin"; message: string }
   | { error: "unavailable"; message: string };

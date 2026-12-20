@@ -3,6 +3,7 @@
 import { useReducer, useRef, type ReactNode } from "react";
 import { flowReducer, INITIAL_FLOW_STATE } from "@/lib/flow/reducer";
 import { canWriteNow } from "@/lib/flow/steps";
+import { googleSignInHref } from "@/lib/auth/redirects";
 import { REDPEN_COPY } from "@/features/redpen/copy";
 import { STEP_COLUMN } from "@/features/redpen/styles";
 import { useFlowActions } from "@/features/redpen/useFlowActions";
@@ -33,7 +34,7 @@ import { VaultSheet } from "@/features/vault/components/VaultSheet";
  */
 export function StepFlow() {
   const [state, dispatch] = useReducer(flowReducer, INITIAL_FLOW_STATE);
-  const { post, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, codeNotice, busy, error, step, questionIndex } =
+  const { post, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, codeNotice, busy, error, signIn, step, questionIndex } =
     state;
   const people = usePeople();
   const voice = useVoiceProfile(accessCode.trim() !== "");
@@ -100,6 +101,7 @@ export function StepFlow() {
           onTryAgain={() => void runRewrite()}
           onChange={() => dispatch({ type: "goTo", step: "question", questionIndex: 0 })}
           busy={busy !== null}
+          signInHref={signIn ? googleSignInHref("/try") : undefined}
         />
       );
     }
