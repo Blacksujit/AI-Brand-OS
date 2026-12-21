@@ -6,6 +6,8 @@ import { isBusy } from "@/lib/llm/busy";
 import { DailyLimitError } from "@/lib/llm/types";
 import { createRewriteLlmFromEnv } from "@/lib/llm/fromEnv";
 import { FREE_REWRITES, fixQuota } from "@/app/api/_shared/fixQuota";
+import { CODE_CHECK_UNAVAILABLE } from "@/lib/access/gumroad";
+import type { CodeStatus } from "@/lib/studio/quota";
 import { authEnv, supabaseFor, verifiedUserId, type AuthSession } from "@/app/api/_shared/authServer";
 import { FixCoach } from "@/lib/fix/coach";
 import { voiceCheckFor } from "@/lib/fix/voiceCheck";
@@ -48,7 +50,13 @@ async function rewrite(request: NextRequest, session: AuthSession | null): Promi
   const { refusal, scorable } = gatePost(post, "rewrite");
   if (refusal) return refusal;
 
-  const codeStatus = accessCode ? fixQuota.codeStatus(accessCode) : null;
+  let codeStatus: CodeStatus | null = null;
+  try {
+    codeStatus = accessCode ? await fixQuota.checkCode(accessCode) : null;
+  } catch (error: unknown) {
+    console.error(`[fix/rewrite] code check failed: ${error instanceof Error ? error.message : "unknown"}`);
+    return fail(503, { error: "unavailable", message: CODE_CHECK_UNAVAILABLE });
+  }
   if (codeStatus === "unknown") {
     return fail(400, { error: "code", reason: "unknown", message: "That access code isn't valid. Check the email we sent you." });
   }

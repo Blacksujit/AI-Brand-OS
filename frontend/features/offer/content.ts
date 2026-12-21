@@ -96,6 +96,14 @@ export function seatsLine(left: number = seatsLeft(), total: number = FOUNDING_S
 }
 
 /** Shown above the QR: payments are never refunded, so the buyer is told before paying. */
+/** The Gumroad way to buy Pro, 30 days (spec 035 S3): the license key Gumroad emails is the Pro code. */
+export const GUMROAD_COPY = {
+  heading: "Pay by card or UPI on Gumroad",
+  body: 'Gumroad emails you a license key. Paste it into "Have an access code?" and Pro starts at once.',
+  button: "Buy on Gumroad",
+  orUpi: "Or pay by UPI here. We match your payment and email you a Pro code.",
+} as const;
+
 export const PAY_NOTICE =
   "Try it on your own draft first. Payments are non-refundable, so pay only once you have seen it work for you.";
 

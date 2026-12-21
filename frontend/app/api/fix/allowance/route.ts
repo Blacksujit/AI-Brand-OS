@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { FREE_REWRITES, fixQuota } from "@/app/api/_shared/fixQuota";
+import { CODE_CHECK_UNAVAILABLE, CodeCheckUnavailableError } from "@/lib/access/gumroad";
 import { authEnv, supabaseFor, verifiedUserId, type AuthSession } from "@/app/api/_shared/authServer";
 import { fixAllowanceRequestSchema, type FixAllowanceResponse, type FixErrorResponse } from "@/lib/fix/schema";
 
@@ -34,14 +35,14 @@ async function allowance(request: NextRequest, session: AuthSession | null): Pro
 
   try {
     if (accessCode) {
-      const status = fixQuota.codeStatus(accessCode);
+      const { status, expiresOn } = await fixQuota.lookupCode(accessCode);
       if (status === "unknown") {
         return reply(400, { error: "code", reason: "unknown", message: "That access code isn't valid. Check the email we sent you." });
       }
       if (status === "expired") return reply(200, { plan: "expired" });
       // Pro counts per code, so the address passed here is never used.
       const { remaining, limit } = await fixQuota.remaining("", accessCode);
-      return reply(200, { plan: "pro", remaining, limit, expiresOn: fixQuota.expiresOn(accessCode) });
+      return reply(200, { plan: "pro", remaining, limit, expiresOn });
     }
 
     if (!session) {
@@ -55,6 +56,9 @@ async function allowance(request: NextRequest, session: AuthSession | null): Pro
     return reply(200, { plan: "free", remaining, limit });
   } catch (error: unknown) {
     console.error(`[fix/allowance] count unreadable: ${error instanceof Error ? error.message : "unknown"}`);
+    if (error instanceof CodeCheckUnavailableError) {
+      return reply(503, { error: "unavailable", message: CODE_CHECK_UNAVAILABLE });
+    }
     return reply(503, { error: "unavailable", message: "We couldn't read your count just now. Try again in a minute." });
   }
 }

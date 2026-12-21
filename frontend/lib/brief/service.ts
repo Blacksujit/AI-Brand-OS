@@ -15,14 +15,14 @@ import { briefPromptVersion } from "@/lib/prompts/brief";
 import { PRO_CHANNELS } from "@/lib/prompts/channels";
 import { slopReport } from "@/lib/roast/score";
 import type { SourceLexicon } from "@/lib/sources/attribute";
-import type { QuotaGuard } from "@/lib/studio/quota";
+import type { CodeStatus, QuotaGuard } from "@/lib/studio/quota";
 
 export interface BriefDeps {
   quota: QuotaGuard;
   /** Null when no model is configured. */
   llm: LlmClient | null;
   lexicon: SourceLexicon;
-  /** Told why the model failed; never given the author's text. */
+  /** Told why the model or the code check failed; never given the author's text. */
   onModelError?: (reason: string) => void;
   /** Pause before retrying a busy model; replaced in tests. */
   wait?: Wait;
@@ -50,7 +50,13 @@ export class BriefService {
 
     // Pro first: without a valid code nothing else is looked at.
     if (!accessCode) return refuse(402, "pro", BRIEF_MESSAGES.needsPro);
-    const codeStatus = quota.codeStatus(accessCode, now);
+    let codeStatus: CodeStatus;
+    try {
+      codeStatus = await quota.checkCode(accessCode, now);
+    } catch (error: unknown) {
+      onModelError?.(`code check: ${error instanceof Error ? error.message : "unknown"}`);
+      return refuse(503, "unavailable", BRIEF_MESSAGES.codeCheck);
+    }
     if (codeStatus === "unknown") return refuse(402, "pro", BRIEF_MESSAGES.unknownCode);
     if (codeStatus === "expired") return refuse(402, "pro", BRIEF_MESSAGES.expiredCode);
 

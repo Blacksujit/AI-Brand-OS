@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isPayableItemId, isSoldOut, PAY_NOTICE, payableItems, seatsLine, type PayableItemId } from "@/features/offer/content";
+import { GUMROAD_COPY, isPayableItemId, isSoldOut, PAY_NOTICE, payableItems, seatsLine, type PayableItemId } from "@/features/offer/content";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { UpiPayment } from "@/features/offer/components/UpiPayment";
 import { SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
@@ -35,6 +35,7 @@ export default function PayPage({ params }: PayPageProps) {
   const item = payableItems[params.item];
   const upiId = siteConfig.upiId && isValidUpiId(siteConfig.upiId) ? siteConfig.upiId : null;
   const email = siteConfig.supportEmail;
+  const gumroad = params.item === "pro-month" ? siteConfig.gumroadProUrl : null;
 
   return (
     <OfferShell>
@@ -53,6 +54,16 @@ export default function PayPage({ params }: PayPageProps) {
           ) : (
             <>
               <p className="mb-8 border-l-4 border-foreground pl-4 font-bold leading-relaxed">{PAY_NOTICE}</p>
+              {gumroad ? (
+                <div className="mb-10 border-b border-foreground/20 pb-10">
+                  <h2 className="text-xl font-bold">{GUMROAD_COPY.heading}</h2>
+                  <p className="mt-2 max-w-prose leading-relaxed text-muted-foreground">{GUMROAD_COPY.body}</p>
+                  <a href={gumroad} target="_blank" rel="noopener noreferrer" className={`${SOLID_BUTTON} mt-5`}>
+                    {GUMROAD_COPY.button}
+                  </a>
+                  {upiId ? <p className="mt-8 font-bold">{GUMROAD_COPY.orUpi}</p> : null}
+                </div>
+              ) : null}
           {upiId ? (
             <UpiPayment item={item} upiId={upiId} payeeName={siteConfig.name} supportEmail={email} />
           ) : email ? (

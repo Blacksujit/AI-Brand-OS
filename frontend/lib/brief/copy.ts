@@ -3,6 +3,7 @@ export const BRIEF_MESSAGES = {
   needsPro: "The Monday brief is part of Pro. Enter your Pro code to write this post.",
   unknownCode: "That access code isn't valid. Check the email we sent you.",
   expiredCode: "This code's Pro period has ended. Pay for another to keep writing briefs.",
+  codeCheck: "We couldn't check your code just now. Try again in a minute.",
   usedUp: "You've used every fix on this code.",
   thin: "That's not enough to write from without making things up. Add a detail or two.",
   junk: "We couldn't read these answers as sentences. Write them the way you'd tell a friend.",

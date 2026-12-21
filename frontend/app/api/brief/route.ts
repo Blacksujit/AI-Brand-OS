@@ -28,7 +28,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<BriefResp
     quota: fixQuota,
     llm: withModelBudget(createLlmFromEnv(LLM_TIMEOUT_MS)),
     lexicon: SOURCE_LEXICON,
-    onModelError: (reason) => console.error(`[brief] model failed: ${reason}`),
+    onModelError: (reason) => console.error(`[brief] failed: ${reason}`),
   });
   const result = await service.run(parsed.data, clientIp(request, process.env.EDGE_SECRET));
   return NextResponse.json(result.body, { status: result.status });
