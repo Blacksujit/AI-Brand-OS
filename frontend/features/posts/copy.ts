@@ -9,16 +9,19 @@ function traceLine({ claims, traced }: Pick<RecentPost, "claims" | "traced">): s
   return `${traced} of ${claims} ${claims === 1 ? "claim" : "claims"} traced`;
 }
 
+/** "Fri 18 Dec" for an ISO time, in the given time zone (the browser's when omitted). */
+export function shortDay(iso: string, timeZone?: string): string {
+  const parts = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone }).formatToParts(new Date(iso));
+  const part = (type: Intl.DateTimeFormatPartTypes): string => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("weekday")} ${part("day")} ${part("month")}`;
+}
+
 /**
  * "Fri 19 Dec · LinkedIn · every claim traced". `timeZone` is for tests; the page uses the browser's own, so the day
  * is the author's day.
  */
 export function recentPostMeta(post: RecentPost, timeZone?: string): string {
-  const parts = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone }).formatToParts(
-    new Date(post.at),
-  );
-  const part = (type: Intl.DateTimeFormatPartTypes): string => parts.find((p) => p.type === type)?.value ?? "";
-  const day = `${part("weekday")} ${part("day")} ${part("month")}`;
+  const day = shortDay(post.at, timeZone);
   const channels = post.channels.map((channel) => CHANNEL_NAMES[channel]).join(", ");
   return `${day} · ${channels} · ${traceLine(post)}`;
 }

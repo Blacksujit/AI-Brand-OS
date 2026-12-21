@@ -50,7 +50,7 @@ export const ACCOUNT_MENU_COPY = {
 } as const;
 
 /** "Sun 17 Jan". A Pro code's last day is a UTC calendar day, so it is shown as that day in every time zone. */
-function calendarDay(isoDay: string): string {
+export function calendarDay(isoDay: string): string {
   const parts = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).formatToParts(
     new Date(`${isoDay}T00:00:00Z`),
   );

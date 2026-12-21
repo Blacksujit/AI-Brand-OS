@@ -15,10 +15,11 @@ interface LoginPageProps {
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   // Already signed in: the button would only start a second sign-in. If the check itself fails, show the form anyway.
-  const email = await signedInEmail().catch(() => null);
-  if (email) redirect("/account");
   const { problem, next } = await searchParams;
+  const nextPath = safeNextPath(Array.isArray(next) ? next[0] : next);
+  const email = await signedInEmail().catch(() => null);
+  if (email) redirect(nextPath ?? "/home");
   const key = Array.isArray(problem) ? problem[0] : problem;
   const known: LoginProblem | null = key !== undefined && Object.hasOwn(LOGIN_COPY.problems, key) ? (key as LoginProblem) : null;
-  return <LoginForm problem={known} free={FREE_REWRITES} next={safeNextPath(Array.isArray(next) ? next[0] : next)} />;
+  return <LoginForm problem={known} free={FREE_REWRITES} next={nextPath} />;
 }
