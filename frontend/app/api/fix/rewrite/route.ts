@@ -13,6 +13,8 @@ import { rewritePromptVersion } from "@/lib/prompts/fix";
 import { PRO_CHANNELS } from "@/lib/prompts/channels";
 import { fixRewriteRequestSchema, type FixErrorResponse, type FixRewriteResponse } from "@/lib/fix/schema";
 import { slopReport } from "@/lib/roast/score";
+import { fixShare } from "@/lib/roast/fixCard";
+import { createCardSignerFromEnv } from "@/lib/roast/signerFromEnv";
 import { freeAllowance } from "@/lib/vault/select";
 import { SOURCE_LEXICON } from "@/lib/sources/defaults";
 
@@ -100,11 +102,14 @@ async function rewrite(request: NextRequest, session: AuthSession | null): Promi
       voice: voiceCheck,
       facts,
     });
+    // No false 0 → 0 for a post the English-only score can't read (spec 002 US4); quota is charged as usual.
+    const beforeReport = scorable ? slopReport(post) : null;
+    const afterReport = scorable ? slopReport(outcome.post) : null;
     return NextResponse.json({
       post: outcome.post,
-      // No false 0 → 0 for a post the English-only score can't read (spec 002 US4); quota is charged as usual.
-      before: scorable ? slopReport(post).score : null,
-      after: scorable ? slopReport(outcome.post).score : null,
+      before: beforeReport?.score ?? null,
+      after: afterReport?.score ?? null,
+      share: beforeReport && afterReport ? fixShare(createCardSignerFromEnv(), beforeReport, afterReport) : null,
       unsupported: outcome.unsupported,
       sentences: outcome.sentences,
       names: outcome.names,

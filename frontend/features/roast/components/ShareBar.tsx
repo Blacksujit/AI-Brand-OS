@@ -2,11 +2,9 @@
 
 import { useState } from "react";
 import { Check, Link2, Share2 } from "lucide-react";
-import { shareText } from "@/lib/roast/share";
-
 interface ShareBarProps {
-  score: number;
-  headline: string;
+  /** The words that go with the link (lib/roast/share.ts). */
+  text: string;
   url: string;
 }
 
@@ -14,10 +12,9 @@ const BUTTON =
   "inline-flex items-center justify-center gap-2 rounded-[4px] border border-foreground px-5 py-3 text-sm font-bold transition-colors";
 const OUTLINE = `${BUTTON} bg-transparent text-foreground hover:bg-[var(--sheet)]`;
 
-/** X, LinkedIn, native share and copy-link for a score card. All secondary: the flow owns the one primary button. */
-export function ShareBar({ score, headline, url }: ShareBarProps) {
+/** X, LinkedIn, native share and copy-link for a share card. All secondary: the flow owns the one primary button. */
+export function ShareBar({ text, url }: ShareBarProps) {
   const [copied, setCopied] = useState(false);
-  const text = shareText(score, headline);
   const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
   const linkedInHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
 

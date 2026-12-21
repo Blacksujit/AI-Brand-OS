@@ -5,6 +5,7 @@ import type { RoastResponse } from "@/lib/roast/schema";
 import { RoastCard } from "@/features/roast/components/RoastCard";
 import { ShareBar } from "@/features/roast/components/ShareBar";
 import { shareUrl } from "@/features/roast/api";
+import { shareText } from "@/lib/roast/share";
 import { STEP_COPY } from "@/features/redpen/copy";
 import { LARGE_SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
 import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
@@ -55,7 +56,7 @@ export function MarkedStep({ headingRef, roast, post, onFix, onRetry, onBack, bu
       {roast.scored && (
         <div className="mt-10">
           <p className="mb-3 text-sm text-muted-foreground">{copy.shareScore}</p>
-          <ShareBar score={roast.score} headline={roast.roast.headline} url={shareUrl(origin, roast.share.token)} />
+          <ShareBar text={shareText(roast.score, roast.roast.headline)} url={shareUrl(origin, roast.share.token)} />
         </div>
       )}
     </div>

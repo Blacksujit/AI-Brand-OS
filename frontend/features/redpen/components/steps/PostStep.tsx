@@ -9,6 +9,7 @@ import type { AskedAnswer, Fact } from "@/lib/vault/vault";
 import { PenScore } from "@/features/roast/components/PenScore";
 import { ShareBar } from "@/features/roast/components/ShareBar";
 import { shareUrl } from "@/features/roast/api";
+import { fixShareText, shareText } from "@/lib/roast/share";
 import { REDPEN_COPY, STEP_COPY } from "@/features/redpen/copy";
 import { OUTLINE_BUTTON, TEXT_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
 import { PostActions } from "@/features/redpen/components/PostActions";
@@ -56,6 +57,13 @@ export function PostStep(props: PostStepProps) {
   useEffect(() => setOrigin(window.location.origin), []);
   // An item stays flagged only while it is still in the text; taking it out (or editing it away) clears the flag.
   const untraced = result.unsupported.filter((item) => takeOut(text, item) !== text);
+  // The before-and-after card when the rewrite cut listed phrases; otherwise the draft's score card.
+  const share =
+    result.share && result.before !== null && result.after !== null
+      ? { text: fixShareText(result.before, result.after, result.share.cut), token: result.share.token }
+      : scoreShare
+        ? { text: shareText(scoreShare.score, scoreShare.headline), token: scoreShare.token }
+        : null;
 
   return (
     <div className="max-w-4xl">
@@ -108,14 +116,10 @@ export function PostStep(props: PostStepProps) {
         <BetaNote supportEmail={siteConfig.supportEmail} />
       </div>
 
-      {scoreShare && (
+      {share && (
         <div className="mt-8">
           <p className="mb-3 text-sm text-muted-foreground">{copy.shareBefore}</p>
-          <ShareBar
-            score={scoreShare.score}
-            headline={scoreShare.headline}
-            url={shareUrl(origin, scoreShare.token)}
-          />
+          <ShareBar text={share.text} url={shareUrl(origin, share.token)} />
         </div>
       )}
 
