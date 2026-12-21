@@ -1,10 +1,14 @@
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { StepFlow } from "@/features/redpen/components/StepFlow";
+import type { HeaderPlace } from "@/features/auth/headerItems";
 
-/** The homepage is only the flow (DESIGN.md: no pricing or marketing sections on the homepage). */
-export function OfferPage() {
+/**
+ * The flow (DESIGN.md: no pricing or marketing sections on the homepage). `/` is the landing page;
+ * `/try` is the product itself, so it passes "app" and a signed-in user keeps the workspace tabs there.
+ */
+export function OfferPage({ place = "landing" }: { place?: HeaderPlace }) {
   return (
-    <OfferShell place="landing">
+    <OfferShell place={place}>
       <StepFlow />
     </OfferShell>
   );
