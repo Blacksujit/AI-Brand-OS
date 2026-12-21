@@ -19,7 +19,7 @@ export const payableItems: Record<PayableItemId, PayableItem> = {
   "pro-month": {
     name: "Plainspoke Pro, 30 days",
     amountInr: 149,
-    covers: "Pro for 30 days from the day we confirm your payment. It doesn't renew by itself.",
+    covers: "Pro for 30 days from the day you get your code. It doesn't renew by itself.",
     afterPayment: "We match the UTR to the payment and email you a Pro code.",
   },
   "founding-pro": {

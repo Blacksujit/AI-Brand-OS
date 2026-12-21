@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HOME_COPY, type Margin } from "@/features/home/copy";
 import { TEXT_LINK } from "@/features/redpen/styles";
+import { siteConfig } from "@/lib/config/site";
 
 const copy = HOME_COPY.margin;
 const HAND_TITLE = "font-hand text-[28px] leading-tight text-[var(--pen)]";
@@ -59,7 +60,7 @@ export function PlanMargin({ margin, upsell }: PlanMarginProps) {
       {upsell && (
         <>
           <p className={`${HAND_TITLE} mt-10`}>{copy.moreTitle}</p>
-          <p className="mt-2.5 text-sm text-foreground">{copy.more(upsell.price)}</p>
+          <p className="mt-2.5 text-sm text-foreground">{copy.more(upsell.price, siteConfig.gumroadProUrl !== null)}</p>
           <Link href={upsell.href} className={`${TEXT_LINK} inline-flex min-h-[44px] items-center font-bold text-foreground`}>
             {copy.seePro}
           </Link>

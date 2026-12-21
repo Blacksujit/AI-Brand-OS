@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { firstLine, greetingOf, isMonday, marginOf, planViewOf, voiceLines } from "@/features/home/copy";
+import { firstLine, greetingOf, HOME_COPY, isMonday, marginOf, planViewOf, voiceLines } from "@/features/home/copy";
 import type { VoiceProfile } from "@/lib/voice/fingerprint";
 
 test("margin: loading and unreadable counts guess no number", () => {
@@ -81,4 +81,9 @@ test("Monday is the author's Monday", () => {
   assert.equal(isMonday(new Date("2026-12-21T09:00:00Z"), "UTC"), true);
   assert.equal(isMonday(new Date("2026-12-20T20:00:00Z"), "UTC"), false);
   assert.equal(isMonday(new Date("2026-12-20T20:00:00Z"), "Asia/Kolkata"), true);
+});
+
+test("margin: the Pro line names card only when Gumroad checkout is on", () => {
+  assert.equal(HOME_COPY.margin.more(149, true), "Pro is ₹149 for 30 days, paid once by card or UPI. It never renews by itself.");
+  assert.equal(HOME_COPY.margin.more(149, false), "Pro is ₹149 for 30 days, paid once by UPI. It never renews by itself.");
 });
