@@ -9,6 +9,8 @@ import { sessionCookie, signedIn } from "../../test/fakeSupabase.ts";
 process.env.STUDIO_ACCESS_CODES = "ONE:1,TWO:2,CAP:2,FIVE:5,OLD:5:2026-01-01,PEEK:4:2099-12-31";
 process.env.FIX_FREE_TOTAL = "3";
 process.env.ROAST_FREE_DAILY = "2";
+// A Gumroad license key for this product is a Pro code: 30 days, 4 fixes (spec 035 S3).
+process.env.GUMROAD_PRO_PRODUCTS = "prod-pro:30:4";
 process.env.SUPABASE_URL = "https://ref.supabase.test";
 process.env.SUPABASE_ANON_KEY = "anon-test-key";
 for (const name of ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "QUOTA_NAMESPACE", "QUOTA_HASH_SECRET", "EDGE_SECRET", "GROQ_API_KEY", "MODEL_DAILY_CAP"]) {
@@ -40,13 +42,32 @@ const realFetch = globalThis.fetch;
 const realError = console.error;
 let modelCalls = 0;
 let modelWorks = true;
+let gumroadCalls = 0;
+
+const GUMROAD_URL = "https://api.gumroad.com/";
+// Each key is used by one test only: the code book keeps answers for 10 minutes.
+const SOLD = "AAAAAAAA-11111111-22222222-33333333";
+const SOLD_TODAY = new Date().toISOString();
+const REFUNDED = "BBBBBBBB-11111111-22222222-33333333";
+const NEVER_SOLD = "CCCCCCCC-11111111-22222222-33333333";
+const GUMROAD_DOWN = "DDDDDDDD-11111111-22222222-33333333";
+
+function gumroadAnswer(key: string): Response {
+  gumroadCalls++;
+  if (key === GUMROAD_DOWN) return new Response("bad gateway", { status: 502 });
+  if (key === SOLD) return Response.json({ success: true, purchase: { sale_timestamp: SOLD_TODAY, refunded: false } });
+  if (key === REFUNDED) return Response.json({ success: true, purchase: { sale_timestamp: SOLD_TODAY, refunded: true } });
+  return Response.json({ success: false, message: "That license does not exist for the provided product." }, { status: 404 });
+}
 
 beforeEach(() => {
   modelCalls = 0;
   modelWorks = true;
   process.env.GEMINI_API_KEY = "test-key";
   console.error = () => undefined;
-  globalThis.fetch = signedIn(async () => {
+  gumroadCalls = 0;
+  globalThis.fetch = signedIn(async (input, init) => {
+    if (String(input).startsWith(GUMROAD_URL)) return gumroadAnswer(new URLSearchParams(String(init?.body)).get("license_key") ?? "");
     modelCalls++;
     await new Promise((resolve) => setTimeout(resolve, 5));
     if (!modelWorks) return new Response("{}", { status: 400 });
@@ -307,4 +328,35 @@ test("roast with the judge on but failing: the rules score stays and no spans ar
   } finally {
     delete process.env.JUDGE_ENABLED;
   }
+});
+
+test("a Gumroad license key is a Pro code on every route: counted per key, ending 30 days from the sale", async () => {
+  const lastDay = new Date(Date.parse(SOLD_TODAY.slice(0, 10)) + 29 * 86_400_000).toISOString().slice(0, 10);
+  // No sign-in needed: Pro counts per code.
+  assert.equal((await sendRewrite("10.11.0.1", SOLD.toLowerCase())).body.remaining, 3);
+  assert.equal((await sendBrief("10.11.0.2", SOLD)).body.remaining, 2);
+  assert.deepEqual((await sendAllowance({ accessCode: SOLD })).body, { plan: "pro", remaining: 2, limit: 4, expiresOn: lastDay });
+  assert.equal(gumroadCalls, 1, "Gumroad is asked once, then the answer is kept");
+});
+
+test("a refunded or never-sold Gumroad key is refused like an unknown code and calls no model", async () => {
+  for (const key of [REFUNDED, NEVER_SOLD]) {
+    const result = await sendRewrite("10.11.1.1", key);
+    assert.deepEqual([result.status, result.body.error, result.body.reason], [400, "code", "unknown"]);
+    assert.equal((await sendBrief("10.11.1.1", key)).status, 402);
+  }
+  assert.equal(modelCalls, 0);
+});
+
+test("when Gumroad can't answer, a key gets 'try again' on every route: never Pro, never the free path", async () => {
+  const rewritten = await sendRewrite("10.11.2.1", GUMROAD_DOWN, sessionCookie("acct-gumroad-down"));
+  assert.deepEqual([rewritten.status, rewritten.body.error], [503, "unavailable"]);
+  assert.match(String(rewritten.body.message), /check your code/);
+  const briefed = await sendBrief("10.11.2.1", GUMROAD_DOWN);
+  assert.deepEqual([briefed.status, briefed.body.error], [503, "unavailable"]);
+  const allowed = await sendAllowance({ accessCode: GUMROAD_DOWN });
+  assert.deepEqual([allowed.status, allowed.body.message], [503, rewritten.body.message]);
+  assert.equal(modelCalls, 0);
+  // The failed check took none of the account's free rewrites.
+  assert.equal((await sendFree("10.11.2.1", "acct-gumroad-down")).body.remaining, 2);
 });

@@ -25,6 +25,9 @@ export class CodeCheckUnavailableError extends Error {
   }
 }
 
+/** What a visitor reads when CodeCheckUnavailableError stops a request. */
+export const CODE_CHECK_UNAVAILABLE = "We couldn't check your code just now. Try again in a minute.";
+
 export function isGumroadKey(code: string): boolean {
   return KEY_SHAPE.test(code.trim().toUpperCase());
 }

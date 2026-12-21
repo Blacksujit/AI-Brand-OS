@@ -147,8 +147,14 @@ export class QuotaGuard {
 
   /** Fixed codes first, then the code book. Throws when the code book cannot answer. */
   async checkCode(accessCode: string | undefined, now: Date = new Date()): Promise<CodeStatus> {
+    return (await this.lookupCode(accessCode, now)).status;
+  }
+
+  /** checkCode plus the last day the code works (YYYY-MM-DD), null when it never ends or is unknown. */
+  async lookupCode(accessCode: string | undefined, now: Date = new Date()): Promise<{ status: CodeStatus; expiresOn: string | null }> {
     const code = accessCode?.trim().toUpperCase();
-    return QuotaGuard.statusOf(code ? await this.find(code, now) : undefined, now);
+    const entry = code ? await this.find(code, now) : undefined;
+    return { status: QuotaGuard.statusOf(entry, now), expiresOn: entry?.expiresOn ?? null };
   }
 
   /** Fixed codes only (studio). "expired" once the UTC day after `expiresOn` begins. */

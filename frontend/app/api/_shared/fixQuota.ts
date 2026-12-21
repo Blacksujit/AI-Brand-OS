@@ -1,6 +1,7 @@
 import { createQuotaGuard } from "@/app/api/_shared/quotaStore";
 import { parseAccessCodes } from "@/lib/studio/quota";
 import { FREE_REWRITES } from "@/lib/fix/freeRewrites";
+import { GumroadCodeBook, parseGumroadProducts } from "@/lib/access/gumroad";
 
 export { FREE_REWRITES };
 
@@ -13,4 +14,11 @@ export const fixQuota = createQuotaGuard("fix", {
   freeDailyLimit: FREE_REWRITES,
   freePeriod: "lifetime",
   accessCodes: parseAccessCodes(process.env.STUDIO_ACCESS_CODES),
+  // A Gumroad license key is a Pro code too (spec 035 S3). GUMROAD_PRO_PRODUCTS unset: only fixed codes work.
+  codeBook: new GumroadCodeBook({
+    fetch: (input, init) => fetch(input, init),
+    products: parseGumroadProducts(process.env.GUMROAD_PRO_PRODUCTS),
+    now: Date.now,
+    timeoutMs: 4000,
+  }),
 });
