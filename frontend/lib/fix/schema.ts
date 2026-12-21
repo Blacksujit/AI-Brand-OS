@@ -107,6 +107,14 @@ export interface FixRewriteResponse {
   /** The author's own generic score from their exemplars; null without a voice profile. */
   baseline: number | null;
   promptVersion: string;
+  /** The signed before-and-after card; absent or null when there is nothing worth sharing. */
+  share?: FixShare | null;
+}
+
+export interface FixShare {
+  token: string;
+  /** Stock phrases from our own lists that the rewrite cut; the same ones the card shows. */
+  cut: string[];
 }
 
 /** Why an access code was refused. */

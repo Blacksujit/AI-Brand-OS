@@ -16,7 +16,10 @@ import { scoreBand } from "@/lib/roast/band";
 const BANNED = /\bslop(py)?\b/i;
 
 /** Functions whose arguments are not (score, headline). */
-const SAMPLE_ARGS = new Map<unknown, unknown[]>([[roastPrompts.buildRoastUserPrompt, ["Sample post", ["Stock phrases"]]]]);
+const SAMPLE_ARGS = new Map<unknown, unknown[]>([
+  [roastPrompts.buildRoastUserPrompt, ["Sample post", ["Stock phrases"]]],
+  [shareCopy.fixShareText, [72, 12, ["thrilled to announce"]]],
+]);
 
 /** Every string reachable from a value. Functions are called with a sample score and headline; object keys are skipped. */
 function shownStrings(value: unknown, path: string, out: Array<[string, string]>, seen = new Set<unknown>()): void {
