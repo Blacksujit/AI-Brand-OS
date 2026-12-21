@@ -20,7 +20,7 @@ export const HOME_COPY = {
     freeNote: "Each one is a full post, every claim traced to your facts. They don't expire.",
     proNote: "It never renews by itself.",
     moreTitle: "When you want more",
-    more: (price: number) => `Pro is ₹${price} for 30 days, paid once by UPI. It never renews by itself.`,
+    more: (price: number, card: boolean) => `Pro is ₹${price} for 30 days, paid once by ${card ? "card or UPI" : "UPI"}. It never renews by itself.`,
     seePro: "See what Pro adds to your post",
   },
   desk: {
