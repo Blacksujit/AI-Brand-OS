@@ -67,6 +67,17 @@ export const fixRewriteRequestSchema = z.object({
   facts: z.array(rewriteFactSchema).max(VAULT_LIMITS.perRequest, "Too many saved facts in one rewrite.").optional(),
 });
 
+/** The code travels in the body, never the URL, so it stays out of logs and history. */
+export const fixAllowanceRequestSchema = z.object({
+  accessCode: z.string().trim().max(64).optional(),
+});
+
+/** What is left to use, read without taking a use (spec 036 S1). */
+export type FixAllowanceResponse =
+  | { plan: "free"; remaining: number; limit: number }
+  | { plan: "pro"; remaining: number; limit: number; expiresOn: string | null }
+  | { plan: "expired" };
+
 export type FixAnswer = z.infer<typeof fixAnswerSchema>;
 export type FixRewriteRequest = z.infer<typeof fixRewriteRequestSchema>;
 

@@ -5,11 +5,18 @@ import { VAULT_STORAGE_KEY } from "@/features/vault/useFactVault";
 import { VOICE_STORAGE_KEY } from "@/features/voice/useVoiceProfile";
 import { SAVED_EVENT } from "@/features/sync/notifySaved";
 import { VAULT_KEY, VOICE_KEY } from "@/lib/sync/client";
+import { RECENT_POSTS_STORAGE_KEY } from "@/features/posts/useRecentPosts";
+import { PERSON_LOCAL_KEYS } from "@/features/people/usePeople";
 
 // The sync layer finds data by key string; if a hook renames its key, sync would silently stop covering it.
 test("the sync engine's keys are the hooks' storage keys", () => {
   assert.equal(VAULT_KEY, VAULT_STORAGE_KEY);
   assert.equal(VOICE_KEY, VOICE_STORAGE_KEY);
+});
+
+// Removing a client clears exactly these keys; a per-person store missing here would outlive the client (spec 036).
+test("removing a person clears their vault, voice and recent posts", () => {
+  assert.deepEqual([...PERSON_LOCAL_KEYS].sort(), [RECENT_POSTS_STORAGE_KEY, VAULT_STORAGE_KEY, VOICE_STORAGE_KEY].sort());
 });
 
 test("the saved event name is the one the spec and SyncMount use", () => {

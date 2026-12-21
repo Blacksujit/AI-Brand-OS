@@ -11,6 +11,7 @@ import { promptExemplars } from "@/lib/voice/fingerprint";
 import { DEFAULT_VOICE_METRICS } from "@/lib/voice/metrics";
 import type { VoiceProfileState } from "@/features/voice/useVoiceProfile";
 import type { FactVaultState } from "@/features/vault/useFactVault";
+import type { RecentPostsState } from "@/features/posts/useRecentPosts";
 import type { FixAnswer, FixRewriteRequest } from "@/lib/fix/schema";
 import { rewriteWithSavedCode, type RewriteResult as RewriteOutcome } from "@/lib/fix/savedCode";
 import { selectFacts, toRewriteFacts } from "@/lib/vault/select";
@@ -25,6 +26,8 @@ export interface FlowActionsInput {
   dispatch: Dispatch<FlowAction>;
   vault: Pick<FactVaultState, "facts">;
   voice: Pick<VoiceProfileState, "profile">;
+  /** Keeps each finished rewrite for the workspace's recent posts. */
+  recent?: Pick<RecentPostsState, "add">;
   /** Called when a result or the Pro panel lands. The one-step-per-screen flow needs none: the step changes instead. */
   onLanded?: (landing: FlowLanding) => void;
 }
@@ -46,7 +49,7 @@ export interface FlowActions {
  * The flow's three requests (roast, questions, rewrite) and the saved Pro code. Moved out of the old RedPenFlow unchanged
  * (spec 007 T009), so the old page and the step screens send exactly the same requests.
  */
-export function useFlowActions({ state, dispatch, vault, voice, onLanded }: FlowActionsInput): FlowActions {
+export function useFlowActions({ state, dispatch, vault, voice, recent, onLanded }: FlowActionsInput): FlowActions {
   const { roastedPost, questions, answers, accessCode } = state;
   const [rewriteAnswers, setRewriteAnswers] = useState<FixAnswer[]>([]);
   const [rewriteFacts, setRewriteFacts] = useState<Fact[]>([]);
@@ -118,6 +121,7 @@ export function useFlowActions({ state, dispatch, vault, voice, onLanded }: Flow
       setRewriteAnswers(sent);
       setRewriteFacts(chosen);
       dispatch({ type: "rewriteSucceeded", result: outcome.data, code });
+      recent?.add(outcome.data);
       onLanded?.("rewrite");
       return;
     }

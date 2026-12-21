@@ -6,7 +6,7 @@ import { isBusy } from "@/lib/llm/busy";
 import { DailyLimitError } from "@/lib/llm/types";
 import { createRewriteLlmFromEnv } from "@/lib/llm/fromEnv";
 import { FREE_REWRITES, fixQuota } from "@/app/api/_shared/fixQuota";
-import { authEnv, supabaseFor } from "@/app/api/_shared/authServer";
+import { authEnv, supabaseFor, verifiedUserId, type AuthSession } from "@/app/api/_shared/authServer";
 import { FixCoach } from "@/lib/fix/coach";
 import { voiceCheckFor } from "@/lib/fix/voiceCheck";
 import { rewritePromptVersion } from "@/lib/prompts/fix";
@@ -25,8 +25,6 @@ function fail(status: number, body: FixErrorResponse): NextResponse<FixErrorResp
 }
 
 type RewriteReply = NextResponse<FixRewriteResponse | FixErrorResponse | NotAPostResponse>;
-type Session = ReturnType<typeof supabaseFor>;
-
 /** Rewrites a post with only the author's facts. Takes one fix, given back when the rewrite fails. */
 export async function POST(request: NextRequest): Promise<RewriteReply> {
   const env = authEnv();
@@ -36,14 +34,7 @@ export async function POST(request: NextRequest): Promise<RewriteReply> {
   return session ? session.apply(response) : response;
 }
 
-/** The free subject: the verified account id, or null when signed out or the token is refused. */
-async function accountId(session: Session | null): Promise<string | null> {
-  if (!session) return null;
-  const { data, error } = await session.client.auth.getUser();
-  return error || !data.user?.id ? null : data.user.id;
-}
-
-async function rewrite(request: NextRequest, session: Session | null): Promise<RewriteReply> {
+async function rewrite(request: NextRequest, session: AuthSession | null): Promise<RewriteReply> {
   const body: unknown = await request.json().catch(() => null);
   const parsed = fixRewriteRequestSchema.safeParse(body);
   if (!parsed.success) {
@@ -76,7 +67,7 @@ async function rewrite(request: NextRequest, session: Session | null): Promise<R
     if (!session) {
       return fail(503, { error: "unavailable", message: "Sign-in is offline right now, so free rewrites are too. Try again soon." });
     }
-    const id = await accountId(session);
+    const id = await verifiedUserId(session);
     if (!id) {
       return fail(401, { error: "signin", message: `Sign in with Google to get ${FREE_REWRITES} free rewrites.` });
     }

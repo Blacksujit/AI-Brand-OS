@@ -80,6 +80,24 @@ test("a failed undo throws", async () => {
   await assert.rejects(added.undo(), /HTTP 500/);
 });
 
+test("peek reads the count with one GET and changes nothing; a missing key is 0", async () => {
+  const { calls, store } = setup((call) => Response.json({ result: JSON.parse(String(call.init.body))[1] === KEY.id ? "4" : null }));
+  assert.equal(await store.peek(KEY), 4);
+  assert.deepEqual(body(calls[0]), ["GET", KEY.id]);
+  assert.equal(calls[0]?.url, "https://db.example.test/");
+  assert.equal(await store.peek({ id: "live:fix:none", expiresAt: null }), 0);
+  assert.equal(calls.length, 2);
+});
+
+test("peek refuses an answer that is not a count, without echoing it", async () => {
+  for (const result of ["abc", "-1", "1.5", 7, { x: 1 }]) {
+    const { store } = setup(() => Response.json({ result }));
+    await assert.rejects(store.peek(KEY), (error: Error) => error.message === "Usage store: unexpected answer");
+  }
+  const { store } = setup(() => new Response("no", { status: 500 }));
+  await assert.rejects(store.peek(KEY), /HTTP 500/);
+});
+
 test("a store that hangs is given up on, before or during the answer", async () => {
   const hangs = (signal: AbortSignal | null | undefined) =>
     new Promise<never>((_, reject) => signal?.addEventListener("abort", () => reject(signal.reason)));

@@ -6,7 +6,7 @@ import { activePersonKey } from "@/features/people/activeKey";
 import type { FlowAction, FlowState } from "@/lib/flow/types";
 
 /** The tab's own store; null where the browser refuses it (some private modes throw on access). */
-function tabStore(): KeyValueStore | null {
+export function tabStore(): KeyValueStore | null {
   try {
     return window.sessionStorage;
   } catch {

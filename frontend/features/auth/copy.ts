@@ -1,3 +1,5 @@
+import type { FixAllowanceResponse } from "@/lib/fix/schema";
+
 export const LOGIN_COPY = {
   title: "Sign in.",
   sub: (free: number) =>
@@ -33,4 +35,44 @@ export const ACCOUNT_COPY = {
 export const HEADER_COPY = {
   signIn: "Sign in",
   account: "Account",
+  waitlist: "Waitlist",
+  pricing: "Pricing",
+  workspace: "Workspace",
+  brief: "Monday brief",
 } as const;
+
+export const ACCOUNT_MENU_COPY = {
+  buttonLabel: (name: string) => `Account menu, ${name}`,
+  workspace: "Workspace",
+  account: "Account and sync",
+  plans: "Plans and Pro",
+  signOut: "Sign out",
+} as const;
+
+/** "Sun 17 Jan". A Pro code's last day is a UTC calendar day, so it is shown as that day in every time zone. */
+export function calendarDay(isoDay: string): string {
+  const parts = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).formatToParts(
+    new Date(`${isoDay}T00:00:00Z`),
+  );
+  const part = (type: Intl.DateTimeFormatPartTypes): string => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("weekday")} ${part("day")} ${part("month")}`;
+}
+
+/** The plan line under the email in the account menu. `null` (allowance unknown) means: show no line, guess nothing. */
+export function planLine(allowance: FixAllowanceResponse | null): string | null {
+  if (!allowance) return null;
+  if (allowance.plan === "expired") return "Your Pro code has ended";
+  if (allowance.plan === "pro") {
+    return allowance.expiresOn
+      ? `Pro until ${calendarDay(allowance.expiresOn)}`
+      : `Pro · ${allowance.remaining} of ${allowance.limit} posts left`;
+  }
+  const { remaining, limit } = allowance;
+  if (remaining === 0) return `Free · all ${limit} rewrites used`;
+  return `Free · ${remaining} of ${limit} ${limit === 1 ? "rewrite" : "rewrites"} left`;
+}
+
+/** The handwritten letter on the account button. */
+export function initialOf(firstName: string | null, email: string | null): string {
+  return (firstName || email || "").charAt(0).toUpperCase();
+}

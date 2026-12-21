@@ -3,8 +3,10 @@
 import { after, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
+// Supabase checks a session by asking its user endpoint; a token "user-<id>" belongs to user <id>.
+import { sessionCookie, signedIn } from "../../test/fakeSupabase.ts";
 
-process.env.STUDIO_ACCESS_CODES = "ONE:1,TWO:2,CAP:2,FIVE:5,OLD:5:2026-01-01";
+process.env.STUDIO_ACCESS_CODES = "ONE:1,TWO:2,CAP:2,FIVE:5,OLD:5:2026-01-01,PEEK:4:2099-12-31";
 process.env.FIX_FREE_TOTAL = "3";
 process.env.ROAST_FREE_DAILY = "2";
 process.env.SUPABASE_URL = "https://ref.supabase.test";
@@ -15,6 +17,7 @@ for (const name of ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "QUOTA
 
 type Handler = (request: NextRequest) => Promise<Response>;
 const rewrite: Handler = (await import("./fix/rewrite/route.ts")).POST;
+const allowance: Handler = (await import("./fix/allowance/route.ts")).POST;
 const brief: Handler = (await import("./brief/route.ts")).POST;
 const roast: Handler = (await import("./roast/route.ts")).POST;
 const studio: Handler = (await import("./studio/generate/route.ts")).POST;
@@ -32,31 +35,6 @@ const MODEL_REPLY = JSON.stringify({
   posts: [{ format: "linkedin", text: WRITTEN }],
 });
 
-// Supabase checks a session by asking its user endpoint; here a token "user-<id>" belongs to user <id>.
-const USER_URL = "https://ref.supabase.test/auth/v1/user";
-
-/** The fake network: Supabase's user endpoint, then whatever the test gives the model. */
-function signedIn(model: typeof fetch): typeof fetch {
-  return async (input, init) => {
-    if (!String(input).startsWith(USER_URL)) return model(input, init);
-    const token = new Headers(init?.headers).get("authorization")?.replace(/^Bearer /, "") ?? "";
-    if (!token.startsWith("user-")) return Response.json({ msg: "invalid JWT" }, { status: 401 });
-    return Response.json({ id: token.slice(5), aud: "authenticated", role: "authenticated", email: `${token}@example.test` });
-  };
-}
-
-/** The session cookie @supabase/ssr reads (base64url form). `token` is what Supabase is asked to check. */
-function sessionCookie(user: string, token = `user-${user}`): string {
-  const session = {
-    access_token: token,
-    refresh_token: "refresh",
-    token_type: "bearer",
-    expires_in: 3600,
-    expires_at: Math.floor(Date.now() / 1000) + 3600,
-    user: { id: user, aud: "authenticated", role: "authenticated", email: `user-${user}@example.test` },
-  };
-  return `sb-ref-auth-token=base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`;
-}
 
 const realFetch = globalThis.fetch;
 const realError = console.error;
@@ -133,6 +111,45 @@ test("free rewrites count down per account, from any address, and do not reset",
   assert.deepEqual([refused.status, refused.body.error, refused.body.remaining], [402, "quota", 0]);
   assert.match(String(refused.body.message), /3 free rewrites/);
   assert.equal((await sendFree("10.2.0.1", "acct-b")).body.remaining, 2);
+});
+
+const sendAllowance = (body: object, cookie?: string) => send(allowance, body, "10.9.0.1", cookie);
+
+test("allowance: signed out or forged, no code -> sign in; nothing counted, no model", async () => {
+  const signedOut = await sendAllowance({});
+  assert.deepEqual([signedOut.status, signedOut.body.error], [401, "signin"]);
+  const forged = await sendAllowance({}, sessionCookie("victim", "forged-token"));
+  assert.deepEqual([forged.status, forged.body.error], [401, "signin"]);
+  assert.equal(modelCalls, 0);
+});
+
+test("allowance: reads the free count the rewrite uses and never takes one", async () => {
+  const cookie = sessionCookie("acct-peek");
+  assert.deepEqual((await sendAllowance({}, cookie)).body, { plan: "free", remaining: 3, limit: 3 });
+  assert.equal((await sendFree("10.9.1.1", "acct-peek")).body.remaining, 2);
+  modelCalls = 0;
+  for (let i = 0; i < 4; i += 1) {
+    const read = await sendAllowance({}, cookie);
+    assert.deepEqual([read.status, read.body], [200, { plan: "free", remaining: 2, limit: 3 }]);
+  }
+  assert.equal(modelCalls, 0);
+  assert.equal((await sendFree("10.9.1.2", "acct-peek")).body.remaining, 1);
+});
+
+test("allowance: a Pro code shows its own count and end date, signed in or not", async () => {
+  await sendRewrite("10.9.2.1", "PEEK");
+  const expected = { plan: "pro", remaining: 3, limit: 4, expiresOn: "2099-12-31" };
+  assert.deepEqual((await sendAllowance({ accessCode: "peek" })).body, expected);
+  assert.deepEqual((await sendAllowance({ accessCode: "PEEK" }, sessionCookie("acct-pro"))).body, expected);
+});
+
+test("allowance: an ended code says so, an unknown one is refused, a junk body is a 400", async () => {
+  const ended = await sendAllowance({ accessCode: "OLD" });
+  assert.deepEqual([ended.status, ended.body], [200, { plan: "expired" }]);
+  const unknown = await sendAllowance({ accessCode: "NOPE" });
+  assert.deepEqual([unknown.status, unknown.body.error], [400, "code"]);
+  const junk = await sendAllowance({ accessCode: "x".repeat(65) });
+  assert.deepEqual([junk.status, junk.body.error], [400, "validation"]);
 });
 
 test("a spent site-wide model cap refuses before any model call and uses no fix", async () => {

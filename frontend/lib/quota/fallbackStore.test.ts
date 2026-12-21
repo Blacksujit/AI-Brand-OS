@@ -12,7 +12,21 @@ function setup(primary: QuotaStore) {
   return { backup, lines, store: new FallbackQuotaStore(primary, backup, (line) => void lines.push(line)) };
 }
 
-const broken: QuotaStore = { add: async () => Promise.reject(new Error("Usage store: HTTP 500")) };
+const broken: QuotaStore = {
+  add: async () => Promise.reject(new Error("Usage store: HTTP 500")),
+  peek: async () => Promise.reject(new Error("Usage store: HTTP 500")),
+};
+
+test("peek reads the real store only: a memory count is per server, so it would be a made-up number", async () => {
+  const primary = new MemoryQuotaStore();
+  await primary.add(KEY);
+  assert.equal(await setup(primary).store.peek(KEY), 1);
+  const { store, backup, lines } = setup(broken);
+  await backup.add(KEY);
+  await assert.rejects(store.peek(KEY), /HTTP 500/);
+  assert.equal(lines.length, 1);
+  assert.doesNotMatch(lines[0] ?? "", /live:fix/);
+});
 
 test("a working store counts alone and logs nothing", async () => {
   const primary = new MemoryQuotaStore();
