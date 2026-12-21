@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/config/site";
 import { HeaderNav } from "@/features/auth/components/HeaderNav";
+import type { HeaderPlace } from "@/features/auth/headerItems";
 
-export function OfferHeader() {
+export function OfferHeader({ place = "app" }: { place?: HeaderPlace }) {
   return (
     <header className="relative z-10 mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
       <Link href="/" className="flex min-h-[44px] items-center gap-3">
         <span className="font-hand inline-block -rotate-2 text-[26px] font-bold leading-none">{siteConfig.name}</span>
         <span className="hidden text-sm text-muted-foreground sm:inline">{siteConfig.tagline}</span>
       </Link>
-      <HeaderNav showWaitlist={process.env.WAITLIST_ONLY === "true"} />
+      <HeaderNav showWaitlist={process.env.WAITLIST_ONLY === "true"} place={place} />
     </header>
   );
 }
