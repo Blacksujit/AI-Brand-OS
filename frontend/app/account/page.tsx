@@ -32,8 +32,8 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
           {copy.signedInAs} <strong className="break-all text-foreground">{email}</strong>
         </p>
         <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-          <Link href="/try" className={`${LARGE_SOLID_BUTTON} w-full sm:w-auto`}>
-            {copy.openEditor}
+          <Link href="/home" className={`${LARGE_SOLID_BUTTON} w-full sm:w-auto`}>
+            {copy.openWorkspace}
           </Link>
           <Link href="/brief" className={`${TEXT_LINK} inline-flex min-h-[44px] items-center justify-center text-base`}>
             {copy.openBrief}
