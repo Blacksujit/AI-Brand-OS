@@ -89,7 +89,7 @@ async function rewrite(request: NextRequest, session: AuthSession | null): Promi
       error: "code",
       reason: "used_up",
       // A code's fixes never reset (QuotaGuard counts per code): another payment brings another code.
-      message: "You've used every fix on this code. Need more? Pay for another period and we'll email you a new code.",
+      message: "You've used every fix on this code. Need more? Pay for another period to get a new code.",
     });
   }
   if (!fix.allowed) {

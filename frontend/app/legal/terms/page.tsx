@@ -24,7 +24,7 @@ export default function TermsPage() {
       </p>
       <ul>
         <li>
-          <strong>Free:</strong> Specifics checks and a few fixes a day, with no signup.
+          <strong>Free:</strong> Specifics checks with no signup, and a few fixes in total once you sign in.
         </li>
         <li>
           <strong>Pro:</strong> a 30-day or 12-month pass with a set number of fixes per period, as shown on the{" "}
@@ -55,9 +55,11 @@ export default function TermsPage() {
 
       <h2>Payment</h2>
       <p>
-        Prices are in Indian rupees (INR). You pay by UPI, from your own UPI app, directly to the UPI ID shown on the
-        payment page; we never see your bank or card details. The transaction ID (UTR) in your UPI app is your proof of
-        purchase. Access starts once we have matched the payment.
+        Prices are in Indian rupees (INR). You can pay for the 30-day Pro pass on Gumroad, by card or UPI: Gumroad
+        takes the payment, and the license key it gives you starts your access when you enter it. You can also pay by
+        UPI, from your own UPI app, directly to the UPI ID shown on the payment page: the transaction ID (UTR) is then
+        your proof of purchase, and access starts once we have matched the payment. Either way, we never see your bank
+        or card details.
       </p>
 
       <h2>Cancellation</h2>

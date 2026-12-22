@@ -2,6 +2,7 @@
  * Offer content: one source for the pricing page, paywall and legal pages.
  * Prices are product decisions (docs/mvp/04_PREMIUM_SPEC.md §8, decisions 7 and 8: INR only, paid by UPI).
  */
+import { FREE_REWRITES } from "@/lib/fix/freeRewrites";
 
 /** Everything a buyer can pay for; each one has a /pay/<id> page. */
 export type PayableItemId = "pro-month" | "founding-pro" | "done-for-you";
@@ -52,12 +53,12 @@ export const freePlan: Plan = {
   id: "free",
   name: "Free",
   audience: "Try it on your next post",
-  summary: "See how generic a post reads, and fix a few a day.",
+  summary: "See how generic a post reads, and fix your first few.",
   includes: [
     "Unlimited specifics checks",
-    "3 fixes a day (questions + a rewrite with your details)",
+    `${FREE_REWRITES} fixes in total (questions + a rewrite with your details)`,
     "LinkedIn version, with copy and open-in-LinkedIn",
-    "No signup",
+    "Checks need no signup; fixes need a Google sign-in",
   ],
 };
 
@@ -131,7 +132,7 @@ export const doneForYou = {
 };
 
 /** Shown under the pricing headline. True because each UPI payment is a one-off `upi://pay` request, not a mandate. */
-export const chargePromise = "Pay by UPI. We never charge you again by ourselves.";
+export const chargePromise = "You pay once. We never charge you again by ourselves.";
 
 export const faqs: { q: string; a: string }[] = [
   {
@@ -140,7 +141,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "How do I get Pro after paying?",
-    a: 'Email us the UTR (the transaction ID your UPI app shows). We match it to the payment and email you a Pro code. After any fix, tap "Already paid? Enter your Pro code" under the X and Threads buttons and paste it. From then on, every fix comes with X and Threads versions, and the Monday brief works in that browser. Sign-in with your email replaces codes soon; your plan carries over.',
+    a: 'On Gumroad, press "Get your Pro code" on the receipt and copy your license key: that is your Pro code. If you paid our UPI ID instead, email us the UTR (the transaction ID your UPI app shows) and we email you a code. Then open the first screen of Plainspoke, choose "Have an access code?" and paste it. From then on, every fix in that browser comes with X and Threads versions, and the Monday brief works there too.',
   },
   {
     q: "Does it renew automatically? How do I cancel?",
@@ -148,7 +149,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'What does "200 fixes in your 30 days" mean?',
-    a: "One fix is the questions plus the rewrite of one post, with all its channel versions. Roasts don't count, and a Monday brief counts as one fix. 200 is far more than a weekly poster uses; it's there so the service stays fast for everyone. If you do use them all, you still get the free plan's 3 fixes a day.",
+    a: "One fix is the questions plus the rewrite of one post, with all its channel versions. Roasts don't count, and a Monday brief counts as one fix. 200 is far more than a weekly poster uses; it's there so the service stays fast for everyone. If you do use them all, you can pay for another period.",
   },
   {
     q: "Will the rewrite sound like AI?",
@@ -164,7 +165,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "Do I get an invoice?",
-    a: "Your UPI app keeps a record of every payment, with its UTR. If you need a receipt from us, email us the UTR and we'll send one.",
+    a: "Gumroad emails you a receipt. If you paid our UPI ID instead, your UPI app keeps a record with its UTR; email us the UTR if you need a receipt from us.",
   },
   {
     q: "What if it isn't for me?",
@@ -172,6 +173,6 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "How do I pay?",
-    a: "By UPI, in rupees: pay our UPI ID or scan the QR code in GPay, PhonePe, Paytm or your bank's app. Cards and payments from outside India aren't supported yet.",
+    a: "Pro for 30 days: by card or UPI on Gumroad, or straight to our UPI ID from GPay, PhonePe, Paytm or your bank's app. Everything else is by UPI only for now. Prices are in rupees.",
   },
 ];

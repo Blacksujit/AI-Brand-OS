@@ -48,7 +48,7 @@ export const REDPEN_COPY = {
   feedbackSubject: "Plainspoke beta feedback",
   again: "Fix another post",
   /** Shared by every paywall (spec 035 S2); the amount comes from features/offer/content.ts. */
-  paywallPrice: (amountInr: number) => `Pro is ₹${amountInr} for 30 days, paid by UPI. It never renews by itself.`,
+  paywallPrice: (amountInr: number) => `Pro is ₹${amountInr} for 30 days, paid once. It never renews by itself.`,
   paywallLink: "Get Pro",
   versionsTitle: "The same post, for X and Threads",
   channelName: { x: "X", threads: "Threads" },
@@ -63,9 +63,9 @@ export const REDPEN_COPY = {
   },
   savedCodeNotice: {
     expired: "Your Pro period has ended, so you're back on Free. Pay again to get Pro back.",
-    unknown: "Your saved Pro code isn't working, so you're on Free for now. Check the code in the email we sent you.",
+    unknown: "Your saved Pro code isn't working, so you're on Free for now. Copy it again from Gumroad or the email we sent you.",
     used_up:
-      "You've used every fix on your Pro code, so you're on the free daily fixes for now. Need more? Pay for another period and we'll email you a new code.",
+      "You've used every fix on your Pro code, so you're on Free for now. Need more? Pay for another period to get a new code.",
   },
   codeLabel: "Have an access code?",
   codeSummary: "Already paid? Enter your Pro code",

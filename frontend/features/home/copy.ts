@@ -48,7 +48,7 @@ export const HOME_COPY = {
     briefTitle: "Monday brief",
     briefSub: "Each Monday: three short questions, then the week's post. Yours would start with:",
     getPro: (price: number) => `Get Pro, ₹${price}`,
-    terms: (fixes: number) => `30 days and ${fixes} posts. Paid once by UPI, never renews.`,
+    terms: (fixes: number) => `30 days and ${fixes} posts. Paid once, never renews.`,
     plans: "See all plans",
   },
   monday: {

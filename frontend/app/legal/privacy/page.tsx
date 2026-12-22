@@ -24,8 +24,9 @@ export default function PrivacyPage() {
         </li>
         <li>The material you send us: links, repositories, changelogs, past posts and your answers to our questions.</li>
         <li>
-          If you pay: your name, UPI ID, the amount and the transaction ID (UTR), as UPI shows them to us, and the email
-          you send us with the UTR. You pay from your own UPI app, so we never see your bank or card details.
+          If you pay our UPI ID: your name, UPI ID, the amount and the transaction ID (UTR), as UPI shows them to us, and the email
+          you send us with the UTR. You pay from your own UPI app, so we never see your bank or card details. If you pay on Gumroad: what Gumroad shows its sellers about
+          a sale, such as your email, the amount and your license key, never your card details.
         </li>
         <li>
           How many times your internet address or access code has used the service, so the limits work. The address or
@@ -52,7 +53,11 @@ export default function PrivacyPage() {
       <p>To run the service we rely on a small number of providers:</p>
       <ul>
         <li>
-          Payments: you pay by UPI through your own app and bank. We see what the UPI system shows the payee (your name,
+          Payments on Gumroad: Gumroad takes the payment under its own privacy policy, and we send it the license key you
+          enter to check that it is valid.
+        </li>
+        <li>
+          Payments by UPI: you pay through your own app and bank. We see what the UPI system shows the payee (your name,
           UPI ID, the amount and the UTR) and the email you send us, and use them only to confirm the payment.
         </li>
         <li>

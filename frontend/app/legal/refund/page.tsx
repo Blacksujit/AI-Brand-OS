@@ -28,7 +28,7 @@ export default function CancellationPage() {
       <p>Nothing in this policy limits any right you have under the consumer laws that apply to you.</p>
 
       <h2>Contact</h2>
-      <p>For a cancellation or a billing question, email {email} with the UTR of your payment.</p>
+      <p>For a cancellation or a billing question, email {email} with your Gumroad receipt or the UTR of your payment.</p>
     </LegalPage>
   );
 }

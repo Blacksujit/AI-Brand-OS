@@ -18,7 +18,7 @@ export const ROASTER_COPY = {
   titleLead: "Paste a post. We'll mark the generic phrases",
   titleRed: "in red.",
   subtitle:
-    "Then we ask what really happened and rewrite it with only your facts. No invented numbers, no fake stories. Free, no signup.",
+    "Then we ask what really happened and rewrite it with only your facts. No invented numbers, no fake stories. Free to try.",
   inputLabel: "Post to roast",
   placeholder: "Paste a LinkedIn or X post here…",
   // True on Gemini's unpaid and paid API tiers (https://ai.google.dev/gemini-api/terms) and under Groq's terms

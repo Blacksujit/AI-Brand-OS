@@ -1,3 +1,4 @@
+import { FREE_REWRITES } from "@/lib/fix/freeRewrites";
 import Link from "next/link";
 import { chargePromise, faqs, foundingSeat, freePlan, isSoldOut, proPlan, seatsLine } from "@/features/offer/content";
 import { PayButton } from "@/features/offer/components/PayButton";
@@ -13,8 +14,8 @@ function Pricing() {
         Post like you, every week.
       </h1>
       <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">
-        Roasts are always free, and so are 3 fixes a day. Pro fixes every post you write and gets it ready for LinkedIn,
-        X and Threads. {chargePromise}
+        Roasts are always free, and your first {FREE_REWRITES} fixes are too. Pro fixes every post you write and gets it
+        ready for LinkedIn, X and Threads. {chargePromise}
       </p>
 
       <div className="mt-12 border-b border-[var(--hairline)]">
