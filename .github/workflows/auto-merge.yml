@@ -28,5 +28,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --auto --squash --delete-branch "$PR_URL"
+        run: |
+          # The event can predate a label set as the PR is created (#137 merged that way), so ask GitHub now.
+          # If this read fails, the step fails and nothing is merged.
+          labels="$(gh pr view "$PR_URL" --json labels --jq '.labels[].name')"
+          if grep -qx 'no-automerge' <<<"$labels"; then
+            echo "Labelled no-automerge: left for a manual merge."
+            exit 0
+          fi
+          gh pr merge --auto --squash --delete-branch "$PR_URL"
 
