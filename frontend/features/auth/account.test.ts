@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { checkAccessCode, readAccount, readAllowance } from "@/features/auth/account";
+import { checkAccessCode, confirmSignIn, readAccount, readAllowance } from "@/features/auth/account";
 
 type Call = { url: string; body: unknown };
 
@@ -121,5 +121,50 @@ describe("readAccount", () => {
       "/api/fix/allowance": () => json({ error: "unavailable" }, 503),
     });
     assert.deepEqual(await readAccount(fetch, ""), { signedIn: true, email: null, firstName: null, allowance: null });
+  });
+});
+
+// Back from Google (spec 038): this screen promises "You're in", so only the server's own yes counts.
+describe("confirmSignIn", () => {
+  it("gives the name and the count when the server confirms the session", async () => {
+    const { fetch } = fakeFetch({
+      "/api/auth/status": () => json({ signedIn: true, firstName: "Asha" }),
+      "/api/fix/allowance": () => json({ plan: "free", remaining: 3, limit: 3 }),
+    });
+    assert.deepEqual(await confirmSignIn(fetch, ""), {
+      signedIn: true,
+      firstName: "Asha",
+      allowance: { plan: "free", remaining: 3, limit: 3 },
+    });
+  });
+
+  it("still confirms when only the count can't be read", async () => {
+    const { fetch } = fakeFetch({
+      "/api/auth/status": () => json({ signedIn: true }),
+      "/api/fix/allowance": () => json({ error: "unavailable" }, 503),
+    });
+    assert.deepEqual(await confirmSignIn(fetch, ""), { signedIn: true, firstName: null, allowance: null });
+  });
+
+  it("counts signed out, an error, an odd answer and no network as not signed in", async () => {
+    const replies: Array<() => Response | Promise<Response>> = [
+      () => json({ signedIn: false }),
+      () => json({ signedIn: true }, 500),
+      () => json({ signedIn: "true" }),
+      () => new Response("<html>", { status: 502 }),
+      () => Promise.reject(new TypeError("fetch failed")),
+    ];
+    for (const reply of replies) {
+      const { fetch } = fakeFetch({ "/api/auth/status": reply, "/api/fix/allowance": () => json({}, 401) });
+      assert.deepEqual(await confirmSignIn(fetch, ""), { signedIn: false });
+    }
+  });
+
+  it("gives up on a check that never answers", async () => {
+    const hanging = ((_url: string, init?: RequestInit) =>
+      new Promise((_, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("aborted"))))) as typeof fetch;
+    const keepAlive = setTimeout(() => {}, 2000);
+    assert.deepEqual(await confirmSignIn(hanging, "", 20), { signedIn: false });
+    clearTimeout(keepAlive);
   });
 });

@@ -14,6 +14,18 @@ export function splitSentences(text: string): string[] {
     .filter((s) => s.length > 0);
 }
 
+/** The same sentences untrimmed, each with the whitespace that followed it, so the text can be put back together. */
+export function sentencePieces(text: string): { sentence: string; gap: string }[] {
+  const out: { sentence: string; gap: string }[] = [];
+  let from = 0;
+  for (const found of text.matchAll(new RegExp(SENTENCE_BREAK.source, "g"))) {
+    out.push({ sentence: text.slice(from, found.index), gap: found[0] });
+    from = found.index + found[0].length;
+  }
+  out.push({ sentence: text.slice(from), gap: "" });
+  return out;
+}
+
 const NUMBER = /\d[\d,]*(?:\.\d+)?%?/g;
 const LIST_MARKER = /^(\s*)\d+[.)]\s/gm;
 

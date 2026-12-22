@@ -11,7 +11,8 @@ interface FailedStepProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
   questions: readonly FixQuestion[];
   answers: Readonly<Record<string, string>>;
-  error: string;
+  /** Null when the tab came back from Google without a session: the title already says what to do. */
+  error: string | null;
   onTryAgain: () => void;
   onChange: () => void;
   busy: boolean;
@@ -35,7 +36,7 @@ export function FailedStep({ headingRef, questions, answers, error, onTryAgain, 
       <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
       <p className="mt-4 text-lg text-muted-foreground">{copy.body}</p>
       {notice}
-      {signInHref ? (
+      {error !== null && (signInHref ? (
         // Asking to sign in is a next step, not a failure: no red (035 S2).
         <p role="status" className="mt-4 border border-foreground px-4 py-3 text-sm text-foreground">
           {error}
@@ -44,7 +45,7 @@ export function FailedStep({ headingRef, questions, answers, error, onTryAgain, 
         <p role="alert" className="mt-4 border border-[var(--pen)] px-4 py-3 text-sm text-[var(--pen)]">
           {error}
         </p>
-      )}
+      ))}
       <ul className="mt-6 space-y-2">
         {given.map((question) => (
           <li key={question.id} className="border-l-4 border-muted-foreground pl-4 text-[17px] text-foreground">

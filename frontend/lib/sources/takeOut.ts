@@ -7,7 +7,7 @@ import { numberKey, numbersIn } from "@/lib/sources/text";
  */
 
 
-interface Piece {
+export interface Piece {
   sentence: string;
   gap: string;
 }
@@ -42,7 +42,11 @@ export function takeOut(text: string, item: string): string {
   const wanted = item.trim();
   if (wanted === "") return text;
   const holds = matcher(wanted);
-  const all = pieces(text);
+  return withoutPieces(text, pieces(text), holds);
+}
+
+/** `text` without the pieces whose sentence `holds`; unchanged when there are none. */
+export function withoutPieces(text: string, all: readonly Piece[], holds: (sentence: string) => boolean): string {
   if (!all.some((piece) => holds(piece.sentence))) return text;
 
   const kept: Piece[] = [];
