@@ -1,6 +1,8 @@
 # 038: Onboarding journey
 
-Status: DRAFT 2026-12-23, for founder review. No UI code until the Stitch screens are approved.
+Status: DRAFT 2026-12-23. Drawn on the [onboarding canvas](https://claude.ai/artifact/5E9E5QWtocPN58JtGUr711) (private). No UI code until every screen is drawn and approved.
+
+Approved 2026-12-23: the bird and its four scenes (canvas rows 6 to 9). Rules: `DESIGN.md`, "The bird".
 
 ## Problem
 After Google sign-in there is no guided path to a first post. Read from the code on `staging` (9b78379):
@@ -31,10 +33,14 @@ One sheet of paper follows the person from paste to post. Each screen has one fi
 | J. Limit | The unfinished post's answers kept, what Pro adds | Get Pro |
 | K. Pro on `/pro/start` | Unchanged (spec 037) | Write your first post |
 
+Where the bird's scenes go: D uses the falling words, H the thread from each line to its source, I the fact cards.
+The flight in row 6 is how it moves between them, not a screen.
+
 F does not start writing by itself: that would spend a free rewrite without a tap.
 C hands the draft to /try and lands on the marks, so nobody presses twice for the same thing.
 
-## To draw in Stitch, at 390 and 1440
+## To draw on the canvas, at 390 and 1440
+First drawings exist for C, F and H; they need the bird and their other states. The scenes for D and I are drawn.
 B, C (empty, filled, text refused), D, E (first, last), F, G (normal, slow), H (facts not saved, saved, flagged number),
 I, J, and errors for C, D and G. Tokens and type come from the root `DESIGN.md`. A and K are not redrawn.
 
@@ -47,6 +53,6 @@ Product tours, tooltips, checklists, signup questions, emails, price or quota ch
 
 ## Done when
 - A new account goes from sign-in to a first post without meeting the pitch again or choosing between two buttons.
-- Every built screen matches its approved Stitch export at 390 and 1440.
+- Every built screen matches its approved drawing at 390 and 1440.
 - Tested: C hand-off, F return, an old saved flow, the count copy for free and Pro, `select_account`.
 - Checked signed in and out on staging, with every entry in the mistake ledger walked.

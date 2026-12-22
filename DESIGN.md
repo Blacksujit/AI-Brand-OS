@@ -59,6 +59,21 @@ Also banned: eyebrow labels, section numbers, em-dashes in UI copy, filler words
 ## Motion
 One moment per state change: the red strike / circle draws in (0.45–0.6s, `cubic-bezier(0.16,1,0.3,1)`). Everything else moves with transform or opacity only. `prefers-reduced-motion` disables drawing and smooth scrolling. No scroll-jacking, no parallax.
 
+The bird's scenes below are the one exception to "one moment per state change".
+
+## The bird
+Approved 2026-12-23 on the onboarding canvas. A round red bird with a pen-nib beak, long legs and a quill crest. It is the editor, so it may be red.
+
+- **It works, it does not decorate.** It appears only to strike, write, carry a thread or fetch a fact. No bird on pricing, account, legal or error-only screens.
+- **One bird per screen.** At rest it stands on the edge of the sheet, never on top of words or controls.
+- **Colours**: pen red body, ink legs and beak, and one darker pen red for wings and tail, `oklch(0.45 0.165 28)`. That shade is used nowhere else.
+- **Four scenes**: it flies and leaves a fading ink line; struck filler words fall and the gaps become our questions; a red thread ties each line of the post to what the person said; saved facts are paper cards tossed onto the sheet.
+- **It never blocks.** Every action works at once by click, tap or keyboard while it is still moving. A second action finishes the first.
+- **Reduced motion**: show the finished marks and a still bird.
+- **Moving scenes that repeat need a Pause control.** A scene on a real screen plays once, then rests.
+- **Libraries**: Matter.js (loose words, cards) and perfect-freehand (ink), both MIT, about 38 KB gzipped, loaded only on screens that use them.
+- The bird is hidden from screen readers. What it writes is real text.
+
 ## Do's and don'ts
 - Do quote the user's own words back to them.
 - Do show before → after scores side by side.
