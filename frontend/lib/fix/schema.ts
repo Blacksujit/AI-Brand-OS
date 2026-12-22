@@ -1,6 +1,6 @@
 import { z } from "@/lib/validation/zod";
 import type { SentenceAttribution } from "@/lib/sources/attribute";
-import { ROAST_LIMITS } from "@/lib/roast/schema";
+import { POST_TOO_SHORT, ROAST_LIMITS } from "@/lib/roast/schema";
 import type { ChannelVersion } from "@/lib/channels/limits";
 import type { ExtraChannel } from "@/lib/prompts/channels";
 import { VOICE_LIMITS } from "@/lib/voice/fingerprint";
@@ -11,7 +11,7 @@ export const FIX_ANSWER_MAX = 400;
 const postField = z
   .string()
   .trim()
-  .min(ROAST_LIMITS.postMin, "Paste a whole post, at least a couple of sentences.")
+  .min(ROAST_LIMITS.postMin, POST_TOO_SHORT)
   .max(ROAST_LIMITS.postMax, "Keep it under 3,000 characters.");
 
 export interface FixQuestion {

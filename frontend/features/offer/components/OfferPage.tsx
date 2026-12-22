@@ -1,5 +1,6 @@
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { StepFlow } from "@/features/redpen/components/StepFlow";
+import { FREE_REWRITES } from "@/lib/fix/freeRewrites";
 import type { HeaderPlace } from "@/features/auth/headerItems";
 
 /**
@@ -9,7 +10,7 @@ import type { HeaderPlace } from "@/features/auth/headerItems";
 export function OfferPage({ place = "landing" }: { place?: HeaderPlace }) {
   return (
     <OfferShell place={place}>
-      <StepFlow />
+      <StepFlow free={FREE_REWRITES} />
     </OfferShell>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer, useRef, type ReactNode } from "react";
+import { useEffect, useReducer, useRef, type ReactNode } from "react";
 import { flowReducer, INITIAL_FLOW_STATE } from "@/lib/flow/reducer";
 import { canWriteNow } from "@/lib/flow/steps";
 import { googleSignInHref } from "@/lib/auth/redirects";
@@ -9,6 +9,7 @@ import { STEP_COLUMN } from "@/features/redpen/styles";
 import { useFlowActions } from "@/features/redpen/useFlowActions";
 import { useFlowPersistence } from "@/features/redpen/useFlowPersistence";
 import { useSlowAfter } from "@/features/redpen/useSlowAfter";
+import { useHeadingFocus } from "@/features/redpen/useHeadingFocus";
 import { useStepHistory } from "@/features/redpen/useStepHistory";
 import { Paywall } from "@/features/redpen/components/Paywall";
 import { HomeStep } from "@/features/redpen/components/steps/HomeStep";
@@ -18,6 +19,8 @@ import { WaitStep } from "@/features/redpen/components/steps/WaitStep";
 import { QuestionStep } from "@/features/redpen/components/steps/QuestionStep";
 import { PostStep } from "@/features/redpen/components/steps/PostStep";
 import { LimitStep } from "@/features/redpen/components/steps/LimitStep";
+import { MarkFailedStep } from "@/features/redpen/components/steps/MarkFailedStep";
+import { SignInStep } from "@/features/redpen/components/steps/SignInStep";
 import { FailedStep } from "@/features/redpen/components/steps/FailedStep";
 import { ReturnStep } from "@/features/redpen/components/steps/ReturnStep";
 import { PeopleBar } from "@/features/people/components/PeopleBar";
@@ -32,11 +35,12 @@ import { VaultSheet } from "@/features/vault/components/VaultSheet";
 /**
  * The homepage flow, one screen per step (spec 007): Home, Draft, Marked, questions one at a time, Post.
  * The step comes from the reducer; Back and Forward follow it (useStepHistory) and a reload keeps the tab's work
- * (useFlowPersistence). Waits, the limit screen and the failed screen are drawn over the step they belong to.
+ * (useFlowPersistence). Waits, the limit screen and the failed screens are drawn over the step they belong to.
+ * `free` is how many free posts a new account gets; it is server configuration, so the page passes it in.
  */
-export function StepFlow() {
+export function StepFlow({ free }: { free: number }) {
   const [state, dispatch] = useReducer(flowReducer, INITIAL_FLOW_STATE);
-  const { post, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, codeNotice, busy, error, signIn, step, questionIndex } =
+  const { post, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, codeNotice, busy, error, signIn, markFailed, markOnLoad, step, questionIndex } =
     state;
   const people = usePeople();
   const voice = useVoiceProfile(accessCode.trim() !== "");
@@ -56,8 +60,20 @@ export function StepFlow() {
     recent,
   });
 
+  // On the marked step a failed second try keeps the marks on screen; that step shows the error itself.
+  const draftNotMarked = markFailed && (step === "home" || step === "draft");
+  useHeadingFocus(draftNotMarked, headingRef);
+
+  // "Mark my draft" was already pressed on /home. Starting clears the mark, so it runs once and a reload doesn't repeat it.
+  const markNow = ready && markOnLoad;
+  useEffect(() => {
+    if (markNow) void runRoast(post);
+    // Only when it becomes due: runRoast is a new function on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [markNow]);
+
   // Nothing draws until the tab's saved work is back, so a reload never flashes Home before the step it was on.
-  if (!ready) return <section id="roast" className="theme-paper min-h-[60vh] bg-background" aria-busy="true" />;
+  if (!ready || markOnLoad) return <section id="roast" className="theme-paper min-h-[60vh] bg-background" aria-busy="true" />;
 
   const notice: ReactNode = codeNotice && (
     <p role="alert" className="mt-4 max-w-2xl border-l-4 border-[var(--pen)] pl-4 text-foreground">
@@ -82,6 +98,17 @@ export function StepFlow() {
       );
     }
 
+    if (draftNotMarked) {
+      return (
+        <MarkFailedStep
+          headingRef={headingRef}
+          draft={post}
+          onTryAgain={() => void runRoast(post)}
+          onEdit={() => dispatch({ type: "goTo", step: "draft" })}
+        />
+      );
+    }
+
     if (paywall === "fixes") {
       return (
         <LimitStep
@@ -96,16 +123,30 @@ export function StepFlow() {
     }
 
     if (step === "question" && questions && !rewrite && busy === null && (error || signIn)) {
-      const failed = (
-        <FailedStep
+      const change = (): void => dispatch({ type: "goTo", step: "question", questionIndex: 0 });
+      if (!signIn) {
+        return (
+          <FailedStep
+            headingRef={headingRef}
+            questions={items}
+            answers={answers}
+            error={error ?? ""}
+            onTryAgain={() => void runRewrite()}
+            onChange={change}
+            busy={busy !== null}
+            notice={notice}
+          />
+        );
+      }
+      const signInStep = (
+        <SignInStep
           headingRef={headingRef}
+          draft={roastedPost}
           questions={items}
           answers={answers}
-          error={error}
-          onTryAgain={() => void runRewrite()}
-          onChange={() => dispatch({ type: "goTo", step: "question", questionIndex: 0 })}
-          busy={busy !== null}
-          signInHref={signIn ? googleSignInHref("/try") : undefined}
+          free={free}
+          signInHref={googleSignInHref("/try")}
+          onChange={change}
           onCode={(code, onScreen) => {
             dispatch({ type: "codeLoaded", code });
             if (onScreen) void runRewrite({ code, at: "fixes" });
@@ -113,7 +154,7 @@ export function StepFlow() {
           notice={notice}
         />
       );
-      if (error) return failed;
+      if (error) return signInStep;
       // The mark without its error: the page was loaded again since, most likely on the way back from Google.
       return (
         <ReturnStep
@@ -122,8 +163,8 @@ export function StepFlow() {
           questions={items}
           answers={answers}
           onWrite={() => void runRewrite()}
-          onChange={() => dispatch({ type: "goTo", step: "question", questionIndex: 0 })}
-          signedOut={failed}
+          onChange={change}
+          signedOut={signInStep}
         />
       );
     }
@@ -250,7 +291,6 @@ export function StepFlow() {
         onRoast={() => void runRoast(post)}
         onCode={(code) => dispatch({ type: "codeLoaded", code })}
         busy={busy !== null}
-        error={error}
       />
     );
   }
@@ -260,7 +300,7 @@ export function StepFlow() {
       <div className="mx-auto w-full max-w-5xl px-6 pt-6 empty:hidden">
         <PeopleBar people={people} canAdd={accessCode.trim() !== ""} />
       </div>
-      <div key={`${busy ?? ""}|${paywall ?? ""}|${step}|${questionIndex}`} className={`${STEP_COLUMN} step-enter`}>
+      <div key={`${busy ?? ""}|${paywall ?? ""}|${markFailed}|${step}|${questionIndex}`} className={`${STEP_COLUMN} step-enter`}>
         {screen()}
       </div>
     </section>

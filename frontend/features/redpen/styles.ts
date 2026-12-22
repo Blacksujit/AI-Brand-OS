@@ -21,6 +21,11 @@ export const LINE_INPUT =
 /** The one primary action on a step screen: 52px tall, 18px text (spec 007 canvas). Phones and desktop alike. */
 export const LARGE_SOLID_BUTTON =
   "inline-flex min-h-[52px] items-center justify-center rounded-[4px] border border-foreground bg-foreground px-8 py-3 text-lg font-bold text-background transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-60";
+/** The same button when it can't do anything yet: outlined in pencil (spec 038). Pair with `aria-disabled` and say why. */
+export const LARGE_OFF_BUTTON =
+  "inline-flex min-h-[52px] cursor-not-allowed items-center justify-center rounded-[4px] border border-muted-foreground bg-transparent px-8 py-3 text-lg font-bold text-muted-foreground";
+/** The main button and the links beside it: on a phone the button takes its own row. */
+export const ACTION_ROW = "mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 sm:gap-x-7";
 /** A step's `h1`: focused on each move, so no outline; the headline face comes from the component. */
 export const STEP_HEADING = "text-foreground focus:outline-none";
 /** The column every step sits in. */

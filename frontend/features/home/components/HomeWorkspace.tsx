@@ -71,10 +71,13 @@ export function HomeWorkspace() {
   const upsell = view === "free" ? { price: proPlan.price.inr, href: lastPost ? "#pro" : "/pricing" } : null;
   const greeting = greetingOf(firstName, firstRun);
 
+  // This device's posts and facts decide which page this is, so neither flashes before they are read.
+  if (!loaded) return <div className={`${STEP_COLUMN} min-h-[60vh]`} aria-busy="true" />;
+
   if (firstRun) {
     return (
       <div className={STEP_COLUMN}>
-        <FirstRun greeting={greeting} margin={margin} />
+        <FirstRun greeting={greeting} allowance={allowance} />
       </div>
     );
   }

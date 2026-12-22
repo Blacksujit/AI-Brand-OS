@@ -14,7 +14,7 @@ import { ROAST_LIMITS } from "@/lib/roast/schema";
 
 const copy = HOME_COPY;
 
-/** The draft card: hands the text to the editor's draft step (spec 036 S4). The roast starts only when they press it there. */
+/** The draft card: hands the text to the editor (spec 036 S4), which marks it on arrival (spec 038). */
 export function DraftBox() {
   const [post, setPost] = useState("");
   const [refused, setRefused] = useState(false);

@@ -8,6 +8,7 @@ import { loadAccessCode } from "@/features/offer/accessCode";
 import type { FixQuestion } from "@/lib/fix/schema";
 import { STEP_COPY } from "@/features/redpen/copy";
 import { LARGE_SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
+import { ToldSheet } from "@/features/redpen/components/ToldSheet";
 import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
 
 interface ReturnStepProps {
@@ -22,16 +23,6 @@ interface ReturnStepProps {
 }
 
 const copy = STEP_COPY.back;
-
-/** One thing the person gave us: what we asked in pencil, their words under it. */
-function Given({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="border-t border-[var(--hairline)] py-4 first:border-t-0">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 line-clamp-4 break-words text-lg font-bold leading-snug text-foreground sm:text-xl">{children}</dd>
-    </div>
-  );
-}
 
 /**
  * Back from Google halfway through a post (spec 038, canvas row 13): a welcome and every answer kept. Writing waits for
@@ -59,21 +50,13 @@ export function ReturnStep({ headingRef, draft, questions, answers, onWrite, onC
 
   const { allowance } = session;
   const margin = marginOf(allowance);
-  const given = questions.filter((question) => (answers[question.id] ?? "").trim() !== "");
   return (
     <div className="max-w-3xl">
       <p className="mb-2 font-hand text-3xl text-[var(--pen)]">{greetingOf(session.firstName, true)}</p>
       <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
       <p className="mt-4 text-lg text-muted-foreground">{copy.sub}</p>
 
-      <dl className="mt-8 border border-foreground bg-[var(--sheet)] px-5 py-1 sm:px-7">
-        <Given label={copy.draftSaid}>{draft}</Given>
-        {given.map((question) => (
-          <Given key={question.id} label={question.ask}>
-            {answers[question.id]}
-          </Given>
-        ))}
-      </dl>
+      <ToldSheet draft={draft} questions={questions} answers={answers} />
 
       {margin.kind === "free" && allowance?.plan === "free" && allowance.remaining > 0 && (
         <div className="mt-6 flex flex-wrap items-center gap-4">

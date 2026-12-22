@@ -3,7 +3,7 @@
 import type { FormEvent, RefObject } from "react";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
 import { STEP_COPY } from "@/features/redpen/copy";
-import { LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
+import { INK_ALERT, LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
 import { canSubmitPost, LivePenInput } from "@/features/redpen/components/LivePenInput";
 import { useEffect, useState } from "react";
 import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
@@ -41,7 +41,7 @@ export function DraftStep({ headingRef, inputRef, post, onEdit, onPaste, busy, e
         />
       </div>
       {error && (
-        <p role="alert" className="mt-4 border border-[var(--pen)] px-4 py-3 text-sm text-[var(--pen)]">
+        <p role="alert" className={`mt-4 ${INK_ALERT}`}>
           {error}
         </p>
       )}

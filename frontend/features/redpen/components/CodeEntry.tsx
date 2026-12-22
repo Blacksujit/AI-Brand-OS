@@ -13,10 +13,13 @@ interface CodeEntryProps {
    * left this screen during the check: keep the code, but start nothing they no longer asked for.
    */
   onAccepted: (code: string, onScreen: boolean) => void;
+  /** The words that open the field. The default is what the receipt tells buyers to look for on /try, so keep it there. */
+  label?: string;
+  fieldLabel?: string;
 }
 
 /** "Have an access code?" on the first screen, where the receipt sends buyers, and on the sign-in screen. */
-export function CodeEntry({ onAccepted }: CodeEntryProps) {
+export function CodeEntry({ onAccepted, label = REDPEN_COPY.codeLabel, fieldLabel }: CodeEntryProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +68,7 @@ export function CodeEntry({ onAccepted }: CodeEntryProps) {
         ref={startedRef}
         role="status"
         tabIndex={-1}
-        className="mt-5 max-w-[52ch] border-l-4 border-foreground pl-4 font-semibold text-foreground focus:outline-none"
+        className="mt-2 max-w-[52ch] border-l-4 border-foreground pl-4 font-semibold text-foreground focus:outline-none"
       >
         {started}
       </p>
@@ -74,15 +77,17 @@ export function CodeEntry({ onAccepted }: CodeEntryProps) {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className={`${TEXT_BUTTON} mt-3`}>
-        {REDPEN_COPY.codeLabel}
+      <button type="button" onClick={() => setOpen(true)} className={TEXT_BUTTON}>
+        {label}
       </button>
     );
   }
 
   return (
-    <div ref={formRef} className="mt-5 max-w-xl">
-      <AccessCodeForm id="start-access-code" initialCode="" onUseCode={(code) => void submit(code)} busy={busy} />
+    <div ref={formRef} className="mt-2 w-full">
+      <div className="max-w-xl">
+        <AccessCodeForm id="start-access-code" label={fieldLabel} initialCode="" onUseCode={(code) => void submit(code)} busy={busy} />
+      </div>
       <p aria-live="polite" className="mt-2 min-h-5 text-sm text-muted-foreground">
         {busy ? REDPEN_COPY.codeChecking : ""}
       </p>

@@ -58,13 +58,11 @@ export const HOME_COPY = {
     orPost: "Or write any post below.",
   },
   firstRun: {
-    title: "Your first post, in three steps.",
-    steps: [
-      { title: "Paste a post or a few notes.", detail: "We mark what reads like a template." },
-      { title: "Answer a few questions.", detail: "Real numbers and names from your work." },
-      { title: "Get your post.", detail: "Each line shows where it came from." },
-    ],
-    button: "Write my first post",
+    title: "Paste a draft. We'll mark it up.",
+    sub: "We cross out what anyone could have written, then ask up to three questions about what really happened.",
+    sample: "No draft yet? Try a sample",
+    clear: "Clear it",
+    needDraft: "Paste a draft or type a few notes first.",
   },
 } as const;
 

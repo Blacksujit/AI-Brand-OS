@@ -17,11 +17,24 @@ interface LivePenInputProps {
   placeholder: string;
   label: string;
   minRows?: number;
+  /** `sheet`: the /home first visit (spec 038): a visible label, no shadow, no score, and a count only near the limit. */
+  look?: "card" | "sheet";
+  /** The id of the text that says what is wrong with this draft, when something is. */
+  problemId?: string;
 }
 
 const MIN_ROWS = 7;
 /** Shared by the mirror and the textarea: any difference here misaligns the marks. */
-const TEXT_BOX = "px-5 py-4 text-[17px] whitespace-pre-wrap break-words";
+const TEXT_BOX = {
+  card: "px-5 py-4 text-[17px] whitespace-pre-wrap break-words",
+  sheet: "px-5 py-4 text-[18px] whitespace-pre-wrap break-words sm:px-7",
+};
+const SHEET_EDGE = {
+  card: "shadow-[6px_6px_0_var(--ink)]",
+  sheet: "",
+};
+/** How full the box is before the sheet look starts counting. */
+const NEAR_LIMIT = 0.9;
 
 /** Refused input cannot be roasted; non-English posts can still move on to questions and a rewrite. */
 export function canSubmitPost(value: string): boolean {
@@ -34,7 +47,7 @@ export function canSubmitPost(value: string): boolean {
  * A transparent mirror behind the textarea carries the highlights; the textarea grows
  * instead of scrolling, so the two never need scroll syncing.
  */
-export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeholder, label, minRows = MIN_ROWS }: LivePenInputProps) {
+export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeholder, label, minRows = MIN_ROWS, look = "card", problemId }: LivePenInputProps) {
   const deferred = useDeferredValue(value);
   // Score the trimmed text, as /api/roast does, so the live score matches the roast.
   const report = useMemo(() => slopReport(deferred.trim()), [deferred]);
@@ -63,13 +76,13 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
 
   return (
     <div>
-      <label htmlFor={id} className="sr-only">
+      <label htmlFor={id} className={look === "sheet" ? "mb-2 block font-bold text-foreground" : "sr-only"}>
         {label}
       </label>
-      <div className="ruled-sheet relative border border-foreground shadow-[6px_6px_0_var(--ink)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground">
+      <div className={`ruled-sheet relative border border-foreground ${SHEET_EDGE[look]} focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground`}>
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 select-none overflow-hidden text-transparent ${TEXT_BOX}`}
+          className={`pointer-events-none absolute inset-0 select-none overflow-hidden text-transparent ${TEXT_BOX[look]}`}
         >
           {segments.map((segment, index) =>
             segment.marked ? (
@@ -89,17 +102,25 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
           maxLength={maxLength}
           rows={minRows}
           placeholder={placeholder}
-          className={`relative block w-full resize-none overflow-hidden bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none ${TEXT_BOX}`}
+          className={`relative block w-full resize-none overflow-hidden bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none ${TEXT_BOX[look]}`}
+          aria-invalid={problemId ? true : undefined}
+          aria-describedby={problemId}
         />
       </div>
-      <div className="mt-2 flex items-baseline justify-between gap-4 text-xs tabular-nums text-muted-foreground">
-        <span aria-live="polite">
-          {value.trim() ? (scorable ? REDPEN_COPY.liveScore(report.score, markedCount) : feedback) : ""}
-        </span>
-        <span>
-          {value.length}/{maxLength}
-        </span>
-      </div>
+      {look === "sheet" ? (
+        <p aria-live="polite" className="mt-2 text-sm tabular-nums text-muted-foreground empty:hidden">
+          {value.length >= maxLength * NEAR_LIMIT ? REDPEN_COPY.nearLimit(value.length, maxLength) : null}
+        </p>
+      ) : (
+        <div className="mt-2 flex items-baseline justify-between gap-4 text-xs tabular-nums text-muted-foreground">
+          <span aria-live="polite">
+            {value.trim() ? (scorable ? REDPEN_COPY.liveScore(report.score, markedCount) : feedback) : ""}
+          </span>
+          <span>
+            {value.length}/{maxLength}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
