@@ -1,6 +1,6 @@
 # 038: Onboarding journey
 
-Status: DRAFT 2026-12-23. Drawn on the [onboarding canvas](https://claude.ai/artifact/5E9E5QWtocPN58JtGUr711) (private). No UI code until every screen is drawn and approved.
+Status: APPROVED 2026-12-23. Drawn on the [onboarding canvas](https://claude.ai/artifact/5E9E5QWtocPN58JtGUr711) (private), rows 10 to 18. Build order: `tasks.md`.
 
 Approved 2026-12-23: the bird and its four scenes (canvas rows 6 to 9). Rules: `DESIGN.md`, "The bird".
 
@@ -29,7 +29,7 @@ One sheet of paper follows the person from paste to post. Each screen has one fi
 | F. Back from Google mid-post | "You're in, <name>. Your answers are here." with the answers listed | Write my post |
 | G. Writing | Their words and the named stages | none |
 | H. First post | "Your first post." Each line opens its source. Then: "Keep these N facts for next time?" | Post on LinkedIn |
-| I. Second visit `/home` | Post, facts and voice on the desk; 1 of 3 boxes struck | Mark my draft |
+| I. Second visit `/home` | Post, facts and voice on the desk; 1 of 3 boxes struck | Start my post |
 | J. Limit | The unfinished post's answers kept, what Pro adds | Get Pro |
 | K. Pro on `/pro/start` | Unchanged (spec 037) | Write your first post |
 
@@ -37,12 +37,17 @@ Where the bird's scenes go: D uses the falling words, H the thread from each lin
 The flight in row 6 is how it moves between them, not a screen.
 
 F does not start writing by itself: that would spend a free rewrite without a tap.
+F shows only when the server confirms the session. A failed check counts as not signed in and shows the sign-in screen.
 C hands the draft to /try and lands on the marks, so nobody presses twice for the same thing.
 
-## To draw on the canvas, at 390 and 1440
-First drawings exist for C, F and H; they need the bird and their other states. The scenes for D and I are drawn.
-B, C (empty, filled, text refused), D, E (first, last), F, G (normal, slow), H (facts not saved, saved, flagged number),
-I, J, and errors for C, D and G. Tokens and type come from the root `DESIGN.md`. A and K are not redrawn.
+## Post waits for its sources
+On H, "Post on LinkedIn" is off, with the reason beside it, while the text still holds a number, a name or a whole line
+the app could not trace to the person's words. Rewording the line or taking it out turns it on. "Copy text" always works.
+Errors use an ink border; red is only for the editor's marks.
+
+## Drawn on the canvas, at 390 and 1440
+B, C (empty, filled, text refused), E (first, last), F, G (normal, slow), H (facts not saved, saved, flagged line), I, J,
+and errors for sign-in, marking and writing. Tokens and type come from the root `DESIGN.md`. A and K are not redrawn.
 
 ## Data and API
 No new table or route. `/api/auth/google` adds `prompt=select_account`. The tab's saved flow gains an optional
@@ -54,5 +59,5 @@ Product tours, tooltips, checklists, signup questions, emails, price or quota ch
 ## Done when
 - A new account goes from sign-in to a first post without meeting the pitch again or choosing between two buttons.
 - Every built screen matches its approved drawing at 390 and 1440.
-- Tested: C hand-off, F return, an old saved flow, the count copy for free and Pro, `select_account`.
+- Tested: C hand-off, F return, an old saved flow, the Post rule, the count copy for free and Pro, `select_account`.
 - Checked signed in and out on staging, with every entry in the mistake ledger walked.
