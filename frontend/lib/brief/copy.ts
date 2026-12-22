@@ -1,7 +1,7 @@
 /** What the user reads when a brief isn't written. Data only; one line each: what was wrong, what to do. */
 export const BRIEF_MESSAGES = {
   needsPro: "The Monday brief is part of Pro. Enter your Pro code to write this post.",
-  unknownCode: "That access code isn't valid. Check the email we sent you.",
+  unknownCode: "That access code isn't valid. Copy it again from Gumroad or the email we sent you.",
   expiredCode: "This code's Pro period has ended. Pay for another to keep writing briefs.",
   codeCheck: "We couldn't check your code just now. Try again in a minute.",
   usedUp: "You've used every fix on this code.",

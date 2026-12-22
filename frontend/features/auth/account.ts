@@ -1,3 +1,4 @@
+import { CODE_COPY } from "@/features/auth/copy";
 import type { FixAllowanceResponse } from "@/lib/fix/schema";
 
 /** Who is signed in and what they have left, for the account menu and /home (spec 036 S3). */
@@ -30,14 +31,32 @@ async function readJson(fetchFn: Fetch, url: string, init?: RequestInit): Promis
   }
 }
 
-/** What is left to use. Any error or odd answer is `null`: the screen then omits the number rather than guess one. */
-export async function readAllowance(fetchFn: Fetch, accessCode: string): Promise<FixAllowanceResponse | null> {
-  const reply = await readJson(fetchFn, "/api/fix/allowance", {
+function askAllowance(fetchFn: Fetch, accessCode: string): Promise<{ ok: boolean; body: unknown } | null> {
+  return readJson(fetchFn, "/api/fix/allowance", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(accessCode ? { accessCode } : {}),
   });
+}
+
+/** What is left to use. Any error or odd answer is `null`: the screen then omits the number rather than guess one. */
+export async function readAllowance(fetchFn: Fetch, accessCode: string): Promise<FixAllowanceResponse | null> {
+  const reply = await askAllowance(fetchFn, accessCode);
   return reply?.ok ? asAllowance(reply.body) : null;
+}
+
+/** Checks a code someone just typed, without using a post. `ok` only when it gives Pro right now; else why not, to show. */
+export async function checkAccessCode(fetchFn: Fetch, code: string): Promise<{ ok: boolean; message: string }> {
+  const reply = await askAllowance(fetchFn, code);
+  if (!reply?.ok) {
+    const message = (reply?.body as { message?: unknown } | null | undefined)?.message;
+    return { ok: false, message: typeof message === "string" && message !== "" ? message : CODE_COPY.failed };
+  }
+  const allowance = asAllowance(reply.body);
+  if (allowance?.plan === "expired") return { ok: false, message: CODE_COPY.expired };
+  if (allowance?.plan !== "pro") return { ok: false, message: CODE_COPY.failed };
+  if (allowance.remaining === 0) return { ok: false, message: CODE_COPY.usedUp };
+  return { ok: true, message: CODE_COPY.started(allowance.expiresOn, allowance.remaining) };
 }
 
 const text = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);

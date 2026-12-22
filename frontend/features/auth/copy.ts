@@ -72,6 +72,15 @@ export function planLine(allowance: FixAllowanceResponse | null): string | null 
   return `Free · ${remaining} of ${limit} ${limit === 1 ? "rewrite" : "rewrites"} left`;
 }
 
+/** What the first screen says about a code just entered (spec 035 S3). The refusals the server words itself are not here. */
+export const CODE_COPY = {
+  started: (expiresOn: string | null, remaining: number) =>
+    `Pro is on${expiresOn ? ` until ${calendarDay(expiresOn)}` : ""}. ${remaining} ${remaining === 1 ? "post" : "posts"} left.`,
+  expired: "That code has ended. Pay again to get Pro back.",
+  usedUp: "That code has no posts left.",
+  failed: "We couldn't check your code just now. Try again in a minute.",
+} as const;
+
 /** The handwritten letter on the account button. */
 export function initialOf(firstName: string | null, email: string | null): string {
   return (firstName || email || "").charAt(0).toUpperCase();

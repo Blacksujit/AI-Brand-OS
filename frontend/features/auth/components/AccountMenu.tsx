@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { readAccount, type AccountView } from "@/features/auth/account";
 import { ACCOUNT_MENU_COPY as copy, HEADER_COPY, initialOf, planLine } from "@/features/auth/copy";
-import { loadAccessCode } from "@/features/offer/accessCode";
+import { ACCESS_CODE_CHANGED, loadAccessCode } from "@/features/offer/accessCode";
 
 const LINK = "inline-flex min-h-[44px] items-center underline-offset-4 hover:underline";
 const ITEM =
@@ -24,10 +24,16 @@ export function AccountMenu() {
   const firstItem = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
-    let live = true;
-    readAccount(fetch, loadAccessCode()).then((next) => live && setView(next));
+    let latest = 0;
+    const read = () => {
+      const mine = ++latest;
+      readAccount(fetch, loadAccessCode()).then((next) => mine === latest && setView(next));
+    };
+    read();
+    window.addEventListener(ACCESS_CODE_CHANGED, read);
     return () => {
-      live = false;
+      latest = -1;
+      window.removeEventListener(ACCESS_CODE_CHANGED, read);
     };
   }, []);
 
