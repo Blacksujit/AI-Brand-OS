@@ -2,6 +2,7 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { BackupLlm } from "./backup.ts";
+import { modelDeadline, withDeadline } from "./deadline.ts";
 import { isBusy } from "./busy.ts";
 import { createRewriteLlmFromEnv } from "./fromEnv.ts";
 import { GroqTextClient } from "./groqText.ts";
@@ -205,7 +206,7 @@ test("without a Groq key nothing is sent to Groq", async (t) => {
   });
   const hosts = async (): Promise<string[]> => {
     const seen = mockFetch(t, () => new Response("", { status: 503 }));
-    await assert.rejects(createRewriteLlmFromEnv(() => {})!.complete(REQUEST));
+    await assert.rejects(createRewriteLlmFromEnv(() => {}, Date.now() + 28_500)!.complete(REQUEST));
     return seen.map(({ url }) => new URL(url).host);
   };
   process.env.GEMINI_API_KEY = "g";
@@ -214,5 +215,52 @@ test("without a Groq key nothing is sent to Groq", async (t) => {
   process.env.GROQ_API_KEY = "q";
   assert.deepEqual(await hosts(), ["generativelanguage.googleapis.com", "api.groq.com"]);
   delete process.env.GEMINI_API_KEY;
-  assert.equal(createRewriteLlmFromEnv(() => {}), null);
+  assert.equal(createRewriteLlmFromEnv(() => {}, Date.now() + 28_500), null);
 });
+
+test("time spent before the model comes out of the model's time", async () => {
+  const seen: (number | undefined)[] = [];
+  const llm: LlmClient = {
+    async complete(request) {
+      seen.push(request.timeoutMs);
+      return "ok";
+    },
+  };
+  let clock = 8_000; // two slow Gumroad checks
+  const capped = withDeadline(llm, modelDeadline(0), () => clock);
+  await capped.complete(REQUEST);
+  await capped.complete({ ...REQUEST, timeoutMs: 5_000 });
+  clock = 40_000;
+  await capped.complete(REQUEST);
+  assert.deepEqual(seen, [20_500, 5_000, 1]);
+});
+
+for (const groqKey of ["", "groq"]) {
+  test(`a rewrite started late stops at its deadline, ${groqKey ? "with" : "without"} a backup`, async (t) => {
+    const before = { gemini: process.env.GEMINI_API_KEY, groq: process.env.GROQ_API_KEY };
+    process.env.GEMINI_API_KEY = "test";
+    process.env.GROQ_API_KEY = groqKey;
+    t.after(() => {
+      for (const [name, value] of [["GEMINI_API_KEY", before.gemini], ["GROQ_API_KEY", before.groq]] as const) {
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+    });
+    // Never answers until the client's own time limit aborts it. The timer keeps Node alive while it waits.
+    t.mock.method(globalThis, "fetch", (_url: string, init: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        const alive = setTimeout(() => reject(new Error("no time limit applied")), 3_000);
+        init.signal!.addEventListener("abort", () => {
+          clearTimeout(alive);
+          reject(init.signal!.reason);
+        });
+      }),
+    );
+    const started = Date.now();
+    await assert.rejects(createRewriteLlmFromEnv(() => {}, started + 200)!.complete(REQUEST), (error: unknown) => {
+      assert.doesNotMatch(String(error), /no time limit applied/);
+      return true;
+    });
+    assert.ok(Date.now() - started < 2_000);
+  });
+}

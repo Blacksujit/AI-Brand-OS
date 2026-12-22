@@ -1,4 +1,5 @@
 import { BackupLlm } from "@/lib/llm/backup";
+import { withDeadline } from "@/lib/llm/deadline";
 import { GeminiClient } from "@/lib/llm/gemini";
 import { GroqTextClient } from "@/lib/llm/groqText";
 import type { LlmClient } from "@/lib/llm/types";
@@ -41,13 +42,17 @@ export function createQuestionsLlmFromEnv(onEvent: (message: string) => void): L
   return new BackupLlm({ primary, backup, totalMs, backupMs, alsoOnTimeout: true, onEvent });
 }
 
-/** The client for one rewrite: Gemini, with Groq behind it when GROQ_API_KEY is set. Null without a Gemini key. */
-export function createRewriteLlmFromEnv(onEvent: (message: string) => void): LlmClient | null {
+/**
+ * The client for one rewrite: Gemini, with Groq behind it when GROQ_API_KEY is set. Null without a Gemini key.
+ * `endsAt` is when every call must be over (see modelDeadline).
+ */
+export function createRewriteLlmFromEnv(onEvent: (message: string) => void, endsAt: number): LlmClient | null {
   const { totalMs, primaryMs, backupMs } = REWRITE_TIME;
   const primary = createLlmFromEnv(primaryMs);
   // On Netlify a changed key only takes effect after a new build, and a build needs a changed file in frontend/.
   const apiKey = process.env.GROQ_API_KEY?.trim();
-  if (!primary || !apiKey) return primary;
+  if (!primary) return null;
+  if (!apiKey) return withDeadline(primary, endsAt);
   const backup = new GroqTextClient({ apiKey, model: BACKUP_MODEL, timeoutMs: backupMs });
-  return new BackupLlm({ primary, backup, totalMs, backupMs, onEvent });
+  return new BackupLlm({ primary, backup, totalMs: Math.min(totalMs, endsAt - Date.now()), backupMs, onEvent });
 }
