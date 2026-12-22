@@ -4,6 +4,8 @@ import { firstNameOf } from "@/lib/auth/profile";
 
 export const runtime = "nodejs";
 export const maxDuration = 10;
+// Without this, a build that lacks the sign-in settings would freeze "signed out" as the answer for everyone.
+export const dynamic = "force-dynamic";
 
 export type AuthStatus = { signedIn: false } | { signedIn: true; email?: string; firstName?: string };
 

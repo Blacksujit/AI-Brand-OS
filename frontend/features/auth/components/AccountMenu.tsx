@@ -72,7 +72,10 @@ export function AccountMenu() {
       className="sm:relative"
       onKeyDown={onKeyDown}
       onBlur={(event) => {
-        if (!root.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
+        // Safari doesn't focus a clicked button, so focus goes to nothing (null) mid-click: closing then would
+        // cancel the click on Sign out. Clicks outside are handled by pointerdown above.
+        const next = event.relatedTarget as Node | null;
+        if (next && !root.current?.contains(next)) setOpen(false);
       }}
     >
       <button
