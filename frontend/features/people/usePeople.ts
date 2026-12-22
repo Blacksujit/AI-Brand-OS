@@ -5,6 +5,7 @@ import { LocalJsonStore, type JsonStore } from "@/lib/storage/local";
 import { notifySaved } from "@/features/sync/notifySaved";
 import { browserSyncDeps } from "@/features/sync/deps";
 import { removePersonRemote } from "@/lib/sync/client";
+import { HOME_DRAFT_STORAGE_KEY } from "@/lib/flow/keptDraft";
 import { FLOW_STORAGE_KEY } from "@/lib/flow/persist";
 import { BRIEF_DRAFT_STORAGE_KEY } from "@/lib/brief/draft";
 import {
@@ -27,7 +28,7 @@ import { PEOPLE_COPY } from "@/features/people/copy";
 
 /** Every store that holds one person's data. A new per-person store must be listed here so Remove deletes it. */
 export const PERSON_LOCAL_KEYS =[VAULT_STORAGE_KEY, VOICE_STORAGE_KEY, RECENT_POSTS_STORAGE_KEY] as const;
-const PERSON_TAB_KEYS = [FLOW_STORAGE_KEY, BRIEF_DRAFT_STORAGE_KEY] as const;
+const PERSON_TAB_KEYS = [FLOW_STORAGE_KEY, HOME_DRAFT_STORAGE_KEY, BRIEF_DRAFT_STORAGE_KEY] as const;
 
 export interface PeopleState {
   people: Person[];

@@ -203,3 +203,25 @@ test("each person's flow has its own key: saving one never touches another (spec
   assert.equal(restoreFlow(store, `${FLOW_STORAGE_KEY}:p-1`), null);
   assert.equal(restoreFlow(store)?.post, "My own draft");
 });
+
+test("a draft handed over from /home is marked once, not again after a reload", () => {
+  const store = new MemoryStore();
+  saveFlow(store, { ...INITIAL_FLOW_STATE, step: "draft", post: "Thrilled", markOnLoad: true });
+  const arrived = reload(store);
+  assert.equal(arrived.markOnLoad, true);
+  saveFlow(store, flowReducer(arrived, { type: "roastStarted" }));
+  const again = reload(store);
+  assert.equal(again.markOnLoad, false);
+  assert.equal(again.post, "Thrilled");
+});
+
+test("work saved before the hand-off mark existed still loads and marks nothing", () => {
+  const store = new MemoryStore();
+  saveFlow(store, ON_Q2);
+  const raw = JSON.parse(store.values.get(FLOW_STORAGE_KEY) ?? "{}") as Record<string, unknown>;
+  delete raw.markOnLoad;
+  store.values.set(FLOW_STORAGE_KEY, JSON.stringify(raw));
+  const state = reload(store);
+  assert.equal(state.step, "question");
+  assert.equal(state.markOnLoad, false);
+});

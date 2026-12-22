@@ -22,7 +22,7 @@ export const FLOW_STORAGE_MAX_CHARS = 200_000;
 /** What a reload brings back. Not the Pro code (localStorage has it), nor busy, error or the Pro panel. */
 export type SavedFlow = Pick<
   FlowState,
-  "post" | "roastedPost" | "roast" | "questions" | "answers" | "rewrite" | "step" | "questionIndex" | "signIn"
+  "post" | "roastedPost" | "roast" | "questions" | "answers" | "rewrite" | "step" | "questionIndex" | "signIn" | "markOnLoad"
 >;
 
 const STEPS: readonly FlowStep[] = ["home", "draft", "marked", "question", "post"];
@@ -49,6 +49,7 @@ export function saveFlow(store: KeyValueStore, state: FlowState, key: string = F
       step: state.step,
       questionIndex: state.questionIndex,
       signIn: state.signIn,
+      markOnLoad: state.markOnLoad,
     };
     const raw = JSON.stringify(saved);
     if (raw.length > FLOW_STORAGE_MAX_CHARS) {
@@ -116,5 +117,6 @@ function parseSaved(value: unknown): SavedFlow | null {
   if (!isStringRecord(answers) || !isRoast(roast) || !isQuestions(questions) || !isRewrite(rewrite)) return null;
   // Added after version 1 shipped (spec 038): work saved without it is still good, so the version stays.
   const signIn = value.signIn === true;
-  return { post, roastedPost, roast, questions, answers, rewrite, step: step as FlowStep, questionIndex, signIn };
+  const markOnLoad = value.markOnLoad === true;
+  return { post, roastedPost, roast, questions, answers, rewrite, step: step as FlowStep, questionIndex, signIn, markOnLoad };
 }

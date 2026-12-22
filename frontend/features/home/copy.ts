@@ -58,13 +58,11 @@ export const HOME_COPY = {
     orPost: "Or write any post below.",
   },
   firstRun: {
-    title: "Your first post, in three steps.",
-    steps: [
-      { title: "Paste a post or a few notes.", detail: "We mark what reads like a template." },
-      { title: "Answer a few questions.", detail: "Real numbers and names from your work." },
-      { title: "Get your post.", detail: "Each line shows where it came from." },
-    ],
-    button: "Write my first post",
+    title: "Paste a draft. We'll mark it up.",
+    sub: "We cross out what anyone could have written, then ask up to three questions about what really happened.",
+    sample: "No draft yet? Try a sample",
+    clear: "Clear it",
+    needDraft: "Paste a draft or type a few notes first.",
   },
 } as const;
 
@@ -91,8 +89,15 @@ export function marginOf(allowance: FixAllowanceResponse | null | undefined): Ma
   const usedCount = Math.min(limit, Math.max(0, limit - remaining));
   const used = limit <= MAX_BOXES ? Array.from({ length: limit }, (_, i) => i < usedCount) : [];
   const summary = remaining === 0 ? `All ${limit} used` : `${remaining} of ${limit} left`;
-  const label = remaining === 0 ? `All ${limit} free rewrites used` : `${remaining} of ${limit} free rewrites left`;
+  const label = remaining === 0 ? `All ${limit} free posts used` : `${remaining} of ${limit} free posts left`;
   return { kind: "free", used, summary, label };
+}
+
+/** The free posts beside the boxes on the first visit (spec 038, canvas row 11). They are per account, ever. */
+export function freePostsLine(remaining: number, limit: number): { count: string; note: string | null } {
+  if (remaining <= 0) return { count: `All ${limit} free posts used`, note: null };
+  const count = remaining >= limit ? `${limit} free ${limit === 1 ? "post" : "posts"}` : `${remaining} of ${limit} free posts left`;
+  return { count, note: remaining === 1 ? "It doesn't expire." : "They don't expire." };
 }
 
 /**

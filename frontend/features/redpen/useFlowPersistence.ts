@@ -22,7 +22,7 @@ export function useFlowPersistence(state: FlowState, dispatch: Dispatch<FlowActi
   const [ready, setReady] = useState(false);
   // Picked once: switching person reloads the page.
   const [key] = useState(() => (typeof window === "undefined" ? FLOW_STORAGE_KEY : activePersonKey(FLOW_STORAGE_KEY)));
-  const { post, roastedPost, roast, questions, answers, rewrite, step, questionIndex, signIn } = state;
+  const { post, roastedPost, roast, questions, answers, rewrite, step, questionIndex, signIn, markOnLoad } = state;
 
   useEffect(() => {
     const store = tabStore();
@@ -36,7 +36,7 @@ export function useFlowPersistence(state: FlowState, dispatch: Dispatch<FlowActi
     if (store) saveFlow(store, state, key);
     // Only the saved fields: busy, error and the Pro panel changing write nothing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, key, post, roastedPost, roast, questions, answers, rewrite, step, questionIndex, signIn]);
+  }, [ready, key, post, roastedPost, roast, questions, answers, rewrite, step, questionIndex, signIn, markOnLoad]);
 
   return ready;
 }

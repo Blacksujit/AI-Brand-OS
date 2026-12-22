@@ -18,7 +18,6 @@ interface HomeStepProps {
   onRoast: () => void;
   onCode: (code: string) => void;
   busy: boolean;
-  error: string | null;
 }
 
 /** A red pen arrow from the written line back to what was said. */
@@ -31,7 +30,7 @@ function PenArrow() {
 }
 
 /** The first screen: the promise, one action, and a made-up example of what was said against what we wrote. */
-export function HomeStep({ headingRef, inputRef, post, onEdit, onRoast, onCode, busy, error }: HomeStepProps) {
+export function HomeStep({ headingRef, inputRef, post, onEdit, onRoast, onCode, busy }: HomeStepProps) {
   const copy = STEP_COPY.home;
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -56,11 +55,6 @@ export function HomeStep({ headingRef, inputRef, post, onEdit, onRoast, onCode, 
             label={STEP_COPY.draft.label}
             minRows={4}
           />
-          {error && (
-            <p role="alert" className="mt-4 border border-[var(--pen)] px-4 py-3 text-sm text-[var(--pen)]">
-              {error}
-            </p>
-          )}
           <button
             type="submit"
             disabled={busy || post.trim() === "" || !canSubmitPost(post)}
@@ -75,7 +69,9 @@ export function HomeStep({ headingRef, inputRef, post, onEdit, onRoast, onCode, 
             {copy.privacyLink}
           </Link>
         </p>
-        <CodeEntry onAccepted={onCode} />
+        <div className="mt-3">
+          <CodeEntry onAccepted={onCode} />
+        </div>
       </div>
 
       <div>

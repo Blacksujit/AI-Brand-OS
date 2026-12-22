@@ -51,6 +51,11 @@ export const REDPEN_COPY = {
   feedbackLink: "Tell us in one line",
   feedbackSubject: "Plainspoke beta feedback",
   again: "Fix another post",
+  /** Under a text box that is nearly or quite full: the browser cuts a longer paste without a word. */
+  nearLimit: (used: number, max: number) =>
+    used >= max
+      ? `That's the limit, ${max.toLocaleString("en-US")} characters. Anything after it was left out.`
+      : `${used.toLocaleString("en-US")} of ${max.toLocaleString("en-US")} characters`,
   /** Shared by every paywall (spec 035 S2); the amount comes from features/offer/content.ts. */
   paywallPrice: (amountInr: number) => `Pro is ₹${amountInr} for 30 days, paid once. It never renews by itself.`,
   paywallLink: "Get Pro",
@@ -177,6 +182,13 @@ export const STEP_COPY = {
       paywallBody: "200 posts a month, each also written for X and Threads, plus the Monday brief.",
     },
   },
+  /** Marking didn't happen (spec 038, canvas row 18). */
+  markFailed: {
+    title: "Your draft is safe.",
+    body: "We couldn't mark it just now. It's all still here, and this didn't use a free post.",
+    tryAgain: "Try again",
+    edit: "Edit my draft",
+  },
   failed: {
     title: "The post didn't come out right",
     body: "Your words and answers are still here, and this didn't use a free post.",
@@ -185,7 +197,7 @@ export const STEP_COPY = {
   },
   /** Back from Google with the answers kept (spec 038, canvas row 13). */
   back: {
-    title: "Your answers are here",
+    title: "Your answers are here.",
     sub: "Read them once more, then we write your post from your own words and nothing else.",
     checking: "Checking your sign-in…",
     draftSaid: "Your draft said",
@@ -196,7 +208,7 @@ export const STEP_COPY = {
       `This one uses ${remaining === limit ? "the first" : remaining === 1 ? "the last" : "one"}.`,
   },
   signIn: {
-    title: "Sign in to get your post",
+    title: "Sign in to get your post.",
     body: "Your words and answers stay here while you sign in.",
     google: "Continue with Google",
     change: "Change my answers",

@@ -17,6 +17,8 @@ export const INITIAL_FLOW_STATE: FlowState = {
   busy: null,
   error: null,
   signIn: false,
+  markFailed: false,
+  markOnLoad: false,
   step: "home",
   questionIndex: 0,
 };
@@ -67,6 +69,8 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
         busy: "roast",
         error: null,
         signIn: false,
+        markFailed: false,
+        markOnLoad: false,
       };
     case "roastSucceeded":
       return { ...state, ...CLEARED_FIX, roast: action.roast, roastedPost: action.post, busy: null, step: "marked" };
@@ -84,6 +88,7 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     case "roastRefused":
       return { ...state, ...CLEARED_FIX, roast: null, roastedPost: "", busy: null, error: action.message, step: "draft" };
     case "roastFailed":
+      return { ...state, busy: null, error: action.message, markFailed: true };
     case "questionsFailed":
       return { ...state, busy: null, error: action.message };
     case "answer":
@@ -118,7 +123,7 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     case "editRewrite":
       return state.rewrite ? { ...state, rewrite: { ...state.rewrite, text: action.text } } : state;
     case "goTo":
-      return { ...state, ...reachableStep(state, action.step, action.questionIndex), paywall: null, error: null, signIn: false };
+      return { ...state, ...reachableStep(state, action.step, action.questionIndex), paywall: null, error: null, signIn: false, markFailed: false };
     case "next":
       return { ...state, questionIndex: lastIndexCapped(state, state.questionIndex + 1) };
     case "skip": {
