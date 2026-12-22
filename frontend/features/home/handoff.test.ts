@@ -14,7 +14,7 @@ function memoryStore(): KeyValueStore & { map: Map<string, string> } {
   };
 }
 
-test("a draft lands in the editor at the draft step, text filled, nothing roasted", () => {
+test("a draft lands in the editor waiting to be marked, so nobody presses twice", () => {
   const store = memoryStore();
   const post = "Closed the books in 4 days this month.\nThe fix was one checklist.";
   assert.equal(handOffDraft(store, post, "plainspoke.flow:client-1"), true);
@@ -24,6 +24,7 @@ test("a draft lands in the editor at the draft step, text filled, nothing roaste
   const state = flowReducer(INITIAL_FLOW_STATE, { type: "restored", saved });
   assert.equal(state.step, "draft");
   assert.equal(state.post, post);
+  assert.equal(state.markOnLoad, true);
   assert.equal(state.roast, null);
   assert.equal(state.rewrite, null);
 });

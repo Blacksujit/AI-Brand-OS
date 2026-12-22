@@ -5,7 +5,7 @@ import { googleSignInHref, type ReturnPath } from "@/lib/auth/redirects";
 
 interface LoginFormProps {
   problem: LoginProblem | null;
-  /** Free rewrites a new account gets. */
+  /** Free posts a new account gets. */
   free: number;
   /** Where to come back to after Google; already checked against the allow-list. */
   next: ReturnPath | null;
@@ -17,8 +17,8 @@ export function LoginForm({ problem, free, next }: LoginFormProps) {
   return (
     <OfferShell>
       <div className={STEP_COLUMN}>
-        <h1 className={`font-display uppercase ${STEP_HEADING} text-[54px] leading-[0.92] sm:text-[72px]`}>{copy.title}</h1>
-        <p className="mt-6 max-w-[48ch] text-lg text-muted-foreground">{copy.sub(free)}</p>
+        <h1 className={`font-display uppercase ${STEP_HEADING} text-[54px] leading-[0.92] sm:text-[72px]`}>{copy.title(free)}</h1>
+        <p className="mt-6 max-w-[48ch] text-lg text-muted-foreground">{copy.sub}</p>
         {problem && (
           <p role="alert" className="mt-8 max-w-md border border-[var(--pen)] px-4 py-3 text-sm text-[var(--pen)]">
             {copy.problems[problem]}

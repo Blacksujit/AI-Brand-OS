@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { firstLine, greetingOf, HOME_COPY, isMonday, marginOf, planViewOf, voiceLines } from "@/features/home/copy";
+import { firstLine, freePostsLine, greetingOf, HOME_COPY, isMonday, marginOf, planViewOf, voiceLines } from "@/features/home/copy";
 import type { VoiceProfile } from "@/lib/voice/fingerprint";
 
 test("margin: loading and unreadable counts guess no number", () => {
@@ -10,7 +10,7 @@ test("margin: loading and unreadable counts guess no number", () => {
 
 test("margin: free shows one box per rewrite, used ones first", () => {
   const margin = marginOf({ plan: "free", remaining: 2, limit: 3 });
-  assert.deepEqual(margin, { kind: "free", used: [true, false, false], summary: "2 of 3 left", label: "2 of 3 free rewrites left" });
+  assert.deepEqual(margin, { kind: "free", used: [true, false, false], summary: "2 of 3 left", label: "2 of 3 free posts left" });
 });
 
 test("margin: all used, and a count that went past the limit never draws more boxes", () => {
@@ -67,6 +67,14 @@ test("first line: skips blank lines and cuts long ones at a word", () => {
   assert.ok(cut.length <= 91);
   assert.ok(!cut.includes("wor…"));
   assert.equal(firstLine(""), "");
+});
+
+test("first visit: the free posts read as a sentence and never promise more", () => {
+  assert.deepEqual(freePostsLine(3, 3), { count: "3 free posts", note: "They don't expire." });
+  assert.deepEqual(freePostsLine(1, 1), { count: "1 free post", note: "It doesn't expire." });
+  assert.deepEqual(freePostsLine(2, 3), { count: "2 of 3 free posts left", note: "They don't expire." });
+  assert.deepEqual(freePostsLine(1, 3), { count: "1 of 3 free posts left", note: "It doesn't expire." });
+  assert.deepEqual(freePostsLine(0, 3), { count: "All 3 free posts used", note: null });
 });
 
 test("greeting: never leaves a blank where a name would go", () => {

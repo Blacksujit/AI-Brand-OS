@@ -57,6 +57,10 @@ export interface FlowState {
   error: string | null;
   /** The server refused a free rewrite until the visitor signs in with Google (401, spec 035 D1). */
   signIn: boolean;
+  /** Marking didn't happen (server or network), so the draft was never judged. A refused paste is not this. */
+  markFailed: boolean;
+  /** The draft came from /home, where "Mark my draft" was already pressed: mark it once on arrival (spec 038). */
+  markOnLoad: boolean;
   step: FlowStep;
   /** The question on screen, from 0; kept when leaving the questions so Back returns to it. */
   questionIndex: number;

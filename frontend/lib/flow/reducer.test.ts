@@ -333,3 +333,15 @@ test("going back one question keeps every answer and the position moves to the e
   assert.equal(back.questionIndex, 0);
   assert.equal(back.answers.q1, "40 teams");
 });
+
+test("a failed marking is told apart from a refused paste, and ends with the next move", () => {
+  const failed = run([{ type: "edit", post: "Thrilled" }, { type: "roastStarted" }, { type: "roastFailed", message: "down" }]);
+  assert.equal(failed.markFailed, true);
+  assert.equal(failed.post, "Thrilled");
+  assert.equal(run([{ type: "roastStarted" }], failed).markFailed, false);
+  assert.equal(run([{ type: "goTo", step: "draft" }], failed).markFailed, false);
+  assert.equal(run([{ type: "reset" }], failed).markFailed, false);
+  const refused = run([{ type: "roastStarted" }, { type: "roastRefused", message: "junk" }]);
+  assert.equal(refused.markFailed, false);
+  assert.equal(refused.error, "junk");
+});

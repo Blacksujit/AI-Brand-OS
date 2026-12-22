@@ -1,13 +1,17 @@
 import type { FixAllowanceResponse } from "@/lib/fix/schema";
 
+/** The free posts are per account, ever (spec 035 D1). */
+export function firstPostsFree(count: number): string {
+  return count === 1 ? "Your first post is free." : `Your first ${count} posts are free.`;
+}
+
 export const LOGIN_COPY = {
-  title: "Sign in.",
-  sub: (free: number) =>
-    `Sign in with Google to get ${free} free rewrites. Your account also keeps your facts and voice on every device you use.`,
+  title: firstPostsFree,
+  sub: "Sign in with Google. You tell us what happened, and every line of the post traces back to something you said.",
   google: "Continue with Google",
   problems: {
     unavailable: "Sign-in isn't available right now. Try again in a few minutes.",
-    failed: "Google sign-in didn't complete. Try again.",
+    failed: "Google sign-in didn't finish. Nothing was lost. Try again.",
   },
 } as const;
 
@@ -68,8 +72,8 @@ export function planLine(allowance: FixAllowanceResponse | null): string | null 
       : `Pro · ${allowance.remaining} of ${allowance.limit} posts left`;
   }
   const { remaining, limit } = allowance;
-  if (remaining === 0) return `Free · all ${limit} rewrites used`;
-  return `Free · ${remaining} of ${limit} ${limit === 1 ? "rewrite" : "rewrites"} left`;
+  if (remaining === 0) return `Free · all ${limit} posts used`;
+  return `Free · ${remaining} of ${limit} ${limit === 1 ? "post" : "posts"} left`;
 }
 
 /** What the first screen says about a code just entered (spec 035 S3). The refusals the server words itself are not here. */
