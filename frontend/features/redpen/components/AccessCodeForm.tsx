@@ -6,6 +6,7 @@ import { LINE_INPUT, OUTLINE_BUTTON } from "@/features/redpen/styles";
 
 interface AccessCodeFormProps {
   id: string;
+  label?: string;
   initialCode: string;
   /** Retries the rewrite with this code. */
   onUseCode: (code: string) => void;
@@ -13,7 +14,7 @@ interface AccessCodeFormProps {
 }
 
 /** The field for the Pro access code we email after payment. Part of the Paywall. */
-export function AccessCodeForm({ id, initialCode, onUseCode, busy }: AccessCodeFormProps) {
+export function AccessCodeForm({ id, label = REDPEN_COPY.codeLabel, initialCode, onUseCode, busy }: AccessCodeFormProps) {
   const [code, setCode] = useState(initialCode);
 
   function submit(event: FormEvent<HTMLFormElement>): void {
@@ -26,7 +27,7 @@ export function AccessCodeForm({ id, initialCode, onUseCode, busy }: AccessCodeF
     <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
       <div className="flex-1">
         <label htmlFor={id} className="text-sm text-muted-foreground">
-          {REDPEN_COPY.codeLabel}
+          {label}
         </label>
         <input
           id={id}

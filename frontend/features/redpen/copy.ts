@@ -68,6 +68,7 @@ export const REDPEN_COPY = {
       "You've used every fix on your Pro code, so you're on Free for now. Need more? Pay for another period to get a new code.",
   },
   codeLabel: "Have an access code?",
+  paywallCodeLabel: "Already paid? Paste your license key or Pro code",
   codeSummary: "Already paid? Enter your Pro code",
   codeButton: "Use code",
   codeChecking: "Checking your code…",

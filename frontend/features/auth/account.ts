@@ -45,18 +45,40 @@ export async function readAllowance(fetchFn: Fetch, accessCode: string): Promise
   return reply?.ok ? asAllowance(reply.body) : null;
 }
 
-/** Checks a code someone just typed, without using a post. `ok` only when it gives Pro right now; else why not, to show. */
-export async function checkAccessCode(fetchFn: Fetch, code: string): Promise<{ ok: boolean; message: string }> {
+export type CodeCheck =
+  | { status: "on"; expiresOn: string | null; remaining: number }
+  | { status: "ended" | "usedUp" }
+  /** `serverMessage` is the server's own reason, when it gave one. */
+  | { status: "unknown" | "unavailable"; serverMessage: string | null };
+
+/** Checks a code without using a post. `on` only when it gives Pro right now. */
+export async function checkCode(fetchFn: Fetch, code: string): Promise<CodeCheck> {
   const reply = await askAllowance(fetchFn, code);
   if (!reply?.ok) {
-    const message = (reply?.body as { message?: unknown } | null | undefined)?.message;
-    return { ok: false, message: typeof message === "string" && message !== "" ? message : CODE_COPY.failed };
+    const body = (reply?.body ?? {}) as { error?: unknown; message?: unknown };
+    const refused = body.error === "code" || body.error === "validation";
+    return { status: refused ? "unknown" : "unavailable", serverMessage: text(body.message) };
   }
   const allowance = asAllowance(reply.body);
-  if (allowance?.plan === "expired") return { ok: false, message: CODE_COPY.expired };
-  if (allowance?.plan !== "pro") return { ok: false, message: CODE_COPY.failed };
-  if (allowance.remaining === 0) return { ok: false, message: CODE_COPY.usedUp };
-  return { ok: true, message: CODE_COPY.started(allowance.expiresOn, allowance.remaining) };
+  if (allowance?.plan === "expired") return { status: "ended" };
+  if (allowance?.plan !== "pro") return { status: "unavailable", serverMessage: null };
+  if (allowance.remaining === 0) return { status: "usedUp" };
+  return { status: "on", expiresOn: allowance.expiresOn, remaining: allowance.remaining };
+}
+
+/** The same check, worded for the "Have an access code?" field. */
+export async function checkAccessCode(fetchFn: Fetch, code: string): Promise<{ ok: boolean; message: string }> {
+  const check = await checkCode(fetchFn, code);
+  switch (check.status) {
+    case "on":
+      return { ok: true, message: CODE_COPY.started(check.expiresOn, check.remaining) };
+    case "ended":
+      return { ok: false, message: CODE_COPY.expired };
+    case "usedUp":
+      return { ok: false, message: CODE_COPY.usedUp };
+    default:
+      return { ok: false, message: check.serverMessage ?? CODE_COPY.failed };
+  }
 }
 
 const text = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GUMROAD_COPY, isPayableItemId, isSoldOut, PAY_NOTICE, payableItems, seatsLine, type PayableItemId } from "@/features/offer/content";
+import { GUMROAD_COPY, isPayableItemId, isSoldOut, PAY_NOTICE, payableItems, seatsLine, TURN_ON_PRO, type PayableItemId } from "@/features/offer/content";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { UpiPayment } from "@/features/offer/components/UpiPayment";
 import { SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
@@ -61,6 +61,11 @@ export default function PayPage({ params }: PayPageProps) {
                   <a href={gumroad} target="_blank" rel="noopener noreferrer" className={`${SOLID_BUTTON} mt-5`}>
                     {GUMROAD_COPY.button}
                   </a>
+                  <p className="mt-3">
+                    <Link href={TURN_ON_PRO.href} className={TEXT_BUTTON}>
+                      {TURN_ON_PRO.alreadyPaid}
+                    </Link>
+                  </p>
                   {upiId ? <p className="mt-8 font-bold">{GUMROAD_COPY.orUpi}</p> : null}
                 </div>
               ) : null}

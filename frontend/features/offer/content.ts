@@ -96,15 +96,18 @@ export function seatsLine(left: number = seatsLeft(), total: number = FOUNDING_S
   return left === 0 ? "All founding seats are taken." : `${left} of ${total} seats left.`;
 }
 
-/** Shown above the QR: payments are never refunded, so the buyer is told before paying. */
+/** Where a buyer turns Pro on with a license key or an emailed code (spec 037). */
+export const TURN_ON_PRO = { href: "/pro/start", label: "Turn on Pro", alreadyPaid: "Already paid? Turn on Pro" } as const;
+
 /** The Gumroad way to buy Pro, 30 days (spec 035 S3): the license key on the Gumroad receipt page is the Pro code. */
 export const GUMROAD_COPY = {
   heading: "Pay by card or UPI on Gumroad",
-  body: 'After paying, press "Get your Pro code" on the Gumroad receipt and copy your license key. Paste it into "Have an access code?" and Pro starts at once.',
+  body: 'After paying, copy the license key from your Gumroad receipt and paste it on our "Turn on Pro" page. Pro starts at once.',
   button: "Buy on Gumroad",
   orUpi: "Or pay by UPI here. We match your payment and email you a Pro code.",
 } as const;
 
+/** Shown above the QR: payments are never refunded, so the buyer is told before paying. */
 export const PAY_NOTICE =
   "Try it on your own draft first. Payments are non-refundable, so pay only once you have seen it work for you.";
 
@@ -134,14 +137,22 @@ export const doneForYou = {
 /** Shown under the pricing headline. True because each UPI payment is a one-off `upi://pay` request, not a mandate. */
 export const chargePromise = "You pay once. We never charge you again by ourselves.";
 
-export const faqs: { q: string; a: string }[] = [
+export interface Faq {
+  q: string;
+  a: string;
+  /** Shown under the answer. */
+  link?: { href: string; label: string };
+}
+
+export const faqs: Faq[] = [
   {
     q: "How is this different from asking ChatGPT?",
     a: "ChatGPT fills the gaps with stock phrases. We ask you two or three questions about the vague parts, like a ghostwriter would, and rewrite the post with only your answers. Any number you didn't give us gets flagged before you post.",
   },
   {
     q: "How do I get Pro after paying?",
-    a: 'On Gumroad, press "Get your Pro code" on the receipt and copy your license key: that is your Pro code. If you paid our UPI ID instead, email us the UTR (the transaction ID your UPI app shows) and we email you a code. Then open the first screen of Plainspoke, choose "Have an access code?" and paste it. From then on, every fix in that browser comes with X and Threads versions, and the Monday brief works there too.',
+    a: 'Copy the license key from your Gumroad receipt and paste it on the "Turn on Pro" page. If you paid our UPI ID instead, email us the UTR (the transaction ID your UPI app shows) and we email you a code to paste there. From then on, every fix in that browser comes with X and Threads versions, and the Monday brief works there too.',
+    link: TURN_ON_PRO,
   },
   {
     q: "Does it renew automatically? How do I cancel?",

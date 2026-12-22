@@ -5,7 +5,7 @@ import { PayButton } from "@/features/offer/components/PayButton";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { formatInr, PlanRow, Price } from "@/features/offer/components/PlanRow";
 import { ProPurchase } from "@/features/offer/components/ProPurchase";
-import { OUTLINE_BUTTON } from "@/features/redpen/styles";
+import { OUTLINE_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
 
 function Pricing() {
   return (
@@ -53,7 +53,14 @@ function Faq() {
         {faqs.map((item) => (
           <div key={item.q} className="py-5">
             <dt className="font-semibold">{item.q}</dt>
-            <dd className="mt-2 leading-relaxed text-muted-foreground">{item.a}</dd>
+            <dd className="mt-2 leading-relaxed text-muted-foreground">
+              {item.a}
+              {item.link && (
+                <Link href={item.link.href} className={`${TEXT_BUTTON} mt-2 flex`}>
+                  {item.link.label}
+                </Link>
+              )}
+            </dd>
           </div>
         ))}
       </dl>
