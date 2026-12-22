@@ -11,7 +11,7 @@ then checked on staging signed in and out at 390 and 1440 with the mistake ledge
 - [x] T5 "Post on LinkedIn" waits for its sources [15]; Copy always works.
 
 ## PR 2: sign in and first visit [10, 11, 18]
-- [ ] T6 `/login`: what they get, the made-up example, Google didn't finish.
+- [x] T6 `/login`: what they get, the made-up example, Google didn't finish.
 - [ ] T7 Sign-in halfway through a post.
 - [ ] T8 `/home` first run: sheet, sample link, refused text, hand-off to the marks on `/try`.
 - [ ] T9 Marking failed.

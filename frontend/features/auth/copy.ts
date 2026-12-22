@@ -9,6 +9,12 @@ export const LOGIN_COPY = {
   title: firstPostsFree,
   sub: "Sign in with Google. You tell us what happened, and every line of the post traces back to something you said.",
   google: "Continue with Google",
+  example: {
+    label: "A made-up example",
+    said: "You said",
+    words: "9 days down to 4.",
+    line: "We closed the books in 4 days this month. It used to take 9.",
+  },
   problems: {
     unavailable: "Sign-in isn't available right now. Try again in a few minutes.",
     failed: "Google sign-in didn't finish. Nothing was lost. Try again.",
