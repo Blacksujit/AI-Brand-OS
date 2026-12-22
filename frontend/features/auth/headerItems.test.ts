@@ -36,3 +36,11 @@ test("/ asks for the landing header and /try for the app header", async () => {
   assert.match(await read("../../app/try/page.tsx"), /<OfferPage place="app" \/>/);
   assert.match(await read("../../app/page.tsx"), /<OfferPage \/>/);
 });
+
+// Founder, 2026-12-23: "Open the editor" on the account page dropped people on /try, out of their workspace.
+test("the account page leads back to the workspace, not the bare editor", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const page = await readFile(new URL("../../app/account/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /href="\/home"/);
+  assert.doesNotMatch(page, /href="\/try"/);
+});

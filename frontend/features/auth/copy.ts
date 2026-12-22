@@ -26,7 +26,7 @@ export type LoginProblem = keyof typeof LOGIN_COPY.problems;
 export const ACCOUNT_COPY = {
   title: "Your account.",
   welcome: "You are signed in.",
-  openEditor: "Open the editor",
+  openWorkspace: "Go to your workspace",
   openBrief: "Monday brief",
   signedInAs: "Signed in as",
   signOut: "Sign out",
