@@ -4,6 +4,7 @@ import { clientIp } from "@/lib/http/clientIp";
 import { gatePost, type NotAPostResponse } from "@/app/api/_shared/gateResponse";
 import { isBusy } from "@/lib/llm/busy";
 import { DailyLimitError } from "@/lib/llm/types";
+import { modelDeadline } from "@/lib/llm/deadline";
 import { createRewriteLlmFromEnv } from "@/lib/llm/fromEnv";
 import { FREE_REWRITES, fixQuota } from "@/app/api/_shared/fixQuota";
 import { CODE_CHECK_UNAVAILABLE } from "@/lib/access/gumroad";
@@ -31,14 +32,15 @@ function fail(status: number, body: FixErrorResponse): NextResponse<FixErrorResp
 type RewriteReply = NextResponse<FixRewriteResponse | FixErrorResponse | NotAPostResponse>;
 /** Rewrites a post with only the author's facts. Takes one fix, given back when the rewrite fails. */
 export async function POST(request: NextRequest): Promise<RewriteReply> {
+  const startedAt = Date.now();
   const env = authEnv();
   const session = env ? supabaseFor(request, env) : null;
-  const response = await rewrite(request, session);
+  const response = await rewrite(request, session, startedAt);
   // Keeps a session Supabase refreshed while checking it.
   return session ? session.apply(response) : response;
 }
 
-async function rewrite(request: NextRequest, session: AuthSession | null): Promise<RewriteReply> {
+async function rewrite(request: NextRequest, session: AuthSession | null, startedAt: number): Promise<RewriteReply> {
   const body: unknown = await request.json().catch(() => null);
   const parsed = fixRewriteRequestSchema.safeParse(body);
   if (!parsed.success) {
@@ -96,7 +98,9 @@ async function rewrite(request: NextRequest, session: AuthSession | null): Promi
     return fail(402, { error: "quota", remaining: 0, message: `You've used your ${FREE_REWRITES} free rewrites. Pro gives you 200 a month.` });
   }
 
-  const llm = withModelBudget(createRewriteLlmFromEnv((message) => console.warn(`[fix/rewrite] ${message}`)));
+  const llm = withModelBudget(
+    createRewriteLlmFromEnv((message) => console.warn(`[fix/rewrite] ${message}`), modelDeadline(startedAt)),
+  );
   if (!llm) {
     await fix.release();
     return fail(503, { error: "unavailable", message: "The rewriter is offline right now. Try again soon." });
