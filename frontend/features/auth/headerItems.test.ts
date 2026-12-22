@@ -1,15 +1,22 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { headerItems } from "@/features/auth/headerItems";
+import { brandHref, headerItems } from "@/features/auth/headerItems";
 
-test("landing page shows only Pricing and Sign in, even when signed in", () => {
-  assert.deepEqual(headerItems("landing", true, false), ["pricing", "signIn"]);
+test("landing page never carries the app tabs, and never says Sign in to someone signed in", () => {
+  assert.deepEqual(headerItems("landing", true, false), ["pricing", "workspace"]);
   assert.deepEqual(headerItems("landing", false, false), ["pricing", "signIn"]);
   assert.deepEqual(headerItems("landing", null, false), ["pricing", "signIn"]);
 });
 
 test("landing page keeps the waitlist link when the waitlist is on", () => {
-  assert.deepEqual(headerItems("landing", true, true), ["waitlist", "pricing", "signIn"]);
+  assert.deepEqual(headerItems("landing", false, true), ["waitlist", "pricing", "signIn"]);
+});
+
+// Founder, 2026-12-23: clicking the name on /home opened the landing page, which looked like being signed out.
+test("the brand name opens the workspace when signed in, the landing page otherwise", () => {
+  assert.equal(brandHref(true), "/home");
+  assert.equal(brandHref(false), "/");
+  assert.equal(brandHref(null), "/");
 });
 
 test("app pages show the workspace tabs and account menu when signed in", () => {
