@@ -72,6 +72,28 @@ test("a reload on question 2 comes back to question 2 with every answer", () => 
   assert.deepEqual(back.questions, ON_Q2.questions);
 });
 
+test("the trip to Google keeps the mark that a sign-in was asked for (spec 038)", () => {
+  const store = new MemoryStore();
+  saveFlow(store, run([{ type: "rewriteStarted" }, { type: "rewriteFailed", message: "Sign in", status: 401, code: "", from: "fixes" }], ON_Q2));
+  const back = reload(store);
+  assert.equal(back.signIn, true);
+  assert.equal(back.error, null);
+  assert.equal(back.step, "question");
+  assert.deepEqual(back.answers, ON_Q2.answers);
+});
+
+test("work saved before the mark existed still loads, and an odd mark counts as none", () => {
+  const store = new MemoryStore();
+  saveFlow(store, ON_Q2);
+  const saved = JSON.parse(store.getItem(FLOW_STORAGE_KEY) ?? "{}") as Record<string, unknown>;
+  for (const signIn of [undefined, "yes", null]) {
+    store.setItem(FLOW_STORAGE_KEY, JSON.stringify({ ...saved, signIn }));
+    const back = reload(store);
+    assert.equal(back.signIn, false);
+    assert.deepEqual(back.answers, ON_Q2.answers);
+  }
+});
+
 test("a reload on the post keeps the post and its edits", () => {
   const store = new MemoryStore();
   const posted = run([

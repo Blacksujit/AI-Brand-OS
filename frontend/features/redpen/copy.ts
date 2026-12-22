@@ -26,7 +26,7 @@ export const REDPEN_COPY = {
   answerLabel: "Your answer",
   needOneAnswer: "Answer at least one question, even in a few words.",
   rewriteButton: "Rewrite",
-  fallbackNote: "The AI editor is resting, so these are standard questions. They still work.",
+  fallbackNote: "These are our standard questions. Real details in your answers still make the post.",
   resultTitle: "Your post, with your details in",
   voicedNote: (baseline: number | null) =>
     baseline === null ? "Written in your voice." : `Written in your voice. Your own posts score ${baseline}.`,
@@ -40,8 +40,12 @@ export const REDPEN_COPY = {
   postNote: "Opens LinkedIn with the text filled in. We copy it too, in case LinkedIn drops it.",
   copyButton: "Copy text",
   copied: "Copied",
-  remaining: (count: number, paid: boolean) =>
-    `${count} ${count === 1 ? "fix" : "fixes"} left ${paid ? "on your code" : "free today"}.`,
+  /** The free posts are per account, ever (spec 035 D1), so nothing here may hint at more tomorrow. */
+  remaining: (count: number, paid: boolean) => {
+    if (paid) return `${count} ${count === 1 ? "post" : "posts"} left on your code.`;
+    if (count === 0) return "That was your last free post.";
+    return count === 1 ? "1 free post left. It doesn't expire." : `${count} free posts left. They don't expire.`;
+  },
   betaLabel: "Beta",
   feedbackLead: "Something off, or missing?",
   feedbackLink: "Tell us in one line",
@@ -157,6 +161,10 @@ export const STEP_COPY = {
     untracedBody: (item: string) =>
       `You didn't tell us this ${/\d/.test(item) ? "number" : "name"}. Correct it, or take it out before you post.`,
     takeOut: "Take it out",
+    /** A whole line with no source, not just a number or name in it. */
+    openLineTitle: "says who?",
+    openLineBody: "We couldn't trace this line to anything you told us. Put it in your own words, or take it out before you post.",
+    held: (count: number) => `You can post once every line has a source: ${count} to fix above. Copying always works.`,
     savedTools: "Saved facts and voice",
     briefLink: "Turn your week into posts: Monday brief (Pro)",
     startOver: "Start with another post",
@@ -174,6 +182,18 @@ export const STEP_COPY = {
     body: "Your words and answers are still here, and this didn't use a free post.",
     tryAgain: "Try again",
     change: "Change my answers",
+  },
+  /** Back from Google with the answers kept (spec 038, canvas row 13). */
+  back: {
+    title: "Your answers are here",
+    sub: "Read them once more, then we write your post from your own words and nothing else.",
+    checking: "Checking your sign-in…",
+    draftSaid: "Your draft said",
+    write: "Write my post",
+    change: "Change my answers",
+    left: (count: number) => `${count} free ${count === 1 ? "post" : "posts"} left`,
+    uses: (remaining: number, limit: number) =>
+      `This one uses ${remaining === limit ? "the first" : remaining === 1 ? "the last" : "one"}.`,
   },
   signIn: {
     title: "Sign in to get your post",

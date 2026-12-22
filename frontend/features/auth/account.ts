@@ -83,6 +83,32 @@ export async function checkAccessCode(fetchFn: Fetch, code: string): Promise<{ o
 
 const text = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
 
+/** How long the way back from Google waits before it shows the sign-in screen instead. */
+const CONFIRM_TIMEOUT_MS = 8000;
+
+export type ConfirmedSignIn =
+  | { signedIn: false }
+  | { signedIn: true; firstName: string | null; allowance: FixAllowanceResponse | null };
+
+/**
+ * For the screen that says "You're in" after Google (spec 038). The opposite of `readAccount`: only the server's own
+ * yes counts, so an error, a timeout or an odd answer is "not signed in" and the person can sign in again.
+ */
+export async function confirmSignIn(
+  fetchFn: Fetch,
+  accessCode: string,
+  timeoutMs = CONFIRM_TIMEOUT_MS,
+): Promise<ConfirmedSignIn> {
+  const limited: Fetch = (input, init) => fetchFn(input, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+  const [status, allowance] = await Promise.all([
+    readJson(limited, "/api/auth/status"),
+    readAllowance(limited, accessCode),
+  ]);
+  const body = (status?.ok && status.body && typeof status.body === "object" ? status.body : {}) as Record<string, unknown>;
+  if (body.signedIn !== true) return { signedIn: false };
+  return { signedIn: true, firstName: text(body.firstName), allowance };
+}
+
 /**
  * Call only when the browser holds a session cookie. If the status check itself fails, the person is still shown as
  * signed in (with no name), so Sign out stays reachable; only the server's own "signed out" hides the menu.

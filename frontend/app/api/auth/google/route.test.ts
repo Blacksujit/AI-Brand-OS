@@ -17,6 +17,11 @@ test("anyone can start Google sign-in: no access code is needed (spec 035 D1)", 
   assert.ok(location.includes(encodeURIComponent("https://example.test/auth/callback")), location);
 });
 
+test("Google always asks which account, so signing out and in again can switch (spec 038)", async () => {
+  const location = new URL((await start()).headers.get("location") ?? "");
+  assert.equal(location.searchParams.get("prompt"), "select_account");
+});
+
 test("a listed return path is kept in a short httpOnly cookie for the callback", async () => {
   const cookie = (await start("?next=/try")).cookies.get(NEXT_COOKIE);
   assert.equal(cookie?.value, "/try");

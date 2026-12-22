@@ -3,6 +3,7 @@
 import { useState, useEffect, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { scoreBand } from "@/lib/roast/band";
+import { cutLine, openSources } from "@/lib/sources/openLines";
 import { takeOut } from "@/lib/sources/takeOut";
 import type { FlowRewrite } from "@/lib/flow/types";
 import type { AskedAnswer, Fact } from "@/lib/vault/vault";
@@ -55,8 +56,8 @@ export function PostStep(props: PostStepProps) {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
-  // An item stays flagged only while it is still in the text; taking it out (or editing it away) clears the flag.
-  const untraced = result.unsupported.filter((item) => takeOut(text, item) !== text);
+  const { items: untraced, lines: openLines } = openSources(text, result);
+  const toFix = untraced.length + openLines.length;
   // The before-and-after card when the rewrite cut listed phrases; otherwise the draft's score card.
   const share =
     result.share && result.before !== null && result.after !== null
@@ -106,12 +107,22 @@ export function PostStep(props: PostStepProps) {
               </button>
             </div>
           ))}
+          {openLines.map((line) => (
+            <div key={line}>
+              <p className="font-hand -rotate-2 text-[30px] font-bold leading-none text-[var(--pen)]">{copy.openLineTitle}</p>
+              <p className="mt-2 break-words text-sm font-bold text-foreground">“{line}”</p>
+              <p className="mt-1 text-sm text-muted-foreground">{copy.openLineBody}</p>
+              <button type="button" onClick={() => onEdit(cutLine(text, line))} className={`${OUTLINE_BUTTON} mt-3`}>
+                {copy.takeOut}
+              </button>
+            </div>
+          ))}
         </aside>
       </div>
 
       <div className="mt-8">
         <NameNote names={result.names} />
-        <PostActions text={text} large />
+        <PostActions text={text} large held={toFix > 0 ? copy.held(toFix) : undefined} />
         <p className="mt-2 text-sm text-muted-foreground">{REDPEN_COPY.remaining(result.remaining, paid)}</p>
         <BetaNote supportEmail={siteConfig.supportEmail} />
       </div>

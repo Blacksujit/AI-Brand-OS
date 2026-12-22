@@ -14,7 +14,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const { client, apply } = supabaseFor(request, env);
   const { data, error } = await client.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: new URL("/auth/callback", request.nextUrl.origin).toString(), skipBrowserRedirect: true },
+    options: {
+      redirectTo: new URL("/auth/callback", request.nextUrl.origin).toString(),
+      skipBrowserRedirect: true,
+      // Without this, Google silently reuses the last account after a sign-out (spec 038).
+      queryParams: { prompt: "select_account" },
+    },
   });
   if (error || !data.url) {
     console.warn("[signin] could not start Google sign-in");

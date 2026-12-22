@@ -19,6 +19,7 @@ import { QuestionStep } from "@/features/redpen/components/steps/QuestionStep";
 import { PostStep } from "@/features/redpen/components/steps/PostStep";
 import { LimitStep } from "@/features/redpen/components/steps/LimitStep";
 import { FailedStep } from "@/features/redpen/components/steps/FailedStep";
+import { ReturnStep } from "@/features/redpen/components/steps/ReturnStep";
 import { PeopleBar } from "@/features/people/components/PeopleBar";
 import { usePeople } from "@/features/people/usePeople";
 import { useVoiceProfile } from "@/features/voice/useVoiceProfile";
@@ -94,8 +95,8 @@ export function StepFlow() {
       );
     }
 
-    if (step === "question" && questions && !rewrite && error && busy === null) {
-      return (
+    if (step === "question" && questions && !rewrite && busy === null && (error || signIn)) {
+      const failed = (
         <FailedStep
           headingRef={headingRef}
           questions={items}
@@ -110,6 +111,19 @@ export function StepFlow() {
             if (onScreen) void runRewrite({ code, at: "fixes" });
           }}
           notice={notice}
+        />
+      );
+      if (error) return failed;
+      // The mark without its error: the page was loaded again since, most likely on the way back from Google.
+      return (
+        <ReturnStep
+          headingRef={headingRef}
+          draft={roastedPost}
+          questions={items}
+          answers={answers}
+          onWrite={() => void runRewrite()}
+          onChange={() => dispatch({ type: "goTo", step: "question", questionIndex: 0 })}
+          signedOut={failed}
         />
       );
     }

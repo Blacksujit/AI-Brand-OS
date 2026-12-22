@@ -3,7 +3,7 @@
  * Pure: every word list comes in through the `SourceLexicon`.
  */
 import type { SourceLexicon } from "@/lib/sources/attribute";
-import { splitSentences } from "@/lib/sources/text";
+import { splitSentences, withoutListMarker } from "@/lib/sources/text";
 
 const LETTER = /\p{L}/gu;
 const CASED_LETTER = /[\p{Lu}\p{Ll}]/gu;
@@ -51,7 +51,7 @@ function namesInSentence(sentence: string, lexicon: SourceLexicon): string[] {
     current = [];
   };
 
-  for (const raw of sentence.split(/\s+/)) {
+  for (const raw of withoutListMarker(sentence).split(/\s+/)) {
     const word = bare(raw);
     // A bullet or a dash leaves the next word at the start of the sentence.
     if (!word) continue;
