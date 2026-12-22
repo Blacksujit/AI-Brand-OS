@@ -229,6 +229,7 @@ export function StepFlow() {
         post={post}
         onEdit={(text) => dispatch({ type: "edit", post: text })}
         onRoast={() => void runRoast(post)}
+        onCode={(code) => dispatch({ type: "codeLoaded", code })}
         busy={busy !== null}
         error={error}
       />

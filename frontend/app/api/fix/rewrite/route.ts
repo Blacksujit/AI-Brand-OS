@@ -58,7 +58,7 @@ async function rewrite(request: NextRequest, session: AuthSession | null): Promi
     return fail(503, { error: "unavailable", message: CODE_CHECK_UNAVAILABLE });
   }
   if (codeStatus === "unknown") {
-    return fail(400, { error: "code", reason: "unknown", message: "That access code isn't valid. Check the email we sent you." });
+    return fail(400, { error: "code", reason: "unknown", message: "That access code isn't valid. Copy it again from Gumroad or the email we sent you." });
   }
   if (codeStatus === "expired") {
     return fail(402, {

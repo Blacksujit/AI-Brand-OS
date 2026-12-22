@@ -37,7 +37,7 @@ async function allowance(request: NextRequest, session: AuthSession | null): Pro
     if (accessCode) {
       const { status, expiresOn } = await fixQuota.lookupCode(accessCode);
       if (status === "unknown") {
-        return reply(400, { error: "code", reason: "unknown", message: "That access code isn't valid. Check the email we sent you." });
+        return reply(400, { error: "code", reason: "unknown", message: "That access code isn't valid. Copy it again from Gumroad or the email we sent you." });
       }
       if (status === "expired") return reply(200, { plan: "expired" });
       // Pro counts per code, so the address passed here is never used.

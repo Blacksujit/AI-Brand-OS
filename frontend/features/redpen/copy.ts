@@ -70,6 +70,7 @@ export const REDPEN_COPY = {
   codeLabel: "Have an access code?",
   codeSummary: "Already paid? Enter your Pro code",
   codeButton: "Use code",
+  codeChecking: "Checking your code…",
   codeBusy: "Working on it. This can take a few seconds.",
 } as const;
 

@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readAccount, readAllowance } from "@/features/auth/account";
+import { checkAccessCode, readAccount, readAllowance } from "@/features/auth/account";
 
 type Call = { url: string; body: unknown };
 
@@ -53,6 +53,38 @@ describe("readAllowance", () => {
     assert.deepEqual(await readAllowance(fakeFetch({ "/api/fix/allowance": () => json({ plan: "expired" }) }).fetch, "A"), {
       plan: "expired",
     });
+  });
+});
+
+describe("checkAccessCode", () => {
+  const check = (route: () => Response | Promise<Response>) => checkAccessCode(fakeFetch({ "/api/fix/allowance": route }).fetch, "KEY-1");
+
+  it("accepts a code that gives Pro now and says until when; the code goes in the body", async () => {
+    const { fetch, calls } = fakeFetch({
+      "/api/fix/allowance": () => json({ plan: "pro", remaining: 200, limit: 200, expiresOn: "2027-01-17" }),
+    });
+    assert.deepEqual(await checkAccessCode(fetch, "KEY-1"), { ok: true, message: "Pro is on until Sun 17 Jan. 200 posts left." });
+    assert.deepEqual(calls, [{ url: "/api/fix/allowance", body: { accessCode: "KEY-1" } }]);
+  });
+
+  it("shows the server's reason for a refused code", async () => {
+    assert.deepEqual(await check(() => json({ error: "code", message: "Not valid." }, 400)), { ok: false, message: "Not valid." });
+  });
+
+  it("never accepts an ended, used-up or free answer, or an outage", async () => {
+    const replies: [() => Response | Promise<Response>, RegExp][] = [
+      [() => json({ plan: "expired" }), /ended/],
+      [() => json({ plan: "pro", remaining: 0, limit: 200, expiresOn: null }), /no posts left/],
+      [() => json({ plan: "free", remaining: 3, limit: 3 }), /couldn't check/],
+      [() => json({ plan: "gold" }), /couldn't check/],
+      [() => new Response("<html>", { status: 502 }), /couldn't check/],
+      [() => Promise.reject(new TypeError("fetch failed")), /couldn't check/],
+    ];
+    for (const [route, reason] of replies) {
+      const result = await check(route);
+      assert.equal(result.ok, false);
+      assert.match(result.message, reason);
+    }
   });
 });
 

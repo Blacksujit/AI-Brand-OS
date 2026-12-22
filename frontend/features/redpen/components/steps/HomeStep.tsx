@@ -6,6 +6,7 @@ import { ROAST_LIMITS } from "@/lib/roast/schema";
 import { STEP_COPY } from "@/features/redpen/copy";
 import { LARGE_SOLID_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
 import { SampleCard } from "@/features/sample/components/SampleCard";
+import { CodeEntry } from "@/features/redpen/components/CodeEntry";
 import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
 import { canSubmitPost, LivePenInput } from "@/features/redpen/components/LivePenInput";
 
@@ -15,6 +16,7 @@ interface HomeStepProps {
   post: string;
   onEdit: (text: string) => void;
   onRoast: () => void;
+  onCode: (code: string) => void;
   busy: boolean;
   error: string | null;
 }
@@ -29,7 +31,7 @@ function PenArrow() {
 }
 
 /** The first screen: the promise, one action, and a made-up example of what was said against what we wrote. */
-export function HomeStep({ headingRef, inputRef, post, onEdit, onRoast, busy, error }: HomeStepProps) {
+export function HomeStep({ headingRef, inputRef, post, onEdit, onRoast, onCode, busy, error }: HomeStepProps) {
   const copy = STEP_COPY.home;
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -73,6 +75,7 @@ export function HomeStep({ headingRef, inputRef, post, onEdit, onRoast, busy, er
             {copy.privacyLink}
           </Link>
         </p>
+        <CodeEntry onAccepted={onCode} />
       </div>
 
       <div>
