@@ -1,9 +1,10 @@
 "use client";
 
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import type { FixQuestion } from "@/lib/fix/schema";
 import { STEP_COPY } from "@/features/redpen/copy";
 import { LARGE_SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
+import { CodeEntry } from "@/features/redpen/components/CodeEntry";
 import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
 
 interface FailedStepProps {
@@ -16,19 +17,24 @@ interface FailedStepProps {
   busy: boolean;
   /** Set when the server wants Google sign-in first (401): the main action becomes this link. */
   signInHref?: string;
+  /** A Pro code needs no sign-in, so a buyer can enter it beside the sign-in link. */
+  onCode: (code: string, onScreen: boolean) => void;
+  /** Why the saved Pro code didn't count, if it didn't. */
+  notice: ReactNode;
 }
 
 /**
  * A rewrite that didn't happen after the answers were given: nothing is lost and no free post was used (ADR-007).
  * The work is kept in the tab, so after signing in the visitor comes back to these same answers.
  */
-export function FailedStep({ headingRef, questions, answers, error, onTryAgain, onChange, busy, signInHref }: FailedStepProps) {
+export function FailedStep({ headingRef, questions, answers, error, onTryAgain, onChange, busy, signInHref, onCode, notice }: FailedStepProps) {
   const copy = signInHref ? STEP_COPY.signIn : STEP_COPY.failed;
   const given = questions.filter((question) => (answers[question.id] ?? "").trim() !== "");
   return (
     <div className="max-w-2xl">
       <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
       <p className="mt-4 text-lg text-muted-foreground">{copy.body}</p>
+      {notice}
       {signInHref ? (
         // Asking to sign in is a next step, not a failure: no red (035 S2).
         <p role="status" className="mt-4 border border-foreground px-4 py-3 text-sm text-foreground">
@@ -60,6 +66,7 @@ export function FailedStep({ headingRef, questions, answers, error, onTryAgain, 
           {copy.change}
         </button>
       </div>
+      {signInHref && <CodeEntry onAccepted={onCode} />}
     </div>
   );
 }

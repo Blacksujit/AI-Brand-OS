@@ -8,11 +8,14 @@ import { REDPEN_COPY } from "@/features/redpen/copy";
 import { TEXT_BUTTON } from "@/features/redpen/styles";
 
 interface CodeEntryProps {
-  /** Called with a code the server accepted, after it is saved in this browser. */
-  onAccepted: (code: string) => void;
+  /**
+   * Called with a code the server accepted, after it is saved in this browser. `onScreen` is false when the person
+   * left this screen during the check: keep the code, but start nothing they no longer asked for.
+   */
+  onAccepted: (code: string, onScreen: boolean) => void;
 }
 
-/** "Have an access code?" on the first screen: the receipt sends buyers here, so Pro starts before they write anything. */
+/** "Have an access code?" on the first screen, where the receipt sends buyers, and on the sign-in screen. */
 export function CodeEntry({ onAccepted }: CodeEntryProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -20,6 +23,14 @@ export function CodeEntry({ onAccepted }: CodeEntryProps) {
   const [started, setStarted] = useState<string | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef<HTMLParagraphElement>(null);
+  const onScreen = useRef(true);
+
+  useEffect(() => {
+    onScreen.current = true;
+    return () => {
+      onScreen.current = false;
+    };
+  }, []);
 
   // The control that had focus is gone after each change, so focus moves to what replaced it.
   useEffect(() => {
@@ -44,7 +55,7 @@ export function CodeEntry({ onAccepted }: CodeEntryProps) {
       return;
     }
     saveAccessCode(code);
-    onAccepted(code);
+    onAccepted(code, onScreen.current);
     setStarted(result.message);
   }
 

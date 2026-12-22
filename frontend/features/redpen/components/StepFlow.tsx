@@ -105,6 +105,11 @@ export function StepFlow() {
           onChange={() => dispatch({ type: "goTo", step: "question", questionIndex: 0 })}
           busy={busy !== null}
           signInHref={signIn ? googleSignInHref("/try") : undefined}
+          onCode={(code, onScreen) => {
+            dispatch({ type: "codeLoaded", code });
+            if (onScreen) void runRewrite({ code, at: "fixes" });
+          }}
+          notice={notice}
         />
       );
     }
