@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { payableItems } from "@/features/offer/content";
+import { payableItems, TURN_ON_PRO } from "@/features/offer/content";
 import { REDPEN_COPY } from "@/features/redpen/copy";
-import { SOLID_BUTTON } from "@/features/redpen/styles";
+import { SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
 import { AccessCodeForm } from "@/features/redpen/components/AccessCodeForm";
 
 export interface PaywallCopy {
@@ -59,6 +59,9 @@ export function Paywall({ initialCode, onUseCode, busy, error, copy, autoFocus =
           {error}
         </p>
       )}
+      <Link href={TURN_ON_PRO.href} className={TEXT_BUTTON}>
+        {TURN_ON_PRO.alreadyPaid}
+      </Link>
     </section>
   );
 }
