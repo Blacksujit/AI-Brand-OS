@@ -6,10 +6,14 @@
  */
 const SESSION_COOKIE = /^sb-[a-z0-9]+-auth-token(\.\d+)?$/;
 
+export function isSessionCookie(name: string): boolean {
+  return SESSION_COOKIE.test(name);
+}
+
 export function looksSignedIn(cookieHeader: string): boolean {
   return cookieHeader.split(";").some((pair) => {
     const at = pair.indexOf("=");
     if (at < 0) return false;
-    return SESSION_COOKIE.test(pair.slice(0, at).trim()) && pair.slice(at + 1).trim() !== "";
+    return isSessionCookie(pair.slice(0, at).trim()) && pair.slice(at + 1).trim() !== "";
   });
 }
