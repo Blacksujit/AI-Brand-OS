@@ -30,5 +30,6 @@ export const TURN_ON_COPY = {
   },
   /** The key is good, but private browsing or a setting stops this browser from keeping it. */
   notSaved: "Your key works, but this browser won't save it. Leave private browsing or allow site data, then try again.",
+  savedKeyDone: "The key saved in this browser no longer gives you Pro. Paste a new one.",
   payAgain: "Get Pro again",
 } as const;

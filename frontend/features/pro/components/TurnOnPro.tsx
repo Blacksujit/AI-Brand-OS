@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
 import { TURN_ON_COPY as copy } from "@/features/pro/copy";
-import { turnOnPro } from "@/features/pro/turnOnPro";
+import { afterSavedKey, turnOnPro, type KeyProblem } from "@/features/pro/turnOnPro";
 import { LARGE_SOLID_BUTTON, LINE_INPUT, OUTLINE_BUTTON, STEP_COLUMN, STEP_HEADING, TEXT_BUTTON } from "@/features/redpen/styles";
 
 type View =
@@ -20,19 +20,26 @@ export function TurnOnPro() {
   const [view, setView] = useState<View>({ step: "form" });
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<{ message: string; payAgain: boolean } | null>(null);
+  const [problem, setProblem] = useState<KeyProblem | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const moveFocus = useRef(false);
 
-  // A saved key that no longer works is not mentioned: this person most likely came to enter a new one.
   useEffect(() => {
     const saved = loadAccessCode().trim();
     if (!saved) return;
     let current = true;
     setView({ step: "saved" });
     void turnOnPro(fetch, saved).then((result) => {
-      if (current) setView(result.on ? { step: "on", line: result.line, justNow: false } : { step: "form" });
+      if (!current) return;
+      if (result.on) {
+        setView({ step: "on", line: result.line, justNow: false });
+        return;
+      }
+      const start = afterSavedKey(saved, result);
+      setKey(start.key);
+      setProblem(start.problem);
+      setView({ step: "form" });
     });
     return () => {
       current = false;
@@ -61,7 +68,7 @@ export function TurnOnPro() {
     saveAccessCode(typed);
     // Every other page reads the key from storage, so "Pro is on" would be false if the browser refused to keep it.
     if (loadAccessCode() !== typed) {
-      setProblem({ message: copy.notSaved, payAgain: false });
+      setProblem({ message: copy.notSaved, badKey: false, payAgain: false });
       return;
     }
     moveFocus.current = true;
@@ -116,7 +123,7 @@ export function TurnOnPro() {
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
-              aria-invalid={problem !== null}
+              aria-invalid={problem?.badKey ?? false}
               aria-describedby={problem ? "pro-key-problem" : undefined}
               onChange={(event) => setKey(event.target.value)}
               className={`${LINE_INPUT} mt-1 font-mono`}
@@ -133,7 +140,13 @@ export function TurnOnPro() {
                 )}
               </div>
             )}
-            <button type="submit" disabled={busy || key.trim() === ""} className={`${LARGE_SOLID_BUTTON} mt-6 w-full sm:w-auto`}>
+            {/* aria-disabled while checking: a disabled button would drop keyboard focus. submit() ignores repeats. */}
+            <button
+              type="submit"
+              disabled={key.trim() === ""}
+              aria-disabled={busy}
+              className={`${LARGE_SOLID_BUTTON} mt-6 w-full aria-disabled:opacity-60 sm:w-auto`}
+            >
               {busy ? copy.checking : copy.button}
             </button>
             <p role="status" className="sr-only">

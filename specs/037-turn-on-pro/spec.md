@@ -21,6 +21,8 @@ One column, app header, works signed in or out (a key needs no sign-in).
 | Checking | Button busy, field kept |
 | On | "Pro is on until <date>, <n> fixes left", "Write your first post", and "On another device, open this page and enter the same key" |
 | Already on (working key saved here) | Same as On, plus "Use a different key" |
+| Saved key no longer works | Says so, empty field for a new key; link to /pricing if it ended or is used up |
+| Saved key could not be checked | "Try again" message, saved key in the field |
 | Wrong key | Reason beside the field, key kept |
 | Period ended / all fixes used | Reason, link to /pricing |
 | Gumroad not answering | "We couldn't check your key just now. Try again.", key kept |
@@ -33,7 +35,9 @@ Pro on the account (new table, works on every device) is a separate spec after l
 No change. Reuses `/api/fix/allowance` through `checkAccessCode`. The key never goes in a URL or a log.
 
 ## Other links to this page
-- Pricing FAQ "How do I get Pro after paying?", /pay/pro-month and the paywalls' "Already paid?" text name this page.
+- Pricing FAQ "How do I get Pro after paying?", and /pay/pro-month link to this page.
+- The paywalls do not link here: they take the key in place ("Already paid? Paste your license key or Pro code"),
+  because leaving /brief would lose a finished post (found in review, 2026-12-22).
 - "Have an access code?" on /try and the sign-in screen stays, so old receipts keep working.
 - Gumroad button address, button name and receipt text: a live product change, needs founder OK. Only after the
   page is live on production, or buyers get a 404.

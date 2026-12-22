@@ -1,7 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { faqs, GUMROAD_COPY } from "@/features/offer/content";
-import { turnOnPro } from "@/features/pro/turnOnPro";
+import { REDPEN_COPY } from "@/features/redpen/copy";
+import { afterSavedKey, turnOnPro } from "@/features/pro/turnOnPro";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -42,7 +43,22 @@ describe("turnOnPro", () => {
       assert.ok(!result.on);
       assert.match(result.message, reason);
       assert.equal(result.payAgain, payAgain);
+      assert.equal(result.badKey, !/couldn't check/.test(result.message));
     }
+  });
+});
+
+describe("afterSavedKey", () => {
+  it("keeps the saved key and says to try again when we could not check it", () => {
+    const outage = { message: "Try again.", badKey: false, payAgain: false };
+    assert.deepEqual(afterSavedKey("KEY-1", outage), { key: "KEY-1", problem: outage });
+  });
+
+  it("asks for a new key when the saved one is spent, and still offers paying again", () => {
+    const start = afterSavedKey("KEY-1", { message: "Ended.", badKey: true, payAgain: true });
+    assert.equal(start.key, "");
+    assert.match(start.problem.message, /saved in this browser/);
+    assert.equal(start.problem.payAgain, true);
   });
 });
 
@@ -53,6 +69,8 @@ describe("what we tell buyers to do after paying", () => {
     assert.match(afterPaying?.a ?? "", /Turn on Pro/);
     assert.equal(afterPaying?.link?.href, "/pro/start");
     assert.match(GUMROAD_COPY.body, /Turn on Pro/);
+    // The paywall takes the key in place: leaving it could lose a finished Monday brief.
+    assert.match(REDPEN_COPY.paywallCodeLabel, /license key/);
     assert.doesNotMatch(JSON.stringify([afterPaying, GUMROAD_COPY]), /Have an access code|Get your Pro code/);
   });
 });

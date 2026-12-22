@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { payableItems, TURN_ON_PRO } from "@/features/offer/content";
+import { payableItems } from "@/features/offer/content";
 import { REDPEN_COPY } from "@/features/redpen/copy";
-import { SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
+import { SOLID_BUTTON } from "@/features/redpen/styles";
 import { AccessCodeForm } from "@/features/redpen/components/AccessCodeForm";
 
 export interface PaywallCopy {
@@ -49,7 +49,13 @@ export function Paywall({ initialCode, onUseCode, busy, error, copy, autoFocus =
       </Link>
 
       <div className="mt-6">
-        <AccessCodeForm id="fix-access-code" initialCode={initialCode} onUseCode={onUseCode} busy={busy} />
+        <AccessCodeForm
+          id="fix-access-code"
+          label={REDPEN_COPY.paywallCodeLabel}
+          initialCode={initialCode}
+          onUseCode={onUseCode}
+          busy={busy}
+        />
       </div>
       <p aria-live="polite" className="mt-3 min-h-5 text-sm text-muted-foreground">
         {busy ? REDPEN_COPY.codeBusy : ""}
@@ -59,9 +65,6 @@ export function Paywall({ initialCode, onUseCode, busy, error, copy, autoFocus =
           {error}
         </p>
       )}
-      <Link href={TURN_ON_PRO.href} className={TEXT_BUTTON}>
-        {TURN_ON_PRO.alreadyPaid}
-      </Link>
     </section>
   );
 }
