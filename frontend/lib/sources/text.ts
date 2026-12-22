@@ -3,8 +3,9 @@
  * content word are (spec 003 research R1, R2). Pure, no value imports; word lists are passed in.
  */
 
-// No break after a title, "vs.", "e.g.", "i.e.", "Inc.", "Ltd." or a single capital initial ("A. Rao").
-const SENTENCE_BREAK = /(?<=[.!?])(?<!\b(?:Dr|Mr|Mrs|Ms|Prof|Sr|Jr|St|vs|Inc|Ltd|e\.g|i\.e)\.)(?<!\b[A-Z]\.)\s+|\n+/;
+// No break after a title, "vs.", "e.g.", "i.e.", "Inc.", "Ltd.", a single capital initial ("A. Rao") or a list
+// number at a line start ("2. Billing moved"). Lists stop at 20, so a line opening with "40." still ends there.
+const SENTENCE_BREAK = /(?<=[.!?])(?<!(?:^|\n)[ \t]*(?:1?\d|20)\.)(?<!\b(?:Dr|Mr|Mrs|Ms|Prof|Sr|Jr|St|vs|Inc|Ltd|e\.g|i\.e)\.)(?<!\b[A-Z]\.)\s+|\n+/;
 
 /** Sentences split after `.`, `!` or `?` plus whitespace and at every line break; trimmed, empty pieces dropped. */
 export function splitSentences(text: string): string[] {
@@ -28,10 +29,18 @@ export function sentencePieces(text: string): { sentence: string; gap: string }[
 
 const NUMBER = /\d[\d,]*(?:\.\d+)?%?/g;
 const LIST_MARKER = /^(\s*)\d+[.)]\s/gm;
+/** The same marker drawn as emoji keys ("1️⃣"): the digit, an optional variation selector, the key. */
+const EMOJI_MARKER = /^(\s*)(?:\d\uFE0F?\u20E3)+/gm;
+const OPENING_MARKER = /^\s*(?:(?:1?\d|20)[.)](?=\s|$)|(?:\d\uFE0F?\u20E3)+)\s*/;
 
-/** Number tokens as written, skipping list markers such as "1." or "2)" at a line start. */
+/** Number tokens as written, skipping list markers such as "1.", "2)" or "3️⃣" at a line start. */
 export function numbersIn(text: string): string[] {
-  return text.replace(LIST_MARKER, "$1").match(NUMBER) ?? [];
+  return text.replace(LIST_MARKER, "$1").replace(EMOJI_MARKER, "$1").match(NUMBER) ?? [];
+}
+
+/** One sentence without the list number it opens with: "1. We moved" gives "We moved", a bare "1." gives "". */
+export function withoutListMarker(sentence: string): string {
+  return sentence.replace(OPENING_MARKER, "");
 }
 
 /** Comparison key for a number: thousands commas, a trailing % and a zero decimal are ignored. */
