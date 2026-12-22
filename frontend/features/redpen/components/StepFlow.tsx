@@ -62,7 +62,9 @@ export function StepFlow({ free }: { free: number }) {
 
   // On the marked step a failed second try keeps the marks on screen; that step shows the error itself.
   const draftNotMarked = markFailed && (step === "home" || step === "draft");
-  useHeadingFocus(draftNotMarked, headingRef);
+  // Sign-in and the failed rewrite are drawn over the last question. A restored flow has no error, so a load moves nothing.
+  const rewriteStopped = step === "question" && !rewrite && paywall === null && busy === null && error !== null;
+  useHeadingFocus(draftNotMarked || rewriteStopped, headingRef);
 
   // "Mark my draft" was already pressed on /home. Starting clears the mark, so it runs once and a reload doesn't repeat it.
   const markNow = ready && markOnLoad;

@@ -7,6 +7,7 @@ import { PenBoxes } from "@/features/home/components/PlanMargin";
 import { freePostsLine, HOME_COPY, marginOf } from "@/features/home/copy";
 import { checkDraft, type DraftProblem } from "@/features/home/draftCheck";
 import { handOffDraft } from "@/features/home/handoff";
+import { useKeptDraft } from "@/features/home/useKeptDraft";
 import { activePersonKey } from "@/features/people/activeKey";
 import { LivePenInput } from "@/features/redpen/components/LivePenInput";
 import {
@@ -55,7 +56,7 @@ function FreePosts({ allowance }: Pick<FirstRunProps, "allowance">) {
 
 /** The first visit (spec 038, canvas row 11): one sheet to paste a draft on. Pressing the button marks it on /try. */
 export function FirstRun({ greeting, allowance }: FirstRunProps) {
-  const [post, setPost] = useState("");
+  const [post, setPost, forget] = useKeptDraft();
   const [problem, setProblem] = useState<DraftProblem | null>(null);
   const [notKept, setNotKept] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -91,6 +92,7 @@ export function FirstRun({ greeting, allowance }: FirstRunProps) {
     }
     const store = tabStore();
     if (store && handOffDraft(store, post, activePersonKey(FLOW_STORAGE_KEY))) {
+      forget();
       router.push("/try");
       return;
     }

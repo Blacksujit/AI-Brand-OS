@@ -9,6 +9,7 @@ import { LARGE_SOLID_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
 import { tabStore } from "@/features/redpen/useFlowPersistence";
 import { HOME_COPY } from "@/features/home/copy";
 import { handOffDraft } from "@/features/home/handoff";
+import { useKeptDraft } from "@/features/home/useKeptDraft";
 import { FLOW_STORAGE_KEY } from "@/lib/flow/persist";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
 
@@ -16,7 +17,7 @@ const copy = HOME_COPY;
 
 /** The draft card: hands the text to the editor (spec 036 S4), which marks it on arrival (spec 038). */
 export function DraftBox() {
-  const [post, setPost] = useState("");
+  const [post, setPost, forget] = useKeptDraft();
   const [refused, setRefused] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const router = useRouter();
@@ -25,6 +26,7 @@ export function DraftBox() {
     event.preventDefault();
     const store = tabStore();
     if (store && handOffDraft(store, post, activePersonKey(FLOW_STORAGE_KEY))) {
+      forget();
       router.push("/try");
       return;
     }
