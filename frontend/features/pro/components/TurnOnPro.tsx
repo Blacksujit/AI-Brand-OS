@@ -5,7 +5,7 @@ import Link from "next/link";
 import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
 import { TURN_ON_COPY as copy } from "@/features/pro/copy";
 import { afterSavedKey, turnOnPro, type KeyProblem } from "@/features/pro/turnOnPro";
-import { LARGE_SOLID_BUTTON, LINE_INPUT, OUTLINE_BUTTON, STEP_COLUMN, STEP_HEADING, TEXT_BUTTON } from "@/features/redpen/styles";
+import { LARGE_SOLID_BUTTON, LINE_INPUT, OUTLINE_BUTTON, PAGE_HEADING_SIZE, STEP_COLUMN, STEP_HEADING, TEXT_BUTTON } from "@/features/redpen/styles";
 
 type View =
   /** Reading the key this browser already has, if any. */
@@ -13,7 +13,7 @@ type View =
   | { step: "form" }
   | { step: "on"; line: string; justNow: boolean };
 
-const HEADING = `font-display uppercase ${STEP_HEADING} text-[54px] leading-[0.92] sm:text-[72px]`;
+const HEADING = `font-display uppercase ${STEP_HEADING} ${PAGE_HEADING_SIZE}`;
 
 /** The page a buyer opens after paying: paste the key, Pro is on, write (spec 037). Works signed in or out. */
 export function TurnOnPro() {

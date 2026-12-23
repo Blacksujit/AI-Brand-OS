@@ -7,7 +7,7 @@ import { ShareBar } from "@/features/roast/components/ShareBar";
 import { shareUrl } from "@/features/roast/api";
 import { shareText } from "@/lib/roast/share";
 import { STEP_COPY } from "@/features/redpen/copy";
-import { LARGE_SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
+import { ACTION_ROW, INK_ALERT, LARGE_SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
 import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
 
 interface MarkedStepProps {
@@ -39,8 +39,8 @@ export function MarkedStep({ headingRef, roast, post, onFix, onRetry, onBack, bu
         )}
       </div>
 
-      <div className="mt-10 flex flex-wrap items-center gap-4">
-        <button type="button" onClick={onFix} disabled={busy} className={LARGE_SOLID_BUTTON}>
+      <div className={ACTION_ROW}>
+        <button type="button" onClick={onFix} disabled={busy} className={`${LARGE_SOLID_BUTTON} w-full sm:w-auto`}>
           {copy.fixIt}
         </button>
         <button type="button" onClick={onBack} disabled={busy} className={TEXT_BUTTON}>
@@ -48,7 +48,7 @@ export function MarkedStep({ headingRef, roast, post, onFix, onRetry, onBack, bu
         </button>
       </div>
       {error && (
-        <p role="alert" className="mt-4 max-w-3xl border border-[var(--pen)] px-4 py-3 text-sm text-[var(--pen)]">
+        <p role="alert" className={`mt-4 ${INK_ALERT}`}>
           {error}
         </p>
       )}

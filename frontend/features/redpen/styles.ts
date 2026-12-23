@@ -21,6 +21,9 @@ export const LINE_INPUT =
 /** The one primary action on a step screen: 52px tall, 18px text (spec 007 canvas). Phones and desktop alike. */
 export const LARGE_SOLID_BUTTON =
   "inline-flex min-h-[52px] items-center justify-center rounded-[4px] border border-foreground bg-foreground px-8 py-3 text-lg font-bold text-background transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-60";
+/** The second choice beside a large button: same height and text size, outlined. */
+export const LARGE_OUTLINE_BUTTON =
+  "inline-flex min-h-[52px] items-center justify-center rounded-[4px] border border-foreground bg-transparent px-8 py-3 text-lg font-bold text-foreground transition-colors hover:bg-[var(--sheet)] active:bg-[var(--hairline)] disabled:opacity-60";
 /** The same button when it can't do anything yet: outlined in pencil (spec 038). Pair with `aria-disabled` and say why. */
 export const LARGE_OFF_BUTTON =
   "inline-flex min-h-[52px] cursor-not-allowed items-center justify-center rounded-[4px] border border-muted-foreground bg-transparent px-8 py-3 text-lg font-bold text-muted-foreground";
@@ -30,7 +33,7 @@ export const ACTION_ROW = "mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 sm:g
 export const STEP_HEADING = "text-foreground focus:outline-none";
 /** The column every step sits in. */
 export const STEP_COLUMN = "mx-auto w-full max-w-5xl px-6 pb-20 pt-10 sm:pt-16";
-/** The `h1` size on /login and /home (spec 038 canvas); step screens keep StepHeading's own. */
+/** The `h1` size on every page and step (spec 038 canvas). Only the landing headline and a question are set apart. */
 export const PAGE_HEADING_SIZE = "text-[46px] leading-[0.98] sm:text-[72px]";
 /** Something went wrong, or the text can't be used. Ink, never red: red is only for marks on the post (spec 038). */
 export const INK_ALERT = "max-w-[620px] border border-foreground bg-[var(--sheet)] px-[18px] py-3.5 text-[17px] font-bold text-foreground";

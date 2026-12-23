@@ -7,7 +7,7 @@ import { PenBoxes } from "@/features/home/components/PlanMargin";
 import { loadAccessCode } from "@/features/offer/accessCode";
 import type { FixQuestion } from "@/lib/fix/schema";
 import { STEP_COPY } from "@/features/redpen/copy";
-import { LARGE_SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
+import { ACTION_ROW, LARGE_SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
 import { ToldSheet } from "@/features/redpen/components/ToldSheet";
 import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
 
@@ -68,7 +68,7 @@ export function ReturnStep({ headingRef, draft, questions, answers, onWrite, onC
         </div>
       )}
 
-      <div className="mt-8 flex flex-wrap items-center gap-4">
+      <div className={ACTION_ROW}>
         <button type="button" onClick={onWrite} className={`${LARGE_SOLID_BUTTON} w-full sm:w-auto`}>
           {copy.write}
         </button>

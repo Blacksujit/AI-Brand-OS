@@ -130,7 +130,7 @@ test("free rewrites count down per account, from any address, and do not reset",
   }
   const refused = await sendFree("10.2.0.9", "acct-a");
   assert.deepEqual([refused.status, refused.body.error, refused.body.remaining], [402, "quota", 0]);
-  assert.match(String(refused.body.message), /3 free rewrites/);
+  assert.match(String(refused.body.message), /3 free posts/);
   assert.equal((await sendFree("10.2.0.1", "acct-b")).body.remaining, 2);
 });
 

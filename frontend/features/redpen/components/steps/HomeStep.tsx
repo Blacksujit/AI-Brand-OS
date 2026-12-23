@@ -40,7 +40,7 @@ export function HomeStep({ headingRef, inputRef, post, onEdit, onRoast, onCode, 
   return (
     <div className="grid gap-12 lg:grid-cols-2 lg:gap-[88px]">
       <div>
-        <StepHeading headingRef={headingRef} big>
+        <StepHeading headingRef={headingRef} size="landing">
           {copy.title}
         </StepHeading>
         <p className="mt-6 max-w-[44ch] text-lg text-muted-foreground">{copy.sub}</p>
@@ -58,7 +58,7 @@ export function HomeStep({ headingRef, inputRef, post, onEdit, onRoast, onCode, 
           <button
             type="submit"
             disabled={busy || post.trim() === "" || !canSubmitPost(post)}
-            className={`${LARGE_SOLID_BUTTON} mt-6`}
+            className={`${LARGE_SOLID_BUTTON} mt-6 w-full sm:w-auto`}
           >
             {busy ? STEP_COPY.draft.pasting : STEP_COPY.draft.paste}
           </button>

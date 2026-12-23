@@ -42,8 +42,9 @@ test("the pay notice tells buyers to try first and that payments are non-refunda
 // The free fixes never reset and need a sign-in (spec 035 D1), and Pro is sold on Gumroad too (S3): the offer must say so.
 test("the offer does not promise daily or signup-free fixes, nor rule out cards", () => {
   const offer = JSON.stringify([freePlan, faqs, chargePromise]);
-  assert.doesNotMatch(offer, /fix(es)? a day|few a day|"No signup"/);
+  assert.doesNotMatch(offer, /(fix(es)?|posts?) a day|few a day|"No signup"/);
   assert.doesNotMatch(offer, /Cards[^.]*aren't supported/);
-  assert.match(offer, new RegExp(`${FREE_REWRITES} fixes in total`));
+  assert.match(offer, new RegExp(`${FREE_REWRITES} posts in total`));
+  assert.doesNotMatch(offer, /\b(fixes|rewrites)\b/, "the unit people buy is a post, in one word everywhere");
   assert.match(offer, /license key/);
 });

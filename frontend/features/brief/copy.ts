@@ -19,7 +19,7 @@ export const BRIEF_COPY = {
     "We don't store your answers. This tab keeps them until your post is written or you close it. Leave out anything confidential, like a client's name.",
   privacyLink: "How we handle your text",
   button: "Write my post",
-  cost: "Uses one of your Pro fixes.",
+  cost: "Uses one of your Pro posts.",
   moreWords: (missing: number) => `About ${missing} more ${missing === 1 ? "word" : "words"} and there's enough to write from. You can skip a question.`,
   voiceReady: "We'll write it in your saved voice.",
   noVoice: "You haven't saved your voice here yet, so we'll write it plainly. You can add it below first.",

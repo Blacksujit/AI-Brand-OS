@@ -18,7 +18,7 @@ interface DraftStepProps {
   error: string | null;
 }
 
-/** Paste the draft; the red pen marks it as it goes in. "Roast it" sends it to be scored. */
+/** Paste the draft; the red pen marks it as it goes in. "Mark my draft" sends it to be scored. */
 export function DraftStep({ headingRef, inputRef, post, onEdit, onPaste, busy, error }: DraftStepProps) {
   const copy = STEP_COPY.draft;
   function submit(event: FormEvent<HTMLFormElement>): void {
@@ -48,7 +48,7 @@ export function DraftStep({ headingRef, inputRef, post, onEdit, onPaste, busy, e
       <button
         type="submit"
         disabled={busy || post.trim() === "" || !canSubmitPost(post)}
-        className={`${LARGE_SOLID_BUTTON} mt-6`}
+        className={`${LARGE_SOLID_BUTTON} mt-6 w-full sm:w-auto`}
       >
         {busy ? copy.pasting : copy.paste}
       </button>

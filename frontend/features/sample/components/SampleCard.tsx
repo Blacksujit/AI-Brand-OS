@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LARGE_SOLID_BUTTON, OUTLINE_BUTTON } from "@/features/redpen/styles";
+import { LARGE_OUTLINE_BUTTON } from "@/features/redpen/styles";
 import { SAMPLE_SEGMENTS, SAMPLE_STAMP, SAMPLE_TAG } from "@/features/sample/sampleDraft";
 import { PEN_TIMING, penFrames, planPen, type MarkBox } from "@/features/sample/penPlan";
 import { SAMPLE_COPY as copy } from "@/features/sample/copy";
@@ -171,15 +171,15 @@ export function SampleCard({ pasteTargetId }: SampleCardProps) {
           <path d="M4 40 L8 30 L14 36 Z" fill="var(--pen)" />
         </svg>
       </div>
-      <p className="mt-8 text-sm text-muted-foreground">{copy.note}</p>
-      <div className="mt-4 flex flex-wrap gap-3">
+      <p className="-mx-4 mt-8 text-sm text-muted-foreground">{copy.note}</p>
+      <div className="-mx-4 mt-4 flex flex-wrap gap-3">
         {!reduced && (
-          <button type="button" onClick={state === "playing" ? finish : replay} className={LARGE_SOLID_BUTTON}>
+          <button type="button" onClick={state === "playing" ? finish : replay} className={`${LARGE_OUTLINE_BUTTON} w-full sm:w-auto`}>
             {state === "playing" ? copy.skip : copy.mark}
           </button>
         )}
         {pasteTargetId && (
-          <button type="button" onClick={pasteMine} className={`${OUTLINE_BUTTON} min-h-[52px] text-lg`}>
+          <button type="button" onClick={pasteMine} className={`${LARGE_OUTLINE_BUTTON} w-full sm:w-auto`}>
             {copy.paste}
           </button>
         )}

@@ -53,12 +53,12 @@ export const freePlan: Plan = {
   id: "free",
   name: "Free",
   audience: "Try it on your next post",
-  summary: "See how generic a post reads, and fix your first few.",
+  summary: "See how generic a post reads, and write your first few.",
   includes: [
     "Unlimited specifics checks",
-    `${FREE_REWRITES} fixes in total (questions + a rewrite with your details)`,
+    `${FREE_REWRITES} posts in total, written from your own details`,
     "LinkedIn version, with copy and open-in-LinkedIn",
-    "Checks need no signup; fixes need a Google sign-in",
+    "Checks need no signup; posts need a Google sign-in",
   ],
 };
 
@@ -68,8 +68,8 @@ export const proPlan: Plan & { price: { inr: number; item: PayableItemId }; peri
   audience: "Founders and consultants who post every week",
   summary: "Every post fixed, in your words, ready for LinkedIn, X and Threads.",
   includes: [
-    "200 fixes in your 30 days",
-    "Every fix written for LinkedIn, X and Threads, each within the limit",
+    "200 posts in your 30 days",
+    "Every post written for LinkedIn, X and Threads, each within the limit",
     "Monday brief: no draft needed, answer three questions about your week and get one post",
     "Generic score before and after, invented numbers flagged",
     "No auto-renew: you pay again only if you want more",
@@ -151,7 +151,7 @@ export const faqs: Faq[] = [
   },
   {
     q: "How do I get Pro after paying?",
-    a: 'Copy the license key from your Gumroad receipt and paste it on the "Turn on Pro" page. If you paid our UPI ID instead, email us the UTR (the transaction ID your UPI app shows) and we email you a code to paste there. From then on, every fix in that browser comes with X and Threads versions, and the Monday brief works there too.',
+    a: 'Copy the license key from your Gumroad receipt and paste it on the "Turn on Pro" page. If you paid our UPI ID instead, email us the UTR (the transaction ID your UPI app shows) and we email you a code to paste there. From then on, every post in that browser comes with X and Threads versions, and the Monday brief works there too.',
     link: TURN_ON_PRO,
   },
   {
@@ -159,11 +159,11 @@ export const faqs: Faq[] = [
     a: "It doesn't renew. Each payment covers one period (30 days, or 12 months for a founding seat), so there's nothing to cancel: when it ends, pay again to keep Pro, or don't and you're back on Free.",
   },
   {
-    q: 'What does "200 fixes in your 30 days" mean?',
-    a: "One fix is the questions plus the rewrite of one post, with all its channel versions. Roasts don't count, and a Monday brief counts as one fix. 200 is far more than a weekly poster uses; it's there so the service stays fast for everyone. If you do use them all, you can pay for another period.",
+    q: 'What does "200 posts in your 30 days" mean?',
+    a: "One post is the questions plus the writing, with all its channel versions. Marking a draft doesn't count, and a Monday brief counts as one post. 200 is far more than a weekly poster uses; it's there so the service stays fast for everyone. If you do use them all, you can pay for another period.",
   },
   {
-    q: "Will the rewrite sound like AI?",
+    q: "Will the post sound like AI?",
     a: "It keeps your words and your stance and swaps the fluff for your real details. You see the generic score before and after, so you don't have to trust us, and you can edit everything before posting.",
   },
   {
@@ -180,7 +180,7 @@ export const faqs: Faq[] = [
   },
   {
     q: "What if it isn't for me?",
-    a: "Use the free fixes first: payments are non-refundable. Pro never renews by itself, so you only pay for the periods you choose. See the cancellation policy.",
+    a: "Use the free posts first: payments are non-refundable. Pro never renews by itself, so you only pay for the periods you choose. See the cancellation policy.",
   },
   {
     q: "How do I pay?",

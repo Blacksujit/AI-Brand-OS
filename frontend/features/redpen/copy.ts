@@ -74,7 +74,7 @@ export const REDPEN_COPY = {
     expired: "Your Pro period has ended, so you're back on Free. Pay again to get Pro back.",
     unknown: "Your saved Pro code isn't working, so you're on Free for now. Copy it again from Gumroad or the email we sent you.",
     used_up:
-      "You've used every fix on your Pro code, so you're on Free for now. Need more? Pay for another period to get a new code.",
+      "You've used every post on your Pro code, so you're on Free for now. Need more? Pay for another period to get a new code.",
   },
   codeLabel: "Have an access code?",
   paywallCodeLabel: "Already paid? Paste your license key or Pro code",
@@ -112,7 +112,7 @@ export const STEP_COPY = {
     sub: "We cross out generic phrases as you paste.",
     placeholder: "Paste a LinkedIn or X post here…",
     label: "Your draft",
-    paste: "Roast it",
+    paste: "Mark my draft",
     pasting: "Reading it…",
     pastingSlow: "Taking longer than usual. Your draft is safe.",
   },
