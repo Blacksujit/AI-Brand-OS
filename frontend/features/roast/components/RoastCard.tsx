@@ -3,6 +3,7 @@ import { scoreBand } from "@/lib/roast/band";
 import { mergePhrases } from "@/lib/judge/merge";
 import { markablePhrases } from "@/lib/roast/markup";
 import type { ScoredRoastResponse } from "@/lib/roast/schema";
+import { FallingPost } from "@/features/roast/components/FallingPost";
 import { MarkedPost } from "@/features/roast/components/MarkedPost";
 import { PenScore } from "@/features/roast/components/PenScore";
 import { ROASTER_COPY } from "@/features/roast/copy";
@@ -18,6 +19,9 @@ interface RoastCardProps {
   retrying?: boolean;
 }
 
+/** The bird stands on the sheet's top edge. On the whole grid, so the score stays level with the sheet. */
+const BIRD_ROOM = "mt-[72px] md:mt-[84px]";
+
 /** The marked-up post first, then what to do with it; the score and margin notes sit beside it, or below on a phone. */
 export function RoastCard({ result, post, actions, onRetry, retrying = false }: RoastCardProps) {
   const band = scoreBand(result.score);
@@ -30,9 +34,9 @@ export function RoastCard({ result, post, actions, onRetry, retrying = false }: 
         &ldquo;{headline}&rdquo;
       </h3>
 
-      <div className="mt-4 grid gap-10 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
+      <div className={`${phrases.length > 0 ? BIRD_ROOM : "mt-4"} grid gap-10 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8`}>
         <div className="min-w-0 md:col-start-2">
-          <MarkedPost text={post} phrases={phrases} />
+          {phrases.length > 0 ? <FallingPost text={post} phrases={phrases} /> : <MarkedPost text={post} phrases={phrases} />}
           {phrases.length === 0 && result.score > 0 && (
             <p className="mt-3 text-sm text-muted-foreground">{ROASTER_COPY.noMarks}</p>
           )}
