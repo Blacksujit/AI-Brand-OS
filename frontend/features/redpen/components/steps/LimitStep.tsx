@@ -14,6 +14,8 @@ import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
 
 interface LimitStepProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
+  /** The code problem takes focus instead of the heading: on a phone it is far below it. */
+  errorRef: RefObject<HTMLParagraphElement | null>;
   /** How many free posts an account gets. */
   free: number;
   draft: string;
@@ -32,7 +34,7 @@ const copy = STEP_COPY.limit;
 
 /** The free posts are used (spec 038, canvas row 17): what is waiting to be written, beside what Pro costs and gives. */
 export function LimitStep(props: LimitStepProps) {
-  const { headingRef, free, draft, questions, answers, onChange, initialCode, onUseCode, busy, error, notice } = props;
+  const { headingRef, errorRef, free, draft, questions, answers, onChange, initialCode, onUseCode, busy, error, notice } = props;
   const margin = marginOf({ plan: "free", remaining: 0, limit: free });
 
   return (
@@ -82,7 +84,7 @@ export function LimitStep(props: LimitStepProps) {
             />
           </div>
           {error && (
-            <p role="alert" className={`${INK_ALERT} mt-4`}>
+            <p ref={errorRef} role="alert" tabIndex={-1} className={`${INK_ALERT} mt-4`}>
               {error}
             </p>
           )}

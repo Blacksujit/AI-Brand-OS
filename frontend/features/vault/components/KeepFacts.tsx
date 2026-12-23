@@ -44,7 +44,7 @@ export function KeepFacts({ count, onSave, storageRefused, hasDesk }: KeepFactsP
         {counts === null && (
           <>
             <h2 className={TITLE}>{copy.title(count)}</h2>
-            <p className="mt-1 text-balance text-muted-foreground">{copy.body(count)}</p>
+            <p className="mt-1 text-balance text-muted-foreground">{copy.ready(count)}</p>
           </>
         )}
         {kept && (

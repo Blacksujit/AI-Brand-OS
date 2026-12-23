@@ -107,3 +107,10 @@ test("without the words this tab no longer has, the card says so instead of gues
   const cards = sourceCards(lines, { draft: "", answers: [], facts: [] }, VOICE_STOPWORDS);
   assert.deepEqual(cards.map((card) => card.said), [null, null, null]);
 });
+
+test("the draft card shows where every number and word came from, not only the closest sentence", () => {
+  const draft = "The audit took 9 days. Our finance team dreads every month end close. Lunch was good.";
+  const line = "Our finance team used to spend 9 days on the month end close.";
+  const [card] = sourceCards(postLines(line, { unsupported: [], sentences: [traced(line, POST)] }), { draft, answers: [], facts: [] }, VOICE_STOPWORDS);
+  assert.equal(card.said, "The audit took 9 days. Our finance team dreads every month end close.");
+});

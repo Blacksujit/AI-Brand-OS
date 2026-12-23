@@ -64,5 +64,5 @@ test("keeping one fact speaks of one", () => {
   const { keep } = VAULT_COPY;
   assert.equal(keep.onDesk(1), "It's on your desk for the next post.");
   assert.equal(keep.onDesk(2), "They're on your desk for the next post.");
-  for (const line of [keep.body(1), keep.ready(1), keep.already(1)]) assert.doesNotMatch(line, /them|these/);
+  for (const line of [keep.ready(1), keep.already(1)]) assert.doesNotMatch(line, /them|these/);
 });

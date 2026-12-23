@@ -15,11 +15,11 @@ export const VAULT_COPY = {
   /** Under the finished post (spec 038). "On your desk" only when they are stored and there is a desk to go to. */
   keep: {
     title: (count: number) => `Keep ${count === 1 ? "this fact" : `these ${count} facts`} for next time?`,
-    body: (count: number) => `Your next post can use ${count === 1 ? "it" : "them"}, so we ask you less.`,
     button: (count: number) => `Keep ${facts(count)}`,
     kept: (added: number) => `${facts(added)} kept.`,
     already: (count: number) => `You already kept ${count === 1 ? "this" : "these"}.`,
     onDesk: (count: number) => `${count === 1 ? "It's" : "They're"} on your desk for the next post.`,
+    /** Before and after keeping. Not "we ask you less": the questions don't look at saved facts. */
     ready: (count: number) => `Your next post can use ${count === 1 ? "it" : "them"}.`,
     workspace: "Go to my workspace",
   },

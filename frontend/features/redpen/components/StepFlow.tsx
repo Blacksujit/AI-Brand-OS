@@ -47,6 +47,7 @@ export function StepFlow({ free }: { free: number }) {
   const vault = useFactVault(accessCode.trim() !== "");
   const recent = useRecentPosts();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const limitErrorRef = useRef<HTMLParagraphElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const ready = useFlowPersistence(state, dispatch);
@@ -65,7 +66,7 @@ export function StepFlow({ free }: { free: number }) {
   // Sign-in and the failed rewrite are drawn over the last question. A restored flow has no error, so a load moves nothing.
   const rewriteStopped = step === "question" && !rewrite && paywall === null && busy === null && error !== null;
   const outOfPosts = paywall === "fixes" && busy === null;
-  useHeadingFocus(draftNotMarked || rewriteStopped || outOfPosts, headingRef);
+  useHeadingFocus(draftNotMarked || rewriteStopped || outOfPosts, headingRef, limitErrorRef);
 
   // "Mark my draft" was already pressed on /home. Starting clears the mark, so it runs once and a reload doesn't repeat it.
   const markNow = ready && markOnLoad;
@@ -111,6 +112,7 @@ export function StepFlow({ free }: { free: number }) {
       return (
         <LimitStep
           headingRef={headingRef}
+          errorRef={limitErrorRef}
           free={free}
           draft={roastedPost}
           questions={items}
@@ -173,6 +175,8 @@ export function StepFlow({ free }: { free: number }) {
     }
 
     if (step === "post" && rewrite) {
+      // With no post left, a rewrite would swap this finished one for the limit screen.
+      const canRewrite = accessCode.trim() !== "" || rewrite.result.remaining > 0;
       return (
         <PostStep
           headingRef={headingRef}
@@ -208,7 +212,7 @@ export function StepFlow({ free }: { free: number }) {
                 maxPosts={voice.maxPosts}
                 onSave={voice.save}
                 onRemove={voice.clear}
-                onRewriteInVoice={voice.profile && !rewrite.result.voiced ? () => void runRewrite() : undefined}
+                onRewriteInVoice={voice.profile && !rewrite.result.voiced && canRewrite ? () => void runRewrite() : undefined}
                 busy={busy !== null}
               />
               {/* Always shown: on a new browser the vault is empty and import is how facts come back. */}

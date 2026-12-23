@@ -73,18 +73,29 @@ export interface SourceCard {
   lines: number[];
 }
 
-/** The draft sentences closest to each sentence of the line, as numbers in draft order. */
+/**
+ * The fewest draft sentences that hold everything the line shares with the draft, as numbers in draft order. Numbers are
+ * covered first: a card that leaves out the sentence a number came from would show the wrong source.
+ */
 function draftMatches(line: string, draft: readonly string[], stopwords: ReadonlySet<string>): number[] {
-  const details = (text: string): Set<string> => new Set([...contentWords(text, stopwords), ...numbersIn(text).map(numberKey)]);
-  const offered = draft.map(details);
-  const found = new Set<number>();
-  for (const sentence of splitSentences(line)) {
-    const wanted = [...details(sentence)];
-    const scores = offered.map((words) => wanted.filter((word) => words.has(word)).length);
-    const best = Math.max(0, ...scores);
-    if (best > 0) found.add(scores.indexOf(best));
+  const describe = (text: string) => ({ numbers: new Set(numbersIn(text).map(numberKey)), words: contentWords(text, stopwords) });
+  const offered = draft.map(describe);
+  const wanted = describe(line);
+  const shared = (from: ReadonlySet<string>, held: ReadonlySet<string>): number => [...from].filter((item) => held.has(item)).length;
+  const found: number[] = [];
+  for (;;) {
+    let best = { index: -1, numbers: 0, words: 0 };
+    offered.forEach((held, index) => {
+      const numbers = shared(wanted.numbers, held.numbers);
+      const words = shared(wanted.words, held.words);
+      if (numbers > best.numbers || (numbers === best.numbers && words > best.words)) best = { index, numbers, words };
+    });
+    const picked = offered[best.index];
+    if (!picked) return found.sort((a, b) => a - b);
+    found.push(best.index);
+    picked.numbers.forEach((number) => wanted.numbers.delete(number));
+    picked.words.forEach((word) => wanted.words.delete(word));
   }
-  return [...found].sort((a, b) => a - b);
 }
 
 /**
