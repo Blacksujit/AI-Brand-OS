@@ -261,7 +261,7 @@
   }
 }
 
-/* "Red pen" paper look (DESIGN.md "Colors"): eight fixed colours, independent of the site theme. */
+/* "Red pen" paper look (DESIGN.md "Colors"): fixed colours, independent of the site theme. */
 @layer base {
   :root {
     --paper: oklch(0.972 0.012 85);
