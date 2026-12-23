@@ -321,6 +321,26 @@
     animation: pen-strike 0.45s var(--ease-out-expo) both;
   }
 
+  /* A mark the bird will strike. Once its words have fallen out, a pencil line holds the gap. */
+  .bird-mark {
+    background-color: var(--highlight);
+    color: inherit;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .bird-mark[data-fallen] {
+    background-color: transparent;
+    color: transparent;
+    text-decoration: underline 2px var(--muted-foreground);
+    text-decoration-skip-ink: none;
+    text-underline-offset: 4px;
+  }
+  .fallen-word {
+    position: absolute;
+    white-space: pre;
+    text-decoration: line-through 2px var(--pen);
+  }
+
   /* Live red pen while typing: same marks as .pen-strike, no animation; the text itself is drawn by the textarea above. */
   .live-mark {
     color: transparent;

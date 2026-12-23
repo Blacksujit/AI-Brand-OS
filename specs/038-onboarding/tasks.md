@@ -23,7 +23,7 @@ then checked on staging signed in and out at 390 and 1440 with the mistake ledge
 - [x] T13 Free posts used.
 
 ## PR 4: the bird
-- [ ] T14 The bird and its scenes (`DESIGN.md`, "The bird"), loaded only where used, still under reduced motion.
+- [x] T14 The bird and its scenes (`DESIGN.md`, "The bird"), loaded only where used, still under reduced motion.
 
 ## PR 5: second visit [16]
 - [ ] T15 The desk with fact cards.

@@ -135,7 +135,7 @@ export class BirdStage {
   }
 
   /** An element's place on the sheet. */
-  box(el: Element): Box {
+  box(el: Element | Range): Box {
     return this.toSheet(el.getBoundingClientRect());
   }
 
@@ -166,11 +166,11 @@ export class BirdStage {
   }
 
   /** Flies to each line and strikes it out. */
-  strike(lines: readonly Box[]): Step[] {
+  strike(lines: readonly Box[], size = STRIKE_SIZE): Step[] {
     return lines.flatMap((box) => [
       this.flyTo({ x: box.x - 5 - PEN_TIP * this.scale, y: box.y + box.h * 0.88 }),
       this.penLine(strikePoints(box), {
-        size: STRIKE_SIZE,
+        size,
         taper: 8,
         ground: box.y + box.h * 0.88,
         seconds: STRIKE_SECONDS,
@@ -181,10 +181,22 @@ export class BirdStage {
     ]);
   }
 
+  /** Strikes lines out, then lets their words go: the ink leaves with them. */
+  strikeAway(lines: readonly Box[], leave: () => void, size = STRIKE_SIZE): Step[] {
+    const before = this.ink.childElementCount;
+    const steps = this.strike(lines, size);
+    const strokes = [...this.ink.children].slice(before);
+    const go = act(() => {
+      for (const stroke of strokes) stroke.remove();
+      leave();
+    });
+    return [...steps, go];
+  }
+
   /** Strikes the rest out together, without a visit. */
-  strikeAtOnce(lines: readonly Box[]): Step {
+  strikeAtOnce(lines: readonly Box[], size = STRIKE_SIZE): Step {
     const show = (): void => {
-      for (const box of lines) this.addPath({ d: inkPath(strikePoints(box), STRIKE_SIZE, 8) });
+      for (const box of lines) this.addPath({ d: inkPath(strikePoints(box), size, 8) });
     };
     return { run: () => (show(), true), skip: show };
   }
