@@ -45,6 +45,9 @@ export const ACCOUNT_COPY = {
 export const HEADER_COPY = {
   signIn: "Sign in",
   account: "Account",
+  home: "Home",
+  write: "Write",
+  facts: "Facts",
   waitlist: "Waitlist",
   pricing: "Pricing",
   workspace: "Workspace",
@@ -54,6 +57,7 @@ export const HEADER_COPY = {
 export const ACCOUNT_MENU_COPY = {
   buttonLabel: (name: string) => `Account menu, ${name}`,
   workspace: "Workspace",
+  brief: "Monday brief",
   account: "Account and sync",
   plans: "Plans and Pro",
   signOut: "Sign out",
