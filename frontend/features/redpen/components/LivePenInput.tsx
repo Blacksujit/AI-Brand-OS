@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useLayoutEffect, useMemo, type RefObject } from "react";
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, type ReactNode, type RefObject } from "react";
 import { slopReport } from "@/lib/roast/score";
 import { markablePhrases, markupSegments } from "@/lib/roast/markup";
 import { REDPEN_COPY } from "@/features/redpen/copy";
@@ -21,6 +21,11 @@ interface LivePenInputProps {
   look?: "card" | "sheet";
   /** The id of the text that says what is wrong with this draft, when something is. */
   problemId?: string;
+  /** The sheet itself, for something drawn over it, and what is drawn there. */
+  sheetRef?: RefObject<HTMLDivElement | null>;
+  overlay?: ReactNode;
+  /** The marks for `text` are on the sheet. They come a moment after the text itself. Must be stable. */
+  onMarked?: (text: string, marks: number) => void;
 }
 
 const MIN_ROWS = 7;
@@ -42,7 +47,7 @@ const NEAR_LIMIT = 0.9;
  * A transparent mirror behind the textarea carries the highlights; the textarea grows
  * instead of scrolling, so the two never need scroll syncing.
  */
-export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeholder, label, minRows = MIN_ROWS, look = "card", problemId }: LivePenInputProps) {
+export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeholder, label, minRows = MIN_ROWS, look = "card", problemId, sheetRef, overlay, onMarked }: LivePenInputProps) {
   const deferred = useDeferredValue(value);
   // Score the trimmed text, as /api/roast does, so the live score matches the roast.
   const report = useMemo(() => slopReport(deferred.trim()), [deferred]);
@@ -68,14 +73,20 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
     return () => window.removeEventListener("resize", grow);
   }, [value, inputRef]);
 
+  const settled = deferred === value;
+  useEffect(() => {
+    if (settled) onMarked?.(value, markedCount);
+  }, [settled, value, markedCount, onMarked]);
+
   return (
     <div>
       <label htmlFor={id} className={look === "sheet" ? "mb-2 block font-bold text-foreground" : "sr-only"}>
         {label}
       </label>
-      <div className={`ruled-sheet relative border border-foreground ${SHEET_EDGE[look]} focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground`}>
+      <div ref={sheetRef} className={`ruled-sheet relative border border-foreground ${SHEET_EDGE[look]} focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground`}>
         <div
           aria-hidden="true"
+          data-draft-mirror=""
           className={`pointer-events-none absolute inset-0 select-none overflow-hidden text-transparent ${TEXT_BOX[look]}`}
         >
           {segments.map((segment, index) =>
@@ -100,6 +111,7 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
           aria-invalid={problemId ? true : undefined}
           aria-describedby={problemId}
         />
+        {overlay}
       </div>
       {look === "sheet" ? (
         <p aria-live="polite" className="mt-2 text-sm tabular-nums text-muted-foreground empty:hidden">

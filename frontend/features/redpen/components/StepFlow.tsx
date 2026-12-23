@@ -67,6 +67,9 @@ export function StepFlow({ free }: { free: number }) {
   const rewriteStopped = step === "question" && !rewrite && paywall === null && busy === null && error !== null;
   const outOfPosts = paywall === "fixes" && busy === null;
   useHeadingFocus(draftNotMarked || rewriteStopped || outOfPosts, headingRef, limitErrorRef);
+  // A wait replaces the whole screen, often after a tap far down a phone page. A rewrite of a finished post keeps the post.
+  const waiting = busy === "roast" || busy === "questions" || (busy === "rewrite" && step !== "post");
+  useHeadingFocus(waiting, headingRef, limitErrorRef);
 
   // "Mark my draft" was already pressed on /home. Starting clears the mark, so it runs once and a reload doesn't repeat it.
   const markNow = ready && markOnLoad;

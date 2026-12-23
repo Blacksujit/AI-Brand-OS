@@ -208,6 +208,7 @@ export const STEP_COPY = {
     draftSaid: "Your draft said",
     write: "Write my post",
     change: "Change my answers",
+    allHere: "all here",
     left: (count: number) => `${count} free ${count === 1 ? "post" : "posts"} left`,
     uses: (remaining: number, limit: number) =>
       `This one uses ${remaining === limit ? "the first" : remaining === 1 ? "the last" : "one"}.`,
