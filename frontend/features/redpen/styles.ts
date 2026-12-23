@@ -34,6 +34,14 @@ export const LARGE_OFF_BUTTON =
   "inline-flex min-h-[52px] cursor-not-allowed items-center justify-center rounded-[4px] border border-muted-foreground bg-transparent px-8 py-3 text-lg font-bold text-muted-foreground";
 /** The main button and the links beside it: on a phone the button takes its own row. */
 export const ACTION_ROW = "mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 sm:gap-x-7";
+/**
+ * The same row under text of any length: it waits at the bottom of the window until its own place scrolls into view.
+ * On a phone only the button waits (STUCK_BUTTON), so the row itself has no box there.
+ */
+export const STUCK_ACTION_ROW =
+  "max-sm:contents sm:sticky sm:bottom-0 sm:z-10 sm:mt-2 sm:flex sm:flex-wrap sm:items-center sm:gap-x-7 sm:gap-y-2 sm:bg-background sm:py-4";
+export const STUCK_BUTTON =
+  "w-full max-sm:sticky max-sm:bottom-4 max-sm:z-10 max-sm:mt-6 max-sm:shadow-[0_0_0_16px_var(--background)] sm:w-auto";
 /** A step's `h1`: focused on each move, so no outline; the headline face comes from the component. */
 export const STEP_HEADING = "text-foreground focus:outline-none";
 /** The column every step sits in. */

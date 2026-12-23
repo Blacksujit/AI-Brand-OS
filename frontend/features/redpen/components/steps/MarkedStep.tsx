@@ -7,7 +7,7 @@ import { ShareBar } from "@/features/roast/components/ShareBar";
 import { shareUrl } from "@/features/roast/api";
 import { shareText } from "@/lib/roast/share";
 import { STEP_COPY } from "@/features/redpen/copy";
-import { ACTION_ROW, INK_ALERT, LARGE_SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
+import { INK_ALERT, LARGE_SOLID_BUTTON, STUCK_ACTION_ROW, STUCK_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
 import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
 
 interface MarkedStepProps {
@@ -27,23 +27,13 @@ export function MarkedStep({ headingRef, roast, post, onFix, onRetry, onBack, bu
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
 
-  return (
-    <div className="max-w-4xl">
-      <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
-      <div className="mt-8">
-        {roast.scored ? (
-          <RoastCard key={roast.share.token ?? post} result={roast} post={post} onRetry={onRetry} retrying={busy} />
-        ) : (
-          // Not English: the plain reason instead of a false 0; questions still work (spec 002 US4).
-          <p className="max-w-2xl border-l-4 border-[var(--pen)] pl-4 text-lg text-foreground">{roast.message}</p>
-        )}
-      </div>
-
-      <div className={ACTION_ROW}>
-        <button type="button" onClick={onFix} disabled={busy} className={`${LARGE_SOLID_BUTTON} w-full sm:w-auto`}>
+  const actions = (
+    <>
+      <div className={STUCK_ACTION_ROW}>
+        <button type="button" onClick={onFix} disabled={busy} className={`${LARGE_SOLID_BUTTON} ${STUCK_BUTTON}`}>
           {copy.fixIt}
         </button>
-        <button type="button" onClick={onBack} disabled={busy} className={TEXT_BUTTON}>
+        <button type="button" onClick={onBack} disabled={busy} className={`${TEXT_BUTTON} max-sm:mt-4`}>
           {copy.back}
         </button>
       </div>
@@ -52,6 +42,23 @@ export function MarkedStep({ headingRef, roast, post, onFix, onRetry, onBack, bu
           {error}
         </p>
       )}
+    </>
+  );
+
+  return (
+    <div>
+      <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
+      <div className="mt-8">
+        {roast.scored ? (
+          <RoastCard key={roast.share.token ?? post} result={roast} post={post} actions={actions} onRetry={onRetry} retrying={busy} />
+        ) : (
+          // Not English: the plain reason instead of a false 0; questions still work (spec 002 US4).
+          <>
+            <p className="max-w-2xl border-l-4 border-[var(--pen)] pl-4 text-lg text-foreground">{roast.message}</p>
+            {actions}
+          </>
+        )}
+      </div>
 
       {roast.scored && (
         <div className="mt-10">

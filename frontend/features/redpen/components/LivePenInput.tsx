@@ -36,11 +36,6 @@ const SHEET_EDGE = {
 /** How full the box is before the sheet look starts counting. */
 const NEAR_LIMIT = 0.9;
 
-/** Refused input cannot be roasted; non-English posts can still move on to questions and a rewrite. */
-export function canSubmitPost(value: string): boolean {
-  return classifyPost(value.trim(), DEFAULT_GATE_RULES, DEFAULT_GATE_WORDS).kind !== "refused";
-}
-
 /**
  * The post textarea with the red pen marking slop while you type.
  * Scoring runs in the browser on a deferred copy of the text: no network call per keystroke.
@@ -55,9 +50,8 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
   // Same gate as /api/roast: no live score for a paste the roast would refuse or not score.
   const verdict = useMemo(() => classifyPost(deferred.trim(), DEFAULT_GATE_RULES, DEFAULT_GATE_WORDS), [deferred]);
   const scorable = verdict.kind === "post";
-  let feedback = "";
-  if (verdict.kind === "refused") feedback = GATE_COPY[verdict.reason];
-  else if (verdict.kind === "not-english") feedback = GATE_COPY["not-english"];
+  // A refusal is said in full by the screen (useDraftProblem), so it isn't repeated here.
+  const feedback = verdict.kind === "not-english" ? GATE_COPY["not-english"] : "";
   // Mark the current text, not the deferred one, so the mirror always matches the textarea.
   const segments = useMemo(() => markupSegments(value, phrases), [value, phrases]);
   const markedCount = segments.filter((segment) => segment.marked).length;

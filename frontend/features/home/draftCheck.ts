@@ -19,3 +19,9 @@ export function checkDraft(text: string): DraftCheck {
   if (post.length < ROAST_LIMITS.postMin) return { kind: "short", message: POST_TOO_SHORT };
   return { kind: "ok" };
 }
+
+/** What stays on screen after an edit: the same problem holds, so the page doesn't jump; any other waits to be judged afresh. */
+export function problemWhileTyping(shown: DraftProblem | null, text: string): DraftProblem | null {
+  const check = checkDraft(text);
+  return shown && check.kind !== "ok" && check.kind === shown.kind ? check : null;
+}

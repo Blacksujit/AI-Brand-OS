@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkDraft } from "@/features/home/draftCheck";
+import { checkDraft, problemWhileTyping } from "@/features/home/draftCheck";
 import { HOME_COPY } from "@/features/home/copy";
 import { sampleText } from "@/features/sample/sampleDraft";
 import { GATE_COPY } from "@/lib/gate/copy";
@@ -34,4 +34,13 @@ test("draft check: the sample can be marked as it is", () => {
 
 test("draft check: a post in another language still goes through", () => {
   assert.equal(checkDraft("Hemos cerrado la contabilidad en cuatro días este mes. Antes necesitábamos nueve días para hacerlo.").kind, "ok");
+});
+
+test("draft problem while typing: the same one stays, a different one or a good draft clears it", () => {
+  const empty = { kind: "empty", message: HOME_COPY.firstRun.needDraft } as const;
+  const short = { kind: "short", message: POST_TOO_SHORT } as const;
+  assert.deepEqual(problemWhileTyping(short, "We closed the books"), short);
+  assert.equal(problemWhileTyping(empty, "We closed the books"), null);
+  assert.equal(problemWhileTyping(short, sampleText()), null);
+  assert.equal(problemWhileTyping(null, "We closed the books"), null);
 });

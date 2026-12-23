@@ -3,12 +3,16 @@
 import type { FormEvent, RefObject } from "react";
 import Link from "next/link";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
+import { DraftProblemNote, DraftSubmit } from "@/features/home/components/DraftSubmit";
+import { useDraftProblem } from "@/features/home/useDraftProblem";
 import { STEP_COPY } from "@/features/redpen/copy";
-import { LARGE_SOLID_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
+import { TEXT_LINK } from "@/features/redpen/styles";
 import { SampleCard } from "@/features/sample/components/SampleCard";
 import { CodeEntry } from "@/features/redpen/components/CodeEntry";
 import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
-import { canSubmitPost, LivePenInput } from "@/features/redpen/components/LivePenInput";
+import { LivePenInput } from "@/features/redpen/components/LivePenInput";
+
+const PROBLEM_ID = "home-roast-post-problem";
 
 interface HomeStepProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -32,9 +36,10 @@ function PenArrow() {
 /** The first screen: the promise, one action, and a made-up example of what was said against what we wrote. */
 export function HomeStep({ headingRef, inputRef, post, onEdit, onRoast, onCode, busy }: HomeStepProps) {
   const copy = STEP_COPY.home;
+  const { problem, ready } = useDraftProblem(post, inputRef);
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    onRoast();
+    if (ready()) onRoast();
   }
 
   return (
@@ -54,14 +59,12 @@ export function HomeStep({ headingRef, inputRef, post, onEdit, onRoast, onCode, 
             placeholder={STEP_COPY.draft.placeholder}
             label={STEP_COPY.draft.label}
             minRows={4}
+            problemId={problem ? PROBLEM_ID : undefined}
           />
-          <button
-            type="submit"
-            disabled={busy || post.trim() === "" || !canSubmitPost(post)}
-            className={`${LARGE_SOLID_BUTTON} mt-6 w-full sm:w-auto`}
-          >
-            {busy ? STEP_COPY.draft.pasting : STEP_COPY.draft.paste}
-          </button>
+          <DraftProblemNote id={PROBLEM_ID} problem={problem} />
+          <div className="mt-6">
+            <DraftSubmit label={busy ? STEP_COPY.draft.pasting : STEP_COPY.draft.paste} problem={problem} busy={busy} />
+          </div>
         </form>
         <p className="mt-5 max-w-[52ch] text-sm text-muted-foreground">
           {copy.privacy}{" "}

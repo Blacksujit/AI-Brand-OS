@@ -2,9 +2,11 @@
 
 import type { FormEvent, RefObject } from "react";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
+import { DraftProblemNote, DraftSubmit } from "@/features/home/components/DraftSubmit";
+import { useDraftProblem } from "@/features/home/useDraftProblem";
 import { STEP_COPY } from "@/features/redpen/copy";
-import { INK_ALERT, LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
-import { canSubmitPost, LivePenInput } from "@/features/redpen/components/LivePenInput";
+import { INK_ALERT } from "@/features/redpen/styles";
+import { LivePenInput } from "@/features/redpen/components/LivePenInput";
 import { useEffect, useState } from "react";
 import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
 
@@ -18,17 +20,20 @@ interface DraftStepProps {
   error: string | null;
 }
 
+const PROBLEM_ID = "roast-post-problem";
+
 /** Paste the draft; the red pen marks it as it goes in. "Mark my draft" sends it to be scored. */
 export function DraftStep({ headingRef, inputRef, post, onEdit, onPaste, busy, error }: DraftStepProps) {
   const copy = STEP_COPY.draft;
+  const { problem, ready } = useDraftProblem(post, inputRef);
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    onPaste();
+    if (ready()) onPaste();
   }
   return (
-    <form onSubmit={submit} className="max-w-3xl">
+    <form onSubmit={submit}>
       <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
-      <p className="mt-4 text-lg text-muted-foreground">{copy.sub}</p>
+      <p className="mt-4 max-w-[52ch] text-pretty text-lg text-muted-foreground">{copy.sub}</p>
       <div className="mt-8">
         <LivePenInput
           id="roast-post"
@@ -38,20 +43,18 @@ export function DraftStep({ headingRef, inputRef, post, onEdit, onPaste, busy, e
           maxLength={ROAST_LIMITS.postMax}
           placeholder={copy.placeholder}
           label={copy.label}
+          problemId={problem ? PROBLEM_ID : undefined}
         />
       </div>
-      {error && (
+      <DraftProblemNote id={PROBLEM_ID} problem={problem} />
+      {error && !problem && (
         <p role="alert" className={`mt-4 ${INK_ALERT}`}>
           {error}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={busy || post.trim() === "" || !canSubmitPost(post)}
-        className={`${LARGE_SOLID_BUTTON} mt-6 w-full sm:w-auto`}
-      >
-        {busy ? copy.pasting : copy.paste}
-      </button>
+      <div className="mt-6">
+        <DraftSubmit label={busy ? copy.pasting : copy.paste} problem={problem} busy={busy} />
+      </div>
       <p aria-live="polite" className="mt-3 min-h-6 text-sm text-muted-foreground">
         {busy && <SlowNote text={copy.pastingSlow} />}
       </p>

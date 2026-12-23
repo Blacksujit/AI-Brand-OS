@@ -4,33 +4,38 @@ import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { activePersonKey } from "@/features/people/activeKey";
-import { canSubmitPost, LivePenInput } from "@/features/redpen/components/LivePenInput";
-import { INK_ALERT, LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
+import { LivePenInput } from "@/features/redpen/components/LivePenInput";
+import { INK_ALERT } from "@/features/redpen/styles";
 import { tabStore } from "@/features/redpen/useFlowPersistence";
+import { DraftProblemNote, DraftSubmit } from "@/features/home/components/DraftSubmit";
 import { HOME_COPY } from "@/features/home/copy";
 import { handOffDraft } from "@/features/home/handoff";
+import { useDraftProblem } from "@/features/home/useDraftProblem";
 import { useKeptDraft } from "@/features/home/useKeptDraft";
 import { FLOW_STORAGE_KEY } from "@/lib/flow/persist";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
 
 const copy = HOME_COPY;
+const PROBLEM_ID = "home-draft-problem";
 
 /** The draft card: hands the text to the editor (spec 036 S4), which marks it on arrival (spec 038). */
 export function DraftBox() {
   const [post, setPost, forget] = useKeptDraft();
-  const [refused, setRefused] = useState(false);
+  const [notKept, setNotKept] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const { problem, ready } = useDraftProblem(post, inputRef);
   const router = useRouter();
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    if (!ready()) return;
     const store = tabStore();
     if (store && handOffDraft(store, post, activePersonKey(FLOW_STORAGE_KEY))) {
       forget();
       router.push("/try");
       return;
     }
-    setRefused(true);
+    setNotKept(true);
   }
 
   return (
@@ -45,14 +50,16 @@ export function DraftBox() {
         value={post}
         onChange={(text) => {
           setPost(text);
-          setRefused(false);
+          setNotKept(false);
         }}
         maxLength={ROAST_LIMITS.postMax}
         placeholder={copy.draftPlaceholder}
         label={copy.draftLabel}
         minRows={4}
+        problemId={problem ? PROBLEM_ID : undefined}
       />
-      {refused && (
+      <DraftProblemNote id={PROBLEM_ID} problem={problem} />
+      {notKept && (
         <p role="alert" className={`mt-4 ${INK_ALERT}`}>
           {copy.draftRefused}{" "}
           <Link href="/try" className="underline underline-offset-4">
@@ -61,9 +68,7 @@ export function DraftBox() {
         </p>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <button type="submit" disabled={post.trim() === "" || !canSubmitPost(post)} className={`${LARGE_SOLID_BUTTON} w-full sm:w-auto`}>
-          {copy.draftButton}
-        </button>
+        <DraftSubmit label={copy.draftButton} problem={problem} />
         <span className="min-w-0 flex-1 basis-60 text-sm text-muted-foreground">{copy.draftNote}</span>
       </div>
     </form>

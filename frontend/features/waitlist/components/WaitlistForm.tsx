@@ -5,7 +5,7 @@ import Link from "next/link";
 import { joinWaitlist } from "@/lib/waitlist/client";
 import { MAX_NOTE_LENGTH } from "@/lib/waitlist/email";
 import { WAITLIST_PAGE_COPY as copy } from "@/features/waitlist/copy";
-import { LARGE_SOLID_BUTTON, LINE_INPUT, TEXT_LINK } from "@/features/redpen/styles";
+import { INK_ALERT, LARGE_SOLID_BUTTON, LINE_INPUT, TEXT_LINK } from "@/features/redpen/styles";
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "joined" } | { kind: "error"; message: string };
 
@@ -15,11 +15,17 @@ export function WaitlistForm() {
   const [note, setNote] = useState("");
   const [website, setWebsite] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const emailRef = useRef<HTMLInputElement>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     if (status.kind === "sending") return;
+    if (email.trim() === "") {
+      setStatus({ kind: "error", message: copy.needEmail });
+      emailRef.current?.focus();
+      return;
+    }
     setStatus({ kind: "sending" });
     const ref = new URLSearchParams(window.location.search).get("ref") ?? undefined;
     const outcome = await joinWaitlist({ email, note, website, ref });
@@ -52,6 +58,7 @@ export function WaitlistForm() {
         {copy.emailLabel}
       </label>
       <input
+        ref={emailRef}
         id="waitlist-email"
         type="email"
         inputMode="email"
@@ -84,12 +91,12 @@ export function WaitlistForm() {
       </div>
 
       {status.kind === "error" && (
-        <p id="waitlist-error" role="alert" className="mt-4 border border-[var(--pen)] px-4 py-3 text-sm text-[var(--pen)]">
+        <p id="waitlist-error" role="alert" className={`mt-4 ${INK_ALERT}`}>
           {status.message}
         </p>
       )}
 
-      <button type="submit" disabled={sending || email.trim() === ""} className={`${LARGE_SOLID_BUTTON} mt-8 w-full sm:w-auto`}>
+      <button type="submit" disabled={sending} className={`${LARGE_SOLID_BUTTON} mt-8 w-full sm:w-auto`}>
         {sending ? copy.sending : copy.submit}
       </button>
       <p className="mt-4 text-sm text-muted-foreground">

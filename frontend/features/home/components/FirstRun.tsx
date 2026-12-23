@@ -1,20 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { DraftProblemNote, DraftSubmit } from "@/features/home/components/DraftSubmit";
 import { PenBoxes } from "@/features/home/components/PlanMargin";
 import { freePostsLine, HOME_COPY, marginOf } from "@/features/home/copy";
-import { checkDraft, type DraftProblem } from "@/features/home/draftCheck";
 import { handOffDraft } from "@/features/home/handoff";
+import { useDraftProblem } from "@/features/home/useDraftProblem";
 import { useKeptDraft } from "@/features/home/useKeptDraft";
 import { activePersonKey } from "@/features/people/activeKey";
 import { LivePenInput } from "@/features/redpen/components/LivePenInput";
 import {
   ACTION_ROW,
   INK_ALERT,
-  LARGE_OFF_BUTTON,
-  LARGE_SOLID_BUTTON,
   PAGE_HEADING_SIZE,
   STEP_HEADING,
   TEXT_BUTTON,
@@ -26,8 +25,6 @@ import { FLOW_STORAGE_KEY } from "@/lib/flow/persist";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
 
 const copy = HOME_COPY.firstRun;
-/** The first letters of any draft read as "the same thing over and over", so typing gets this long before we object. */
-const REFUSE_AFTER_MS = 500;
 const PROBLEM_ID = "first-draft-problem";
 
 interface FirstRunProps {
@@ -57,24 +54,14 @@ function FreePosts({ allowance }: Pick<FirstRunProps, "allowance">) {
 /** The first visit (spec 038, canvas row 11): one sheet to paste a draft on. Pressing the button marks it on /try. */
 export function FirstRun({ greeting, allowance }: FirstRunProps) {
   const [post, setPost, forget] = useKeptDraft();
-  const [problem, setProblem] = useState<DraftProblem | null>(null);
   const [notKept, setNotKept] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const { problem, ready } = useDraftProblem(post, inputRef);
   const router = useRouter();
 
-  useEffect(() => {
-    const check = checkDraft(post);
-    if (check.kind !== "refused") return;
-    const timer = setTimeout(() => setProblem(check), REFUSE_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, [post]);
-
   function edit(text: string): void {
-    const check = checkDraft(text);
     setPost(text);
     setNotKept(false);
-    // The same problem stays up while they type, so the page doesn't jump; anything else is judged afresh.
-    setProblem((shown) => (shown && check.kind !== "ok" && check.kind === shown.kind ? check : null));
   }
 
   function replaceWith(text: string): void {
@@ -84,12 +71,7 @@ export function FirstRun({ greeting, allowance }: FirstRunProps) {
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    const check = checkDraft(post);
-    if (check.kind !== "ok") {
-      setProblem(check);
-      inputRef.current?.focus();
-      return;
-    }
+    if (!ready()) return;
     const store = tabStore();
     if (store && handOffDraft(store, post, activePersonKey(FLOW_STORAGE_KEY))) {
       forget();
@@ -99,14 +81,13 @@ export function FirstRun({ greeting, allowance }: FirstRunProps) {
     setNotKept(true);
   }
 
-  const refused = problem?.kind === "refused";
-  const offerSample = post.trim() === "" || refused;
+  const offerSample = post.trim() === "" || problem?.kind === "refused";
   return (
     <form onSubmit={submit} noValidate>
       {greeting && <p className="mb-2 font-hand text-[32px] leading-none text-[var(--pen)]">{greeting}</p>}
       <h1 className={`font-display uppercase ${STEP_HEADING} ${PAGE_HEADING_SIZE} text-balance`}>{copy.title}</h1>
       <p className="mt-[18px] max-w-[52ch] text-pretty text-lg text-muted-foreground">{copy.sub}</p>
-      <div className="mt-11">
+      <div className="mt-7 sm:mt-11">
         <LivePenInput
           id="first-draft"
           look="sheet"
@@ -116,15 +97,11 @@ export function FirstRun({ greeting, allowance }: FirstRunProps) {
           maxLength={ROAST_LIMITS.postMax}
           placeholder={HOME_COPY.draftPlaceholder}
           label={HOME_COPY.draftLabel}
-          minRows={8}
+          minRows={6}
           problemId={problem ? PROBLEM_ID : undefined}
         />
       </div>
-      {problem && (
-        <p id={PROBLEM_ID} role="alert" className={`mt-6 ${INK_ALERT}`}>
-          {problem.message}
-        </p>
-      )}
+      <DraftProblemNote id={PROBLEM_ID} problem={problem} />
       {notKept && (
         <p role="alert" className={`mt-6 ${INK_ALERT}`}>
           {HOME_COPY.draftRefused}{" "}
@@ -135,9 +112,7 @@ export function FirstRun({ greeting, allowance }: FirstRunProps) {
       )}
       <FreePosts allowance={allowance} />
       <div className={ACTION_ROW}>
-        <button type="submit" aria-disabled={refused} className={`${refused ? LARGE_OFF_BUTTON : LARGE_SOLID_BUTTON} w-full sm:w-auto`}>
-          {HOME_COPY.draftButton}
-        </button>
+        <DraftSubmit label={HOME_COPY.draftButton} problem={problem} />
         <button type="button" onClick={() => replaceWith(offerSample ? sampleText() : "")} className={TEXT_BUTTON}>
           {offerSample ? copy.sample : copy.clear}
         </button>

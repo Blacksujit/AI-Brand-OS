@@ -11,15 +11,15 @@ interface RoastCardProps {
   result: ScoredRoastResponse;
   /** The post exactly as it was roasted. */
   post: string;
-  /** The next step, shown above the post and notes. Used at score 0, where the card alone looks like the end. */
-  nextStep?: ReactNode;
+  /** The buttons, right under the post and its plain translation: before the score on a phone. */
+  actions: ReactNode;
   /** Asks the model again. Shown only when the result is rules-only and asking again can work. */
   onRetry?: () => void;
   retrying?: boolean;
 }
 
-/** The marked-up post: red headline, struck phrases, circled score, margin notes and the plain translation. */
-export function RoastCard({ result, post, nextStep, onRetry, retrying = false }: RoastCardProps) {
+/** The marked-up post first, then what to do with it; the score and margin notes sit beside it, or below on a phone. */
+export function RoastCard({ result, post, actions, onRetry, retrying = false }: RoastCardProps) {
   const band = scoreBand(result.score);
   const phrases = mergePhrases(markablePhrases(result.signals), result.judgeSpans ?? []);
   const { headline, lines, translation } = result.roast;
@@ -30,10 +30,37 @@ export function RoastCard({ result, post, nextStep, onRetry, retrying = false }:
         &ldquo;{headline}&rdquo;
       </h3>
 
-      {nextStep && <div className="mt-6">{nextStep}</div>}
+      <div className="mt-4 grid gap-10 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
+        <div className="min-w-0 md:col-start-2">
+          <MarkedPost text={post} phrases={phrases} />
+          {phrases.length === 0 && result.score > 0 && (
+            <p className="mt-3 text-sm text-muted-foreground">{ROASTER_COPY.noMarks}</p>
+          )}
+          {translation && (
+            <div className="mt-6 max-w-2xl">
+              <p className="text-sm text-muted-foreground">{ROASTER_COPY.translationLabel}</p>
+              <p className="mt-1 text-xl leading-snug text-foreground sm:text-2xl">{translation}</p>
+            </div>
+          )}
+          {result.source !== "ai" && (
+            <p role="status" className="mt-4 text-sm text-muted-foreground">
+              {result.retryable ? ROASTER_COPY.quickCheckBusy : ROASTER_COPY.quickCheck}
+              {result.retryable && onRetry && (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  disabled={retrying}
+                  className="ml-2 underline underline-offset-4 disabled:opacity-60"
+                >
+                  {ROASTER_COPY.retry}
+                </button>
+              )}
+            </p>
+          )}
+          {actions}
+        </div>
 
-      <div className="mt-4 grid gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
-        <aside className="flex flex-col gap-5">
+        <aside className="flex flex-col gap-5 md:col-start-1 md:row-start-1">
           <PenScore score={result.score} verdict={band.title} />
           <ul className="space-y-4">
             {lines.map((line, index) => (
@@ -46,37 +73,6 @@ export function RoastCard({ result, post, nextStep, onRetry, retrying = false }:
             ))}
           </ul>
         </aside>
-
-        <div>
-          <MarkedPost text={post} phrases={phrases} />
-          {phrases.length === 0 && result.score > 0 && (
-            <p className="mt-3 text-sm text-muted-foreground">{ROASTER_COPY.noMarks}</p>
-          )}
-        </div>
-      </div>
-
-      <div className="mt-10 max-w-2xl">
-        {translation && (
-          <>
-            <p className="text-sm text-muted-foreground">{ROASTER_COPY.translationLabel}</p>
-            <p className="mt-1 text-xl leading-snug text-foreground sm:text-2xl">{translation}</p>
-          </>
-        )}
-        {result.source !== "ai" && (
-          <p role="status" className="mt-4 text-sm text-muted-foreground">
-            {result.retryable ? ROASTER_COPY.quickCheckBusy : ROASTER_COPY.quickCheck}
-            {result.retryable && onRetry && (
-              <button
-                type="button"
-                onClick={onRetry}
-                disabled={retrying}
-                className="ml-2 underline underline-offset-4 disabled:opacity-60"
-              >
-                {ROASTER_COPY.retry}
-              </button>
-            )}
-          </p>
-        )}
       </div>
     </div>
   );
