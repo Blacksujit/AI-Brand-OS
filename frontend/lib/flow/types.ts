@@ -1,5 +1,6 @@
 import type { RoastResponse } from "@/lib/roast/schema";
-import type { FixQuestion, FixRewriteResponse } from "@/lib/fix/schema";
+import type { FixAnswer, FixQuestion, FixRewriteResponse } from "@/lib/fix/schema";
+import type { Fact } from "@/lib/vault/vault";
 import type { SavedFlow } from "@/lib/flow/persist";
 
 /** Which request is in flight; one at a time. */
@@ -29,12 +30,20 @@ export interface FlowQuestions {
   fallback: boolean;
 }
 
+/** What was sent with a rewrite, in request order: the sources of its lines point into these lists. */
+export interface RewriteGiven {
+  answers: FixAnswer[];
+  facts: Fact[];
+}
+
 export interface FlowRewrite {
   result: FixRewriteResponse;
   /** The editable copy of `result.post`. */
   text: string;
   /** Whether a Pro code was used, so channel versions are unlocked. */
   paid: boolean;
+  /** Missing on a post saved in the tab before spec 038 kept it. */
+  given?: RewriteGiven;
 }
 
 export interface FlowState {
@@ -85,7 +94,7 @@ export type FlowAction =
   /** The saved code has no fixes left, so the rewrite in flight is a free one; the code itself is still good. */
   | { type: "savedCodeUsedUp"; notice: string }
   /** `code` is the code sent with the request, or "" for a free rewrite. */
-  | { type: "rewriteSucceeded"; result: FixRewriteResponse; code: string }
+  | { type: "rewriteSucceeded"; result: FixRewriteResponse; code: string; given?: RewriteGiven }
   /** `from`: where the visitor asked for the rewrite, so the panel and the error show there. */
   | { type: "rewriteFailed"; message: string; status: number; code: string; from: PaywallPlace }
   /** The visitor tapped a channel version that needs Pro. */

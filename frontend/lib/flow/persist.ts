@@ -1,4 +1,4 @@
-import type { FlowState, FlowStep } from "./types";
+import type { FlowRewrite, FlowState, FlowStep, RewriteGiven } from "./types";
 
 /**
  * Keeps the flow's work in the tab (spec 007 FR-005, plan ADR-003): "your answers are still here" must hold
@@ -108,6 +108,27 @@ function isRewrite(value: unknown): value is SavedFlow["rewrite"] {
   );
 }
 
+function hasStrings(value: unknown, keys: readonly string[]): boolean {
+  return isRecord(value) && keys.every((key) => typeof value[key] === "string");
+}
+
+function isGiven(value: unknown): value is RewriteGiven {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.answers) &&
+    value.answers.every((item) => hasStrings(item, ["id", "quote", "ask", "answer"])) &&
+    Array.isArray(value.facts) &&
+    value.facts.every((item) => hasStrings(item, ["id", "text", "question", "givenAt"]))
+  );
+}
+
+/** The post is worth more than what was sent with it: a missing or damaged `given` is dropped, never the post. */
+function withSoundGiven(rewrite: FlowRewrite | null): FlowRewrite | null {
+  if (!rewrite || isGiven(rewrite.given)) return rewrite;
+  const { result, text, paid } = rewrite;
+  return { result, text, paid };
+}
+
 function parseSaved(value: unknown): SavedFlow | null {
   if (!isRecord(value) || value.version !== FLOW_STORAGE_VERSION) return null;
   const { post, roastedPost, roast, questions, answers, rewrite, step, questionIndex } = value;
@@ -118,5 +139,16 @@ function parseSaved(value: unknown): SavedFlow | null {
   // Added after version 1 shipped (spec 038): work saved without it is still good, so the version stays.
   const signIn = value.signIn === true;
   const markOnLoad = value.markOnLoad === true;
-  return { post, roastedPost, roast, questions, answers, rewrite, step: step as FlowStep, questionIndex, signIn, markOnLoad };
+  return {
+    post,
+    roastedPost,
+    roast,
+    questions,
+    answers,
+    rewrite: withSoundGiven(rewrite),
+    step: step as FlowStep,
+    questionIndex,
+    signIn,
+    markOnLoad,
+  };
 }
