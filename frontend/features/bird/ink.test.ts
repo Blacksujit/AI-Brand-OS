@@ -1,6 +1,7 @@
 // Run: node --import ./test/alias.mjs --test features/bird/ink.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { inkPath, scribblePoints, strikePoints } from "@/features/bird/ink";
 import { marginNote } from "@/features/bird/marginNote";
 import { act, StepQueue, wait } from "@/features/bird/steps";
@@ -49,4 +50,12 @@ test("the margin note is the question's own word when that word can stand alone"
   assert.equal(marginNote("Did anything go wrong?"), "how so?");
   assert.equal(marginNote("¿Qué pasó?"), "how so?");
   assert.equal(marginNote(""), "how so?");
+});
+
+test("every colour the bird is drawn in exists in globals.css", () => {
+  const read = (path: string): string => readFileSync(new URL(path, import.meta.url), "utf8");
+  const css = read("../../app/globals.css");
+  const used = new Set([...(read("./BirdArt.tsx") + read("./birdStage.ts")).matchAll(/var\((--[\w-]+)\)/g)].map((found) => found[1]));
+  assert.ok(used.size >= 5, "the colours were not read");
+  for (const name of used) assert.ok(css.includes(`${name}: `), `${name} is not defined`);
 });
