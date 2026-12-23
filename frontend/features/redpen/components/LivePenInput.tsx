@@ -17,8 +17,8 @@ interface LivePenInputProps {
   placeholder: string;
   label: string;
   minRows?: number;
-  /** `sheet`: the /home first visit (spec 038): a visible label, no shadow, no score, and a count only near the limit. */
-  look?: "card" | "sheet";
+  /** `inset`: ruled lines on a sheet the page draws. `sheet`: the /home first visit (spec 038): a visible label, no shadow, no score, and a count only near the limit. */
+  look?: "card" | "sheet" | "inset";
   /** The id of the text that says what is wrong with this draft, when something is. */
   problemId?: string;
   /** The sheet itself, for something drawn over it, and what is drawn there. */
@@ -33,10 +33,12 @@ const MIN_ROWS = 7;
 const TEXT_BOX = {
   card: "px-5 py-4 text-[17px] whitespace-pre-wrap break-words",
   sheet: "px-5 py-4 text-[18px] whitespace-pre-wrap break-words sm:px-7",
+  inset: "text-[18px] whitespace-pre-wrap break-words",
 };
 const SHEET_EDGE = {
-  card: "shadow-[6px_6px_0_var(--ink)]",
-  sheet: "",
+  card: "border border-foreground shadow-[6px_6px_0_var(--ink)]",
+  sheet: "border border-foreground",
+  inset: "ruled-inset",
 };
 /** How full the box is before the sheet look starts counting. */
 const NEAR_LIMIT = 0.9;
@@ -80,10 +82,10 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
 
   return (
     <div>
-      <label htmlFor={id} className={look === "sheet" ? "mb-2 block font-bold text-foreground" : "sr-only"}>
+      <label htmlFor={id} className={look !== "card" ? "mb-2 block font-bold text-foreground" : "sr-only"}>
         {label}
       </label>
-      <div ref={sheetRef} className={`ruled-sheet relative border border-foreground ${SHEET_EDGE[look]} focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground`}>
+      <div ref={sheetRef} className={`ruled-sheet relative ${SHEET_EDGE[look]} focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground`}>
         <div
           aria-hidden="true"
           data-draft-mirror=""
@@ -113,7 +115,7 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
         />
         {overlay}
       </div>
-      {look === "sheet" ? (
+      {look !== "card" ? (
         <p aria-live="polite" className="mt-2 text-sm tabular-nums text-muted-foreground empty:hidden">
           {value.length >= maxLength * NEAR_LIMIT ? REDPEN_COPY.nearLimit(value.length, maxLength) : null}
         </p>

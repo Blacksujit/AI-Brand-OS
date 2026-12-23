@@ -2,9 +2,9 @@ import { HOME_COPY } from "@/features/home/copy";
 import { classifyPost } from "@/lib/gate/classify";
 import { GATE_COPY } from "@/lib/gate/copy";
 import { DEFAULT_GATE_RULES, DEFAULT_GATE_WORDS } from "@/lib/gate/defaults";
-import { POST_TOO_SHORT, ROAST_LIMITS } from "@/lib/roast/schema";
+import { POST_TOO_LONG, POST_TOO_SHORT, ROAST_LIMITS } from "@/lib/roast/schema";
 
-export type DraftProblem = { kind: "empty" | "refused" | "short"; message: string };
+export type DraftProblem = { kind: "empty" | "refused" | "short" | "long"; message: string };
 export type DraftCheck = { kind: "ok" } | DraftProblem;
 
 /**
@@ -17,6 +17,7 @@ export function checkDraft(text: string): DraftCheck {
   const verdict = classifyPost(post, DEFAULT_GATE_RULES, DEFAULT_GATE_WORDS);
   if (verdict.kind === "refused") return { kind: "refused", message: GATE_COPY[verdict.reason] };
   if (post.length < ROAST_LIMITS.postMin) return { kind: "short", message: POST_TOO_SHORT };
+  if (post.length > ROAST_LIMITS.postMax) return { kind: "long", message: POST_TOO_LONG };
   return { kind: "ok" };
 }
 

@@ -6,7 +6,7 @@ import type { BirdStage, Scene } from "@/features/bird/birdStage";
 import { useBirdScene } from "@/features/bird/useBirdScene";
 import { confirmSignIn, type ConfirmedSignIn } from "@/features/auth/account";
 import { greetingOf, marginOf } from "@/features/home/copy";
-import { PenBoxes } from "@/features/home/components/PlanMargin";
+import { PenBoxes } from "@/features/home/components/PenBoxes";
 import { loadAccessCode } from "@/features/offer/accessCode";
 import type { FixQuestion } from "@/lib/fix/schema";
 import { STEP_COPY } from "@/features/redpen/copy";

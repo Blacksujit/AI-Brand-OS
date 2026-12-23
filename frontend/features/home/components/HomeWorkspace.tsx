@@ -3,14 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { readAccount } from "@/features/auth/account";
-import { Desk } from "@/features/home/components/Desk";
-import { DraftBox } from "@/features/home/components/DraftBox";
 import { FirstRun } from "@/features/home/components/FirstRun";
-import { PlanMargin } from "@/features/home/components/PlanMargin";
+import { FreePosts } from "@/features/home/components/FreePosts";
+import { PostShelf } from "@/features/home/components/PostShelf";
 import { ProStrip } from "@/features/home/components/ProStrip";
-import { greetingOf, HOME_COPY, isMonday, marginOf, planViewOf } from "@/features/home/copy";
+import { SecondVisit } from "@/features/home/components/SecondVisit";
+import { greetingOf, HOME_COPY, isMonday, marginOf, type Margin, planViewOf } from "@/features/home/copy";
 import { loadAccessCode } from "@/features/offer/accessCode";
-import { proPlan } from "@/features/offer/content";
 import { useRecentPosts } from "@/features/posts/useRecentPosts";
 import { LARGE_SOLID_BUTTON, PAGE_HEADING_SIZE, STEP_COLUMN, STEP_HEADING } from "@/features/redpen/styles";
 import { useFactVault } from "@/features/vault/useFactVault";
@@ -31,6 +30,17 @@ function MondayCard() {
       </Link>
       <p className="mt-3 text-sm text-muted-foreground">{copy.monday.orPost}</p>
     </section>
+  );
+}
+
+/** The plan when it isn't the free one. An unreadable count says so; no number is guessed. */
+function PlanLine({ margin }: { margin: Margin }) {
+  if (margin.kind === "unknown" || margin.kind === "expired") return <p className="mt-6 text-muted-foreground">{copy.margin[margin.kind]}</p>;
+  if (margin.kind !== "pro") return null;
+  return (
+    <p className="mt-6 text-muted-foreground">
+      <strong className="text-foreground">{margin.line}</strong> {copy.margin.proNote}
+    </p>
   );
 }
 
@@ -68,7 +78,6 @@ export function HomeWorkspace() {
   const margin = marginOf(allowance);
   const view = planViewOf(allowance, hasCode);
   const lastPost = recent.posts[0] ?? null;
-  const upsell = view === "free" ? { price: proPlan.price.inr, href: lastPost ? "#pro" : "/pricing" } : null;
   const greeting = greetingOf(firstName, firstRun);
 
   // This device's posts and facts decide which page this is, so neither flashes before they are read.
@@ -82,18 +91,26 @@ export function HomeWorkspace() {
     );
   }
 
+  const hasFacts = vault.facts.length > 0;
   return (
     <div className={STEP_COLUMN}>
-      <div className="flex flex-col gap-12 lg:flex-row lg:gap-16">
-        <div className="min-w-0 flex-1">
-          {greeting && <p className="font-hand text-3xl text-[var(--pen)]">{greeting}</p>}
-          <h1 className={`mt-2 font-display uppercase ${STEP_HEADING} ${PAGE_HEADING_SIZE} text-balance`}>{copy.title}</h1>
-          {view === "pro" && monday && <MondayCard />}
-          <DraftBox />
-        </div>
-        <PlanMargin margin={margin} upsell={upsell} />
-      </div>
-      <Desk loaded={loaded} posts={recent.posts} facts={vault.facts} voice={voice.profile} />
+      {greeting && <p className="mb-2 font-hand text-[32px] leading-none text-[var(--pen)]">{greeting}</p>}
+      <h1 className={`font-display uppercase ${STEP_HEADING} ${PAGE_HEADING_SIZE} text-balance`}>{copy.desk.title}</h1>
+      <p className="mt-[18px] text-lg text-muted-foreground">
+        {hasFacts ? (
+          <>
+            <span className="sm:hidden">{copy.desk.subTap}</span>
+            <span className="max-sm:hidden">{copy.desk.sub}</span>
+          </>
+        ) : (
+          copy.desk.subNoFacts
+        )}
+      </p>
+      {view === "pro" && monday && <MondayCard />}
+      <SecondVisit facts={vault.facts} />
+      <FreePosts allowance={allowance} />
+      <PlanLine margin={margin} />
+      <PostShelf posts={recent.posts} voice={voice.profile} />
       {view === "free" && lastPost && <ProStrip post={lastPost} facts={vault.facts} />}
     </div>
   );

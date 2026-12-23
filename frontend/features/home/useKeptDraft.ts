@@ -7,7 +7,7 @@ import { HOME_DRAFT_STORAGE_KEY, keepDraft, readKeptDraft } from "@/lib/flow/kep
 
 /**
  * The text in /home's draft box, kept in this tab. On a new device the first sync reloads the page (SyncMount), often
- * while someone is typing, and may bring back DraftBox where FirstRun was: both read the same copy.
+ * while someone is typing, and may bring back SecondVisit where FirstRun was: both read the same copy.
  * Browser only: HomeWorkspace mounts these boxes after its first client read, never on the server.
  */
 export function useKeptDraft(): [string, (text: string) => void, () => void] {

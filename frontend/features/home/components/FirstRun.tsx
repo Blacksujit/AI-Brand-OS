@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BirdLayer } from "@/features/bird/BirdLayer";
 import { DraftProblemNote, DraftSubmit } from "@/features/home/components/DraftSubmit";
-import { PenBoxes } from "@/features/home/components/PlanMargin";
-import { freePostsLine, HOME_COPY, marginOf } from "@/features/home/copy";
+import { FreePosts } from "@/features/home/components/FreePosts";
+import { HOME_COPY } from "@/features/home/copy";
 import { handOffDraft } from "@/features/home/handoff";
 import { useDraftBird } from "@/features/home/useDraftBird";
 import { useDraftProblem } from "@/features/home/useDraftProblem";
@@ -33,24 +33,6 @@ interface FirstRunProps {
   greeting: string | null;
   /** undefined = still reading; null = could not be read. */
   allowance: FixAllowanceResponse | null | undefined;
-}
-
-/** The free posts as pen boxes. Nothing for Pro, an ended code or an unread count: no number is guessed. */
-function FreePosts({ allowance }: Pick<FirstRunProps, "allowance">) {
-  const margin = marginOf(allowance);
-  // Holds the row's place, so the button doesn't move under a finger when the count arrives.
-  if (margin.kind === "loading") return <div className="mt-6 min-h-[48px]" />;
-  if (margin.kind !== "free" || allowance?.plan !== "free") return null;
-  const line = freePostsLine(allowance.remaining, allowance.limit);
-  return (
-    <div className="mt-6 flex min-h-[48px] items-center gap-4">
-      <PenBoxes margin={margin} small />
-      <p className="leading-snug text-foreground">
-        <strong className="block">{line.count}</strong>
-        {line.note && <span className="text-muted-foreground">{line.note}</span>}
-      </p>
-    </div>
-  );
 }
 
 /** The first visit (spec 038, canvas row 11): one sheet to paste a draft on. Pressing the button marks it on /try. */

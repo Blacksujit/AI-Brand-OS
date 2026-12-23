@@ -341,6 +341,12 @@
     text-decoration: line-through 2px var(--pen);
   }
 
+  /* The same rules on a sheet that has its own edge and padding. */
+  .ruled-inset {
+    border: 0;
+    background-position: 0 0;
+  }
+
   /* Live red pen while typing: same marks as .pen-strike, no animation; the text itself is drawn by the textarea above. */
   .live-mark {
     color: transparent;

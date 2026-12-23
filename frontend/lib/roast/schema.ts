@@ -13,12 +13,14 @@ export const ROAST_LIMITS = {
 /** Said by the server, and by /home before it sends anything. */
 export const POST_TOO_SHORT = "Paste a whole post, at least a couple of sentences.";
 
+export const POST_TOO_LONG = "That's an essay. Keep it under 3,000 characters.";
+
 export const roastRequestSchema = z.object({
   post: z
     .string()
     .trim()
     .min(ROAST_LIMITS.postMin, POST_TOO_SHORT)
-    .max(ROAST_LIMITS.postMax, "That's an essay. Keep it under 3,000 characters."),
+    .max(ROAST_LIMITS.postMax, POST_TOO_LONG),
 });
 
 export type RoastRequest = z.infer<typeof roastRequestSchema>;

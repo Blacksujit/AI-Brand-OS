@@ -23,7 +23,7 @@ import { KeepFacts } from "@/features/vault/components/KeepFacts";
 import type { VaultSaveCounts } from "@/features/vault/useFactVault";
 import { readFirstName } from "@/features/auth/account";
 import { freePostsLine, marginOf } from "@/features/home/copy";
-import { PenBoxes } from "@/features/home/components/PlanMargin";
+import { PenBoxes } from "@/features/home/components/PenBoxes";
 import { NameNote } from "@/features/sources/components/NameNote";
 import { siteConfig } from "@/lib/config/site";
 

@@ -4,7 +4,7 @@ import { checkDraft, problemWhileTyping } from "@/features/home/draftCheck";
 import { HOME_COPY } from "@/features/home/copy";
 import { sampleText } from "@/features/sample/sampleDraft";
 import { GATE_COPY } from "@/lib/gate/copy";
-import { POST_TOO_SHORT, ROAST_LIMITS, roastRequestSchema } from "@/lib/roast/schema";
+import { POST_TOO_LONG, POST_TOO_SHORT, ROAST_LIMITS, roastRequestSchema } from "@/lib/roast/schema";
 
 test("draft check: nothing typed asks for a draft", () => {
   for (const text of ["", "  \n "]) assert.deepEqual(checkDraft(text), { kind: "empty", message: HOME_COPY.firstRun.needDraft });
@@ -19,6 +19,11 @@ test("draft check: short text gets the server's own words, so nobody is sent to 
   assert.deepEqual(checkDraft(short), { kind: "short", message: POST_TOO_SHORT });
   const server = roastRequestSchema.safeParse({ post: short });
   assert.equal(server.success === false && server.error.issues[0]?.message, POST_TOO_SHORT);
+});
+
+test("draft check: a full draft plus facts can pass the limit, and says so here", () => {
+  const long = "We closed the books in 4 days. ".repeat(110);
+  assert.deepEqual(checkDraft(long), { kind: "long", message: POST_TOO_LONG });
 });
 
 test("draft check: the limit counts trimmed text, as the server does", () => {

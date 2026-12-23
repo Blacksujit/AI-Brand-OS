@@ -114,6 +114,22 @@ export class BirdStage {
     if (!this.queue.done) this.finish();
   }
 
+  /** True when the bird has nothing to do. */
+  get idle(): boolean {
+    return this.queue.done;
+  }
+
+  /** More work after the scene has started, for a screen the person plays with. */
+  add(steps: readonly Step[]): void {
+    this.queue.add(steps);
+    this.start();
+  }
+
+  /** Something beside the bird began to move. */
+  wake(): void {
+    this.start();
+  }
+
   destroy(): void {
     this.stop();
     this.resize.disconnect();
