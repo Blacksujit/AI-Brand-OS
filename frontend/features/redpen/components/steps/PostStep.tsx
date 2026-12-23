@@ -69,7 +69,9 @@ export function PostStep(props: PostStepProps) {
   const [editing, setEditing] = useState(false);
   const [origin, setOrigin] = useState("");
   const [person, setPerson] = useState<{ signedIn: boolean; firstName: string | null }>({ signedIn: false, firstName: null });
+  /** Takes focus when the text box closes, or when a cut line's button goes away. */
   const stageRef = useRef<HTMLDivElement>(null);
+  const [threadsDrawn, setThreadsDrawn] = useState(false);
   const editorRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -125,7 +127,7 @@ export function PostStep(props: PostStepProps) {
       {notice}
       {result.voiced && <p className="mt-3 text-sm text-muted-foreground">{REDPEN_COPY.voicedNote(result.baseline)}</p>}
 
-      <div className="mt-8">
+      <div ref={stageRef} tabIndex={-1} className="mt-8 focus:outline-none">
         {showEditor ? (
           <textarea
             ref={editorRef}
@@ -142,9 +144,10 @@ export function PostStep(props: PostStepProps) {
           />
         ) : (
           <SourceThreads
-            stageRef={stageRef}
             lines={lines}
             cards={cards}
+            drawn={threadsDrawn}
+            onDrawn={() => setThreadsDrawn(true)}
             onCut={(line) => {
               onEdit(cutLine(text, line.text));
               stageRef.current?.focus({ preventScroll: true });

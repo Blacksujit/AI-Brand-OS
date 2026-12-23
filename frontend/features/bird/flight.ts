@@ -2,6 +2,8 @@ import { clamp, ease, pose } from "@/features/bird/geometry";
 
 /** Where the pen tip is, left of the feet, when the bird crouches to write. In drawing units. */
 export const PEN_TIP = -88;
+/** Where the pen tip is from the feet when it stands tall, carrying something. In drawing units. */
+export const STANDING_BEAK = { x: -104, y: -134 } as const;
 /** The bird always arrives: after this many seconds in the air it is put down where it was going. */
 const LONGEST_FLIGHT = 4;
 

@@ -1,17 +1,22 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { flushSync } from "react-dom";
+import { BirdLayer } from "@/features/bird/BirdLayer";
+import type { BirdStage, Scene } from "@/features/bird/birdStage";
+import { useBirdScene } from "@/features/bird/useBirdScene";
 import type { PostLine, SourceCard } from "@/lib/sources/postLines";
-import { laneOffset, loosePath, threadPath } from "@/lib/sources/threads";
+import { laneOffset, loosePath, threadPath, type Point } from "@/lib/sources/threads";
 import { SOURCES_COPY } from "@/features/sources/copy";
 import { OUTLINE_BUTTON } from "@/features/redpen/styles";
 
 interface SourceThreadsProps {
-  /** Takes focus when a cut line's button goes away. */
-  stageRef: RefObject<HTMLDivElement | null>;
   lines: readonly PostLine[];
   cards: readonly SourceCard[];
   onCut: (line: PostLine) => void;
+  /** The bird tied these threads before (the person is back from the text box): show them at once. */
+  drawn: boolean;
+  onDrawn: () => void;
 }
 
 type Picked = { kind: "line" | "card"; index: number } | null;
@@ -20,9 +25,15 @@ interface Thread {
   key: string;
   line: number;
   card: number | null;
+  from: Point;
+  /** Null when the thread hangs loose. */
+  to: Point | null;
   path: string;
 }
 
+const BIRD_SCALE = { desktop: 0.34, phone: 0.28 };
+/** Over the sheet, clear of the cards. */
+const PERCH = { desktop: 0.277, phone: 0.5 };
 const LOOSE_LENGTH = 48;
 /** Up to this many lines the sheet keeps the drawing's wide rows; a longer post closes up. */
 const ROOMY_LINES = 4;
@@ -42,7 +53,7 @@ function useThreads(stageRef: RefObject<HTMLDivElement | null>, lines: readonly 
     if (!stage) return;
     const measure = (): void => {
       const origin = stage.getBoundingClientRect();
-      const centre = (name: string): { x: number; y: number } | null => {
+      const centre = (name: string): Point | null => {
         const box = stage.querySelector(`[data-dot="${name}"]`)?.getBoundingClientRect();
         return box ? { x: box.x + box.width / 2 - origin.x, y: box.y + box.height / 2 - origin.y } : null;
       };
@@ -51,12 +62,12 @@ function useThreads(stageRef: RefObject<HTMLDivElement | null>, lines: readonly 
         const to = centre(`card-${c}`);
         for (const line of card.lines) {
           const from = centre(`line-${line}-${c}`);
-          if (from && to) next.push({ key: `${line}-${card.key}`, line, card: c, path: threadPath(from, to) });
+          if (from && to) next.push({ key: `${line}-${card.key}`, line, card: c, from, to, path: threadPath(from, to) });
         }
       });
       lines.forEach((line, index) => {
         const from = line.flagged ? centre(`line-${index}-loose`) : null;
-        if (from) next.push({ key: `loose-${line.text}`, line: index, card: null, path: loosePath(from, LOOSE_LENGTH) });
+        if (from) next.push({ key: `loose-${line.text}`, line: index, card: null, from, to: null, path: loosePath(from, LOOSE_LENGTH) });
       });
       setThreads(next);
     };
@@ -70,13 +81,44 @@ function useThreads(stageRef: RefObject<HTMLDivElement | null>, lines: readonly 
 }
 
 /**
- * The finished post with a red thread from each line to the person's own words (spec 038, canvas row 15). Beside the
+ * The finished post with a red thread from each line to the person's own words (spec 038, canvas row 15), tied by the bird. Beside the
  * sheet on a wide screen; under it, last card first, on a phone, where each card has its own lane.
  */
-export function SourceThreads({ stageRef, lines, cards, onCut }: SourceThreadsProps) {
+export function SourceThreads({ lines, cards, onCut, drawn, onDrawn }: SourceThreadsProps) {
   const id = useId();
   const [picked, setPicked] = useState<Picked>(null);
-  const threads = useThreads(stageRef, lines, cards);
+  const pathsRef = useRef<SVGGElement>(null);
+  const [tied, setTied] = useState(drawn);
+  const tiedRef = useRef(drawn);
+  const bird = useBirdScene<HTMLDivElement>({
+    scene: "threads",
+    scale: BIRD_SCALE,
+    perch: PERCH,
+    perched: drawn,
+    load: async () => {
+      const { threadScene } = await import("@/features/sources/threadScene");
+      return (stage: BirdStage): Scene => {
+        const paths = pathsRef.current?.children;
+        // Tied once, the threads are the page's own: a cut line or a new width moves them without the bird.
+        if (tiedRef.current || !paths) return { steps: [] };
+        const now = latest.current.flatMap((thread, i) => {
+          const path = paths[i];
+          return path instanceof SVGPathElement ? [{ ...thread, path }] : [];
+        });
+        const notes = [...(bird.stageRef.current?.querySelectorAll<HTMLElement>("[data-says-who]") ?? [])];
+        return threadScene(stage, now, notes, () => {
+          tiedRef.current = true;
+          // In the same frame, or the threads would blink between the bird's copy and the page's.
+          flushSync(() => setTied(true));
+          onDrawn();
+        });
+      };
+    },
+  });
+  const threads = useThreads(bird.stageRef, lines, cards);
+  const latest = useRef(threads);
+  latest.current = threads;
+  const shown = tied || bird.phase === "off";
   const cardsOf = (line: number): number[] => cards.flatMap((card, c) => (card.lines.includes(line) ? [c] : []));
   const lineOn = (line: number): boolean =>
     picked !== null && (picked.kind === "line" ? picked.index === line : (cards[picked.index]?.lines.includes(line) ?? false));
@@ -93,9 +135,8 @@ export function SourceThreads({ stageRef, lines, cards, onCut }: SourceThreadsPr
 
   return (
     <div
-      ref={stageRef}
-      tabIndex={-1}
-      className="relative focus:outline-none md:grid md:grid-cols-[minmax(0,540fr)_minmax(0,136fr)_minmax(0,300fr)]"
+      ref={bird.stageRef}
+      className="relative mt-[84px] md:mt-[92px] md:grid md:grid-cols-[minmax(0,540fr)_minmax(0,136fr)_minmax(0,300fr)]"
     >
       <div
         aria-hidden="true"
@@ -149,7 +190,12 @@ export function SourceThreads({ stageRef, lines, cards, onCut }: SourceThreadsPr
               {line.flagged && (
                 <div className="pb-3 md:col-start-3 md:pb-5 md:pt-5" style={{ gridRow: i + 1 }}>
                   <div className="flex flex-wrap items-center gap-x-[18px] gap-y-1 md:flex-col md:items-start md:gap-y-2">
-                    <p className="font-hand text-[32px] font-bold leading-[1.1] text-[var(--pen)] md:text-[42px]">{SOURCES_COPY.saysWho}</p>
+                    <p
+                      data-says-who
+                      className={`font-hand text-[32px] font-bold leading-[1.1] text-[var(--pen)] md:text-[42px] ${shown ? "" : "opacity-0"}`}
+                    >
+                      {SOURCES_COPY.saysWho}
+                    </p>
                     <button
                       type="button"
                       aria-label={SOURCES_COPY.cutLabel(line.text)}
@@ -213,19 +259,22 @@ export function SourceThreads({ stageRef, lines, cards, onCut }: SourceThreadsPr
       </div>
 
       <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
-        {threads.map((thread) => (
-          <path
-            key={thread.key}
-            d={thread.path}
-            pathLength={1}
-            fill="none"
-            stroke="var(--pen)"
-            strokeLinecap="round"
-            className={`pen-draw transition-opacity md:stroke-[3px] ${crowded && picked === null ? "stroke-[1.25px]" : "stroke-[3px]"}`}
-            opacity={threadOn(thread) ? 1 : 0.25}
-          />
-        ))}
+        <g ref={pathsRef} className={shown ? "" : "invisible"}>
+          {threads.map((thread) => (
+            <path
+              key={thread.key}
+              d={thread.path}
+              pathLength={1}
+              fill="none"
+              stroke="var(--pen)"
+              strokeLinecap="round"
+              className={`pen-draw transition-opacity md:stroke-[3px] ${crowded && picked === null ? "stroke-[1.25px]" : "stroke-[3px]"}`}
+              opacity={threadOn(thread) ? 1 : 0.25}
+            />
+          ))}
+        </g>
       </svg>
+      <BirdLayer layerRef={bird.layerRef} />
     </div>
   );
 }
