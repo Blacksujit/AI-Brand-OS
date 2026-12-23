@@ -18,7 +18,8 @@ export function OfferShell({ children, paper = true, place = "app" }: OfferShell
       <div className="theme-paper bg-background text-foreground">
         <OfferHeader place={place} />
       </div>
-      <main className="relative z-10">{children}</main>
+      {/* The bird flies in from past the right edge; that must not widen the page. */}
+      <main className="relative z-10 overflow-x-clip">{children}</main>
       <OfferFooter />
     </div>
   );

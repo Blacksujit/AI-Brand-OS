@@ -2,7 +2,7 @@ import { birdPainter } from "@/features/bird/drawBird";
 import { BirdFlight, PEN_TIP, type Spot } from "@/features/bird/flight";
 import { clamp } from "@/features/bird/geometry";
 import { inkPath, scribblePoints, strikePoints, type Box, type InkPoint } from "@/features/bird/ink";
-import { StepQueue, wait, type Step } from "@/features/bird/steps";
+import { act, StepQueue, wait, type Step } from "@/features/bird/steps";
 import { textInk } from "@/features/bird/textInk";
 
 /** What happens on one screen. Built again, from fresh measurements, whenever it starts or is finished early. */
@@ -86,8 +86,9 @@ export class BirdStage {
     this.prepare();
     if (from === "right") this.bird.place({ x: this.width + 190 * this.scale + 60, y: -150 }, true);
     if (from === "perch") this.bird.place(this.perch);
-    const home = this.flyTo(this.perch);
-    this.queue.load(this.scene.steps.length > 0 || from === "right" ? [...this.scene.steps, home] : this.atPerch() ? [] : [home]);
+    // It rests looking at the words.
+    const home = [this.flyTo(this.perch), act(() => this.bird.faceLeft())];
+    this.queue.load(this.scene.steps.length > 0 || from === "right" ? [...this.scene.steps, ...home] : this.atPerch() ? [] : home);
     this.start();
   }
 

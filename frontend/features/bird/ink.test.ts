@@ -43,13 +43,11 @@ test("finishing early still does everything that was left, once", () => {
   assert.deepEqual(seen, ["a", "b"]);
 });
 
-test("the margin note is the question's own word when that word can stand alone", () => {
-  assert.equal(marginNote("What made it 4 days, not 9?"), "what?");
-  assert.equal(marginNote("  who did the work?"), "who?");
-  assert.equal(marginNote("How’d the team react?"), "how?");
-  assert.equal(marginNote("Did anything go wrong?"), "how so?");
-  assert.equal(marginNote("¿Qué pasó?"), "how so?");
-  assert.equal(marginNote(""), "how so?");
+test("the margin note never echoes the question under it", () => {
+  assert.equal(marginNote("What made it 4 days, not 9?"), "how?");
+  assert.equal(marginNote("  How’d the team react?"), "meaning?");
+  assert.equal(marginNote("However it went, who did it?"), "how?");
+  assert.equal(marginNote(""), "how?");
 });
 
 test("every colour the bird is drawn in exists in globals.css", () => {
