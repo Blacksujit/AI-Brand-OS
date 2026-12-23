@@ -109,6 +109,14 @@ export async function confirmSignIn(
   return { signedIn: true, firstName: text(body.firstName), allowance };
 }
 
+/** Who to name on a screen that works signed in or out. Never waits for the count; an error means no name. */
+export async function readFirstName(fetchFn: Fetch): Promise<{ signedIn: boolean; firstName: string | null }> {
+  const status = await readJson(fetchFn, "/api/auth/status");
+  const body = (status?.ok && status.body && typeof status.body === "object" ? status.body : {}) as Record<string, unknown>;
+  const signedIn = body.signedIn === true;
+  return { signedIn, firstName: signedIn ? text(body.firstName) : null };
+}
+
 /**
  * Call only when the browser holds a session cookie. If the status check itself fails, the person is still shown as
  * signed in (with no name), so Sign out stays reachable; only the server's own "signed out" hides the menu.

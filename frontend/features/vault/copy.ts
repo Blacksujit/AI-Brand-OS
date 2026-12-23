@@ -12,6 +12,17 @@ export const VAULT_COPY = {
     alreadySaved: "Already in your vault.",
     notStored: "Kept for this visit only: this browser won't let us store them.",
   },
+  /** Under the finished post (spec 038). "On your desk" only when they are stored and there is a desk to go to. */
+  keep: {
+    title: (count: number) => `Keep ${count === 1 ? "this fact" : `these ${count} facts`} for next time?`,
+    body: "Your next post can use them, so we ask you less.",
+    button: (count: number) => `Keep ${facts(count)}`,
+    kept: (added: number) => `${facts(added)} kept.`,
+    already: "You already kept these.",
+    onDesk: "They're on your desk for the next post.",
+    ready: "Your next post can use them.",
+    workspace: "Go to my workspace",
+  },
   sheet: {
     title: (count: number) => `Your facts (${count})`,
     questionLabel: "You were asked:",

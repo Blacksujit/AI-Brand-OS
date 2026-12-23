@@ -30,7 +30,6 @@ import { useVoiceProfile } from "@/features/voice/useVoiceProfile";
 import { VoiceSheet } from "@/features/voice/components/VoiceSheet";
 import { useFactVault } from "@/features/vault/useFactVault";
 import { useRecentPosts } from "@/features/posts/useRecentPosts";
-import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
 import { VaultSheet } from "@/features/vault/components/VaultSheet";
 
 /**
@@ -177,7 +176,11 @@ export function StepFlow({ free }: { free: number }) {
       return (
         <PostStep
           headingRef={headingRef}
+          // A new post starts fresh: nothing open, picked or already kept.
+          key={rewrite.result.post}
           rewrite={rewrite}
+          draft={roastedPost}
+          free={free}
           onEdit={(text) => dispatch({ type: "editRewrite", text })}
           onLockedTap={tapLocked}
           paywall={
@@ -196,17 +199,8 @@ export function StepFlow({ free }: { free: number }) {
           answers={rewriteAnswers}
           facts={rewriteFacts}
           notice={notice}
-          savePrompt={
-            rewriteAnswers.some((item) => item.answer !== "") ? (
-              <div className="mt-10">
-                <VaultSavePrompt
-                  savedFor={rewrite.result}
-                  onSave={() => vault.saveAnswers(rewriteAnswers)}
-                  storageRefused={vault.storageRefused}
-                />
-              </div>
-            ) : null
-          }
+          onKeep={() => vault.saveAnswers(rewriteAnswers)}
+          storageRefused={vault.storageRefused}
           tools={
             <>
               <VoiceSheet
