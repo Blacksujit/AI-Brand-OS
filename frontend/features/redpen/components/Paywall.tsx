@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { payableItems } from "@/features/offer/content";
 import { REDPEN_COPY } from "@/features/redpen/copy";
-import { SOLID_BUTTON } from "@/features/redpen/styles";
+import { LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
 import { AccessCodeForm } from "@/features/redpen/components/AccessCodeForm";
 
 export interface PaywallCopy {
@@ -44,7 +44,7 @@ export function Paywall({ initialCode, onUseCode, busy, error, copy, autoFocus =
       </h3>
       <p className="mt-2 text-muted-foreground">{copy.paywallBody}</p>
       <p className="mt-2 font-semibold text-foreground">{REDPEN_COPY.paywallPrice(payableItems["pro-month"].amountInr)}</p>
-      <Link href="/pricing" className={`${SOLID_BUTTON} mt-5`}>
+      <Link href="/pricing" className={`${LARGE_SOLID_BUTTON} mt-5 w-full sm:w-auto`}>
         {REDPEN_COPY.paywallLink}
       </Link>
 

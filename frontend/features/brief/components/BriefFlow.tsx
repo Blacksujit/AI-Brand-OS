@@ -20,7 +20,7 @@ import { BriefQuestions } from "@/features/brief/components/BriefQuestions";
 import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
 import { Paywall } from "@/features/redpen/components/Paywall";
 import { RewriteResult } from "@/features/redpen/components/RewriteResult";
-import { INK_ALERT, LABEL, TEXT_BUTTON } from "@/features/redpen/styles";
+import { INK_ALERT, LABEL, PAGE_HEADING_SIZE, TEXT_BUTTON } from "@/features/redpen/styles";
 import { scrollToRef, useLoadingLine } from "@/features/redpen/ui";
 import { LOADING_LINE_INTERVAL_MS } from "@/features/roast/copy";
 import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
@@ -61,7 +61,7 @@ function Intro() {
           {BRIEF_COPY.proLink}
         </Link>
       </p>
-      <h1 className={`font-display uppercase mt-4 text-[48px] leading-[0.9] text-foreground sm:text-[72px]`}>
+      <h1 className={`font-display uppercase mt-4 text-foreground ${PAGE_HEADING_SIZE}`}>
         {BRIEF_COPY.title} <span className="whitespace-nowrap">{BRIEF_COPY.titleEnd}</span>
       </h1>
       <p className="mt-5 max-w-[60ch] text-lg text-muted-foreground">{BRIEF_COPY.body}</p>

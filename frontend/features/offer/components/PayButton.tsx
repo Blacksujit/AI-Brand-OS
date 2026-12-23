@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { PayableItemId } from "@/features/offer/content";
-import { OUTLINE_BUTTON, SOLID_BUTTON } from "@/features/redpen/styles";
+import { LARGE_SOLID_BUTTON, OUTLINE_BUTTON } from "@/features/redpen/styles";
 
 interface PayButtonProps {
   item: PayableItemId;
@@ -11,7 +11,7 @@ interface PayButtonProps {
 /** Opens the UPI payment page for one item (spec 04 §9). */
 export function PayButton({ item, label, variant = "default" }: PayButtonProps) {
   return (
-    <Link href={`/pay/${item}`} className={`${variant === "outline" ? OUTLINE_BUTTON : SOLID_BUTTON} w-full`}>
+    <Link href={`/pay/${item}`} className={`${variant === "outline" ? OUTLINE_BUTTON : LARGE_SOLID_BUTTON} w-full`}>
       {label}
     </Link>
   );

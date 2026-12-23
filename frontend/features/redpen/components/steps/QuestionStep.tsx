@@ -129,7 +129,7 @@ export function QuestionStep(props: QuestionStepProps) {
         )}
       </div>
       {last && !canWriteNow && !hasAnswerHere && <p className="mt-3 text-sm text-muted-foreground">{copy.needOne}</p>}
-      {fallback && <p className="mt-6 text-xs text-muted-foreground">{REDPEN_COPY.fallbackNote}</p>}
+      {fallback && <p className="mt-6 text-sm text-muted-foreground">{REDPEN_COPY.fallbackNote}</p>}
     </form>
   );
 }

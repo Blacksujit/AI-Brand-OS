@@ -10,7 +10,7 @@ import type { Fact } from "@/lib/vault/vault";
 
 const copy = HOME_COPY.pro;
 const CARD = "min-w-0 border p-5";
-const CARD_LABEL = "text-xs font-bold uppercase tracking-[0.08em]";
+const CARD_LABEL = "text-sm font-bold";
 
 /** A channel Pro would write. Empty on purpose: nothing is shown that was not written. */
 function EmptySlot({ channel }: { channel: string }) {
