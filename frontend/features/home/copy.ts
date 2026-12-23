@@ -62,6 +62,8 @@ export const HOME_COPY = {
     sub: "We cross out what anyone could have written, then ask up to three questions about what really happened.",
     sample: "No draft yet? Try a sample",
     clear: "Clear it",
+    startHere: "start here",
+    toCut: (count: number) => `${count} to cut`,
     needDraft: "Paste a draft or type a few notes first.",
   },
 } as const;

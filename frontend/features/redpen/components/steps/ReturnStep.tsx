@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { BirdLayer } from "@/features/bird/BirdLayer";
+import type { BirdStage, Scene } from "@/features/bird/birdStage";
+import { useBirdScene } from "@/features/bird/useBirdScene";
 import { confirmSignIn, type ConfirmedSignIn } from "@/features/auth/account";
 import { greetingOf, marginOf } from "@/features/home/copy";
 import { PenBoxes } from "@/features/home/components/PlanMargin";
@@ -23,6 +26,35 @@ interface ReturnStepProps {
 }
 
 const copy = STEP_COPY.back;
+
+/** Every answer, checked off by the bird. On its own, so the bird starts when the sheet appears, not while we check the sign-in. */
+function KeptAnswers({ draft, questions, answers }: Pick<ReturnStepProps, "draft" | "questions" | "answers">) {
+  const noteRef = useRef<HTMLSpanElement>(null);
+  const bird = useBirdScene<HTMLElement>({
+    scene: "all-here",
+    load: () => (stage: BirdStage): Scene => ({ steps: noteRef.current ? stage.write(noteRef.current) : [] }),
+  });
+  return (
+    <ToldSheet
+      draft={draft}
+      questions={questions}
+      answers={answers}
+      sheetRef={bird.stageRef}
+      overlay={
+        <>
+          <span
+            ref={noteRef}
+            aria-hidden="true"
+            className={`pointer-events-none absolute bottom-4 left-[130px] font-hand text-[36px] leading-none text-[var(--pen)] sm:bottom-6 sm:left-auto sm:right-12 sm:text-[44px] ${bird.phase === "off" ? "" : "opacity-0"}`}
+          >
+            {copy.allHere}
+          </span>
+          <BirdLayer layerRef={bird.layerRef} />
+        </>
+      }
+    />
+  );
+}
 
 /**
  * Back from Google halfway through a post (spec 038, canvas row 13): a welcome and every answer kept. Writing waits for
@@ -54,9 +86,9 @@ export function ReturnStep({ headingRef, draft, questions, answers, onWrite, onC
     <div>
       <p className="mb-2 font-hand text-3xl text-[var(--pen)]">{greetingOf(session.firstName, true)}</p>
       <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
-      <p className="mt-4 text-lg text-muted-foreground">{copy.sub}</p>
+      <p className="mt-4 max-w-[52ch] text-lg text-muted-foreground">{copy.sub}</p>
 
-      <ToldSheet draft={draft} questions={questions} answers={answers} />
+      <KeptAnswers draft={draft} questions={questions} answers={answers} />
 
       {margin.kind === "free" && allowance?.plan === "free" && allowance.remaining > 0 && (
         <div className="mt-6 flex items-center gap-4">

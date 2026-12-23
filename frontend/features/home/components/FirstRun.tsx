@@ -3,10 +3,12 @@
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { BirdLayer } from "@/features/bird/BirdLayer";
 import { DraftProblemNote, DraftSubmit } from "@/features/home/components/DraftSubmit";
 import { PenBoxes } from "@/features/home/components/PlanMargin";
 import { freePostsLine, HOME_COPY, marginOf } from "@/features/home/copy";
 import { handOffDraft } from "@/features/home/handoff";
+import { useDraftBird } from "@/features/home/useDraftBird";
 import { useDraftProblem } from "@/features/home/useDraftProblem";
 import { useKeptDraft } from "@/features/home/useKeptDraft";
 import { activePersonKey } from "@/features/people/activeKey";
@@ -57,6 +59,7 @@ export function FirstRun({ greeting, allowance }: FirstRunProps) {
   const [notKept, setNotKept] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const { problem, ready } = useDraftProblem(post, inputRef);
+  const { bird, scene, noteRef, noteFits, onMarked } = useDraftBird();
   const router = useRouter();
 
   function edit(text: string): void {
@@ -81,13 +84,30 @@ export function FirstRun({ greeting, allowance }: FirstRunProps) {
     setNotKept(true);
   }
 
+  const empty = scene.kind === "empty";
+  const overlay = (
+    <>
+      {scene.kind !== "still" && noteFits && (
+        <span
+          key={scene.id}
+          ref={noteRef}
+          aria-hidden={empty || undefined}
+          className={`pointer-events-none absolute left-24 font-hand text-[38px] leading-none text-[var(--pen)] sm:bottom-[50px] sm:left-[120px] sm:text-[46px] ${empty ? "bottom-[34px]" : "bottom-3"} ${bird.phase === "off" ? "" : "opacity-0"} ${scene.text === post ? "" : "invisible"}`}
+        >
+          {empty ? copy.startHere : copy.toCut(scene.marks)}
+        </span>
+      )}
+      <BirdLayer layerRef={bird.layerRef} />
+    </>
+  );
   const offerSample = post.trim() === "" || problem?.kind === "refused";
   return (
     <form onSubmit={submit} noValidate>
       {greeting && <p className="mb-2 font-hand text-[32px] leading-none text-[var(--pen)]">{greeting}</p>}
       <h1 className={`font-display uppercase ${STEP_HEADING} ${PAGE_HEADING_SIZE} text-balance`}>{copy.title}</h1>
       <p className="mt-[18px] max-w-[52ch] text-pretty text-lg text-muted-foreground">{copy.sub}</p>
-      <div className="mt-7 sm:mt-11">
+      {/* Leaves the bird room to stand on the sheet, clear of the words above. */}
+      <div className="mt-12 sm:mt-11">
         <LivePenInput
           id="first-draft"
           look="sheet"
@@ -99,6 +119,9 @@ export function FirstRun({ greeting, allowance }: FirstRunProps) {
           label={HOME_COPY.draftLabel}
           minRows={6}
           problemId={problem ? PROBLEM_ID : undefined}
+          sheetRef={bird.stageRef}
+          overlay={overlay}
+          onMarked={onMarked}
         />
       </div>
       <DraftProblemNote id={PROBLEM_ID} problem={problem} />
