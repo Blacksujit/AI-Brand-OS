@@ -5,7 +5,7 @@ import Link from "next/link";
 import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
 import { TURN_ON_COPY as copy } from "@/features/pro/copy";
 import { afterSavedKey, turnOnPro, type KeyProblem } from "@/features/pro/turnOnPro";
-import { LARGE_SOLID_BUTTON, LINE_INPUT, OUTLINE_BUTTON, PAGE_HEADING_SIZE, STEP_COLUMN, STEP_HEADING, TEXT_BUTTON } from "@/features/redpen/styles";
+import { INK_ALERT, LARGE_SOLID_BUTTON, LINE_INPUT, OUTLINE_BUTTON, PAGE_HEADING_SIZE, STEP_COLUMN, STEP_HEADING, TEXT_BUTTON } from "@/features/redpen/styles";
 
 type View =
   /** Reading the key this browser already has, if any. */
@@ -56,7 +56,12 @@ export function TurnOnPro() {
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     const typed = key.trim();
-    if (!typed || busy) return;
+    if (busy) return;
+    if (!typed) {
+      setProblem({ message: copy.needKey, badKey: true, payAgain: false });
+      inputRef.current?.focus();
+      return;
+    }
     setBusy(true);
     setProblem(null);
     const result = await turnOnPro(fetch, typed);
@@ -130,7 +135,7 @@ export function TurnOnPro() {
             />
             {problem && (
               <div className="mt-3">
-                <p id="pro-key-problem" role="alert" className="text-[var(--pen)]">
+                <p id="pro-key-problem" role="alert" className={INK_ALERT}>
                   {problem.message}
                 </p>
                 {problem.payAgain && (
@@ -143,7 +148,6 @@ export function TurnOnPro() {
             {/* aria-disabled while checking: a disabled button would drop keyboard focus. submit() ignores repeats. */}
             <button
               type="submit"
-              disabled={key.trim() === ""}
               aria-disabled={busy}
               className={`${LARGE_SOLID_BUTTON} mt-6 w-full aria-disabled:opacity-60 sm:w-auto`}
             >

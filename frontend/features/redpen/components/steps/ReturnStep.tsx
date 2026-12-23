@@ -51,7 +51,7 @@ export function ReturnStep({ headingRef, draft, questions, answers, onWrite, onC
   const { allowance } = session;
   const margin = marginOf(allowance);
   return (
-    <div className="max-w-3xl">
+    <div>
       <p className="mb-2 font-hand text-3xl text-[var(--pen)]">{greetingOf(session.firstName, true)}</p>
       <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
       <p className="mt-4 text-lg text-muted-foreground">{copy.sub}</p>
@@ -59,7 +59,7 @@ export function ReturnStep({ headingRef, draft, questions, answers, onWrite, onC
       <ToldSheet draft={draft} questions={questions} answers={answers} />
 
       {margin.kind === "free" && allowance?.plan === "free" && allowance.remaining > 0 && (
-        <div className="mt-6 flex flex-wrap items-center gap-4">
+        <div className="mt-6 flex items-center gap-4">
           <PenBoxes margin={margin} small />
           <p className="text-foreground">
             <strong>{copy.left(allowance.remaining)}</strong>{" "}

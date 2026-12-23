@@ -6,6 +6,7 @@ export const TURN_ON_COPY = {
   intro: "Paste the license key from your Gumroad receipt.",
   label: "License key or Pro code",
   button: "Turn on Pro",
+  needKey: "Paste your key first.",
   checking: "Checking your key…",
   checkingSaved: "Checking the key saved in this browser…",
   where: {
