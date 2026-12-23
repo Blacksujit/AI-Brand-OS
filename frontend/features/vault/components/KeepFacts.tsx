@@ -24,6 +24,8 @@ export function KeepFacts({ count, onSave, storageRefused, hasDesk }: KeepFactsP
   const [counts, setCounts] = useState<VaultSaveCounts | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const kept = counts !== null && (counts.added > 0 || counts.notKept === 0);
+  // "You already kept these" speaks of all of them.
+  const keptCount = counts?.added || count;
   const refused = counts !== null && counts.added > 0 && storageRefused;
 
   function save(): void {
@@ -42,14 +44,14 @@ export function KeepFacts({ count, onSave, storageRefused, hasDesk }: KeepFactsP
         {counts === null && (
           <>
             <h2 className={TITLE}>{copy.title(count)}</h2>
-            <p className="mt-1 text-balance text-muted-foreground">{copy.body}</p>
+            <p className="mt-1 text-balance text-muted-foreground">{copy.body(count)}</p>
           </>
         )}
         {kept && (
           <>
-            <h2 className={TITLE}>{counts.added > 0 ? copy.kept(counts.added) : copy.already}</h2>
+            <h2 className={TITLE}>{counts.added > 0 ? copy.kept(counts.added) : copy.already(count)}</h2>
             <p className="mt-1 text-muted-foreground">
-              {refused ? VAULT_COPY.save.notStored : hasDesk ? copy.onDesk : copy.ready}
+              {refused ? VAULT_COPY.save.notStored : hasDesk ? copy.onDesk(keptCount) : copy.ready(keptCount)}
             </p>
           </>
         )}

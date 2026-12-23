@@ -59,3 +59,10 @@ test("the reason Post is off counts what is left to fix", () => {
   assert.match(STEP_COPY.post.held(1), /1 to fix/);
   assert.match(STEP_COPY.post.held(3), /3 to fix/);
 });
+
+test("keeping one fact speaks of one", () => {
+  const { keep } = VAULT_COPY;
+  assert.equal(keep.onDesk(1), "It's on your desk for the next post.");
+  assert.equal(keep.onDesk(2), "They're on your desk for the next post.");
+  for (const line of [keep.body(1), keep.ready(1), keep.already(1)]) assert.doesNotMatch(line, /them|these/);
+});

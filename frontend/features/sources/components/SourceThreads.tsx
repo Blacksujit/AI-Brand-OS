@@ -26,6 +26,8 @@ interface Thread {
 const LOOSE_LENGTH = 48;
 /** Up to this many lines the sheet keeps the drawing's wide rows; a longer post closes up. */
 const ROOMY_LINES = 4;
+/** On a phone the threads share one narrow strip: past this many cards they are drawn thin and the cards close up. */
+const ROOMY_CARDS = 5;
 const DOT = "pointer-events-none absolute h-[9px] w-[9px] rounded-full bg-foreground";
 const LINE_TEXT = "block w-full break-words text-left text-[18px] leading-[1.45] text-foreground md:text-[21px]";
 
@@ -85,6 +87,8 @@ export function SourceThreads({ stageRef, lines, cards, onCut }: SourceThreadsPr
   const pick = (kind: "line" | "card", index: number): void =>
     setPicked((now) => (now?.kind === kind && now.index === index ? null : { kind, index }));
   const roomy = lines.length <= ROOMY_LINES ? "md:min-h-[136px]" : "";
+  const crowded = cards.length > ROOMY_CARDS;
+  const cardGap = crowded ? "gap-3" : "gap-10";
   const lane = (card: number): CSSProperties => ({ "--lane": `${laneOffset(card, cards.length)}px` }) as CSSProperties;
 
   return (
@@ -166,7 +170,7 @@ export function SourceThreads({ stageRef, lines, cards, onCut }: SourceThreadsPr
         })}
       </ol>
 
-      <div className="mt-14 flex flex-col-reverse gap-10 empty:hidden md:contents">
+      <div className={`mt-14 flex flex-col-reverse ${cardGap} empty:hidden md:contents`}>
         {lines.map((_, i) => {
           // A card sits on the row of the first line that uses it.
           const here = cards.flatMap((card, c) => (card.lines[0] === i ? [{ card, c }] : []));
@@ -174,7 +178,7 @@ export function SourceThreads({ stageRef, lines, cards, onCut }: SourceThreadsPr
           return (
             <div
               key={i}
-              className="flex flex-col-reverse gap-10 md:col-start-3 md:flex-col md:gap-4 md:pb-5 md:pt-3.5"
+              className={`flex flex-col-reverse ${cardGap} md:col-start-3 md:flex-col md:gap-4 md:pb-5 md:pt-3.5`}
               style={{ gridRow: i + 1 }}
             >
               {here.map(({ card, c }) => (
@@ -216,9 +220,8 @@ export function SourceThreads({ stageRef, lines, cards, onCut }: SourceThreadsPr
             pathLength={1}
             fill="none"
             stroke="var(--pen)"
-            strokeWidth={3}
             strokeLinecap="round"
-            className="pen-draw transition-opacity"
+            className={`pen-draw transition-opacity md:stroke-[3px] ${crowded && picked === null ? "stroke-[1.25px]" : "stroke-[3px]"}`}
             opacity={threadOn(thread) ? 1 : 0.25}
           />
         ))}
