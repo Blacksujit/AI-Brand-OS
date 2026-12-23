@@ -140,11 +140,12 @@ export const STEP_COPY = {
     writing: "Writing your post",
     writingNote: "Using only what you told us.",
     slow: "Taking longer than usual.",
+    slowSafe: "Your answers are safe.",
     yourDraft: "Your draft",
     yourAnswers: "What you told us",
   },
   question: {
-    of: (n: number, m: number) => `${n} of ${m}`,
+    of: (n: number, m: number) => `Question ${n} of ${m}`,
     next: "Next",
     back: "Previous question",
     write: "Write my post",
@@ -175,12 +176,13 @@ export const STEP_COPY = {
     startOver: "Start with another post",
   },
   limit: {
-    title: "Those were your free posts",
+    title: "Those were your free posts.",
     body: "Finish this one with Pro. Your answers stay here.",
-    paywall: {
-      paywallTitle: "Keep going with Pro.",
-      paywallBody: "200 posts a month, each also written for X and Threads, plus the Monday brief.",
-    },
+    proAdds: (posts: number) => `Pro adds ${posts} for 30 days.`,
+    waiting: "Waiting for this post",
+    price: (amountInr: number) => `Pro is ₹${amountInr} for 30 days`,
+    paidOnce: "Paid once. It never renews by itself.",
+    change: "Change my answers",
   },
   /** Marking didn't happen (spec 038, canvas row 18). */
   markFailed: {
@@ -190,7 +192,7 @@ export const STEP_COPY = {
     edit: "Edit my draft",
   },
   failed: {
-    title: "The post didn't come out right",
+    title: "The post didn't come out right.",
     body: "Your words and answers are still here, and this didn't use a free post.",
     tryAgain: "Try again",
     change: "Change my answers",

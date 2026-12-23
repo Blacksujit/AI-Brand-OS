@@ -4,7 +4,7 @@ import { REDPEN_COPY, STEP_COPY } from "@/features/redpen/copy";
 import { payableItems } from "@/features/offer/content";
 
 test("the limit headline reads as a sentence", () => {
-  assert.equal(STEP_COPY.limit.title, "Those were your free posts");
+  assert.equal(STEP_COPY.limit.title, "Those were your free posts.");
 });
 
 // One paywall everywhere (spec 035 S2): it names the price, taken from the offer so the two can't drift.
