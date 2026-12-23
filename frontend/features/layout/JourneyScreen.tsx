@@ -52,6 +52,16 @@ export function JourneyScreen({ title, note, perch, bird = false, children, dock
   );
 }
 
+/** While the browser's saved work is being read: the tabs stay where they are, and nothing else flashes. */
+export function JourneyLoading() {
+  return (
+    <div aria-busy="true" className="flex min-h-[calc(100dvh-61px)] flex-col">
+      <div className="flex-1" />
+      <TabBar />
+    </div>
+  );
+}
+
 interface JourneySectionProps {
   title: string;
   /** A link or small buttons at the end of the heading row. */

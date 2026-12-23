@@ -16,18 +16,32 @@ export const HOME_COPY = {
   },
   desk: {
     title: "What's this one about?",
-    sub: "Write a few lines, or toss facts you saved onto the sheet.",
-    subTap: "Write a line, or tap a fact you saved.",
+    label: "A few words, or a fact from below",
     subNoFacts: "Write a few lines. We'll ask about the rest.",
     placeholder: "What happened this week?",
     start: "Start my post",
-    facts: "Facts you saved",
+    facts: "Your facts",
+    seeAll: (n: number) => `See all ${n}`,
     pick: (places: number) => (places < 3 ? "Pick what fits." : "Pick up to three."),
     picked: (n: number, places: number) => `${n} of ${places} on the sheet`,
     full: "Three is the most. Take one off first.",
     others: "Show other facts",
     nothing: "Write a line or pick a fact first.",
     tooShort: "That's short for a post. Add a line, or another fact.",
+  },
+  week: {
+    todo: { title: "This week's post", line: "Any day works. A few words are enough to start.", button: "Start this week's post" },
+    done: { title: "Done this week", line: "Noticed something new? Save it for the next post.", button: "Save a fact" },
+    draft: { title: "Finish your draft", button: "Finish it" },
+    waiting: (start: string, questions: number | null) =>
+      `“${start}” ${questions === null ? "It's right where you left it." : questions === 1 ? "One question to go." : `${questions} questions to go.`}`,
+    weeks: "Your weeks",
+    /** `more`: older posts than these were dropped from this device, so the real number may be higher. */
+    written: (n: number, more: boolean) => `${n}${more ? " or more" : ""} written`,
+    noFacts: "None saved yet. After each post you can keep your answers here.",
+    addFact: "Add one",
+  },
+  shelf: {
     lastPost: "Your last post",
     earlier: (n: number) => `${n} earlier ${n === 1 ? "post" : "posts"} on this device`,
     copy: "Copy",
@@ -51,7 +65,6 @@ export const HOME_COPY = {
     eyebrow: "It's Monday.",
     title: "Your brief is ready to start.",
     button: "Start the brief",
-    orPost: "Or write any post below.",
   },
   firstRun: {
     title: "Paste a draft. We'll mark it up.",
@@ -134,7 +147,7 @@ export function firstLine(post: string): string {
 /** The line above the headline. No name: no greeting with a blank in it. */
 export function greetingOf(firstName: string | null, firstRun: boolean): string | null {
   if (firstRun) return firstName ? `You're in, ${firstName}.` : "You're in.";
-  return firstName ? `Back again, ${firstName}.` : null;
+  return firstName ? `Hello, ${firstName}.` : null;
 }
 
 /** Monday in the given time zone (the browser's when omitted), so the brief comes first on the author's Monday. */

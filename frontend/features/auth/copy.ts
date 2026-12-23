@@ -26,7 +26,7 @@ export type LoginProblem = keyof typeof LOGIN_COPY.problems;
 export const ACCOUNT_COPY = {
   title: "Your account.",
   welcome: "You are signed in.",
-  openWorkspace: "Go to your workspace",
+  openWorkspace: "Go to Home",
   openBrief: "Monday brief",
   signedInAs: "Signed in as",
   signOut: "Sign out",
@@ -50,13 +50,13 @@ export const HEADER_COPY = {
   facts: "Facts",
   waitlist: "Waitlist",
   pricing: "Pricing",
-  workspace: "Workspace",
+  workspace: "Home",
   brief: "Monday brief",
 } as const;
 
 export const ACCOUNT_MENU_COPY = {
   buttonLabel: (name: string) => `Account menu, ${name}`,
-  workspace: "Workspace",
+  workspace: "Home",
   brief: "Monday brief",
   account: "Account and sync",
   plans: "Plans and Pro",

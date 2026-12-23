@@ -11,12 +11,14 @@ import { emptySlots, startingText } from "@/features/home/factDesk";
 import { handOffDraft } from "@/features/home/handoff";
 import { useDraftProblem } from "@/features/home/useDraftProblem";
 import { useKeptDraft } from "@/features/home/useKeptDraft";
+import { JourneyLoading, JourneyScreen } from "@/features/layout/JourneyScreen";
+import { JOURNEY_ALERT, JOURNEY_HELP, JOURNEY_SHEET } from "@/features/layout/styles";
 import { activePersonKey } from "@/features/people/activeKey";
 import { LivePenInput } from "@/features/redpen/components/LivePenInput";
-import { INK_ALERT } from "@/features/redpen/styles";
 import { tabStore } from "@/features/redpen/useFlowPersistence";
 import { FLOW_STORAGE_KEY } from "@/lib/flow/persist";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
+import { useFactVault } from "@/features/vault/useFactVault";
 import type { Fact } from "@/lib/vault/vault";
 
 const copy = HOME_COPY.desk;
@@ -29,8 +31,16 @@ function inDeskWords(problem: DraftProblem | null): DraftProblem | null {
   return problem;
 }
 
+/** The Write screen (spec 039). The kept draft and the facts live in this browser, so nothing shows before they are read. */
+export function WriteScreen() {
+  // Only reads facts, so the free limit doesn't matter here.
+  const vault = useFactVault(false);
+  if (!vault.loaded) return <JourneyLoading />;
+  return <WriteDesk facts={vault.facts} />;
+}
+
 /** Starting the next post: a few lines, saved facts, or both (spec 038 T15). /try marks it on arrival. */
-export function SecondVisit({ facts }: { facts: readonly Fact[] }) {
+function WriteDesk({ facts }: { facts: readonly Fact[] }) {
   const [draft, setDraft, forget] = useKeptDraft();
   const [slots, setSlots] = useState(() => emptySlots(facts.length));
   const [notKept, setNotKept] = useState(false);
@@ -39,6 +49,7 @@ export function SecondVisit({ facts }: { facts: readonly Fact[] }) {
   const { problem: found, ready } = useDraftProblem(text, inputRef);
   const problem = facts.length > 0 ? inDeskWords(found) : found;
   const router = useRouter();
+  const hasFacts = facts.length > 0;
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -64,33 +75,41 @@ export function SecondVisit({ facts }: { facts: readonly Fact[] }) {
       }}
       maxLength={ROAST_LIMITS.postMax}
       placeholder={copy.placeholder}
-      label={HOME_COPY.draftLabel}
-      minRows={3}
+      label={hasFacts ? copy.label : HOME_COPY.draftLabel}
+      minRows={hasFacts ? 2 : 3}
       problemId={problem ? PROBLEM_ID : undefined}
     />
   );
 
-  return (
-    <form onSubmit={submit} noValidate className={facts.length > 0 ? "mt-[84px] sm:mt-[116px]" : "mt-10"}>
-      {facts.length > 0 ? (
-        <FactTable facts={facts} slots={slots} onSlots={setSlots}>
-          {writing}
-        </FactTable>
-      ) : (
-        <div className="border border-foreground bg-[var(--sheet)] px-[18px] py-4 lg:px-7 lg:py-6">{writing}</div>
-      )}
+  const dock = (
+    <>
       <DraftProblemNote id={PROBLEM_ID} problem={problem} />
       {notKept && (
-        <p role="alert" className={`mt-6 ${INK_ALERT}`}>
+        <p role="alert" className={`mb-4 ${JOURNEY_ALERT}`}>
           {HOME_COPY.draftRefused}{" "}
           <Link href="/try" className="underline underline-offset-4">
             {HOME_COPY.draftOpenEditor}
           </Link>
         </p>
       )}
-      <div className="mt-6">
-        <DraftSubmit label={copy.start} problem={problem} />
-      </div>
+      <DraftSubmit label={copy.start} problem={problem} />
+    </>
+  );
+
+  return (
+    <form onSubmit={submit} noValidate>
+      <JourneyScreen title={copy.title} bird={!hasFacts} dock={dock} tabs>
+        {hasFacts ? (
+          <FactTable facts={facts} slots={slots} onSlots={setSlots}>
+            {writing}
+          </FactTable>
+        ) : (
+          <>
+            <div className={JOURNEY_SHEET}>{writing}</div>
+            <p className={JOURNEY_HELP}>{copy.subNoFacts}</p>
+          </>
+        )}
+      </JourneyScreen>
     </form>
   );
 }

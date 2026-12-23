@@ -3,11 +3,11 @@
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { BirdStage, Scene } from "@/features/bird/birdStage";
 import { useBirdScene, type BirdRefs } from "@/features/bird/useBirdScene";
+import { JOURNEY_BIRD } from "@/features/layout/bird";
 import { FIRST_DRAFT_SCENE, nextDraftScene, type DraftScene } from "@/features/home/draftScene";
 
 /** The bird flies to this many marks; the rest are struck together, so a long draft doesn't take a minute. */
 const VISITS = 3;
-const PERCH = { desktop: 0.9, phone: 0.84 };
 
 interface DraftBird {
   bird: BirdRefs<HTMLDivElement>;
@@ -28,7 +28,7 @@ export function useDraftBird(): DraftBird {
 
   const bird = useBirdScene<HTMLDivElement>({
     scene: String(scene.id),
-    perch: PERCH,
+    ...JOURNEY_BIRD,
     load: () => (stage: BirdStage): Scene => {
       const note = noteRef.current ? stage.write(noteRef.current) : [];
       if (scene.kind !== "marks") return { steps: note };

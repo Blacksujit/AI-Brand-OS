@@ -7,7 +7,7 @@ import { OUTLINE_BUTTON } from "@/features/redpen/styles";
 import type { RecentPost } from "@/lib/posts/recent";
 import type { VoiceProfile } from "@/lib/voice/fingerprint";
 
-const copy = HOME_COPY.desk;
+const copy = HOME_COPY.shelf;
 const PENCIL = "text-muted-foreground";
 
 function CopyButton({ text }: { text: string }) {

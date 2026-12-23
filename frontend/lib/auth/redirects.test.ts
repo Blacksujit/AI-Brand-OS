@@ -27,11 +27,13 @@ test("a return path from the allow-list brings the user back there, still with a
 });
 
 test("anything off the allow-list is refused, so the return path is never an open redirect", () => {
-  for (const bad of [undefined, "", "//evil.com", "https://evil.com/try", "/try/../account", "/try?x=1", "/TRY", "\\\\evil.com", "/login"]) {
+  for (const bad of [undefined, "", "//evil.com", "https://evil.com/try", "/try/../account", "/try?x=1", "/TRY", "\\\\evil.com", "/login", "/facts?add=1", "/write/"]) {
     assert.equal(safeNextPath(bad), null, String(bad));
   }
   assert.equal(safeNextPath("/brief"), "/brief");
   assert.equal(safeNextPath("/home"), "/home");
   assert.equal(safeNextPath("/account"), "/account");
+  assert.equal(safeNextPath("/write"), "/write");
+  assert.equal(safeNextPath("/facts"), "/facts");
   assert.equal(afterSignInUrl("https://a.test", null).pathname, "/home");
 });
