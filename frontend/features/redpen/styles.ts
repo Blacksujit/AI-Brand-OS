@@ -33,7 +33,7 @@ export const ACTION_ROW = "mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 sm:g
 export const STEP_HEADING = "text-foreground focus:outline-none";
 /** The column every step sits in. */
 export const STEP_COLUMN = "mx-auto w-full max-w-5xl px-6 pb-20 pt-10 sm:pt-16";
-/** The `h1` size on every page and step (spec 038 canvas). Only the landing headline and a question are set apart. */
+/** The `h1` size for pages and steps (spec 038 canvas). The landing headline and a question set their own (StepHeading). */
 export const PAGE_HEADING_SIZE = "text-[46px] leading-[0.98] sm:text-[72px]";
 /** Something went wrong, or the text can't be used. Ink, never red: red is only for marks on the post (spec 038). */
 export const INK_ALERT = "max-w-[620px] border border-foreground bg-[var(--sheet)] px-[18px] py-3.5 text-[17px] font-bold text-foreground";

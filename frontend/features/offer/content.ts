@@ -66,7 +66,7 @@ export const proPlan: Plan & { price: { inr: number; item: PayableItemId }; peri
   id: "pro",
   name: "Pro",
   audience: "Founders and consultants who post every week",
-  summary: "Every post fixed, in your words, ready for LinkedIn, X and Threads.",
+  summary: "Every post in your words, ready for LinkedIn, X and Threads.",
   includes: [
     "200 posts in your 30 days",
     "Every post written for LinkedIn, X and Threads, each within the limit",
@@ -160,7 +160,7 @@ export const faqs: Faq[] = [
   },
   {
     q: 'What does "200 posts in your 30 days" mean?',
-    a: "One post is the questions plus the writing, with all its channel versions. Marking a draft doesn't count, and a Monday brief counts as one post. 200 is far more than a weekly poster uses; it's there so the service stays fast for everyone. If you do use them all, you can pay for another period.",
+    a: "One post is the questions plus the writing, with all its channel versions. Marking a draft doesn't count. A Monday brief counts as one post, and so does having us write the same post again. 200 is far more than a weekly poster uses; it's there so the service stays fast for everyone. If you do use them all, you can pay for another period.",
   },
   {
     q: "Will the post sound like AI?",

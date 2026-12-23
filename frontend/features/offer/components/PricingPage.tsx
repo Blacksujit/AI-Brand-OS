@@ -14,8 +14,8 @@ function Pricing() {
         Post like you, every week.
       </h1>
       <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">
-        Marking a draft is always free, and so are your first {FREE_REWRITES} posts. Pro gives you {proPlan.periodFixes} posts,
-        each ready for LinkedIn, X and Threads. {chargePromise}
+        Marking a draft is always free, and so are your first {FREE_REWRITES} posts. Pro gives you {proPlan.periodFixes} posts in 30
+        days, each ready for LinkedIn, X and Threads. {chargePromise}
       </p>
 
       <div className="mt-12 border-b border-[var(--hairline)]">
