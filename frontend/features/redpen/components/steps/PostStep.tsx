@@ -13,7 +13,7 @@ import { ShareBar } from "@/features/roast/components/ShareBar";
 import { shareUrl } from "@/features/roast/api";
 import { fixShareText, shareText } from "@/lib/roast/share";
 import { REDPEN_COPY, STEP_COPY } from "@/features/redpen/copy";
-import { TEXT_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
+import { TEXT_BUTTON } from "@/features/redpen/styles";
 import { PostActions } from "@/features/redpen/components/PostActions";
 import { ChannelVersions } from "@/features/redpen/components/ChannelVersions";
 import { BetaNote } from "@/features/redpen/components/BetaNote";
@@ -200,22 +200,18 @@ export function PostStep(props: PostStepProps) {
 
       <ChannelVersions versions={result.versions} locked={result.locked} onLockedTap={onLockedTap} paywall={paywall} />
 
-      <p className="mt-6">
-        <Link href="/brief" className={TEXT_LINK}>
+      <div className="mt-8 flex flex-col items-start gap-y-2">
+        <Link href="/brief" className={TEXT_BUTTON}>
           {copy.briefLink}
         </Link>
-      </p>
-
-      <div className="mt-10">
         <button type="button" aria-expanded={toolsOpen} onClick={() => setToolsOpen((open) => !open)} className={TEXT_BUTTON}>
           {copy.savedTools}
         </button>
-        {toolsOpen && <div className="mt-6 space-y-14">{tools}</div>}
+        {toolsOpen && <div className="mb-6 mt-4 w-full space-y-14">{tools}</div>}
+        <button type="button" onClick={onStartOver} className={TEXT_BUTTON}>
+          {copy.startOver}
+        </button>
       </div>
-
-      <button type="button" onClick={onStartOver} className={`${TEXT_BUTTON} mt-10`}>
-        {copy.startOver}
-      </button>
     </div>
   );
 }

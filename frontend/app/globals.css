@@ -261,7 +261,7 @@
   }
 }
 
-/* "Red pen" paper look (DESIGN.md "Colors"): eight fixed colours, independent of the site theme. */
+/* "Red pen" paper look (DESIGN.md "Colors"): fixed colours, independent of the site theme. */
 @layer base {
   :root {
     --paper: oklch(0.972 0.012 85);
@@ -272,6 +272,9 @@
     --pen: oklch(0.56 0.2 28);
     --highlight: oklch(0.93 0.13 100);
     --tape: oklch(0.87 0.06 90);
+    /* The wings and tail of the bird, and the wing behind it. Used nowhere else. */
+    --bird-wing: oklch(0.45 0.165 28);
+    --bird-wing-far: oklch(0.36 0.125 28);
   }
 
   .theme-paper {

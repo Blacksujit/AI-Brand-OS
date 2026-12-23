@@ -40,7 +40,7 @@ function RecentColumn({ posts }: { posts: RecentPost[] }) {
         <h3 id="desk-recent" className={COLUMN_TITLE}>
           {copy.recent}
         </h3>
-        <span className="text-xs text-muted-foreground">{copy.onDevice}</span>
+        <span className="text-sm text-muted-foreground">{copy.onDevice}</span>
       </div>
       {posts.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">{copy.recentEmpty}</p>

@@ -5,7 +5,7 @@
 export const SOLID_BUTTON =
   "inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-foreground bg-foreground px-7 py-3 font-bold text-background transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-60";
 export const OUTLINE_BUTTON =
-  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] border border-foreground bg-transparent px-5 py-3 text-sm font-bold text-foreground transition-colors hover:bg-[var(--sheet)] active:bg-[var(--hairline)] disabled:opacity-60";
+  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] border border-foreground bg-transparent px-5 py-3 text-sm font-bold text-foreground transition-colors hover:bg-[var(--sheet)] active:bg-[var(--hairline)] disabled:cursor-not-allowed disabled:border-muted-foreground disabled:text-muted-foreground";
 export const CHIP_BUTTON =
   "inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-muted-foreground px-3 py-1.5 text-sm text-foreground transition-colors hover:border-[var(--pen)] hover:text-[var(--pen)] active:bg-[var(--hairline)] disabled:opacity-50 sm:min-h-[36px]";
 /** A link inside a sentence. */

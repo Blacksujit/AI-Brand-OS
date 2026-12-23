@@ -112,7 +112,7 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
           {value.length >= maxLength * NEAR_LIMIT ? REDPEN_COPY.nearLimit(value.length, maxLength) : null}
         </p>
       ) : (
-        <div className="mt-2 flex items-baseline justify-between gap-4 text-xs tabular-nums text-muted-foreground">
+        <div className="mt-2 flex items-baseline justify-between gap-4 text-sm tabular-nums text-muted-foreground">
           <span aria-live="polite">
             {value.trim() ? (scorable ? REDPEN_COPY.liveScore(report.score, markedCount) : feedback) : ""}
           </span>

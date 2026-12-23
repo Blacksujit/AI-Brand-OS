@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { GUMROAD_COPY, isPayableItemId, isSoldOut, PAY_NOTICE, payableItems, seatsLine, TURN_ON_PRO, type PayableItemId } from "@/features/offer/content";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { UpiPayment } from "@/features/offer/components/UpiPayment";
-import { SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
+import { LARGE_SOLID_BUTTON, PAGE_HEADING_SIZE, TEXT_BUTTON } from "@/features/redpen/styles";
 import { siteConfig } from "@/lib/config/site";
 import { isValidUpiId } from "@/lib/payments/upi";
 
@@ -43,7 +43,7 @@ export default function PayPage({ params }: PayPageProps) {
         <Link href="/pricing" className={TEXT_BUTTON}>
           Back to pricing
         </Link>
-        <h1 className={`font-display uppercase mt-4 text-[48px] leading-[0.9] sm:text-[72px]`}>{item.name}</h1>
+        <h1 className={`font-display uppercase mt-4 ${PAGE_HEADING_SIZE}`}>{item.name}</h1>
         <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{item.covers}</p>
 
         {params.item === "founding-pro" ? <p className="mt-3 text-sm font-bold">{seatsLine()}</p> : null}
@@ -58,7 +58,7 @@ export default function PayPage({ params }: PayPageProps) {
                 <div className="mb-10 border-b border-foreground/20 pb-10">
                   <h2 className="text-xl font-bold">{GUMROAD_COPY.heading}</h2>
                   <p className="mt-2 max-w-prose leading-relaxed text-muted-foreground">{GUMROAD_COPY.body}</p>
-                  <a href={gumroad} target="_blank" rel="noopener noreferrer" className={`${SOLID_BUTTON} mt-5`}>
+                  <a href={gumroad} target="_blank" rel="noopener noreferrer" className={`${LARGE_SOLID_BUTTON} mt-5 w-full sm:w-auto`}>
                     {GUMROAD_COPY.button}
                   </a>
                   <p className="mt-3">
@@ -74,7 +74,7 @@ export default function PayPage({ params }: PayPageProps) {
           ) : email ? (
             <a
               href={`mailto:${email}?subject=${encodeURIComponent(`I want to buy ${item.name}`)}`}
-              className={SOLID_BUTTON}
+              className={`${LARGE_SOLID_BUTTON} w-full sm:w-auto`}
             >
               Buy by email
             </a>

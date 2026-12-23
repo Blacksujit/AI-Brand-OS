@@ -63,7 +63,7 @@ function VersionCard({ version }: { version: ChannelVersion }) {
           <li key={i} className="border-l-2 border-[var(--hairline)] pl-4">
             <p className="whitespace-pre-line text-[15px] text-foreground">{part}</p>
             <div className="mt-2 flex items-center justify-between gap-3">
-              <span className="text-xs tabular-nums text-muted-foreground">
+              <span className="text-sm tabular-nums text-muted-foreground">
                 {weightedLength(part, channel)} / {maxChars}
               </span>
               <CopyButton text={part} label={REDPEN_COPY.copyPart(name, i + 1)} />

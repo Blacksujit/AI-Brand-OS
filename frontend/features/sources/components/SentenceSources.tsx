@@ -15,7 +15,7 @@ interface SentenceSourcesProps {
   edited: boolean;
 }
 
-const CHIP = "inline-block rounded-[4px] border border-muted-foreground px-2 py-1 text-xs text-muted-foreground";
+const CHIP = "inline-block rounded-[4px] border border-muted-foreground px-2 py-1 text-sm text-muted-foreground";
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -51,7 +51,7 @@ function SourceChip({ source, answers, facts }: { source: SourceRef; answers: re
       >
         {SOURCES_COPY.chip(source)}
       </summary>
-      <p className="mt-1 max-w-md text-xs text-muted-foreground">{asked}</p>
+      <p className="mt-1 max-w-md text-sm text-muted-foreground">{asked}</p>
     </details>
   );
 }
@@ -63,7 +63,7 @@ function SentenceRow({ sentence, answers, facts }: { sentence: SentenceAttributi
     return (
       <li className="text-sm text-foreground" title={closest.length > 0 ? SOURCES_COPY.closest(closest) : undefined}>
         <span>{withMarks(sentence.text, sentence.unsourced)}</span>{" "}
-        <span className="text-xs font-bold text-[var(--pen)]">{SOURCES_COPY.unsourced}</span>
+        <span className="text-sm font-bold text-[var(--pen)]">{SOURCES_COPY.unsourced}</span>
       </li>
     );
   }
