@@ -47,7 +47,7 @@ export function QuestionStep(props: QuestionStepProps) {
         <span className="ml-3">{copy.of(index + 1, count)}</span>
       </p>
       <div className="mt-3">
-        <StepHeading headingRef={headingRef}>
+        <StepHeading headingRef={headingRef} size="question">
           <label htmlFor="step-answer">{question.ask}</label>
         </StepHeading>
       </div>

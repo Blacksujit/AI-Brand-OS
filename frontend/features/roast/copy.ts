@@ -27,8 +27,6 @@ export const ROASTER_COPY = {
     "We don't store your post. Google's Gemini reads it, and Google may keep it and use it to improve its products. If Gemini is busy, Groq may do your rewrite instead. Leave out anything confidential.",
   privacyLink: "How we handle your text",
   examplesLabel: "Try a made-up one:",
-  submit: "Roast it",
-  again: "Roast another post",
   translationLabel: "What it actually says:",
   noMarks: "Nothing to strike. The score comes from the shape of the post, not single phrases.",
   quickCheck: "Quick check only: this is what the word checks found.",

@@ -20,7 +20,7 @@ import { BriefQuestions } from "@/features/brief/components/BriefQuestions";
 import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
 import { Paywall } from "@/features/redpen/components/Paywall";
 import { RewriteResult } from "@/features/redpen/components/RewriteResult";
-import { LABEL, TEXT_BUTTON } from "@/features/redpen/styles";
+import { INK_ALERT, LABEL, TEXT_BUTTON } from "@/features/redpen/styles";
 import { scrollToRef, useLoadingLine } from "@/features/redpen/ui";
 import { LOADING_LINE_INTERVAL_MS } from "@/features/roast/copy";
 import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
@@ -200,7 +200,7 @@ export function BriefFlow() {
             {loadingLine}
           </p>
           {error && !paywall && (
-            <p role="alert" className="max-w-3xl border border-[var(--pen)] px-4 py-3 text-sm text-[var(--pen)]">
+            <p role="alert" className={INK_ALERT}>
               {error}
             </p>
           )}

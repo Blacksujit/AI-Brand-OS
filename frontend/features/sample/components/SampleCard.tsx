@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LARGE_SOLID_BUTTON, OUTLINE_BUTTON } from "@/features/redpen/styles";
+import { LARGE_OUTLINE_BUTTON } from "@/features/redpen/styles";
 import { SAMPLE_SEGMENTS, SAMPLE_STAMP, SAMPLE_TAG } from "@/features/sample/sampleDraft";
 import { PEN_TIMING, penFrames, planPen, type MarkBox } from "@/features/sample/penPlan";
 import { SAMPLE_COPY as copy } from "@/features/sample/copy";
@@ -141,45 +141,48 @@ export function SampleCard({ pasteTargetId }: SampleCardProps) {
   }
 
   return (
-    <section aria-labelledby="sample-title" className="relative overflow-x-clip px-4 pb-6 pt-6">
+    <section aria-labelledby="sample-title" className="pb-6">
       <h2 id="sample-title" className="sr-only">
         {copy.title}
       </h2>
-      <div ref={cardRef} data-state={state} className="sample-card relative" onClick={state === "playing" ? finish : undefined}>
-        <span className="font-hand absolute left-5 top-2 text-[22px] font-bold leading-tight text-[#7a6a3a]">{SAMPLE_TAG}</span>
-        <p className="sample-text">
-          {SAMPLE_SEGMENTS.map((seg, i) =>
-            seg.kind === "text" ? (
-              <span key={i}>{seg.text}</span>
-            ) : (
-              <span key={i} data-mark className="sample-mark">
-                {seg.text}
-                <span className="sr-only">{` (generic phrase: ${seg.note})`}</span>
-                {seg.style === "strike" ? <span data-strike aria-hidden="true" className="sample-strike" /> : <span data-ring aria-hidden="true" className="sample-ring" />}
-                <span data-note aria-hidden="true" className="sample-note font-hand">
-                  {seg.note}
+      {/* Only the card is clipped (its tape and pen reach past the edge); clipping the buttons would cut their focus ring. */}
+      <div className="overflow-x-clip px-4 pt-6">
+        <div ref={cardRef} data-state={state} className="sample-card relative" onClick={state === "playing" ? finish : undefined}>
+          <span className="font-hand absolute left-5 top-2 text-[22px] font-bold leading-tight text-[#7a6a3a]">{SAMPLE_TAG}</span>
+          <p className="sample-text">
+            {SAMPLE_SEGMENTS.map((seg, i) =>
+              seg.kind === "text" ? (
+                <span key={i}>{seg.text}</span>
+              ) : (
+                <span key={i} data-mark className="sample-mark">
+                  {seg.text}
+                  <span className="sr-only">{` (generic phrase: ${seg.note})`}</span>
+                  {seg.style === "strike" ? <span data-strike aria-hidden="true" className="sample-strike" /> : <span data-ring aria-hidden="true" className="sample-ring" />}
+                  <span data-note aria-hidden="true" className="sample-note font-hand">
+                    {seg.note}
+                  </span>
                 </span>
-              </span>
-            ),
-          )}
-        </p>
-        <span data-stamp className="sample-stamp font-display">
-          {SAMPLE_STAMP}
-        </span>
-        <svg ref={penRef} aria-hidden="true" viewBox="0 0 44 44" className="sample-pen">
-          <path d="M4 40 L8 30 L34 4 L40 10 L14 36 Z" fill="var(--ink)" />
-          <path d="M4 40 L8 30 L14 36 Z" fill="var(--pen)" />
-        </svg>
+              ),
+            )}
+          </p>
+          <span data-stamp className="sample-stamp font-display">
+            {SAMPLE_STAMP}
+          </span>
+          <svg ref={penRef} aria-hidden="true" viewBox="0 0 44 44" className="sample-pen">
+            <path d="M4 40 L8 30 L34 4 L40 10 L14 36 Z" fill="var(--ink)" />
+            <path d="M4 40 L8 30 L14 36 Z" fill="var(--pen)" />
+          </svg>
+        </div>
       </div>
       <p className="mt-8 text-sm text-muted-foreground">{copy.note}</p>
       <div className="mt-4 flex flex-wrap gap-3">
         {!reduced && (
-          <button type="button" onClick={state === "playing" ? finish : replay} className={LARGE_SOLID_BUTTON}>
+          <button type="button" onClick={state === "playing" ? finish : replay} className={`${LARGE_OUTLINE_BUTTON} w-full sm:w-auto`}>
             {state === "playing" ? copy.skip : copy.mark}
           </button>
         )}
         {pasteTargetId && (
-          <button type="button" onClick={pasteMine} className={`${OUTLINE_BUTTON} min-h-[52px] text-lg`}>
+          <button type="button" onClick={pasteMine} className={`${LARGE_OUTLINE_BUTTON} w-full sm:w-auto`}>
             {copy.paste}
           </button>
         )}

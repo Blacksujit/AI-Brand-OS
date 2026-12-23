@@ -24,12 +24,12 @@ export default function TermsPage() {
       </p>
       <ul>
         <li>
-          <strong>Free:</strong> Specifics checks with no signup, and a few fixes in total once you sign in.
+          <strong>Free:</strong> Specifics checks with no signup, and a few posts in total once you sign in.
         </li>
         <li>
-          <strong>Pro:</strong> a 30-day or 12-month pass with a set number of fixes per period, as shown on the{" "}
+          <strong>Pro:</strong> a 30-day or 12-month pass with a set number of posts per period, as shown on the{" "}
           <Link href="/pricing">pricing page</Link>. Each payment covers one period, starting when we confirm the
-          payment. It doesn&apos;t renew automatically: to continue, you pay again. Unused fixes don&apos;t carry over.
+          payment. It doesn&apos;t renew automatically: to continue, you pay again. Unused posts don&apos;t carry over.
         </li>
         <li>
           <strong>Done for you:</strong> a one-time order in which we write the posts for you.

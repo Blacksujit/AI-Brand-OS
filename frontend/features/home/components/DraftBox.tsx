@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { activePersonKey } from "@/features/people/activeKey";
 import { canSubmitPost, LivePenInput } from "@/features/redpen/components/LivePenInput";
-import { LARGE_SOLID_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
+import { INK_ALERT, LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
 import { tabStore } from "@/features/redpen/useFlowPersistence";
 import { HOME_COPY } from "@/features/home/copy";
 import { handOffDraft } from "@/features/home/handoff";
@@ -53,15 +53,15 @@ export function DraftBox() {
         minRows={4}
       />
       {refused && (
-        <p role="alert" className="mt-4 border border-[var(--pen)] px-4 py-3 text-sm text-[var(--pen)]">
+        <p role="alert" className={`mt-4 ${INK_ALERT}`}>
           {copy.draftRefused}{" "}
-          <Link href="/try" className={TEXT_LINK}>
+          <Link href="/try" className="underline underline-offset-4">
             {copy.draftOpenEditor}
           </Link>
         </p>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <button type="submit" disabled={post.trim() === "" || !canSubmitPost(post)} className={LARGE_SOLID_BUTTON}>
+        <button type="submit" disabled={post.trim() === "" || !canSubmitPost(post)} className={`${LARGE_SOLID_BUTTON} w-full sm:w-auto`}>
           {copy.draftButton}
         </button>
         <span className="min-w-0 flex-1 basis-60 text-sm text-muted-foreground">{copy.draftNote}</span>

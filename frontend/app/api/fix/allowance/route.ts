@@ -50,7 +50,7 @@ async function allowance(request: NextRequest, session: AuthSession | null): Pro
     }
     const id = await verifiedUserId(session);
     if (!id) {
-      return reply(401, { error: "signin", message: `Sign in with Google to get ${FREE_REWRITES} free rewrites.` });
+      return reply(401, { error: "signin", message: `Sign in with Google to get ${FREE_REWRITES} free posts.` });
     }
     const { remaining, limit } = await fixQuota.remaining(`user:${id}`, undefined);
     return reply(200, { plan: "free", remaining, limit });

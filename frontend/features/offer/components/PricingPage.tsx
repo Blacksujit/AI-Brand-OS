@@ -5,24 +5,24 @@ import { PayButton } from "@/features/offer/components/PayButton";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { formatInr, PlanRow, Price } from "@/features/offer/components/PlanRow";
 import { ProPurchase } from "@/features/offer/components/ProPurchase";
-import { OUTLINE_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
+import { OUTLINE_BUTTON, PAGE_HEADING_SIZE, TEXT_BUTTON } from "@/features/redpen/styles";
 
 function Pricing() {
   return (
     <section className="mx-auto max-w-5xl px-6 pb-16 pt-10 sm:pt-16">
-      <h1 className="font-display text-[44px] uppercase leading-[0.95] text-foreground sm:text-[72px]">
+      <h1 className={`font-display uppercase text-foreground ${PAGE_HEADING_SIZE}`}>
         Post like you, every week.
       </h1>
       <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">
-        Roasts are always free, and your first {FREE_REWRITES} fixes are too. Pro fixes every post you write and gets it
-        ready for LinkedIn, X and Threads. {chargePromise}
+        Marking a draft is always free, and so are your first {FREE_REWRITES} posts. Pro gives you {proPlan.periodFixes} posts in 30
+        days, each ready for LinkedIn, X and Threads. {chargePromise}
       </p>
 
       <div className="mt-12 border-b border-[var(--hairline)]">
         <PlanRow name={freePlan.name} audience={freePlan.audience} summary={freePlan.summary} includes={freePlan.includes}>
           <Price inr={0} />
           <Link href="/" className={`${OUTLINE_BUTTON} mt-5 w-full`}>
-            Fix a post free
+            Write a post free
           </Link>
         </PlanRow>
 
@@ -47,18 +47,20 @@ function Pricing() {
 
 function Faq() {
   return (
-    <section id="faq" className="mx-auto max-w-3xl scroll-mt-12 px-6 pb-20">
+    <section id="faq" className="mx-auto max-w-5xl scroll-mt-12 px-6 pb-20">
       <h2 className="font-display text-3xl uppercase sm:text-4xl">Questions</h2>
-      <dl className="mt-6 divide-y divide-[var(--hairline)]">
+      <dl className="mt-6 max-w-3xl divide-y divide-[var(--hairline)]">
         {faqs.map((item) => (
           <div key={item.q} className="py-5">
             <dt className="font-semibold">{item.q}</dt>
             <dd className="mt-2 leading-relaxed text-muted-foreground">
               {item.a}
               {item.link && (
-                <Link href={item.link.href} className={`${TEXT_BUTTON} mt-2 flex`}>
-                  {item.link.label}
-                </Link>
+                <div className="mt-2">
+                  <Link href={item.link.href} className={TEXT_BUTTON}>
+                    {item.link.label}
+                  </Link>
+                </div>
               )}
             </dd>
           </div>

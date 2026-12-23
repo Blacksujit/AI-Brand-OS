@@ -77,11 +77,11 @@ async function rewrite(request: NextRequest, session: AuthSession | null, starte
   let subject = clientIp(request, process.env.EDGE_SECRET);
   if (!pro) {
     if (!session) {
-      return fail(503, { error: "unavailable", message: "Sign-in is offline right now, so free rewrites are too. Try again soon." });
+      return fail(503, { error: "unavailable", message: "Sign-in is offline right now, so free posts are too. Try again soon." });
     }
     const id = await verifiedUserId(session);
     if (!id) {
-      return fail(401, { error: "signin", message: `Sign in with Google to get ${FREE_REWRITES} free rewrites.` });
+      return fail(401, { error: "signin", message: `Sign in with Google to get ${FREE_REWRITES} free posts.` });
     }
     subject = `user:${id}`;
   }
@@ -91,11 +91,11 @@ async function rewrite(request: NextRequest, session: AuthSession | null, starte
       error: "code",
       reason: "used_up",
       // A code's fixes never reset (QuotaGuard counts per code): another payment brings another code.
-      message: "You've used every fix on this code. Need more? Pay for another period to get a new code.",
+      message: "You've used every post on this code. Need more? Pay for another period to get a new code.",
     });
   }
   if (!fix.allowed) {
-    return fail(402, { error: "quota", remaining: 0, message: `You've used your ${FREE_REWRITES} free rewrites. Pro gives you 200 a month.` });
+    return fail(402, { error: "quota", remaining: 0, message: `You've used your ${FREE_REWRITES} free posts. Pro gives you 200 a month.` });
   }
 
   const llm = withModelBudget(
@@ -138,13 +138,13 @@ async function rewrite(request: NextRequest, session: AuthSession | null, starte
     if (error instanceof DailyLimitError) {
       return fail(503, {
         error: "unavailable",
-        message: "We've reached our writing limit for today. Try again tomorrow. This didn't use a fix.",
+        message: "We've reached our writing limit for today. Try again tomorrow. This didn't use a post.",
       });
     }
     return fail(503, {
       error: "unavailable",
       message: isBusy(error)
-        ? "We're busy right now. Try again in a minute. This didn't use a fix."
+        ? "We're busy right now. Try again in a minute. This didn't use a post."
         : "The rewrite didn't come out right. Try once more.",
     });
   }

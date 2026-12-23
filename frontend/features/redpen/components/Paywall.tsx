@@ -38,7 +38,7 @@ export function Paywall({ initialCode, onUseCode, busy, error, copy, autoFocus =
   }, [autoFocus]);
 
   return (
-    <section aria-label={copy.paywallTitle} className="max-w-2xl border border-foreground bg-[var(--sheet)] p-6 sm:p-8">
+    <section aria-label={copy.paywallTitle} className="max-w-3xl border border-foreground bg-[var(--sheet)] p-6 sm:p-8">
       <h3 ref={titleRef} tabIndex={-1} className="text-2xl font-extrabold text-foreground focus:outline-none">
         {copy.paywallTitle}
       </h3>

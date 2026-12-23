@@ -316,3 +316,7 @@ test("a damaged draft, or one whose questions left the bank, is dropped", () => 
   assert.equal(parseBriefDraft({ questionIds: [...ids, ids[0]], answers }, BRIEF_QUESTIONS), null);
   assert.equal(parseBriefDraft({ questionIds: ids, answers: { [ids[0]!]: 5 } }, BRIEF_QUESTIONS), null);
 });
+
+test("brief messages count in posts, the same unit the pricing page sells", () => {
+  for (const [name, message] of Object.entries(BRIEF_MESSAGES)) assert.doesNotMatch(message, /\b(fix|fixes|rewrites?)\b/i, name);
+});

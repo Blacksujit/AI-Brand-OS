@@ -12,7 +12,7 @@ import { greetingOf, HOME_COPY, isMonday, marginOf, planViewOf } from "@/feature
 import { loadAccessCode } from "@/features/offer/accessCode";
 import { proPlan } from "@/features/offer/content";
 import { useRecentPosts } from "@/features/posts/useRecentPosts";
-import { LARGE_SOLID_BUTTON, STEP_COLUMN, STEP_HEADING } from "@/features/redpen/styles";
+import { LARGE_SOLID_BUTTON, PAGE_HEADING_SIZE, STEP_COLUMN, STEP_HEADING } from "@/features/redpen/styles";
 import { useFactVault } from "@/features/vault/useFactVault";
 import { useVoiceProfile } from "@/features/voice/useVoiceProfile";
 import type { FixAllowanceResponse } from "@/lib/fix/schema";
@@ -87,7 +87,7 @@ export function HomeWorkspace() {
       <div className="flex flex-col gap-12 lg:flex-row lg:gap-16">
         <div className="min-w-0 flex-1">
           {greeting && <p className="font-hand text-3xl text-[var(--pen)]">{greeting}</p>}
-          <h1 className={`mt-2 font-display uppercase ${STEP_HEADING} text-[44px] leading-[0.95] sm:text-[64px]`}>{copy.title}</h1>
+          <h1 className={`mt-2 font-display uppercase ${STEP_HEADING} ${PAGE_HEADING_SIZE} text-balance`}>{copy.title}</h1>
           {view === "pro" && monday && <MondayCard />}
           <DraftBox />
         </div>
