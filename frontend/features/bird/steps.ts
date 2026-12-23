@@ -13,6 +13,10 @@ export class StepQueue {
     this.steps = [...steps];
   }
 
+  add(steps: readonly Step[]): void {
+    this.steps.push(...steps);
+  }
+
   get done(): boolean {
     return this.steps.length === 0;
   }

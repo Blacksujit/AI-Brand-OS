@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { FixQuestion } from "@/lib/fix/schema";
 import { proPlan } from "@/features/offer/content";
 import { marginOf } from "@/features/home/copy";
-import { PenBoxes } from "@/features/home/components/PlanMargin";
+import { PenBoxes } from "@/features/home/components/PenBoxes";
 import { REDPEN_COPY, STEP_COPY } from "@/features/redpen/copy";
 import { ACTION_ROW, INK_ALERT, LARGE_SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
 import { AccessCodeForm } from "@/features/redpen/components/AccessCodeForm";
