@@ -9,7 +9,7 @@ import { TEXT_BUTTON } from "@/features/redpen/styles";
 import type { Fact } from "@/lib/vault/vault";
 
 const copy = HOME_COPY.desk;
-const CARD_SIZE = "h-[72px] w-full max-w-[152px] lg:h-[88px] lg:max-w-[236px]";
+const CARD_SIZE = "h-[72px] w-full max-w-[152px] sm:max-w-[176px] lg:h-[88px] lg:max-w-[236px]";
 /** Longer than this doesn't fit two lines of large handwriting. */
 const SHORT_FACT = 34;
 
@@ -36,18 +36,18 @@ export function FactTable({ facts, slots, onSlots, children }: FactTableProps) {
         <p aria-live="polite" className="mb-2.5 mt-[18px] min-h-[26px] text-muted-foreground">
           {line}
         </p>
-        <div aria-hidden="true" className="flex flex-col items-center gap-2.5 lg:gap-3">
+        <div aria-hidden="true" className="flex flex-col items-center gap-2.5 sm:flex-row sm:justify-center lg:flex-col lg:justify-start lg:gap-3">
           {slots.map((_, index) => (
             <div key={index} data-slot="" className={`${CARD_SIZE} border border-dashed border-muted-foreground`} />
           ))}
         </div>
       </div>
       <div className="mt-[34px] flex flex-col lg:mt-0 lg:flex-1">
-        <ul aria-label={copy.facts} className="grid flex-1 grid-cols-2 content-start gap-x-4 gap-y-[22px] lg:content-evenly lg:gap-y-[26px]">
+        <ul aria-label={copy.facts} className="grid flex-1 grid-cols-2 content-start gap-x-4 gap-y-[22px] sm:grid-cols-3 lg:grid-cols-2 lg:content-evenly lg:gap-y-[26px]">
           {hand.map((id) => {
             const text = facts.find((fact) => fact.id === id)?.text ?? "";
             return (
-              <li key={id} className="flex even:justify-end">
+              <li key={id} className="flex max-sm:even:justify-end sm:max-lg:justify-center lg:even:justify-end">
                 <button
                   type="button"
                   data-card={id}
