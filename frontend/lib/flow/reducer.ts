@@ -105,7 +105,7 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
         accessCode: action.code || state.accessCode,
         rejectedCode: "",
         paywall: null,
-        rewrite: { result: action.result, text: action.result.post, paid: action.code !== "" },
+        rewrite: { result: action.result, text: action.result.post, paid: action.code !== "", ...(action.given && { given: action.given }) },
         busy: null,
         step: "post",
       };

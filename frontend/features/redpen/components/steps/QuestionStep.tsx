@@ -1,14 +1,19 @@
 "use client";
 
 import type { FormEvent, RefObject } from "react";
+import { quoteContext } from "@/lib/fix/quoteContext";
 import { FIX_ANSWER_MAX, type FixQuestion } from "@/lib/fix/schema";
 import { REDPEN_COPY, STEP_COPY } from "@/features/redpen/copy";
-import { LARGE_SOLID_BUTTON, LINE_INPUT, TEXT_BUTTON } from "@/features/redpen/styles";
+import { ACTION_ROW, LARGE_SOLID_BUTTON, SHEET_LINE_INPUT, TEXT_BUTTON } from "@/features/redpen/styles";
 import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
 
 interface QuestionStepProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
+  /** The draft the questions were asked about. */
+  draft: string;
   question: FixQuestion;
+  /** The question before this one with its answer; null on the first question, or when it was skipped. */
+  previous: { ask: string; answer: string } | null;
   index: number;
   count: number;
   answer: string;
@@ -24,10 +29,11 @@ interface QuestionStepProps {
   busy: boolean;
 }
 
-/** One question: the user's own phrase struck through, the question, one line to answer. */
+/** One question on a sheet: their last answer, their own sentence with the phrase struck, the question, one line to answer. */
 export function QuestionStep(props: QuestionStepProps) {
-  const { headingRef, question, index, count, answer, onAnswer, onNext, onSkip, onBack, canWriteNow, onWrite, fallback, busy } = props;
+  const { headingRef, draft, question, previous, index, count, answer, onAnswer, onNext, onSkip, onBack, canWriteNow, onWrite, fallback, busy } = props;
   const copy = STEP_COPY.question;
+  const line = quoteContext(draft, question.quote);
   const last = index === count - 1;
   const hasAnswerHere = answer.trim() !== "";
   // On the last question, "Write my post" needs at least one answer anywhere.
@@ -41,27 +47,37 @@ export function QuestionStep(props: QuestionStepProps) {
   }
 
   return (
-    <form onSubmit={submit} className="max-w-3xl">
-      <p className="text-sm text-muted-foreground">
-        <mark className="pen-strike text-foreground">&ldquo;{question.quote}&rdquo;</mark>
-        <span className="ml-3">{copy.of(index + 1, count)}</span>
-      </p>
-      <div className="mt-3">
-        <StepHeading headingRef={headingRef} size="question">
-          <label htmlFor="step-answer">{question.ask}</label>
-        </StepHeading>
+    <form onSubmit={submit}>
+      <div className="border border-foreground bg-[var(--sheet)] px-5 py-6 sm:px-11 sm:py-9">
+        <p className="text-muted-foreground">{copy.of(index + 1, count)}</p>
+        {previous && (
+          <dl className="mt-4 border-y border-[var(--hairline)] py-4">
+            <dt className="text-muted-foreground">{previous.ask}</dt>
+            <dd className="mt-0.5 line-clamp-4 break-words text-lg font-bold leading-snug text-foreground">{previous.answer}</dd>
+          </dl>
+        )}
+        <p className="mt-5 break-words text-lg text-foreground sm:text-[21px]">
+          {line.before}
+          <mark className="pen-strike-bare bg-transparent text-foreground">{line.quote}</mark>
+          {line.after}
+        </p>
+        <div className="mt-4">
+          <StepHeading headingRef={headingRef} size="question">
+            <label htmlFor="step-answer">{question.ask}</label>
+          </StepHeading>
+        </div>
+        <input
+          id="step-answer"
+          type="text"
+          value={answer}
+          maxLength={FIX_ANSWER_MAX}
+          onChange={(event) => onAnswer(event.target.value)}
+          placeholder={copy.placeholder}
+          className={`${SHEET_LINE_INPUT} mt-5`}
+        />
       </div>
-      <input
-        id="step-answer"
-        type="text"
-        value={answer}
-        maxLength={FIX_ANSWER_MAX}
-        onChange={(event) => onAnswer(event.target.value)}
-        placeholder={copy.placeholder}
-        className={`${LINE_INPUT} mt-6 text-[19px]`}
-      />
-      <div className="mt-8 flex flex-wrap items-center gap-4">
-        <button type="submit" disabled={mainDisabled} className={LARGE_SOLID_BUTTON}>
+      <div className={ACTION_ROW}>
+        <button type="submit" disabled={mainDisabled} className={`${LARGE_SOLID_BUTTON} w-full sm:w-auto`}>
           {last ? copy.write : copy.next}
         </button>
         {index > 0 && (

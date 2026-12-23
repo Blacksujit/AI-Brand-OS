@@ -48,3 +48,7 @@ test("the offer does not promise daily or signup-free fixes, nor rule out cards"
   assert.doesNotMatch(offer, /\b(fixes|rewrites)\b/, "the unit people buy is a post, in one word everywhere");
   assert.match(offer, /license key/);
 });
+
+test("the short Pro list gives the same number of posts as the plan", () => {
+  assert.match(proPlan.inShort[0] ?? "", new RegExp(`^${proPlan.periodFixes} posts`));
+});

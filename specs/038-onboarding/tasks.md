@@ -17,10 +17,10 @@ then checked on staging signed in and out at 390 and 1440 with the mistake ledge
 - [x] T9 Marking failed.
 
 ## PR 3: questions to first post [12, 14, 15, 17, 18]
-- [ ] T10 Questions on one sheet.
-- [ ] T11 Writing, normal and slow; writing failed.
-- [ ] T12 First post: threads from line to source, keep the facts.
-- [ ] T13 Free posts used.
+- [x] T10 Questions on one sheet.
+- [x] T11 Writing, normal and slow; writing failed.
+- [x] T12 First post: threads from line to source, keep the facts.
+- [x] T13 Free posts used.
 
 ## PR 4: the bird
 - [ ] T14 The bird and its scenes (`DESIGN.md`, "The bird"), loaded only where used, still under reduced motion.

@@ -17,6 +17,11 @@ export const LABEL = "rounded-[4px] border border-foreground px-2 py-0.5 text-sm
 /** One-line answer on a rule. Pencil, not hairline: the rule is the field's only edge. */
 export const LINE_INPUT =
   "block min-h-[44px] w-full border-0 border-b border-muted-foreground bg-transparent px-0 py-2 text-foreground placeholder:text-muted-foreground focus:border-foreground";
+/** A one-line field drawn as a box. */
+export const BOX_INPUT = "block min-h-[46px] w-full rounded-[4px] border border-foreground bg-[var(--sheet)] px-3 py-2 text-foreground";
+/** The answer field when it is the one thing to fill in on a sheet: a heavier rule, in ink (spec 038). */
+export const SHEET_LINE_INPUT =
+  "block min-h-[44px] w-full border-0 border-b-2 border-foreground bg-transparent px-0 py-2 text-[19px] text-foreground placeholder:text-muted-foreground";
 
 /** The one primary action on a step screen: 52px tall, 18px text (spec 007 canvas). Phones and desktop alike. */
 export const LARGE_SOLID_BUTTON =

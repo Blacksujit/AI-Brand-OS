@@ -16,6 +16,7 @@ import { HomeStep } from "@/features/redpen/components/steps/HomeStep";
 import { DraftStep } from "@/features/redpen/components/steps/DraftStep";
 import { MarkedStep } from "@/features/redpen/components/steps/MarkedStep";
 import { WaitStep } from "@/features/redpen/components/steps/WaitStep";
+import { WritingStep } from "@/features/redpen/components/steps/WritingStep";
 import { QuestionStep } from "@/features/redpen/components/steps/QuestionStep";
 import { PostStep } from "@/features/redpen/components/steps/PostStep";
 import { LimitStep } from "@/features/redpen/components/steps/LimitStep";
@@ -29,7 +30,6 @@ import { useVoiceProfile } from "@/features/voice/useVoiceProfile";
 import { VoiceSheet } from "@/features/voice/components/VoiceSheet";
 import { useFactVault } from "@/features/vault/useFactVault";
 import { useRecentPosts } from "@/features/posts/useRecentPosts";
-import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
 import { VaultSheet } from "@/features/vault/components/VaultSheet";
 
 /**
@@ -47,6 +47,7 @@ export function StepFlow({ free }: { free: number }) {
   const vault = useFactVault(accessCode.trim() !== "");
   const recent = useRecentPosts();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const limitErrorRef = useRef<HTMLParagraphElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const ready = useFlowPersistence(state, dispatch);
@@ -64,7 +65,8 @@ export function StepFlow({ free }: { free: number }) {
   const draftNotMarked = markFailed && (step === "home" || step === "draft");
   // Sign-in and the failed rewrite are drawn over the last question. A restored flow has no error, so a load moves nothing.
   const rewriteStopped = step === "question" && !rewrite && paywall === null && busy === null && error !== null;
-  useHeadingFocus(draftNotMarked || rewriteStopped, headingRef);
+  const outOfPosts = paywall === "fixes" && busy === null;
+  useHeadingFocus(draftNotMarked || rewriteStopped || outOfPosts, headingRef, limitErrorRef);
 
   // "Mark my draft" was already pressed on /home. Starting clears the mark, so it runs once and a reload doesn't repeat it.
   const markNow = ready && markOnLoad;
@@ -85,19 +87,14 @@ export function StepFlow({ free }: { free: number }) {
 
   function screen(): ReactNode {
     const items = questions?.items ?? [];
+    const changeAnswers = (): void => dispatch({ type: "goTo", step: "question", questionIndex: 0 });
 
-    if (busy === "roast" || busy === "questions" || (busy === "rewrite" && step !== "post")) {
-      return (
-        <WaitStep
-          key={busy}
-          headingRef={headingRef}
-          kind={busy}
-          draft={busy === "roast" ? post : roastedPost}
-          questions={items}
-          answers={answers}
-          slow={slow}
-        />
-      );
+    if (busy === "roast" || busy === "questions") {
+      return <WaitStep key={busy} headingRef={headingRef} kind={busy} draft={busy === "roast" ? post : roastedPost} slow={slow} />;
+    }
+
+    if (busy === "rewrite" && step !== "post") {
+      return <WritingStep headingRef={headingRef} draft={roastedPost} questions={items} answers={answers} slow={slow} />;
     }
 
     if (draftNotMarked) {
@@ -115,6 +112,12 @@ export function StepFlow({ free }: { free: number }) {
       return (
         <LimitStep
           headingRef={headingRef}
+          errorRef={limitErrorRef}
+          free={free}
+          draft={roastedPost}
+          questions={items}
+          answers={answers}
+          onChange={changeAnswers}
           initialCode={rejectedCode || accessCode}
           onUseCode={(code) => void runRewrite({ code, at: "fixes" })}
           busy={busy !== null}
@@ -125,16 +128,16 @@ export function StepFlow({ free }: { free: number }) {
     }
 
     if (step === "question" && questions && !rewrite && busy === null && (error || signIn)) {
-      const change = (): void => dispatch({ type: "goTo", step: "question", questionIndex: 0 });
       if (!signIn) {
         return (
           <FailedStep
             headingRef={headingRef}
+            draft={roastedPost}
             questions={items}
             answers={answers}
             error={error ?? ""}
             onTryAgain={() => void runRewrite()}
-            onChange={change}
+            onChange={changeAnswers}
             busy={busy !== null}
             notice={notice}
           />
@@ -148,7 +151,7 @@ export function StepFlow({ free }: { free: number }) {
           answers={answers}
           free={free}
           signInHref={googleSignInHref("/try")}
-          onChange={change}
+          onChange={changeAnswers}
           onCode={(code, onScreen) => {
             dispatch({ type: "codeLoaded", code });
             if (onScreen) void runRewrite({ code, at: "fixes" });
@@ -165,17 +168,23 @@ export function StepFlow({ free }: { free: number }) {
           questions={items}
           answers={answers}
           onWrite={() => void runRewrite()}
-          onChange={change}
+          onChange={changeAnswers}
           signedOut={signInStep}
         />
       );
     }
 
     if (step === "post" && rewrite) {
+      // With no post left, a rewrite would swap this finished one for the limit screen.
+      const canRewrite = accessCode.trim() !== "" || rewrite.result.remaining > 0;
       return (
         <PostStep
           headingRef={headingRef}
+          // A new post starts fresh: nothing open, picked or already kept.
+          key={rewrite.result.post}
           rewrite={rewrite}
+          draft={roastedPost}
+          free={free}
           onEdit={(text) => dispatch({ type: "editRewrite", text })}
           onLockedTap={tapLocked}
           paywall={
@@ -194,17 +203,8 @@ export function StepFlow({ free }: { free: number }) {
           answers={rewriteAnswers}
           facts={rewriteFacts}
           notice={notice}
-          savePrompt={
-            rewriteAnswers.some((item) => item.answer !== "") ? (
-              <div className="mt-10">
-                <VaultSavePrompt
-                  savedFor={rewrite.result}
-                  onSave={() => vault.saveAnswers(rewriteAnswers)}
-                  storageRefused={vault.storageRefused}
-                />
-              </div>
-            ) : null
-          }
+          onKeep={() => vault.saveAnswers(rewriteAnswers)}
+          storageRefused={vault.storageRefused}
           tools={
             <>
               <VoiceSheet
@@ -212,7 +212,7 @@ export function StepFlow({ free }: { free: number }) {
                 maxPosts={voice.maxPosts}
                 onSave={voice.save}
                 onRemove={voice.clear}
-                onRewriteInVoice={voice.profile && !rewrite.result.voiced ? () => void runRewrite() : undefined}
+                onRewriteInVoice={voice.profile && !rewrite.result.voiced && canRewrite ? () => void runRewrite() : undefined}
                 busy={busy !== null}
               />
               {/* Always shown: on a new browser the vault is empty and import is how facts come back. */}
@@ -235,10 +235,14 @@ export function StepFlow({ free }: { free: number }) {
     if (step === "question" && questions) {
       const question = items[questionIndex];
       if (question) {
+        const before = items[questionIndex - 1];
+        const said = before ? (answers[before.id] ?? "").trim() : "";
         return (
           <QuestionStep
             headingRef={headingRef}
+            draft={roastedPost}
             question={question}
+            previous={before && said ? { ask: before.ask, answer: said } : null}
             index={questionIndex}
             count={items.length}
             answer={answers[question.id] ?? ""}

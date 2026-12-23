@@ -140,11 +140,12 @@ export const STEP_COPY = {
     writing: "Writing your post",
     writingNote: "Using only what you told us.",
     slow: "Taking longer than usual.",
+    slowSafe: "Your answers are safe.",
     yourDraft: "Your draft",
     yourAnswers: "What you told us",
   },
   question: {
-    of: (n: number, m: number) => `${n} of ${m}`,
+    of: (n: number, m: number) => `Question ${n} of ${m}`,
     next: "Next",
     back: "Previous question",
     write: "Write my post",
@@ -156,31 +157,35 @@ export const STEP_COPY = {
   },
   post: {
     title: "Your post",
-    tapHint: "Tap a sentence to see where it came from. Edit anything.",
+    firstTitle: "Your first post.",
+    praise: (firstName: string | null) => (firstName ? `Nicely done, ${firstName}.` : "Nicely done."),
+    follow: "Follow the thread from any line to what you said.",
+    followPhone: "Tap a line to follow its thread.",
+    noSource: (count: number) =>
+      count === 1
+        ? "One line has no source. Fix it or cut it before you post."
+        : `${count} lines have no source. Fix them or cut them before you post.`,
+    editLabel: "Your post, to edit",
+    edit: "Edit the text",
+    editDone: "Done editing",
+    shareScore: "Share score",
     postOn: "Post on LinkedIn",
     copy: "Copy text",
     shareBefore: "Share before and after",
     channels: "Versions for X and Threads (Pro)",
-    untracedTitle: (item: string) => `where is ${item} from?`,
-    /** The flagged item is a number or a name (lib/fix/grounded.ts); a number always holds a digit. */
-    untracedBody: (item: string) =>
-      `You didn't tell us this ${/\d/.test(item) ? "number" : "name"}. Correct it, or take it out before you post.`,
-    takeOut: "Take it out",
-    /** A whole line with no source, not just a number or name in it. */
-    openLineTitle: "says who?",
-    openLineBody: "We couldn't trace this line to anything you told us. Put it in your own words, or take it out before you post.",
     held: (count: number) => `You can post once every line has a source: ${count} to fix above. Copying always works.`,
     savedTools: "Saved facts and voice",
     briefLink: "Turn your week into posts: Monday brief (Pro)",
     startOver: "Start with another post",
   },
   limit: {
-    title: "Those were your free posts",
+    title: "Those were your free posts.",
     body: "Finish this one with Pro. Your answers stay here.",
-    paywall: {
-      paywallTitle: "Keep going with Pro.",
-      paywallBody: "200 posts a month, each also written for X and Threads, plus the Monday brief.",
-    },
+    proAdds: (posts: number) => `Pro adds ${posts} for 30 days.`,
+    waiting: "Waiting for this post",
+    price: (amountInr: number) => `Pro is ₹${amountInr} for 30 days`,
+    paidOnce: "Paid once. It never renews by itself.",
+    change: "Change my answers",
   },
   /** Marking didn't happen (spec 038, canvas row 18). */
   markFailed: {
@@ -190,7 +195,7 @@ export const STEP_COPY = {
     edit: "Edit my draft",
   },
   failed: {
-    title: "The post didn't come out right",
+    title: "The post didn't come out right.",
     body: "Your words and answers are still here, and this didn't use a free post.",
     tryAgain: "Try again",
     change: "Change my answers",

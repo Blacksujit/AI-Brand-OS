@@ -225,3 +225,29 @@ test("work saved before the hand-off mark existed still loads and marks nothing"
   assert.equal(state.step, "question");
   assert.equal(state.markOnLoad, false);
 });
+
+const GIVEN = {
+  answers: [{ ...QUESTIONS[0], answer: "9 s, now 2" }],
+  facts: [{ id: "f1", text: "First hire in Pune.", question: "Where?", givenAt: "2026-12-01T00:00:00.000Z" }],
+};
+const ON_POST = run([{ type: "rewriteStarted" }, { type: "rewriteSucceeded", result: RESULT, code: "", given: GIVEN }], ON_Q2);
+
+test("a reload on the finished post keeps the words its lines came from (spec 038)", () => {
+  const store = new MemoryStore();
+  saveFlow(store, ON_POST);
+  const back = reload(store);
+  assert.equal(back.step, "post");
+  assert.deepEqual(back.rewrite, { result: RESULT, text: RESULT.post, paid: false, given: GIVEN });
+});
+
+test("a post saved without those words, or with damaged ones, still comes back", () => {
+  const store = new MemoryStore();
+  saveFlow(store, ON_POST);
+  const saved = JSON.parse(store.getItem(FLOW_STORAGE_KEY) ?? "{}") as { rewrite: Record<string, unknown> };
+  for (const given of [undefined, null, "x", {}, { answers: [{ ask: 1 }], facts: [] }, { answers: [], facts: [null] }]) {
+    store.setItem(FLOW_STORAGE_KEY, JSON.stringify({ ...saved, rewrite: { ...saved.rewrite, given } }));
+    const back = reload(store);
+    assert.equal(back.step, "post");
+    assert.deepEqual(back.rewrite, { result: RESULT, text: RESULT.post, paid: false });
+  }
+});

@@ -6,7 +6,7 @@ import { PAGE_HEADING_SIZE, STEP_HEADING } from "@/features/redpen/styles";
 const SIZES = {
   landing: "text-[66px] leading-[0.9] lg:text-[88px]",
   page: `${PAGE_HEADING_SIZE} text-balance`,
-  question: "text-[44px] leading-[0.95] sm:text-[60px]",
+  question: "text-[36px] leading-[1.02] sm:text-[54px]",
 } as const;
 
 interface StepHeadingProps {

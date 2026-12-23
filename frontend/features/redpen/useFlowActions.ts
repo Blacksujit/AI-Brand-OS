@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, type Dispatch } from "react";
+import { useEffect, type Dispatch } from "react";
 import { opensPaywall } from "@/lib/flow/reducer";
-import type { FlowAction, FlowState, PaywallPlace } from "@/lib/flow/types";
+import type { FlowAction, FlowState, PaywallPlace, RewriteGiven } from "@/lib/flow/types";
 import { roastPost } from "@/features/roast/api";
 import { forgetAccessCode, loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
 import { fetchQuestions, rewritePost } from "@/features/redpen/api";
@@ -17,6 +17,8 @@ import { rewriteWithSavedCode, type RewriteResult as RewriteOutcome } from "@/li
 import { selectFacts, toRewriteFacts } from "@/lib/vault/select";
 import { VAULT_LIMITS, type Fact } from "@/lib/vault/vault";
 import { VOICE_STOPWORDS } from "@/lib/voice/stopwords";
+
+const NOTHING_GIVEN: RewriteGiven = { answers: [], facts: [] };
 
 /** What just appeared on the page, for a caller that scrolls to it. */
 export type FlowLanding = "roast" | "questions" | "rewrite" | "paywall";
@@ -51,8 +53,8 @@ export interface FlowActions {
  */
 export function useFlowActions({ state, dispatch, vault, voice, recent, onLanded }: FlowActionsInput): FlowActions {
   const { roastedPost, questions, answers, accessCode } = state;
-  const [rewriteAnswers, setRewriteAnswers] = useState<FixAnswer[]>([]);
-  const [rewriteFacts, setRewriteFacts] = useState<Fact[]>([]);
+  // Kept with the post in the flow, so a reload brings back both.
+  const { answers: rewriteAnswers, facts: rewriteFacts } = state.rewrite?.given ?? NOTHING_GIVEN;
 
   useEffect(() => {
     dispatch({ type: "codeLoaded", code: loadAccessCode() });
@@ -118,9 +120,7 @@ export function useFlowActions({ state, dispatch, vault, voice, recent, onLanded
       : await sendWithSavedCode(request);
     if (outcome.ok) {
       if (code) saveAccessCode(code);
-      setRewriteAnswers(sent);
-      setRewriteFacts(chosen);
-      dispatch({ type: "rewriteSucceeded", result: outcome.data, code });
+      dispatch({ type: "rewriteSucceeded", result: outcome.data, code, given: { answers: sent, facts: chosen } });
       recent?.add(outcome.data);
       onLanded?.("rewrite");
       return;

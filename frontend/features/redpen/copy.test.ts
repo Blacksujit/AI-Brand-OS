@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { REDPEN_COPY, STEP_COPY } from "@/features/redpen/copy";
 import { payableItems } from "@/features/offer/content";
+import { SOURCES_COPY } from "@/features/sources/copy";
+import { VAULT_COPY } from "@/features/vault/copy";
 
 test("the limit headline reads as a sentence", () => {
-  assert.equal(STEP_COPY.limit.title, "Those were your free posts");
+  assert.equal(STEP_COPY.limit.title, "Those were your free posts.");
 });
 
 // One paywall everywhere (spec 035 S2): it names the price, taken from the offer so the two can't drift.
@@ -16,14 +18,20 @@ test("the paywall price line uses the Pro month price", () => {
 });
 
 // The server flags numbers and names in one list (lib/fix/grounded.ts), so the note must fit both.
-test("an untraced number is called a number", () => {
-  assert.match(STEP_COPY.post.untracedBody("40%"), /this number/);
+test("a flagged line names what the person never told us, or says the whole line has no source", () => {
+  assert.equal(SOURCES_COPY.noSource(["40%"]), "You didn't tell us 40%.");
+  assert.equal(SOURCES_COPY.noSource(["40%", "Apex Corp"]), "You didn't tell us 40% or Apex Corp.");
+  assert.match(SOURCES_COPY.noSource([]), /this line/);
 });
 
-test("an untraced name is not called a number", () => {
-  const body = STEP_COPY.post.untracedBody("Apex Corp");
-  assert.doesNotMatch(body, /number/);
-  assert.match(body, /this name/);
+test("the finished post's lines read as sentences for one and for many", () => {
+  assert.equal(STEP_COPY.post.praise("Maya"), "Nicely done, Maya.");
+  assert.equal(STEP_COPY.post.praise(null), "Nicely done.");
+  assert.match(STEP_COPY.post.noSource(1), /^One line has no source/);
+  assert.match(STEP_COPY.post.noSource(2), /^2 lines have no source/);
+  assert.equal(VAULT_COPY.keep.title(1), "Keep this fact for next time?");
+  assert.equal(VAULT_COPY.keep.button(3), "Keep 3 facts");
+  assert.equal(VAULT_COPY.keep.kept(1), "1 fact kept.");
 });
 
 // The free posts are per account, ever (spec 035 D1): "today" promised more tomorrow (spec 038).
@@ -50,4 +58,11 @@ test("the count on the way back from Google reads as a sentence", () => {
 test("the reason Post is off counts what is left to fix", () => {
   assert.match(STEP_COPY.post.held(1), /1 to fix/);
   assert.match(STEP_COPY.post.held(3), /3 to fix/);
+});
+
+test("keeping one fact speaks of one", () => {
+  const { keep } = VAULT_COPY;
+  assert.equal(keep.onDesk(1), "It's on your desk for the next post.");
+  assert.equal(keep.onDesk(2), "They're on your desk for the next post.");
+  for (const line of [keep.ready(1), keep.already(1)]) assert.doesNotMatch(line, /them|these/);
 });

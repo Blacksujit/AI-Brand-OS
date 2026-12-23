@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { checkAccessCode, confirmSignIn, readAccount, readAllowance } from "@/features/auth/account";
+import { checkAccessCode, confirmSignIn, readAccount, readAllowance, readFirstName } from "@/features/auth/account";
 
 type Call = { url: string; body: unknown };
 
@@ -166,5 +166,24 @@ describe("confirmSignIn", () => {
     const keepAlive = setTimeout(() => {}, 2000);
     assert.deepEqual(await confirmSignIn(hanging, "", 20), { signedIn: false });
     clearTimeout(keepAlive);
+  });
+});
+
+describe("readFirstName", () => {
+  const named = (reply: () => Response) => readFirstName(fakeFetch({ "/api/auth/status": reply }).fetch);
+
+  it("names the person the server says is signed in, without asking for the count", async () => {
+    const { fetch, calls } = fakeFetch({ "/api/auth/status": () => json({ signedIn: true, firstName: "Maya" }) });
+    assert.deepEqual(await readFirstName(fetch), { signedIn: true, firstName: "Maya" });
+    assert.deepEqual(calls.map((call) => call.url), ["/api/auth/status"]);
+  });
+
+  it("gives no name when signed out, on an error, or on an odd answer", async () => {
+    const nobody = { signedIn: false, firstName: null };
+    assert.deepEqual(await named(() => json({ signedIn: false, firstName: "Maya" })), nobody);
+    assert.deepEqual(await named(() => json({ signedIn: true, firstName: "Maya" }, 500)), nobody);
+    assert.deepEqual(await named(() => json("yes")), nobody);
+    assert.deepEqual(await readFirstName(fakeFetch({}).fetch), nobody);
+    assert.deepEqual(await named(() => json({ signedIn: true, firstName: 7 })), { signedIn: true, firstName: null });
   });
 });

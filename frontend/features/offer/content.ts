@@ -62,7 +62,7 @@ export const freePlan: Plan = {
   ],
 };
 
-export const proPlan: Plan & { price: { inr: number; item: PayableItemId }; periodFixes: number } = {
+export const proPlan: Plan & { price: { inr: number; item: PayableItemId }; periodFixes: number; inShort: string[] } = {
   id: "pro",
   name: "Pro",
   audience: "Founders and consultants who post every week",
@@ -74,6 +74,8 @@ export const proPlan: Plan & { price: { inr: number; item: PayableItemId }; peri
     "Generic score before and after, invented numbers flagged",
     "No auto-renew: you pay again only if you want more",
   ],
+  /** The same plan in three short lines, for the screen where the free posts run out. */
+  inShort: ["200 posts in your 30 days", "Each one also written for X and Threads", "A Monday brief that starts the week's post"],
   periodFixes: 200,
   price: { inr: payableItems["pro-month"].amountInr, item: "pro-month" },
 };
