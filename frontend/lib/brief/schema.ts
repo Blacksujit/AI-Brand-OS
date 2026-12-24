@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import { FIX_ANSWER_MAX, rewriteFactSchema, rewriteVoiceSchema, type FixRewriteResponse } from "@/lib/fix/schema";
 import { BRIEF_KINDS } from "@/lib/brief/questions";
 import { BRIEF_QUESTIONS } from "@/lib/prompts/brief";

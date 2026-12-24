@@ -2,11 +2,14 @@
 
 import type { FormEvent, RefObject } from "react";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
+import { DraftProblemNote, DraftSubmit } from "@/features/home/components/DraftSubmit";
+import { useDraftProblem } from "@/features/home/useDraftProblem";
+import { JourneyScreen } from "@/features/layout/JourneyScreen";
+import { JOURNEY_ALERT } from "@/features/layout/styles";
+import { useDesk } from "@/features/layout/useDesk";
 import { STEP_COPY } from "@/features/redpen/copy";
-import { LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
-import { canSubmitPost, LivePenInput } from "@/features/redpen/components/LivePenInput";
-import { useEffect, useState } from "react";
-import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
+import { LivePenInput } from "@/features/redpen/components/LivePenInput";
+import { StepPerch } from "@/features/redpen/components/steps/StepPerch";
 
 interface DraftStepProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -18,55 +21,44 @@ interface DraftStepProps {
   error: string | null;
 }
 
-/** Paste the draft; the red pen marks it as it goes in. "Roast it" sends it to be scored. */
+const PROBLEM_ID = "roast-post-problem";
+const copy = STEP_COPY.draft;
+
+/** Paste the draft; the red pen marks it as it goes in. "Mark my draft" sends it to be scored. */
 export function DraftStep({ headingRef, inputRef, post, onEdit, onPaste, busy, error }: DraftStepProps) {
-  const copy = STEP_COPY.draft;
+  const desk = useDesk();
+  const { problem, ready } = useDraftProblem(post, inputRef);
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    onPaste();
+    if (ready()) onPaste();
   }
+  const actions = (
+    <>
+      <DraftProblemNote id={PROBLEM_ID} problem={problem} />
+      {error && !problem && (
+        <p role="alert" className={`mb-4 ${JOURNEY_ALERT}`}>
+          {error}
+        </p>
+      )}
+      <DraftSubmit label={copy.paste} problem={problem} busy={busy} />
+    </>
+  );
   return (
-    <form onSubmit={submit} className="max-w-3xl">
-      <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
-      <p className="mt-4 text-lg text-muted-foreground">{copy.sub}</p>
-      <div className="mt-8">
+    <form onSubmit={submit} noValidate>
+      <JourneyScreen headingRef={headingRef} title={copy.title} perch={<StepPerch>{copy.sub}</StepPerch>} dock={!desk && actions}>
         <LivePenInput
           id="roast-post"
+          look="sheet"
           inputRef={inputRef}
           value={post}
           onChange={onEdit}
           maxLength={ROAST_LIMITS.postMax}
           placeholder={copy.placeholder}
           label={copy.label}
+          problemId={problem ? PROBLEM_ID : undefined}
         />
-      </div>
-      {error && (
-        <p role="alert" className="mt-4 border border-[var(--pen)] px-4 py-3 text-sm text-[var(--pen)]">
-          {error}
-        </p>
-      )}
-      <button
-        type="submit"
-        disabled={busy || post.trim() === "" || !canSubmitPost(post)}
-        className={`${LARGE_SOLID_BUTTON} mt-6`}
-      >
-        {busy ? copy.pasting : copy.paste}
-      </button>
-      <p aria-live="polite" className="mt-3 min-h-6 text-sm text-muted-foreground">
-        {busy && <SlowNote text={copy.pastingSlow} />}
-      </p>
+        {desk && <div className="mt-6">{actions}</div>}
+      </JourneyScreen>
     </form>
   );
-}
-
-const SLOW_AFTER_MS = 6_000;
-
-/** Appears only when the wait runs long, so a quick answer shows nothing extra. */
-function SlowNote({ text }: { text: string }) {
-  const [late, setLate] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setLate(true), SLOW_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, []);
-  return late ? <>{text}</> : null;
 }

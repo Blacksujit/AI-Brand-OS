@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { foundingSeat, isPayableItemId, isSoldOut, PAY_NOTICE, payableItems, proPlan, seatsLeft, seatsLine } from "@/features/offer/content";
+import { chargePromise, faqs, foundingSeat, freePlan, isPayableItemId, isSoldOut, PAY_NOTICE, payableItems, proPlan, seatsLeft, seatsLine } from "@/features/offer/content";
+import { FREE_REWRITES } from "@/lib/fix/freeRewrites";
 
 test("Pro is one 30-day payment of Rs 149 and the founding seat is Rs 999", () => {
   assert.equal(payableItems["pro-month"].amountInr, 149);
@@ -36,4 +37,18 @@ test("the seat line says the plain number, or that seats are gone", () => {
 test("the pay notice tells buyers to try first and that payments are non-refundable", () => {
   assert.match(PAY_NOTICE, /^Try it on your own draft first\./);
   assert.match(PAY_NOTICE, /non-refundable/);
+});
+
+// The free fixes never reset and need a sign-in (spec 035 D1), and Pro is sold on Gumroad too (S3): the offer must say so.
+test("the offer does not promise daily or signup-free fixes, nor rule out cards", () => {
+  const offer = JSON.stringify([freePlan, faqs, chargePromise]);
+  assert.doesNotMatch(offer, /(fix(es)?|posts?) a day|few a day|"No signup"/);
+  assert.doesNotMatch(offer, /Cards[^.]*aren't supported/);
+  assert.match(offer, new RegExp(`${FREE_REWRITES} posts in total`));
+  assert.doesNotMatch(offer, /\b(fixes|rewrites)\b/, "the unit people buy is a post, in one word everywhere");
+  assert.match(offer, /license key/);
+});
+
+test("the short Pro list gives the same number of posts as the plan", () => {
+  assert.match(proPlan.inShort[0] ?? "", new RegExp(`^${proPlan.periodFixes} posts`));
 });

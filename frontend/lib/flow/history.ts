@@ -32,7 +32,7 @@ export function historyWrite({ current, wanted, first, fromPop }: HistoryWriteIn
   return first || fromPop || current === null ? "replace" : "push";
 }
 
-const STEPS: readonly FlowStep[] = ["home", "draft", "marked", "question", "post"];
+const STEPS: readonly FlowStep[] = ["home", "draft", "marked", "question", "post", "after"];
 
 /** Reads the flow's entry out of `history.state`, which other code (the Next router) also writes to. */
 export function readHistoryEntry(state: unknown, key: string): HistoryEntry | null {

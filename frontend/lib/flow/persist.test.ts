@@ -72,6 +72,28 @@ test("a reload on question 2 comes back to question 2 with every answer", () => 
   assert.deepEqual(back.questions, ON_Q2.questions);
 });
 
+test("the trip to Google keeps the mark that a sign-in was asked for (spec 038)", () => {
+  const store = new MemoryStore();
+  saveFlow(store, run([{ type: "rewriteStarted" }, { type: "rewriteFailed", message: "Sign in", status: 401, code: "", from: "fixes" }], ON_Q2));
+  const back = reload(store);
+  assert.equal(back.signIn, true);
+  assert.equal(back.error, null);
+  assert.equal(back.step, "question");
+  assert.deepEqual(back.answers, ON_Q2.answers);
+});
+
+test("work saved before the mark existed still loads, and an odd mark counts as none", () => {
+  const store = new MemoryStore();
+  saveFlow(store, ON_Q2);
+  const saved = JSON.parse(store.getItem(FLOW_STORAGE_KEY) ?? "{}") as Record<string, unknown>;
+  for (const signIn of [undefined, "yes", null]) {
+    store.setItem(FLOW_STORAGE_KEY, JSON.stringify({ ...saved, signIn }));
+    const back = reload(store);
+    assert.equal(back.signIn, false);
+    assert.deepEqual(back.answers, ON_Q2.answers);
+  }
+});
+
 test("a reload on the post keeps the post and its edits", () => {
   const store = new MemoryStore();
   const posted = run([
@@ -180,4 +202,52 @@ test("each person's flow has its own key: saving one never touches another (spec
   saveFlow(store, INITIAL_FLOW_STATE, `${FLOW_STORAGE_KEY}:p-1`);
   assert.equal(restoreFlow(store, `${FLOW_STORAGE_KEY}:p-1`), null);
   assert.equal(restoreFlow(store)?.post, "My own draft");
+});
+
+test("a draft handed over from /home is marked once, not again after a reload", () => {
+  const store = new MemoryStore();
+  saveFlow(store, { ...INITIAL_FLOW_STATE, step: "draft", post: "Thrilled", markOnLoad: true });
+  const arrived = reload(store);
+  assert.equal(arrived.markOnLoad, true);
+  saveFlow(store, flowReducer(arrived, { type: "roastStarted" }));
+  const again = reload(store);
+  assert.equal(again.markOnLoad, false);
+  assert.equal(again.post, "Thrilled");
+});
+
+test("work saved before the hand-off mark existed still loads and marks nothing", () => {
+  const store = new MemoryStore();
+  saveFlow(store, ON_Q2);
+  const raw = JSON.parse(store.values.get(FLOW_STORAGE_KEY) ?? "{}") as Record<string, unknown>;
+  delete raw.markOnLoad;
+  store.values.set(FLOW_STORAGE_KEY, JSON.stringify(raw));
+  const state = reload(store);
+  assert.equal(state.step, "question");
+  assert.equal(state.markOnLoad, false);
+});
+
+const GIVEN = {
+  answers: [{ ...QUESTIONS[0], answer: "9 s, now 2" }],
+  facts: [{ id: "f1", text: "First hire in Pune.", question: "Where?", givenAt: "2026-12-01T00:00:00.000Z" }],
+};
+const ON_POST = run([{ type: "rewriteStarted" }, { type: "rewriteSucceeded", result: RESULT, code: "", given: GIVEN }], ON_Q2);
+
+test("a reload on the finished post keeps the words its lines came from (spec 038)", () => {
+  const store = new MemoryStore();
+  saveFlow(store, ON_POST);
+  const back = reload(store);
+  assert.equal(back.step, "post");
+  assert.deepEqual(back.rewrite, { result: RESULT, text: RESULT.post, paid: false, given: GIVEN });
+});
+
+test("a post saved without those words, or with damaged ones, still comes back", () => {
+  const store = new MemoryStore();
+  saveFlow(store, ON_POST);
+  const saved = JSON.parse(store.getItem(FLOW_STORAGE_KEY) ?? "{}") as { rewrite: Record<string, unknown> };
+  for (const given of [undefined, null, "x", {}, { answers: [{ ask: 1 }], facts: [] }, { answers: [], facts: [null] }]) {
+    store.setItem(FLOW_STORAGE_KEY, JSON.stringify({ ...saved, rewrite: { ...saved.rewrite, given } }));
+    const back = reload(store);
+    assert.equal(back.step, "post");
+    assert.deepEqual(back.rewrite, { result: RESULT, text: RESULT.post, paid: false });
+  }
 });

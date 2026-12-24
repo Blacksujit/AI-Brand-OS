@@ -47,6 +47,6 @@ export function wordCount(text: string): number {
 }
 
 /** How many more words the answers need together; 0 when there is enough to write from. */
-export function wordsMissing(answers: readonly string[]): number {
-  return Math.max(0, BRIEF_LIMITS.minWords - answers.reduce((sum, answer) => sum + wordCount(answer), 0));
+export function wordsMissing(answers: readonly string[], minWords: number = BRIEF_LIMITS.minWords): number {
+  return Math.max(0, minWords - answers.reduce((sum, answer) => sum + wordCount(answer), 0));
 }

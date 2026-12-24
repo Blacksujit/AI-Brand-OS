@@ -37,6 +37,35 @@ Also banned: eyebrow labels, section numbers, em-dashes in UI copy, filler words
 - All fonts are OFL and loaded with next/font (self-hosted at build).
 - Measure ≤ 60ch for prose.
 
+## Layout
+Founder's rule (2026-12-24): buttons, spacing and layout match on every screen and at every width. Drawn on the onboarding canvas, page "Journey".
+
+- **Spacing**: 4 8 12 16 24 32 48 72. No other margin, padding or gap.
+- **One column** under 1200px: 24px sides, 560px wide at most, centred.
+- **Same skeleton on every journey screen**, top to bottom:
+  1. Header, 60px and a hairline.
+  2. 24px, then the headline slot: always two lines. Either a two-line headline, or one line (handwritten note or progress) and a one-line headline.
+  3. The perch, 72px: the bird stands on the first sheet, 16px from its right edge. A screen without the bird puts its helper text here.
+  4. The first sheet. It starts at 237px on every phone screen and 269px from 768px up.
+  5. Sections, 24px apart, each opening with a 44px heading row. Cards in a stack are 12px apart. Helper text is 16px under its sheet.
+  6. The dock: the main button, 24px above the screen edge or the tab bar, and it stays there while the page scrolls. Links sit above it.
+- **Headline**: 40px (36px under 360px, 56px from 768px), two lines at most.
+- **Button in the dock**: one per screen, 52px, full column width. Filled, except where the cards are the choice (Start): then outlined. From 1200px there is no dock (see Desk).
+- **Bird**: 72px tall on phones, 120px from 768px, 144px from 1200px. No other size at rest.
+- **Tab bar**: Home, Write, Facts, 56px, under 768px. From 768px the same three links are in the header.
+- **Desk, from 1200px** (`desk:` in Tailwind, `useDesk` in code):
+  - 1200px wide. Two columns, 752 and 400 with 48px between and a hairline before the second: the work on the left, what is saved on the right. Facts is a wall of three tiles instead, 24px apart, and the form to add one is always the first tile.
+  - The headline is 80px with no tightened letter spacing. The first sheet starts at 293px and has 32px padding.
+  - The main button is as wide as its words and ends the sheet it belongs to, 32px under the rest. On the first visit, where the sheet is the field, it is 24px under it.
+  - Facts lie in a loose pile at 28/32. Picked ones shrink to three equal places on the sheet, 96px tall; the pile keeps their spot open.
+  - Header: 18px links, 32px apart.
+- **Finished post**: under 1200px each card has its own thread lane in the 72px at the right of the sheet. From 1200px the sheet is 700px, the threads get 100px and the cards 400px, in line with the second column.
+- **Long work on a desk** (marked draft, finished post): the button row stays at the bottom of the window until its own place scrolls into view.
+- **Start** (first screen of /try): three cards and an outlined "I have a draft". From 1200px the cards are three tiles, 24px apart, each with its first question in red handwriting at the bottom. "Have an access code?" stays on this screen: the receipt sends buyers here.
+- **After** (once the post is out): the weeks in the sheet with "See my home"; what was kept from this post under it, or in the second column on a desk. "Week one" is said only when nothing shows an earlier post.
+- **Text sizes**: 18/24 body, 16/24 small, 24/32 price, 32/40 handwritten note, 24/24 fact card.
+- Check every screen at 320, 360, 390, 430, 768, 1200 and 1440: no sideways scroll, no cut text.
+
 ## Elevation & depth
 - No shadows, except a hard offset ink shadow (no blur) on buttons and the taped card. The sheet has a 1px ink edge.
 - Radius 4px max.
@@ -58,6 +87,21 @@ Also banned: eyebrow labels, section numbers, em-dashes in UI copy, filler words
 
 ## Motion
 One moment per state change: the red strike / circle draws in (0.45–0.6s, `cubic-bezier(0.16,1,0.3,1)`). Everything else moves with transform or opacity only. `prefers-reduced-motion` disables drawing and smooth scrolling. No scroll-jacking, no parallax.
+
+The bird's scenes below are the one exception to "one moment per state change".
+
+## The bird
+Approved 2026-12-23 on the onboarding canvas. A round red bird with a pen-nib beak, long legs and a quill crest. It is the editor, so it may be red.
+
+- **It works, it does not decorate.** It appears only to strike, write, carry a thread or fetch a fact. No bird on pricing, account, legal or error-only screens.
+- **One bird per screen.** At rest it stands on the edge of the sheet, never on top of words or controls.
+- **Colours**: pen red body, ink legs and beak, and one darker pen red for wings and tail, `oklch(0.45 0.165 28)`. That shade is used nowhere else.
+- **Four scenes**: it flies and leaves a fading ink line; struck filler words fall and the gaps become our questions; a red thread ties each line of the post to what the person said; saved facts are paper cards tossed onto the sheet.
+- **It never blocks.** Every action works at once by click, tap or keyboard while it is still moving. A second action finishes the first.
+- **Reduced motion**: show the finished marks and a still bird.
+- **Moving scenes that repeat need a Pause control.** A scene on a real screen plays once, then rests.
+- **Libraries**: Matter.js (loose words, cards) and perfect-freehand (ink), both MIT, about 38 KB gzipped, loaded only on screens that use them.
+- The bird is hidden from screen readers. What it writes is real text.
 
 ## Do's and don'ts
 - Do quote the user's own words back to them.

@@ -14,6 +14,8 @@ export interface AddedUse {
 export interface QuotaStore {
   /** Adds 1 as one step, so uses at the same moment each get their own count. */
   add(key: QuotaKey): Promise<AddedUse>;
+  /** The count as it stands, without changing it. 0 for a key never counted. */
+  peek(key: QuotaKey): Promise<number>;
 }
 
 /** Per server instance and gone on a restart: for local runs, and the backup when the real store fails. */
@@ -22,6 +24,10 @@ export class MemoryQuotaStore implements QuotaStore {
 
   async add({ id }: QuotaKey): Promise<AddedUse> {
     return { count: this.change(id, 1), undo: async () => void this.change(id, -1) };
+  }
+
+  async peek({ id }: QuotaKey): Promise<number> {
+    return this.counts.get(id) ?? 0;
   }
 
   private change(id: string, by: number): number {
@@ -38,6 +44,11 @@ export interface AccessCode {
 }
 
 export type CodeStatus = "valid" | "expired" | "unknown";
+
+/** Codes that live outside STUDIO_ACCESS_CODES, e.g. Gumroad license keys (spec 035 S3). Throws when it cannot answer. */
+export interface CodeBook {
+  lookup(code: string, now: Date): Promise<AccessCode | undefined>;
+}
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -67,8 +78,13 @@ export interface Reservation {
 }
 
 export interface QuotaPolicy {
+  /** The free allowance: per UTC day, or once ever when freePeriod is "lifetime". */
   freeDailyLimit: number;
+  /** "daily" (default) resets each UTC day; "lifetime" never resets (spec 035 D1: 3 free rewrites per account). */
+  freePeriod?: "daily" | "lifetime";
   accessCodes: Map<string, AccessCode>;
+  /** Asked only for codes not in accessCodes. */
+  codeBook?: CodeBook;
 }
 
 export class QuotaGuard {
@@ -82,18 +98,29 @@ export class QuotaGuard {
     this.keys = keys;
   }
 
-  private resolve(ip: string, accessCode: string | undefined, now: Date): { key: QuotaKey; limit: number } {
-    const code = accessCode?.toUpperCase();
-    const entry = code ? this.policy.accessCodes.get(code) : undefined;
-    if (code && entry && this.codeStatus(code, now) === "valid") {
+  private async find(code: string, now: Date): Promise<AccessCode | undefined> {
+    return this.policy.accessCodes.get(code) ?? (await this.policy.codeBook?.lookup(code, now));
+  }
+
+  private static statusOf(entry: AccessCode | undefined, now: Date): CodeStatus {
+    if (!entry) return "unknown";
+    if (entry.expiresOn && now.toISOString().slice(0, 10) > entry.expiresOn) return "expired";
+    return "valid";
+  }
+
+  private async resolve(ip: string, accessCode: string | undefined, now: Date): Promise<{ key: QuotaKey; limit: number }> {
+    const code = accessCode?.trim().toUpperCase();
+    const entry = code ? await this.find(code, now) : undefined;
+    if (code && entry && QuotaGuard.statusOf(entry, now) === "valid") {
       return { key: this.keys.code(code, entry.expiresOn), limit: entry.limit };
     }
-    return { key: this.keys.daily(ip, now), limit: this.policy.freeDailyLimit };
+    const key = this.policy.freePeriod === "lifetime" ? this.keys.lifetime(ip) : this.keys.daily(ip, now);
+    return { key, limit: this.policy.freeDailyLimit };
   }
 
   /** Takes one use, or refuses and leaves the count as it was. */
   async reserve(ip: string, accessCode: string | undefined, now: Date = new Date()): Promise<Reservation> {
-    const { key, limit } = this.resolve(ip, accessCode, now);
+    const { key, limit } = await this.resolve(ip, accessCode, now);
     const { count, undo } = await this.store.add(key);
     if (count > limit) {
       await undo();
@@ -111,12 +138,36 @@ export class QuotaGuard {
     };
   }
 
-  /** "expired" once the UTC day after `expiresOn` begins. */
+  /** What `reserve` would leave before this use, without taking one (the workspace shows it, spec 036). */
+  async remaining(ip: string, accessCode: string | undefined, now: Date = new Date()): Promise<{ remaining: number; limit: number }> {
+    const { key, limit } = await this.resolve(ip, accessCode, now);
+    const count = await this.store.peek(key);
+    return { remaining: Math.max(0, limit - count), limit };
+  }
+
+  /** Fixed codes first, then the code book. Throws when the code book cannot answer. */
+  async checkCode(accessCode: string | undefined, now: Date = new Date()): Promise<CodeStatus> {
+    return (await this.lookupCode(accessCode, now)).status;
+  }
+
+  /** checkCode plus the last day the code works (YYYY-MM-DD), null when it never ends or is unknown. */
+  async lookupCode(accessCode: string | undefined, now: Date = new Date()): Promise<{ status: CodeStatus; expiresOn: string | null }> {
+    const code = accessCode?.trim().toUpperCase();
+    const entry = code ? await this.find(code, now) : undefined;
+    return { status: QuotaGuard.statusOf(entry, now), expiresOn: entry?.expiresOn ?? null };
+  }
+
+  /** Fixed codes only (studio). "expired" once the UTC day after `expiresOn` begins. */
   codeStatus(accessCode: string | undefined, now: Date = new Date()): CodeStatus {
     const entry = accessCode ? this.policy.accessCodes.get(accessCode.toUpperCase()) : undefined;
     if (!entry) return "unknown";
     if (entry.expiresOn && now.toISOString().slice(0, 10) > entry.expiresOn) return "expired";
     return "valid";
+  }
+
+  /** Last day a known code works (YYYY-MM-DD), null when it never ends or is unknown. */
+  expiresOn(accessCode: string): string | null {
+    return this.policy.accessCodes.get(accessCode.toUpperCase())?.expiresOn ?? null;
   }
 
   /** True only for a code that exists and hasn't expired. */

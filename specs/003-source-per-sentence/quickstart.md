@@ -22,7 +22,7 @@ Expected results:
   prompt contains "Brightdesk"; if the retry still names it, `unsupported` has it (US3 #1, #2). A
   name invented only in the X version is flagged too (US3 #5). A failed first draft still means no
   retry (FR-011).
-- Timing: 3,000-char rewrite against full sources averages under 10 ms (SC-004).
+- Timing: 3,000-char rewrite against full sources, fastest batch under 100 ms (SC-004; design goal 10 ms).
 - Same text through both request schemas gives the same `slopReport` score (SC-006).
 
 ## 2. Route (local dev on :3125, real model key)

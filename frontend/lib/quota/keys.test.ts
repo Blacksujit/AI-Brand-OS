@@ -41,3 +41,13 @@ test("daily counts go after 2 days, code counts 7 days after the last day, undat
   assert.equal(keys().code("MONTH-ABC", "2027-01-10").expiresAt, seconds("2027-01-18T00:00:00Z"));
   assert.equal(keys().code("MONTH-ABC", null).expiresAt, null);
 });
+
+test("lifetime key is kept forever, hashed, and differs per subject", () => {
+  const keys = new QuotaKeys({ namespace: "live", scope: "fix", secret: "s" });
+  const a = keys.lifetime("user:a");
+  assert.equal(a.expiresAt, null);
+  assert.ok(a.id.startsWith("live:fix:"));
+  assert.ok(!a.id.includes("user:a"));
+  assert.notEqual(a.id, keys.lifetime("user:b").id);
+  assert.notEqual(a.id, keys.daily("user:a", new Date("2026-12-20T00:00:00Z")).id);
+});

@@ -4,11 +4,13 @@ import assert from "node:assert/strict";
 import type { FixAnswer } from "@/lib/fix/schema";
 import {
   addFacts,
+  answersToKeep,
   deleteFact,
   editFact,
   emptyVault,
   factKey,
   factsFromAnswers,
+  factsOfAnswers,
   parseVault,
   VAULT_LIMITS,
   type Fact,
@@ -226,28 +228,51 @@ test("toRewriteFacts sends only text and question", () => {
 
 const OTHER: Fact = { id: "b2", text: "Saved them 6 hours a week", question: "What did it save?", givenAt: "2026-12-02T09:00:00.000Z" };
 
+const EDITED_AT = "2026-12-20T08:00:00.000Z";
+
+test("two stored facts under one id get their own ids, the same way every time", () => {
+  const stored = { version: 1, facts: [FACT, { ...OTHER, id: FACT.id }, { ...OTHER, id: `${FACT.id}-2` }] };
+  const vault = parseVault(stored);
+  assert.deepEqual(vault?.facts.map((fact) => fact.id), [FACT.id, `${FACT.id}-2`, `${FACT.id}-2-2`]);
+  assert.deepEqual(parseVault(stored), vault);
+  assert.deepEqual(parseVault(vault), vault);
+});
+
+test("the time of an edit is kept, and a damaged one is dropped without losing the fact", () => {
+  const edited = { ...FACT, editedAt: EDITED_AT };
+  assert.deepEqual(parseVault({ version: 1, facts: [edited] })?.facts, [edited]);
+  assert.deepEqual(parseVault({ version: 1, facts: [{ ...FACT, editedAt: "soon" }] })?.facts, [FACT]);
+});
+
 test("editFact trims the new text and keeps the question and date (US3 #1)", () => {
   const vault = vaultOf([FACT, OTHER]);
-  const result = editFact(vault, "a1", "  Cut onboarding from 14 days to 3  ");
+  const result = editFact(vault, "a1", "  Cut onboarding from 14 days to 3  ", EDITED_AT);
   assert.ok("vault" in result);
-  assert.deepEqual(result.vault.facts, [{ ...FACT, text: "Cut onboarding from 14 days to 3" }, OTHER]);
+  assert.deepEqual(result.vault.facts, [{ ...FACT, text: "Cut onboarding from 14 days to 3", editedAt: EDITED_AT }, OTHER]);
   assert.deepEqual(vault.facts, [FACT, OTHER], "the vault it is given is unchanged");
 });
 
+test("an edit on a device whose clock runs behind still counts as the later one", () => {
+  const ahead = { ...FACT, editedAt: "2026-12-20T09:00:00.000Z" };
+  const result = editFact(vaultOf([ahead]), "a1", "Newer text", EDITED_AT);
+  assert.ok("vault" in result);
+  assert.equal(result.vault.facts[0]?.editedAt, "2026-12-20T09:00:00.001Z");
+});
+
 test("editFact refuses blank text and keeps the old fact (US3 #3)", () => {
-  assert.deepEqual(editFact(vaultOf([FACT]), "a1", "   "), { problem: "empty" });
+  assert.deepEqual(editFact(vaultOf([FACT]), "a1", "   ", EDITED_AT), { problem: "empty" });
 });
 
 test("editFact refuses text over the limit and unknown ids", () => {
-  assert.deepEqual(editFact(vaultOf([FACT]), "a1", "x".repeat(VAULT_LIMITS.textMax + 1)), { problem: "tooLong" });
-  const atLimit = editFact(vaultOf([FACT]), "a1", "x".repeat(VAULT_LIMITS.textMax));
+  assert.deepEqual(editFact(vaultOf([FACT]), "a1", "x".repeat(VAULT_LIMITS.textMax + 1), EDITED_AT), { problem: "tooLong" });
+  const atLimit = editFact(vaultOf([FACT]), "a1", "x".repeat(VAULT_LIMITS.textMax), EDITED_AT);
   assert.ok("vault" in atLimit);
-  assert.deepEqual(editFact(vaultOf([FACT]), "zz", "new"), { problem: "missing" });
+  assert.deepEqual(editFact(vaultOf([FACT]), "zz", "new", EDITED_AT), { problem: "missing" });
 });
 
 test("editFact allows an edit that matches another fact (plan conflict note 3)", () => {
   const twin: Fact = { ...OTHER, id: "c3", question: FACT.question };
-  const result = editFact(vaultOf([FACT, twin]), "c3", FACT.text);
+  const result = editFact(vaultOf([FACT, twin]), "c3", FACT.text, EDITED_AT);
   assert.ok("vault" in result);
   assert.equal(result.vault.facts.length, 2);
 });
@@ -309,4 +334,25 @@ test("a client's export carries their name, safe for a file name (spec 033)", ()
   assert.equal(exportFileName(day, "Asha Rao"), "plainspoke-facts-asha-rao-2026-12-18.json");
   assert.equal(exportFileName(day, "../José/..\\x"), "plainspoke-facts-jose-x-2026-12-18.json");
   assert.equal(exportFileName(day, "  "), "plainspoke-facts-2026-12-18.json");
+});
+
+test("answersToKeep counts the answers not saved yet, so one old match doesn't hide the rest", () => {
+  const answers = [
+    { ask: "What broke?", answer: "The invoice job." },
+    { ask: "What did you do?", answer: "Split it in two." },
+    { ask: "What changed?", answer: " " },
+  ];
+  const { facts } = addFacts(emptyVault(), factsFromAnswers(answers, NOW, idsFrom("k")), { limit: Infinity }).vault;
+  assert.deepEqual([answersToKeep([], answers), answersToKeep(facts.slice(0, 1), answers), answersToKeep(facts, answers)], [2, 1, 0]);
+});
+
+test("factsOfAnswers finds only this post's facts, and not one edited since", () => {
+  const { vault } = addFacts(emptyVault(), factsFromAnswers(ANSWERS, NOW, idsFrom("f")), { limit: Infinity });
+  const other = { id: "x", text: "From another post", question: "What else?", givenAt: NOW };
+  const mine = factsOfAnswers([other, ...vault.facts], ANSWERS);
+  assert.deepEqual(mine, vault.facts);
+  assert.ok(mine.length > 0);
+  assert.deepEqual(factsOfAnswers([{ ...mine[0]!, text: "Reworded since" }], ANSWERS), []);
+  // A skipped question matches nothing.
+  assert.deepEqual(factsOfAnswers([other], [{ ask: "What else?", answer: "" }]), []);
 });

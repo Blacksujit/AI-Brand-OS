@@ -26,7 +26,7 @@ export const REDPEN_COPY = {
   answerLabel: "Your answer",
   needOneAnswer: "Answer at least one question, even in a few words.",
   rewriteButton: "Rewrite",
-  fallbackNote: "The AI editor is resting, so these are standard questions. They still work.",
+  fallbackNote: "These are our standard questions. Real details in your answers still make the post.",
   resultTitle: "Your post, with your details in",
   voicedNote: (baseline: number | null) =>
     baseline === null ? "Written in your voice." : `Written in your voice. Your own posts score ${baseline}.`,
@@ -40,16 +40,25 @@ export const REDPEN_COPY = {
   postNote: "Opens LinkedIn with the text filled in. We copy it too, in case LinkedIn drops it.",
   copyButton: "Copy text",
   copied: "Copied",
-  remaining: (count: number, paid: boolean) =>
-    `${count} ${count === 1 ? "fix" : "fixes"} left ${paid ? "on your code" : "free today"}.`,
+  /** The free posts are per account, ever (spec 035 D1), so nothing here may hint at more tomorrow. */
+  remaining: (count: number, paid: boolean) => {
+    if (paid) return `${count} ${count === 1 ? "post" : "posts"} left on your code.`;
+    if (count === 0) return "That was your last free post.";
+    return count === 1 ? "1 free post left. It doesn't expire." : `${count} free posts left. They don't expire.`;
+  },
   betaLabel: "Beta",
   feedbackLead: "Something off, or missing?",
   feedbackLink: "Tell us in one line",
   feedbackSubject: "Plainspoke beta feedback",
   again: "Fix another post",
-  paywallTitle: "Keep fixing with Pro.",
-  paywallBody: "200 fixes a month, plus every post rewritten for X and Threads. Paid by UPI, never renews by itself.",
-  paywallLink: "See Pro",
+  /** Under a text box that is nearly or quite full: the browser cuts a longer paste without a word. */
+  nearLimit: (used: number, max: number) =>
+    used >= max
+      ? `That's the limit, ${max.toLocaleString("en-US")} characters. Anything after it was left out.`
+      : `${used.toLocaleString("en-US")} of ${max.toLocaleString("en-US")} characters`,
+  /** Shared by every paywall (spec 035 S2); the amount comes from features/offer/content.ts. */
+  paywallPrice: (amountInr: number) => `Pro is ₹${amountInr} for 30 days, paid once. It never renews by itself.`,
+  paywallLink: "Get Pro",
   versionsTitle: "The same post, for X and Threads",
   channelName: { x: "X", threads: "Threads" },
   threadOf: (count: number) => `Thread of ${count}`,
@@ -59,20 +68,23 @@ export const REDPEN_COPY = {
   truncatedNote: "Too long for this channel, so the end was cut. Edit before posting.",
   lockedPaywall: {
     paywallTitle: "X and Threads versions are part of Pro.",
-    paywallBody:
-      "Pro writes every fix for X and Threads too, each within the limit, 200 fixes a month. Paid by UPI, never renews by itself.",
+    paywallBody: "Pro writes every post for X and Threads too, each within the length limit, and gives you 200 posts a month.",
   },
   savedCodeNotice: {
     expired: "Your Pro period has ended, so you're back on Free. Pay again to get Pro back.",
-    unknown: "Your saved Pro code isn't working, so you're on Free for now. Check the code in the email we sent you.",
+    unknown: "Your saved Pro code isn't working, so you're on Free for now. Copy it again from Gumroad or the email we sent you.",
     used_up:
-      "You've used every fix on your Pro code, so you're on the free daily fixes for now. Need more? Pay for another period and we'll email you a new code.",
+      "You've used every post on your Pro code, so you're on Free for now. Need more? Pay for another period to get a new code.",
   },
   codeLabel: "Have an access code?",
+  paywallCodeLabel: "Already paid? Paste your license key or Pro code",
   codeSummary: "Already paid? Enter your Pro code",
   codeButton: "Use code",
+  codeChecking: "Checking your code…",
   codeBusy: "Working on it. This can take a few seconds.",
 } as const;
+
+const COUNT_WORDS: Readonly<Record<number, string>> = { 1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five" };
 
 /** Copy for the one-step-per-screen flow (spec 007). Text comes from the approved canvas. */
 export const STEP_COPY = {
@@ -102,13 +114,12 @@ export const STEP_COPY = {
     sub: "We cross out generic phrases as you paste.",
     placeholder: "Paste a LinkedIn or X post here…",
     label: "Your draft",
-    paste: "Roast it",
+    paste: "Mark my draft",
     pasting: "Reading it…",
-    pastingSlow: "Taking longer than usual. Your draft is safe.",
   },
   marked: {
     title: "What your draft says",
-    actually: "What it actually says:",
+    notes: "Notes in the margin",
     fixIt: "Fix it",
     shareScore: "Share score",
     back: "Edit my draft",
@@ -127,51 +138,120 @@ export const STEP_COPY = {
   asking: {
     looking: "Looking for what's missing",
     lookingNote: "Reading it through. A few short questions are next.",
-    writing: "Writing your post",
-    writingNote: "Using only what you told us.",
+    writing: "Writing your post.",
+    writingNote: "Only what you told us.",
     slow: "Taking longer than usual.",
+    slowSafe: "Your answers are safe.",
     yourDraft: "Your draft",
     yourAnswers: "What you told us",
   },
+  start: {
+    title: "What happened this week?",
+    pickOne: "pick one",
+    cards: {
+      fixed: { title: "I fixed something", line: "A slow job, a bug, a mess" },
+      finished: { title: "I finished something", line: "Big or small" },
+      learned: { title: "I learned something", line: "Even the hard way" },
+    },
+    haveDraft: "I have a draft",
+    /** Said before a card replaces the post finished in this tab. */
+    finished: {
+      line: (start: string) => `“${start}” is your finished post. Starting another replaces it.`,
+      back: "Back to your post",
+    },
+  },
   question: {
-    of: (n: number, m: number) => `${n} of ${m}`,
+    of: (n: number, m: number) => `Question ${n} of ${m}`,
     next: "Next",
-    back: "Previous question",
+    back: "Back",
+    soFar: "So far",
+    oneLine: "One line is enough.",
     write: "Write my post",
     skip: "Skip",
     writeNow: "Write it now",
     skipAndWrite: "Skip and write",
     needOne: "Answer at least one, even in a few words.",
-    placeholder: "One line is enough",
+    needWords: (words: number) => (words === 1 ? "One more word and we can write it." : `About ${words} more words and we can write it. Any answer counts.`),
   },
   post: {
     title: "Your post",
-    tapHint: "Tap a sentence to see where it came from. Edit anything.",
+    firstTitle: "First post.",
+    praise: (firstName: string | null) => (firstName ? `Nicely done, ${firstName}.` : "Nicely done."),
+    follow: "Follow the thread from any line to what you said.",
+    followPhone: "Tap a line to follow its thread.",
+    noSource: (count: number) =>
+      count === 1
+        ? "One line has no source. Fix it or cut it before you post."
+        : `${count} lines have no source. Fix them or cut them before you post.`,
+    editLabel: "Your post, to edit",
+    edit: "Edit the text",
+    editDone: "Done editing",
+    shareScore: "Share score",
     postOn: "Post on LinkedIn",
     copy: "Copy text",
     shareBefore: "Share before and after",
     channels: "Versions for X and Threads (Pro)",
-    untracedTitle: (item: string) => `where is ${item} from?`,
-    /** The flagged item is a number or a name (lib/fix/grounded.ts); a number always holds a digit. */
-    untracedBody: (item: string) =>
-      `You didn't tell us this ${/\d/.test(item) ? "number" : "name"}. Correct it, or take it out before you post.`,
-    takeOut: "Take it out",
+    held: (count: number) => `${count} ${count === 1 ? "line" : "lines"} to fix or cut before you can post.`,
     savedTools: "Saved facts and voice",
     briefLink: "Turn your week into posts: Monday brief (Pro)",
     startOver: "Start with another post",
+    done: "I'm done with this post",
+  },
+  after: {
+    firstWeek: "Week one, done.",
+    week: "Done this week.",
+    done: "That one's done.",
+    kept: (count: number) => `We kept ${count} ${count === 1 ? "fact" : "facts"} for next time`,
+    channels: "Also for X and Threads",
+    seePro: "See Pro",
+    partOfPro: (price: number) => `Part of Pro, ₹${price} for 30 days`,
+    home: "See my home",
+    back: "Back to the post",
+    another: "Start another post",
   },
   limit: {
-    title: "That's your free posts for today",
-    body: "Keep this tab open and finish tomorrow, or finish now with Pro. Your answers stay here.",
-    price: "Pro ₹149 for 30 days",
-    priceBody: "200 posts a month, each also written for X and Threads. Pay by UPI. It never renews by itself.",
-    getPro: "Get Pro",
-    useCode: "Already have a code?",
+    /** Counts the posts only when that many are listed under it. */
+    title: (listed: number, free: number) =>
+      listed >= free ? `${COUNT_WORDS[free] ?? free} ${free === 1 ? "post" : "posts"}. All yours.` : "No free posts left.",
+    copyThese: "Your free posts are used. These stay here to copy.",
+    finish: "Finish this one with Pro. Your answers stay here.",
+    keepGoing: "Keep going with Pro",
+    notNow: "Not now",
+    waiting: "Waiting for this post",
+    price: (amountInr: number) => `Pro is ₹${amountInr} for 30 days`,
+    paidOnce: "Paid once. It never renews by itself.",
+    change: "Change my answers",
+  },
+  /** Marking didn't happen (spec 038, canvas row 18). */
+  markFailed: {
+    title: "Your draft is safe.",
+    body: "We couldn't mark it just now. It's all still here, and this didn't use a free post.",
+    tryAgain: "Try again",
+    edit: "Edit my draft",
   },
   failed: {
-    title: "The post didn't come out right",
+    title: "The post didn't come out right.",
     body: "Your words and answers are still here, and this didn't use a free post.",
     tryAgain: "Try again",
+    change: "Change my answers",
+  },
+  /** Back from Google with the answers kept (spec 038, canvas row 13). */
+  back: {
+    title: "Ready to write.",
+    sub: "Read your answers once more, then we write your post from your own words and nothing else.",
+    checking: "Checking your sign-in…",
+    draftSaid: "Your draft said",
+    write: "Write my post",
+    change: "Change my answers",
+    allHere: "all here",
+    left: (count: number) => `${count} free ${count === 1 ? "post" : "posts"} left`,
+    uses: (remaining: number, limit: number) =>
+      `This one uses ${remaining === limit ? "the first" : remaining === 1 ? "the last" : "one"}.`,
+  },
+  signIn: {
+    title: "Your week, in your words.",
+    body: "Sign in and we write the post from these lines only.",
+    google: "Continue with Google",
     change: "Change my answers",
   },
 } as const;

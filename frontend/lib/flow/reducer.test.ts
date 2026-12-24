@@ -132,6 +132,13 @@ test("402 opens the paywall without a rejected code; other failures only set the
   ]);
   assert.equal(quota.paywall, "fixes");
   assert.equal(quota.rejectedCode, "");
+  assert.equal(quota.error, null, "running out of free posts is not an error: the paywall says it (035 S2)");
+  const usedUpCode = run([
+    ...ASKED,
+    { type: "rewriteStarted" },
+    { type: "rewriteFailed", message: "code used up", status: 402, code: "GOOD", from: "fixes" },
+  ]);
+  assert.equal(usedUpCode.error, "code used up", "a code that stopped working is still said");
   const outage = run([
     ...ASKED,
     { type: "rewriteStarted" },
@@ -139,6 +146,25 @@ test("402 opens the paywall without a rejected code; other failures only set the
   ]);
   assert.equal(outage.paywall, null);
   assert.equal(outage.error, "down");
+});
+
+test("401 asks for sign-in without the paywall, and the next try, a new roast or Back clears it", () => {
+  const refused = run([
+    ...ASKED,
+    { type: "answer", id: "q1", answer: "40 teams" },
+    { type: "rewriteStarted" },
+    { type: "rewriteFailed", message: "Sign in with Google to get 3 free rewrites.", status: 401, code: "", from: "fixes" },
+  ]);
+  assert.equal(refused.signIn, true);
+  assert.equal(refused.paywall, null);
+  assert.equal(refused.error, "Sign in with Google to get 3 free rewrites.");
+  assert.equal(refused.answers.q1, "40 teams", "the answers stay for after sign-in");
+  assert.equal(run([{ type: "rewriteStarted" }], refused).signIn, false);
+  assert.equal(run([{ type: "goTo", step: "question", questionIndex: 0 }], refused).signIn, false);
+  assert.equal(run([{ type: "roastStarted" }], refused).signIn, false);
+  assert.equal(run([{ type: "reset" }], refused).signIn, false);
+  const outage = run([{ type: "rewriteStarted" }, { type: "rewriteFailed", message: "down", status: 503, code: "", from: "fixes" }], refused);
+  assert.equal(outage.signIn, false, "a later outage is not a sign-in problem");
 });
 
 test("an accepted code becomes active, marks the rewrite paid and closes the paywall", () => {
@@ -306,4 +332,16 @@ test("going back one question keeps every answer and the position moves to the e
   assert.equal(back.step, "question");
   assert.equal(back.questionIndex, 0);
   assert.equal(back.answers.q1, "40 teams");
+});
+
+test("a failed marking is told apart from a refused paste, and ends with the next move", () => {
+  const failed = run([{ type: "edit", post: "Thrilled" }, { type: "roastStarted" }, { type: "roastFailed", message: "down" }]);
+  assert.equal(failed.markFailed, true);
+  assert.equal(failed.post, "Thrilled");
+  assert.equal(run([{ type: "roastStarted" }], failed).markFailed, false);
+  assert.equal(run([{ type: "goTo", step: "draft" }], failed).markFailed, false);
+  assert.equal(run([{ type: "reset" }], failed).markFailed, false);
+  const refused = run([{ type: "roastStarted" }, { type: "roastRefused", message: "junk" }]);
+  assert.equal(refused.markFailed, false);
+  assert.equal(refused.error, "junk");
 });

@@ -28,6 +28,8 @@ export interface SyncDeps {
   fetch(url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }): Promise<SyncResponse>;
   storage: KeyValueStorage;
   now(): number;
+  /** Called the moment sync rewrites a stored key, before any upload: a page still holding the old copy would save it back. */
+  onWritten?(key: string): void;
 }
 
 export interface SyncResult {
@@ -113,6 +115,14 @@ const JSON_HEADERS = { "content-type": "application/json" };
 async function syncTarget<T>(deps: SyncDeps, t: Target<T>, canRetry = true): Promise<Outcome> {
   const { storage } = deps;
   const path = `/api/sync/${t.kind}?person=${t.person}`;
+
+  const got = await deps.fetch(path);
+  if (got.status === 401) return { ok: true, changed: false, signedOut: true };
+  if (!got.ok) return failed;
+  const blob = (await readJson(got)).blob as { version?: unknown; body?: unknown } | null | undefined;
+
+  // Read local only now: something saved while the request was on its way must be merged, not overwritten.
+  // Nothing may await between here and the writes to t.localKey below.
   const localText = storage.getItem(t.localKey);
   let local: T | null = null;
   try {
@@ -122,11 +132,6 @@ async function syncTarget<T>(deps: SyncDeps, t: Target<T>, canRetry = true): Pro
   }
   const state = readState(storage, t);
   const localHash = hash(local ? t.canon(local) : "");
-
-  const got = await deps.fetch(path);
-  if (got.status === 401) return { ok: true, changed: false, signedOut: true };
-  if (!got.ok) return failed;
-  const blob = (await readJson(got)).blob as { version?: unknown; body?: unknown } | null | undefined;
 
   const push = async (value: T, version: number | null): Promise<Outcome | "conflict"> => {
     const put = await deps.fetch(path, { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ version, body: value }) });
@@ -138,7 +143,11 @@ async function syncTarget<T>(deps: SyncDeps, t: Target<T>, canRetry = true): Pro
     return done;
   };
   const afterPush = async (result: Outcome | "conflict", changed: boolean): Promise<Outcome> => {
-    if (result === "conflict") return canRetry ? syncTarget(deps, t, false) : failed;
+    if (result === "conflict") {
+      if (!canRetry) return failed;
+      const again = await syncTarget(deps, t, false);
+      return { ...again, changed: again.changed || changed };
+    }
     return result.ok ? { ok: true, changed } : result;
   };
 
@@ -149,6 +158,10 @@ async function syncTarget<T>(deps: SyncDeps, t: Target<T>, canRetry = true): Pro
   if (typeof blob.version !== "number") return failed;
   const remote = t.parse(blob.body);
   if (remote === null) return failed; // unreadable server copy: never replaces local data
+
+  // Another sync here finished while this answer was on its way: ask again. Still older the second time means the
+  // server copy was deleted and started over, which the merge below handles.
+  if (state && state.version > blob.version && canRetry) return syncTarget(deps, t, false);
 
   if (state && state.version === blob.version) {
     if (local === null) {
@@ -165,7 +178,9 @@ async function syncTarget<T>(deps: SyncDeps, t: Target<T>, canRetry = true): Pro
   const write = (value: T): boolean => {
     const text = JSON.stringify(value);
     storage.setItem(t.localKey, text);
-    return text !== localText;
+    if (text === localText) return false;
+    deps.onWritten?.(t.localKey);
+    return true;
   };
   try {
     if (state && local && localHash === state.hash) {

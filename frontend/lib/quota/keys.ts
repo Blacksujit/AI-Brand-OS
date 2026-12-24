@@ -5,7 +5,7 @@ const DAILY_KEPT_DAYS = 2;
 const CODE_KEPT_DAYS = 7;
 
 /** Each scope has its own allowance. Fixes and Monday briefs share "fix" (spec 004 ADR-004). */
-export type QuotaScope = "fix" | "roast" | "studio" | "waitlist" | "invite" | "signin" | "sync";
+export type QuotaScope = "fix" | "roast" | "studio" | "waitlist" | "invite" | "sync" | "questions" | "model";
 
 /** The name of one count, and when the store may delete it. */
 export interface QuotaKey {
@@ -39,6 +39,11 @@ export class QuotaKeys {
   daily(ip: string, now: Date): QuotaKey {
     const day = now.toISOString().slice(0, 10);
     return { id: this.id(`ip:${ip}:${day}`), expiresAt: Math.floor(now.getTime() / 1000) + DAILY_KEPT_DAYS * DAY_SECONDS };
+  }
+
+  /** A count that never resets, e.g. a signed-in user's free rewrites (spec 035 D1). */
+  lifetime(subject: string): QuotaKey {
+    return { id: this.id(`lifetime:${subject}`), expiresAt: null };
   }
 
   /** A code's count for its whole life. `expiresOn` is its last day (YYYY-MM-DD, UTC, inclusive). */

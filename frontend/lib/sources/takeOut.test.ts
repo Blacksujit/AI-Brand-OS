@@ -56,3 +56,11 @@ test("paragraph breaks between the remaining sentences are kept", () => {
 test("a name with regex characters is matched literally", () => {
   assert.equal(takeOut("We used C++ here. Fine.", "C++"), "Fine.");
 });
+
+test("a title is not a sentence end: the whole sentence goes, not the half after \"Mr.\"", () => {
+  assert.equal(takeOut("We built the form for Mr. Zed. Signups improved.", "Zed"), "Signups improved.");
+});
+
+test("taking out a numbered point takes its number too", () => {
+  assert.equal(takeOut("1. Billing moved.\n2. Sales rose 12%.\n3. Support trained.", "12%"), "1. Billing moved.\n3. Support trained.");
+});

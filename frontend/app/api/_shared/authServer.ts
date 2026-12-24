@@ -1,8 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import type { NextRequest, NextResponse } from "next/server";
 
-export const SIGNIN_COOKIE = "ps_signin";
-export const SIGNIN_COOKIE_MAX_AGE_SECONDS = 15 * 60;
+/** Where to land after Google: one of safeNextPath's paths, held across the round trip. */
+export const NEXT_COOKIE = "ps_next";
+export const NEXT_COOKIE_MAX_AGE_SECONDS = 15 * 60;
 
 export interface AuthEnv {
   url: string;
@@ -34,11 +35,19 @@ export function supabaseFor(request: NextRequest, { url, anonKey }: AuthEnv) {
   });
   return {
     client,
-    apply: (response: NextResponse): NextResponse => {
+    apply: <T extends NextResponse>(response: T): T => {
       for (const { name, value, options } of pending) response.cookies.set(name, value, options);
       return response;
     },
   };
+}
+
+export type AuthSession = ReturnType<typeof supabaseFor>;
+
+/** The account id Supabase vouches for, or null when signed out or the token is refused. */
+export async function verifiedUserId(session: AuthSession): Promise<string | null> {
+  const { data, error } = await session.client.auth.getUser();
+  return error || !data.user?.id ? null : data.user.id;
 }
 
 /** Email of the signed-in user for a server-rendered page, or null. Verifies the token with Supabase, not just the cookie. */

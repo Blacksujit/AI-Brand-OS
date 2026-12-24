@@ -1,11 +1,12 @@
 import { clientIp } from "@/lib/http/clientIp";
-import { createQuotaGuard } from "@/app/api/_shared/quotaStore";
+import { createQuotaGuard, withModelBudget } from "@/app/api/_shared/quotaStore";
 import { gatePost, type NotAPostResponse } from "@/app/api/_shared/gateResponse";
 import { GATE_COPY } from "@/lib/gate/copy";
 import { Judge, type JudgeResult } from "@/lib/judge/judge";
 import { judgedScore } from "@/lib/judge/merge";
 import { NextResponse, type NextRequest } from "next/server";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
+import { DailyLimitError } from "@/lib/llm/types";
 import { FALLBACK_ROAST_COPY } from "@/lib/prompts/roast";
 import { scoreBand } from "@/lib/roast/band";
 import { fallbackRoast } from "@/lib/roast/core";
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<RoastResp
   let read: JudgeResult | null = null;
   // Asking again can only help when the model was asked and failed; no key or no quota left will not change.
   let retryable = false;
-  const llm = createLlmFromEnv(LLM_TIMEOUT_MS);
+  const llm = withModelBudget(createLlmFromEnv(LLM_TIMEOUT_MS));
   const turn = llm ? await roastQuota.reserve(clientIp(request, process.env.EDGE_SECRET), undefined) : null;
   if (llm && turn?.allowed) {
     try {
@@ -69,7 +70,8 @@ export async function POST(request: NextRequest): Promise<NextResponse<RoastResp
       [roast, read] = await Promise.all([new Roaster(llm).roast(post, report), judging]);
     } catch (error: unknown) {
       await turn.release();
-      retryable = true;
+      // The site-wide model cap is spent for today, so Try again cannot work until tomorrow.
+      retryable = !(error instanceof DailyLimitError);
       // Class and message only, never the post (it is the user's text).
       console.error(
         `[roast] model failed, rules-only: ${error instanceof Error ? `${error.name}: ${error.message}` : "unknown"}`,

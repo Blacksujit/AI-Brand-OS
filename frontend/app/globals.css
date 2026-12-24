@@ -195,6 +195,11 @@
     line-height: 1.65;
   }
 
+  /* Journey screens set their own line height (DESIGN.md "Layout": 18/24). */
+  :where(.journey) :is(p, li) {
+    line-height: inherit;
+  }
+
   p, span, li, a, button, input, textarea, label {
     font-weight: 450;
   }
@@ -261,7 +266,7 @@
   }
 }
 
-/* "Red pen" paper look (DESIGN.md "Colors"): eight fixed colours, independent of the site theme. */
+/* "Red pen" paper look (DESIGN.md "Colors"): fixed colours, independent of the site theme. */
 @layer base {
   :root {
     --paper: oklch(0.972 0.012 85);
@@ -272,6 +277,9 @@
     --pen: oklch(0.56 0.2 28);
     --highlight: oklch(0.93 0.13 100);
     --tape: oklch(0.87 0.06 90);
+    /* The wings and tail of the bird, and the wing behind it. Used nowhere else. */
+    --bird-wing: oklch(0.45 0.165 28);
+    --bird-wing-far: oklch(0.36 0.125 28);
   }
 
   .theme-paper {
@@ -316,6 +324,32 @@
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
     animation: pen-strike 0.45s var(--ease-out-expo) both;
+  }
+
+  /* A mark the bird will strike. Once its words have fallen out, a pencil line holds the gap. */
+  .bird-mark {
+    background-color: var(--highlight);
+    color: inherit;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .bird-mark[data-fallen] {
+    background-color: transparent;
+    color: transparent;
+    text-decoration: underline 2px var(--muted-foreground);
+    text-decoration-skip-ink: none;
+    text-underline-offset: 4px;
+  }
+  .fallen-word {
+    position: absolute;
+    white-space: pre;
+    text-decoration: line-through 2px var(--pen);
+  }
+
+  /* The same rules on a sheet that has its own edge and padding. */
+  .ruled-inset {
+    border: 0;
+    background-position: 0 0;
   }
 
   /* Live red pen while typing: same marks as .pen-strike, no animation; the text itself is drawn by the textarea above. */

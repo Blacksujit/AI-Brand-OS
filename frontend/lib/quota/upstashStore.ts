@@ -47,6 +47,14 @@ export class UpstashQuotaStore implements QuotaStore {
     };
   }
 
+  async peek({ id }: QuotaKey): Promise<number> {
+    const result = (await this.send("/", ["GET", id]) as { result?: unknown } | null)?.result;
+    if (result === null) return 0;
+    // Redis returns the counter as a string; anything but a whole number >= 0 means the key holds something else.
+    if (typeof result !== "string" || !/^\d+$/.test(result)) throw new UsageStoreError("unexpected answer");
+    return Number(result);
+  }
+
   private async send(path: string, body: Command | Command[]): Promise<unknown> {
     const { url, token, timeoutMs, fetch: request } = this.options;
     const signal = AbortSignal.timeout(timeoutMs);

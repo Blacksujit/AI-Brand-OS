@@ -40,8 +40,9 @@ against SC-001..003, `tsc`, `next lint`, Playwright on the deploy preview at 144
 **Project Type**: web application (`frontend/` holds UI and API routes)
 
 **Performance Goals**: attribution of a 3,000-character rewrite against a post, 3 answers and 12
-facts in under 10 ms on the server (SC-004 allows 100 ms). Checked by a timing test, as the gate
-does.
+facts in under 10 ms on the server (SC-004 allows 100 ms). The timing test checks SC-004 on the
+fastest of 10 batches: under the parallel test runner a 10 ms budget measured the machine, not the
+code (2026-12-21).
 
 **Constraints**:
 - zero paid tools; no extra model call (FR-011)

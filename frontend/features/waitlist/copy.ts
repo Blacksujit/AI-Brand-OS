@@ -2,6 +2,7 @@ export const WAITLIST_PAGE_COPY = {
   title: "Say it plain. Early invites are going out.",
   sub: "Plainspoke marks the generic phrases in your drafts, asks what really happened, and rewrites from your details. Leave your email and we'll send your invite.",
   emailLabel: "Your email",
+  needEmail: "Type your email first.",
   noteLabel: "What do you post about? (optional)",
   notePlaceholder: "Pricing lessons for freelance designers",
   submit: "Join the waitlist",

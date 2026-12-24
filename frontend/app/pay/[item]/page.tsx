@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isPayableItemId, isSoldOut, PAY_NOTICE, payableItems, seatsLine, type PayableItemId } from "@/features/offer/content";
+import { GUMROAD_COPY, isPayableItemId, isSoldOut, PAY_NOTICE, payableItems, seatsLine, TURN_ON_PRO, type PayableItemId } from "@/features/offer/content";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { UpiPayment } from "@/features/offer/components/UpiPayment";
-import { SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
+import { LARGE_SOLID_BUTTON, PAGE_HEADING_SIZE, TEXT_BUTTON } from "@/features/redpen/styles";
 import { siteConfig } from "@/lib/config/site";
 import { isValidUpiId } from "@/lib/payments/upi";
 
@@ -35,6 +35,7 @@ export default function PayPage({ params }: PayPageProps) {
   const item = payableItems[params.item];
   const upiId = siteConfig.upiId && isValidUpiId(siteConfig.upiId) ? siteConfig.upiId : null;
   const email = siteConfig.supportEmail;
+  const gumroad = params.item === "pro-month" ? siteConfig.gumroadProUrl : null;
 
   return (
     <OfferShell>
@@ -42,7 +43,7 @@ export default function PayPage({ params }: PayPageProps) {
         <Link href="/pricing" className={TEXT_BUTTON}>
           Back to pricing
         </Link>
-        <h1 className={`font-display uppercase mt-4 text-[48px] leading-[0.9] sm:text-[72px]`}>{item.name}</h1>
+        <h1 className={`font-display uppercase mt-4 ${PAGE_HEADING_SIZE}`}>{item.name}</h1>
         <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{item.covers}</p>
 
         {params.item === "founding-pro" ? <p className="mt-3 text-sm font-bold">{seatsLine()}</p> : null}
@@ -53,12 +54,27 @@ export default function PayPage({ params }: PayPageProps) {
           ) : (
             <>
               <p className="mb-8 border-l-4 border-foreground pl-4 font-bold leading-relaxed">{PAY_NOTICE}</p>
+              {gumroad ? (
+                <div className="mb-10 border-b border-foreground/20 pb-10">
+                  <h2 className="text-xl font-bold">{GUMROAD_COPY.heading}</h2>
+                  <p className="mt-2 max-w-prose leading-relaxed text-muted-foreground">{GUMROAD_COPY.body}</p>
+                  <a href={gumroad} target="_blank" rel="noopener noreferrer" className={`${LARGE_SOLID_BUTTON} mt-5 w-full sm:w-auto`}>
+                    {GUMROAD_COPY.button}
+                  </a>
+                  <p className="mt-3">
+                    <Link href={TURN_ON_PRO.href} className={TEXT_BUTTON}>
+                      {TURN_ON_PRO.alreadyPaid}
+                    </Link>
+                  </p>
+                  {upiId ? <p className="mt-8 font-bold">{GUMROAD_COPY.orUpi}</p> : null}
+                </div>
+              ) : null}
           {upiId ? (
             <UpiPayment item={item} upiId={upiId} payeeName={siteConfig.name} supportEmail={email} />
           ) : email ? (
             <a
               href={`mailto:${email}?subject=${encodeURIComponent(`I want to buy ${item.name}`)}`}
-              className={SOLID_BUTTON}
+              className={`${LARGE_SOLID_BUTTON} w-full sm:w-auto`}
             >
               Buy by email
             </a>

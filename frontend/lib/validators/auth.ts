@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 
 export const LoginRequestSchema = z.object({
   email: z.string().email(),

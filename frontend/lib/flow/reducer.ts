@@ -1,4 +1,5 @@
 import { reachableStep } from "@/lib/flow/steps";
+import { startQuestions } from "@/lib/start/start";
 import type { FlowAction, FlowPhase, FlowState } from "./types";
 
 /** Pure state machine for the homepage red-pen flow (spec 05 §6). Side effects (fetch, scroll, storage) stay in the component. */
@@ -16,6 +17,9 @@ export const INITIAL_FLOW_STATE: FlowState = {
   codeNotice: null,
   busy: null,
   error: null,
+  signIn: false,
+  markFailed: false,
+  markOnLoad: false,
   step: "home",
   questionIndex: 0,
 };
@@ -27,6 +31,7 @@ const CLEARED_FIX = {
   rewrite: null,
   paywall: null,
   rejectedCode: "",
+  signIn: false,
   questionIndex: 0,
 } satisfies Partial<FlowState>;
 
@@ -64,9 +69,30 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
         codeNotice: null,
         busy: "roast",
         error: null,
+        signIn: false,
+        markFailed: false,
+        markOnLoad: false,
       };
     case "roastSucceeded":
       return { ...state, ...CLEARED_FIX, roast: action.roast, roastedPost: action.post, busy: null, step: "marked" };
+    case "started":
+      // The card already open: its answers, and a post written from them, are still good.
+      if (state.questions?.start === action.start) {
+        return { ...state, paywall: null, rejectedCode: "", codeNotice: null, error: null, signIn: false, markFailed: false, step: "question", questionIndex: 0 };
+      }
+      return {
+        ...state,
+        ...CLEARED_FIX,
+        // Ids are unique per card, so looking at another card loses nothing. A typed draft stays in `post`.
+        answers: state.questions?.start && !state.rewrite ? state.answers : {},
+        roast: null,
+        roastedPost: "",
+        questions: { items: startQuestions(action.start), fallback: false, start: action.start },
+        codeNotice: null,
+        error: null,
+        markFailed: false,
+        step: "question",
+      };
     case "questionsStarted":
       return { ...state, busy: "questions", error: null };
     case "questionsSucceeded":
@@ -81,12 +107,13 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     case "roastRefused":
       return { ...state, ...CLEARED_FIX, roast: null, roastedPost: "", busy: null, error: action.message, step: "draft" };
     case "roastFailed":
+      return { ...state, busy: null, error: action.message, markFailed: true };
     case "questionsFailed":
       return { ...state, busy: null, error: action.message };
     case "answer":
       return { ...state, answers: { ...state.answers, [action.id]: action.answer } };
     case "rewriteStarted":
-      return { ...state, codeNotice: null, busy: "rewrite", error: null };
+      return { ...state, codeNotice: null, busy: "rewrite", error: null, signIn: false };
     case "savedCodeDropped":
       return { ...state, accessCode: "", codeNotice: action.notice };
     case "savedCodeUsedUp":
@@ -97,14 +124,16 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
         accessCode: action.code || state.accessCode,
         rejectedCode: "",
         paywall: null,
-        rewrite: { result: action.result, text: action.result.post, paid: action.code !== "" },
+        rewrite: { result: action.result, text: action.result.post, paid: action.code !== "", ...(action.given && { given: action.given }) },
         busy: null,
         step: "post",
       };
     case "rewriteFailed": {
-      const failed = { ...state, busy: null, error: action.message };
+      const failed = { ...state, busy: null, error: action.message, signIn: action.status === 401 };
       if (opensPaywall(action.status, action.code)) {
-        return { ...failed, paywall: action.from, rejectedCode: action.status === 400 ? action.code : "" };
+        // Out of free posts with no code tried: the paywall itself says so, so no error line (035 S2).
+        const error = action.status === 402 && action.code === "" ? null : action.message;
+        return { ...failed, error, paywall: action.from, rejectedCode: action.status === 400 ? action.code : "" };
       }
       return { ...failed, paywall: state.paywall === action.from ? action.from : null };
     }
@@ -113,7 +142,7 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     case "editRewrite":
       return state.rewrite ? { ...state, rewrite: { ...state.rewrite, text: action.text } } : state;
     case "goTo":
-      return { ...state, ...reachableStep(state, action.step, action.questionIndex), paywall: null, error: null };
+      return { ...state, ...reachableStep(state, action.step, action.questionIndex), paywall: null, error: null, signIn: false, markFailed: false };
     case "next":
       return { ...state, questionIndex: lastIndexCapped(state, state.questionIndex + 1) };
     case "skip": {

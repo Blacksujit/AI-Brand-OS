@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://plainspoke.sujit.top"><img src="https://img.shields.io/badge/try_it-plainspoke.sujit.top-d62f22" alt="Try it live" /></a>
-  <a href="https://github.com/Blacksujit/AI-Brand-OS/actions/workflows/ci.yml"><img src="https://github.com/Blacksujit/AI-Brand-OS/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/Blacksujit/plainspoke/actions/workflows/ci.yml"><img src="https://github.com/Blacksujit/plainspoke/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-1D2433" alt="MIT license" /></a>
   <a href="./CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-1D2433" alt="PRs welcome" /></a>
 </p>
@@ -96,7 +96,7 @@ Plainspoke is honest by design, and that includes being honest about its limits.
 You need Node 22. No API key is needed to start.
 
 ```bash
-git clone https://github.com/Blacksujit/AI-Brand-OS.git plainspoke
+git clone https://github.com/Blacksujit/plainspoke.git plainspoke
 cd plainspoke/frontend
 npm install
 npm run dev
@@ -119,7 +119,9 @@ GEMINI_API_KEY=your-key        # free key from Google AI Studio
 | `GROQ_API_KEY` | A backup model for questions and rewrites when Gemini is busy, over its limit or (for questions) too slow | unset (no backup) |
 | `JUDGE_ENABLED` | Set to `false` to score with the rules only | on when a Gemini key is set |
 | `ROAST_CARD_SECRET` | Signing share-card URLs | unset |
-| `FIX_FREE_DAILY` / `ROAST_FREE_DAILY` | Free daily limits per visitor | see `lib/studio` |
+| `FIX_FREE_TOTAL` | Free rewrites per signed-in Google account, ever | 3 |
+| `ROAST_FREE_DAILY` | Free roasts per visitor per day | see `lib/studio` |
+| `MODEL_DAILY_CAP` | Model calls per UTC day across the whole site | 2000 |
 | `STUDIO_ACCESS_CODES` | Pro codes, as `CODE:limit[:YYYY-MM-DD],...` | unset |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `QUOTA_NAMESPACE`, `QUOTA_HASH_SECRET` | Usage counts that survive a restart; set all four | unset (counted in memory) |
 | `EDGE_SECRET` | Trusting Cloudflare's visitor address; needs a matching Cloudflare rule ([settings](docs/gtm/08-beta-launch.md#5-usage-counts-settings-spec-009)) | unset |
@@ -128,6 +130,17 @@ GEMINI_API_KEY=your-key        # free key from Google AI Studio
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Storing waitlist signups (`supabase/migrations/`) | unset (signups refused) |
 | `NEXT_PUBLIC_SITE_URL` | Absolute links and share cards | `http://localhost:3000` |
 | `NEXT_PUBLIC_SUPPORT_EMAIL`, `NEXT_PUBLIC_SELLER_NAME`, `NEXT_PUBLIC_UPI_ID` | Contact, legal and payment pages on a hosted copy | unset |
+
+### Daily user check
+
+`cd frontend && npm run users:daily` prints counts only (no emails, ids or buyer details) from each source whose settings are present in `frontend/.env.local` or the environment; a missing source says "not configured", a failing one makes the command exit 1. Point it at production values.
+
+| Source | Variables |
+|---|---|
+| Signups, waitlist | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` |
+| Usage (model calls, free rewrites used) | the four Upstash/quota variables above |
+| Visits (Cloudflare Web Analytics) | `CLOUDFLARE_API_TOKEN` (Account Analytics read), `CF_ACCOUNT_ID`, `CF_RUM_SITE_TAG`; `CF_RUM_HOST` defaults to `plainspoke.sujit.top` |
+| Sales | `GUMROAD_ACCESS_TOKEN` (optional) |
 
 ### Tests
 
@@ -165,9 +178,9 @@ specs/                   Spec-driven feature work: spec → plan (ADRs) → task
 docs/                    Product specs, brand, research
 ```
 
-> **Legacy:** `backend/` and `docker-compose.yml` are the earlier BrandOS prototype (Python, FastAPI, LangGraph). The live app doesn't use them, and they'll be removed.
-
 ## Roadmap
+
+What is left before and after launch: [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 Private beta: waitlist open, invites sent by hand.
 
@@ -183,7 +196,7 @@ Private beta: waitlist open, invites sent by hand.
 
 ## Contributing
 
-Bug reports, cliché suggestions for the lexicon and fixes are all welcome. The cheapest useful contribution is **a real post that got the wrong score**: [open an issue](https://github.com/Blacksujit/AI-Brand-OS/issues/new/choose) with the text and the score you expected.
+Bug reports, cliché suggestions for the lexicon and fixes are all welcome. The cheapest useful contribution is **a real post that got the wrong score**: [open an issue](https://github.com/Blacksujit/plainspoke/issues/new/choose) with the text and the score you expected.
 
 Before writing code, read [CONTRIBUTING.md](./CONTRIBUTING.md). Features go spec first, and small, tested PRs get merged fastest.
 

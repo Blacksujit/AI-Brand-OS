@@ -2,6 +2,7 @@
  * Offer content: one source for the pricing page, paywall and legal pages.
  * Prices are product decisions (docs/mvp/04_PREMIUM_SPEC.md §8, decisions 7 and 8: INR only, paid by UPI).
  */
+import { FREE_REWRITES } from "@/lib/fix/freeRewrites";
 
 /** Everything a buyer can pay for; each one has a /pay/<id> page. */
 export type PayableItemId = "pro-month" | "founding-pro" | "done-for-you";
@@ -19,7 +20,7 @@ export const payableItems: Record<PayableItemId, PayableItem> = {
   "pro-month": {
     name: "Plainspoke Pro, 30 days",
     amountInr: 149,
-    covers: "Pro for 30 days from the day we confirm your payment. It doesn't renew by itself.",
+    covers: "Pro for 30 days from the day you get your code. It doesn't renew by itself.",
     afterPayment: "We match the UTR to the payment and email you a Pro code.",
   },
   "founding-pro": {
@@ -52,27 +53,29 @@ export const freePlan: Plan = {
   id: "free",
   name: "Free",
   audience: "Try it on your next post",
-  summary: "See how generic a post reads, and fix a few a day.",
+  summary: "See how generic a post reads, and write your first few.",
   includes: [
     "Unlimited specifics checks",
-    "3 fixes a day (questions + a rewrite with your details)",
+    `${FREE_REWRITES} posts in total, written from your own details`,
     "LinkedIn version, with copy and open-in-LinkedIn",
-    "No signup",
+    "Checks need no signup; posts need a Google sign-in",
   ],
 };
 
-export const proPlan: Plan & { price: { inr: number; item: PayableItemId }; periodFixes: number } = {
+export const proPlan: Plan & { price: { inr: number; item: PayableItemId }; periodFixes: number; inShort: string[] } = {
   id: "pro",
   name: "Pro",
   audience: "Founders and consultants who post every week",
-  summary: "Every post fixed, in your words, ready for LinkedIn, X and Threads.",
+  summary: "Every post in your words, ready for LinkedIn, X and Threads.",
   includes: [
-    "200 fixes in your 30 days",
-    "Every fix written for LinkedIn, X and Threads, each within the limit",
+    "200 posts in your 30 days",
+    "Every post written for LinkedIn, X and Threads, each within the limit",
     "Monday brief: no draft needed, answer three questions about your week and get one post",
     "Generic score before and after, invented numbers flagged",
     "No auto-renew: you pay again only if you want more",
   ],
+  /** The same plan in three short lines, for the screen where the free posts run out. */
+  inShort: ["200 posts in your 30 days", "Each one also written for X and Threads", "A Monday brief that starts the week's post"],
   periodFixes: 200,
   price: { inr: payableItems["pro-month"].amountInr, item: "pro-month" },
 };
@@ -94,6 +97,17 @@ export function isSoldOut(item: PayableItemId, left: number = seatsLeft()): bool
 export function seatsLine(left: number = seatsLeft(), total: number = FOUNDING_SEATS_TOTAL): string {
   return left === 0 ? "All founding seats are taken." : `${left} of ${total} seats left.`;
 }
+
+/** Where a buyer turns Pro on with a license key or an emailed code (spec 037). */
+export const TURN_ON_PRO = { href: "/pro/start", label: "Turn on Pro", alreadyPaid: "Already paid? Turn on Pro" } as const;
+
+/** The Gumroad way to buy Pro, 30 days (spec 035 S3): the license key on the Gumroad receipt page is the Pro code. */
+export const GUMROAD_COPY = {
+  heading: "Pay by card or UPI on Gumroad",
+  body: 'After paying, copy the license key from your Gumroad receipt and paste it on our "Turn on Pro" page. Pro starts at once.',
+  button: "Buy on Gumroad",
+  orUpi: "Or pay by UPI here. We match your payment and email you a Pro code.",
+} as const;
 
 /** Shown above the QR: payments are never refunded, so the buyer is told before paying. */
 export const PAY_NOTICE =
@@ -123,27 +137,35 @@ export const doneForYou = {
 };
 
 /** Shown under the pricing headline. True because each UPI payment is a one-off `upi://pay` request, not a mandate. */
-export const chargePromise = "Pay by UPI. We never charge you again by ourselves.";
+export const chargePromise = "You pay once. We never charge you again by ourselves.";
 
-export const faqs: { q: string; a: string }[] = [
+export interface Faq {
+  q: string;
+  a: string;
+  /** Shown under the answer. */
+  link?: { href: string; label: string };
+}
+
+export const faqs: Faq[] = [
   {
     q: "How is this different from asking ChatGPT?",
     a: "ChatGPT fills the gaps with stock phrases. We ask you two or three questions about the vague parts, like a ghostwriter would, and rewrite the post with only your answers. Any number you didn't give us gets flagged before you post.",
   },
   {
     q: "How do I get Pro after paying?",
-    a: 'Email us the UTR (the transaction ID your UPI app shows). We match it to the payment and email you a Pro code. After any fix, tap "Already paid? Enter your Pro code" under the X and Threads buttons and paste it. From then on, every fix comes with X and Threads versions, and the Monday brief works in that browser. Sign-in with your email replaces codes soon; your plan carries over.',
+    a: 'Copy the license key from your Gumroad receipt and paste it on the "Turn on Pro" page. If you paid our UPI ID instead, email us the UTR (the transaction ID your UPI app shows) and we email you a code to paste there. From then on, every post in that browser comes with X and Threads versions, and the Monday brief works there too.',
+    link: TURN_ON_PRO,
   },
   {
     q: "Does it renew automatically? How do I cancel?",
     a: "It doesn't renew. Each payment covers one period (30 days, or 12 months for a founding seat), so there's nothing to cancel: when it ends, pay again to keep Pro, or don't and you're back on Free.",
   },
   {
-    q: 'What does "200 fixes in your 30 days" mean?',
-    a: "One fix is the questions plus the rewrite of one post, with all its channel versions. Roasts don't count, and a Monday brief counts as one fix. 200 is far more than a weekly poster uses; it's there so the service stays fast for everyone. If you do use them all, you still get the free plan's 3 fixes a day.",
+    q: 'What does "200 posts in your 30 days" mean?',
+    a: "One post is the questions plus the writing, with all its channel versions. Marking a draft doesn't count. A Monday brief counts as one post, and so does having us write the same post again. 200 is far more than a weekly poster uses; it's there so the service stays fast for everyone. If you do use them all, you can pay for another period.",
   },
   {
-    q: "Will the rewrite sound like AI?",
+    q: "Will the post sound like AI?",
     a: "It keeps your words and your stance and swaps the fluff for your real details. You see the generic score before and after, so you don't have to trust us, and you can edit everything before posting.",
   },
   {
@@ -156,14 +178,14 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "Do I get an invoice?",
-    a: "Your UPI app keeps a record of every payment, with its UTR. If you need a receipt from us, email us the UTR and we'll send one.",
+    a: "Gumroad emails you a receipt. If you paid our UPI ID instead, your UPI app keeps a record with its UTR; email us the UTR if you need a receipt from us.",
   },
   {
     q: "What if it isn't for me?",
-    a: "Use the free fixes first: payments are non-refundable. Pro never renews by itself, so you only pay for the periods you choose. See the cancellation policy.",
+    a: "Use the free posts first: payments are non-refundable. Pro never renews by itself, so you only pay for the periods you choose. See the cancellation policy.",
   },
   {
     q: "How do I pay?",
-    a: "By UPI, in rupees: pay our UPI ID or scan the QR code in GPay, PhonePe, Paytm or your bank's app. Cards and payments from outside India aren't supported yet.",
+    a: "Pro for 30 days: by card or UPI on Gumroad, or straight to our UPI ID from GPay, PhonePe, Paytm or your bank's app. Everything else is by UPI only for now. Prices are in rupees.",
   },
 ];

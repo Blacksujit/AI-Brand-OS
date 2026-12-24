@@ -3,7 +3,7 @@
  * Pure: word lists and thresholds come in as a `SourceLexicon`, composed in lib/sources/defaults.ts.
  */
 import { isNameSourced, nameKey, namesIn, nameWords } from "@/lib/sources/names";
-import { contentWords, numberKey, numbersIn, splitSentences } from "@/lib/sources/text";
+import { contentWords, numberKey, numbersIn, splitSentences, withoutListMarker } from "@/lib/sources/text";
 
 /** Which of the author's inputs a source is. Indexes point into the rewrite request's arrays. */
 export type SourceRef =
@@ -172,7 +172,7 @@ export function attributeSentences(
   const { linkingDetails, minSupport } = lexicon.thresholds;
 
   return splitSentences(rewrite).map((text): SentenceAttribution => {
-    const details = describeSentence(text, lexicon);
+    const details = describeSentence(withoutListMarker(text), lexicon);
     const total = details.words.length + details.numbers.length + details.names.length;
     const hasClaims = details.claims.numbers.length > 0 || details.claims.names.length > 0;
     if (!hasClaims && total < linkingDetails) return { text, status: "linking", sources: [], unsourced: [] };

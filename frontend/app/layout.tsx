@@ -30,7 +30,7 @@ const caveat = localFont({
 
 const SITE_TITLE = `${siteConfig.name}: posts only you could have written`;
 const SITE_DESCRIPTION =
-  "Turn this week's real work into a post. We mark the generic phrases, ask what really happened, and rewrite it for LinkedIn, X and Threads with only your facts. Every line shows where it came from. Free to try, no signup.";
+  "Turn this week's real work into a post. We mark the generic phrases, ask what really happened, and rewrite it for LinkedIn, X and Threads with only your facts. Every line shows where it came from. Free to try.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),

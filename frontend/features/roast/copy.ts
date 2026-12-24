@@ -18,7 +18,7 @@ export const ROASTER_COPY = {
   titleLead: "Paste a post. We'll mark the generic phrases",
   titleRed: "in red.",
   subtitle:
-    "Then we ask what really happened and rewrite it with only your facts. No invented numbers, no fake stories. Free, no signup.",
+    "Then we ask what really happened and rewrite it with only your facts. No invented numbers, no fake stories. Free to try.",
   inputLabel: "Post to roast",
   placeholder: "Paste a LinkedIn or X post here…",
   // True on Gemini's unpaid and paid API tiers (https://ai.google.dev/gemini-api/terms) and under Groq's terms
@@ -27,8 +27,6 @@ export const ROASTER_COPY = {
     "We don't store your post. Google's Gemini reads it, and Google may keep it and use it to improve its products. If Gemini is busy, Groq may do your rewrite instead. Leave out anything confidential.",
   privacyLink: "How we handle your text",
   examplesLabel: "Try a made-up one:",
-  submit: "Roast it",
-  again: "Roast another post",
   translationLabel: "What it actually says:",
   noMarks: "Nothing to strike. The score comes from the shape of the post, not single phrases.",
   quickCheck: "Quick check only: this is what the word checks found.",
