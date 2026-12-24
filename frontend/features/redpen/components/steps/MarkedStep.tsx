@@ -1,14 +1,20 @@
 "use client";
 
-import { useState, useEffect, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
+import { JourneyActions } from "@/features/layout/JourneyActions";
+import { JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
+import { JOURNEY_ALERT, JOURNEY_LINK } from "@/features/layout/styles";
+import { useDesk } from "@/features/layout/useDesk";
+import { mergePhrases } from "@/lib/judge/merge";
+import { markablePhrases } from "@/lib/roast/markup";
 import type { RoastResponse } from "@/lib/roast/schema";
-import { RoastCard } from "@/features/roast/components/RoastCard";
-import { ShareBar } from "@/features/roast/components/ShareBar";
-import { shareUrl } from "@/features/roast/api";
 import { shareText } from "@/lib/roast/share";
+import { shareUrl } from "@/features/roast/api";
+import { RoastNotes } from "@/features/roast/components/RoastNotes";
+import { RoastSheet } from "@/features/roast/components/RoastSheet";
+import { ShareBar } from "@/features/roast/components/ShareBar";
 import { STEP_COPY } from "@/features/redpen/copy";
-import { INK_ALERT, LARGE_SOLID_BUTTON, STUCK_ACTION_ROW, STUCK_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
-import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
+import { LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
 
 interface MarkedStepProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -21,51 +27,62 @@ interface MarkedStepProps {
   error: string | null;
 }
 
-/** The marked draft with its score and plain translation; "Fix it" is the one primary action. */
+const copy = STEP_COPY.marked;
+
+/** The marked draft, what it says in plain words, and the notes on it; "Fix it" is the one primary action. */
 export function MarkedStep({ headingRef, roast, post, onFix, onRetry, onBack, busy, error }: MarkedStepProps) {
-  const copy = STEP_COPY.marked;
+  const desk = useDesk();
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
 
   const actions = (
     <>
-      <div className={STUCK_ACTION_ROW}>
-        <button type="button" onClick={onFix} disabled={busy} className={`${LARGE_SOLID_BUTTON} ${STUCK_BUTTON}`}>
-          {copy.fixIt}
-        </button>
-        <button type="button" onClick={onBack} disabled={busy} className={`${TEXT_BUTTON} max-sm:mt-4`}>
-          {copy.back}
-        </button>
-      </div>
       {error && (
-        <p role="alert" className={`mt-4 ${INK_ALERT}`}>
+        <p role="alert" className={`mb-4 ${JOURNEY_ALERT}`}>
           {error}
         </p>
       )}
+      <JourneyActions
+        button={
+          <button type="button" onClick={onFix} disabled={busy} className={`${LARGE_SOLID_BUTTON} w-full desk:w-auto`}>
+            {copy.fixIt}
+          </button>
+        }
+        links={
+          <button type="button" onClick={onBack} disabled={busy} className={JOURNEY_LINK}>
+            {copy.back}
+          </button>
+        }
+      />
     </>
   );
 
-  return (
-    <div>
-      <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
-      <div className="mt-8">
-        {roast.scored ? (
-          <RoastCard key={roast.share.token ?? post} result={roast} post={post} actions={actions} onRetry={onRetry} retrying={busy} />
-        ) : (
-          // Not English: the plain reason instead of a false 0; questions still work (spec 002 US4).
-          <>
-            <p className="max-w-2xl border-l-4 border-[var(--pen)] pl-4 text-lg text-foreground">{roast.message}</p>
-            {actions}
-          </>
-        )}
-      </div>
+  if (!roast.scored) {
+    // Not English: the plain reason instead of a false 0; questions still work (spec 002 US4).
+    return (
+      <JourneyScreen headingRef={headingRef} title={copy.title} bird dock={!desk && actions}>
+        <p className={JOURNEY_ALERT}>{roast.message}</p>
+        {desk && <div className="mt-6">{actions}</div>}
+      </JourneyScreen>
+    );
+  }
 
-      {roast.scored && (
-        <div className="mt-10">
-          <p className="mb-3 text-sm text-muted-foreground">{copy.shareScore}</p>
-          <ShareBar text={shareText(roast.score, roast.roast.headline)} url={shareUrl(origin, roast.share.token)} />
-        </div>
-      )}
-    </div>
+  const phrases = mergePhrases(markablePhrases(roast.signals), roast.judgeSpans ?? []);
+  const notes = (
+    <>
+      <JourneySection title={copy.notes}>
+        <RoastNotes result={roast} />
+      </JourneySection>
+      <JourneySection title={copy.shareScore}>
+        <ShareBar text={shareText(roast.score, roast.roast.headline)} url={shareUrl(origin, roast.share.token)} />
+      </JourneySection>
+    </>
+  );
+  return (
+    <JourneyScreen headingRef={headingRef} title={copy.title} bird={phrases.length === 0} dock={!desk && actions} aside={desk && notes}>
+      <RoastSheet key={roast.share.token ?? post} result={roast} post={post} phrases={phrases} onRetry={onRetry} retrying={busy} />
+      {/* Under a draft of any length the button stays in the window. */}
+      {desk ? <div className="sticky bottom-0 z-10 mt-4 bg-background py-4">{actions}</div> : notes}
+    </JourneyScreen>
   );
 }

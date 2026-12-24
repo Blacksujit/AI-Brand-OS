@@ -1,9 +1,13 @@
 "use client";
 
 import type { RefObject } from "react";
+import { JourneyActions } from "@/features/layout/JourneyActions";
+import { JourneyScreen } from "@/features/layout/JourneyScreen";
+import { JOURNEY_LINK, JOURNEY_SHEET, JOURNEY_SHEET_END, JOURNEY_SMALL } from "@/features/layout/styles";
+import { useDesk } from "@/features/layout/useDesk";
 import { STEP_COPY } from "@/features/redpen/copy";
-import { ACTION_ROW, LARGE_SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
-import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
+import { LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
+import { StepPerch } from "@/features/redpen/components/steps/StepPerch";
 
 interface MarkFailedStepProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -16,32 +20,33 @@ const copy = STEP_COPY.markFailed;
 
 /** Marking didn't happen, server or network (spec 038, canvas row 18). The whole draft is shown, so "still here" can be seen. */
 export function MarkFailedStep({ headingRef, draft, onTryAgain, onEdit }: MarkFailedStepProps) {
+  const desk = useDesk();
+  const actions = (
+    <JourneyActions
+      button={
+        <button type="button" onClick={onTryAgain} className={`${LARGE_SOLID_BUTTON} w-full desk:w-auto`}>
+          {copy.tryAgain}
+        </button>
+      }
+      links={
+        <button type="button" onClick={onEdit} className={JOURNEY_LINK}>
+          {copy.edit}
+        </button>
+      }
+    />
+  );
   return (
-    <div>
-      <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
-      <p className="mt-4 max-w-[52ch] text-lg text-muted-foreground">{copy.body}</p>
-      <section aria-labelledby="kept-draft" className="mt-8 max-w-[760px] border border-foreground bg-[var(--sheet)] px-5 py-4 sm:px-7">
-        <h2 id="kept-draft" className="text-muted-foreground">
+    <JourneyScreen headingRef={headingRef} title={copy.title} perch={<StepPerch>{copy.body}</StepPerch>} dock={!desk && actions}>
+      <section aria-labelledby="kept-draft" className={JOURNEY_SHEET}>
+        <h2 id="kept-draft" className={JOURNEY_SMALL}>
           {STEP_COPY.draft.label}
         </h2>
         {/* A long draft scrolls inside the sheet, so "Try again" stays near; focusable for keyboard scrolling. */}
-        <p
-          tabIndex={0}
-          role="group"
-          aria-labelledby="kept-draft"
-          className="mt-3 max-h-[320px] overflow-y-auto whitespace-pre-wrap break-words text-lg leading-snug text-foreground sm:text-xl"
-        >
+        <p tabIndex={0} role="group" aria-labelledby="kept-draft" className="mt-2 max-h-80 overflow-y-auto whitespace-pre-wrap break-words">
           {draft}
         </p>
+        {desk && <div className={JOURNEY_SHEET_END}>{actions}</div>}
       </section>
-      <div className={ACTION_ROW}>
-        <button type="button" onClick={onTryAgain} className={`${LARGE_SOLID_BUTTON} w-full sm:w-auto`}>
-          {copy.tryAgain}
-        </button>
-        <button type="button" onClick={onEdit} className={TEXT_BUTTON}>
-          {copy.edit}
-        </button>
-      </div>
-    </div>
+    </JourneyScreen>
   );
 }

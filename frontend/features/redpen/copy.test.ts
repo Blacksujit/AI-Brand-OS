@@ -5,8 +5,12 @@ import { payableItems } from "@/features/offer/content";
 import { SOURCES_COPY } from "@/features/sources/copy";
 import { VAULT_COPY } from "@/features/vault/copy";
 
-test("the limit headline reads as a sentence", () => {
-  assert.equal(STEP_COPY.limit.title, "Those were your free posts.");
+test("the limit headline counts the posts only when that many are listed", () => {
+  assert.equal(STEP_COPY.limit.title(3, 3), "Three posts. All yours.");
+  assert.equal(STEP_COPY.limit.title(1, 1), "One post. All yours.");
+  assert.equal(STEP_COPY.limit.title(12, 50), "No free posts left.");
+  assert.equal(STEP_COPY.limit.title(2, 3), "No free posts left.");
+  assert.equal(STEP_COPY.limit.title(0, 3), "No free posts left.");
 });
 
 // One paywall everywhere (spec 035 S2): it names the price, taken from the offer so the two can't drift.
@@ -56,8 +60,8 @@ test("the count on the way back from Google reads as a sentence", () => {
 });
 
 test("the reason Post is off counts what is left to fix", () => {
-  assert.match(STEP_COPY.post.held(1), /1 to fix/);
-  assert.match(STEP_COPY.post.held(3), /3 to fix/);
+  assert.match(STEP_COPY.post.held(1), /^1 line to fix/);
+  assert.match(STEP_COPY.post.held(3), /^3 lines to fix/);
 });
 
 test("keeping one fact speaks of one", () => {

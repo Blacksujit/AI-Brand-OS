@@ -7,12 +7,16 @@ import { useBirdScene } from "@/features/bird/useBirdScene";
 import { confirmSignIn, type ConfirmedSignIn } from "@/features/auth/account";
 import { greetingOf, marginOf } from "@/features/home/copy";
 import { PenBoxes } from "@/features/home/components/PenBoxes";
+import { journeyBird } from "@/features/layout/bird";
+import { JourneyActions } from "@/features/layout/JourneyActions";
+import { JourneyScreen } from "@/features/layout/JourneyScreen";
+import { JOURNEY_COLUMN, JOURNEY_HELP, JOURNEY_LINK, JOURNEY_SHEET_END } from "@/features/layout/styles";
+import { useDesk } from "@/features/layout/useDesk";
 import { loadAccessCode } from "@/features/offer/accessCode";
 import type { FixQuestion } from "@/lib/fix/schema";
 import { STEP_COPY } from "@/features/redpen/copy";
-import { ACTION_ROW, LARGE_SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
+import { LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
 import { ToldSheet } from "@/features/redpen/components/ToldSheet";
-import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
 
 interface ReturnStepProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -27,11 +31,17 @@ interface ReturnStepProps {
 
 const copy = STEP_COPY.back;
 
+interface KeptAnswersProps extends Pick<ReturnStepProps, "draft" | "questions" | "answers"> {
+  desk: boolean;
+  children: ReactNode;
+}
+
 /** Every answer, checked off by the bird. On its own, so the bird starts when the sheet appears, not while we check the sign-in. */
-function KeptAnswers({ draft, questions, answers }: Pick<ReturnStepProps, "draft" | "questions" | "answers">) {
+function KeptAnswers({ desk, draft, questions, answers, children }: KeptAnswersProps) {
   const noteRef = useRef<HTMLSpanElement>(null);
-  const bird = useBirdScene<HTMLElement>({
+  const bird = useBirdScene<HTMLDivElement>({
     scene: "all-here",
+    ...journeyBird(desk),
     load: () => (stage: BirdStage): Scene => ({ steps: noteRef.current ? stage.write(noteRef.current) : [] }),
   });
   return (
@@ -45,14 +55,16 @@ function KeptAnswers({ draft, questions, answers }: Pick<ReturnStepProps, "draft
           <span
             ref={noteRef}
             aria-hidden="true"
-            className={`pointer-events-none absolute bottom-4 left-[130px] font-hand text-[36px] leading-none text-[var(--pen)] sm:bottom-6 sm:left-auto sm:right-12 sm:text-[44px] ${bird.phase === "off" ? "" : "opacity-0"}`}
+            className={`pointer-events-none absolute bottom-4 right-6 font-hand text-[32px] leading-10 text-[var(--pen)] desk:bottom-8 desk:right-8 desk:text-[40px] ${bird.phase === "off" ? "" : "opacity-0"}`}
           >
             {copy.allHere}
           </span>
           <BirdLayer layerRef={bird.layerRef} />
         </>
       }
-    />
+    >
+      {children}
+    </ToldSheet>
   );
 }
 
@@ -61,6 +73,7 @@ function KeptAnswers({ draft, questions, answers }: Pick<ReturnStepProps, "draft
  * a tap, because it uses a free post.
  */
 export function ReturnStep({ headingRef, draft, questions, answers, onWrite, onChange, signedOut }: ReturnStepProps) {
+  const desk = useDesk();
   const [session, setSession] = useState<ConfirmedSignIn | null>(null);
 
   useEffect(() => {
@@ -73,41 +86,46 @@ export function ReturnStep({ headingRef, draft, questions, answers, onWrite, onC
 
   if (session === null) {
     return (
-      <p role="status" className="min-h-[60vh] text-lg text-muted-foreground">
-        {copy.checking}
-      </p>
+      <div className={`journey min-h-[calc(100dvh-61px)] ${JOURNEY_COLUMN}`}>
+        <p role="status" className="pt-6 text-lg leading-6 text-muted-foreground desk:pt-12">
+          {copy.checking}
+        </p>
+      </div>
     );
   }
   if (!session.signedIn) return signedOut;
 
   const { allowance } = session;
   const margin = marginOf(allowance);
+  const actions = (
+    <JourneyActions
+      button={
+        <button type="button" onClick={onWrite} className={`${LARGE_SOLID_BUTTON} w-full desk:w-auto`}>
+          {copy.write}
+        </button>
+      }
+      links={
+        <button type="button" onClick={onChange} className={JOURNEY_LINK}>
+          {copy.change}
+        </button>
+      }
+    />
+  );
   return (
-    <div>
-      <p className="mb-2 font-hand text-3xl text-[var(--pen)]">{greetingOf(session.firstName, true)}</p>
-      <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
-      <p className="mt-4 max-w-[52ch] text-lg text-muted-foreground">{copy.sub}</p>
-
-      <KeptAnswers draft={draft} questions={questions} answers={answers} />
-
+    <JourneyScreen headingRef={headingRef} note={greetingOf(session.firstName, true)} title={copy.title} dock={!desk && actions}>
+      <KeptAnswers desk={desk} draft={draft} questions={questions} answers={answers}>
+        {desk && <div className={JOURNEY_SHEET_END}>{actions}</div>}
+      </KeptAnswers>
+      <p className={JOURNEY_HELP}>{copy.sub}</p>
       {margin.kind === "free" && allowance?.plan === "free" && allowance.remaining > 0 && (
         <div className="mt-6 flex items-center gap-4">
           <PenBoxes margin={margin} small />
-          <p className="text-foreground">
+          <p>
             <strong>{copy.left(allowance.remaining)}</strong>{" "}
             <span className="text-muted-foreground">{copy.uses(allowance.remaining, allowance.limit)}</span>
           </p>
         </div>
       )}
-
-      <div className={ACTION_ROW}>
-        <button type="button" onClick={onWrite} className={`${LARGE_SOLID_BUTTON} w-full sm:w-auto`}>
-          {copy.write}
-        </button>
-        <button type="button" onClick={onChange} className={TEXT_BUTTON}>
-          {copy.change}
-        </button>
-      </div>
-    </div>
+    </JourneyScreen>
   );
 }

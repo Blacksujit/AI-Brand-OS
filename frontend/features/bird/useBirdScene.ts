@@ -44,11 +44,18 @@ export interface BirdRefs<T extends HTMLElement> {
 const NOTE_SCALE: BySize = { desktop: 0.42, phone: 0.32 };
 const NOTE_PERCH: BySize = { desktop: 0.88, phone: 0.82 };
 
+/** How big the bird is in this window, and where it stands. */
+function sizeFor({ scale = NOTE_SCALE, perch = NOTE_PERCH, phone = PHONE }: BirdOptions): { scale: number; perch: number } {
+  const size = window.matchMedia(phone).matches ? "phone" : "desktop";
+  return { scale: scale[size], perch: perch[size] };
+}
+
 /** One bird on one sheet. The drawing code loads only here, on the screens that use it. */
 export function useBirdScene<T extends HTMLElement>(options: BirdOptions): BirdRefs<T> {
   const stageRef = useRef<T | null>(null);
   const layerRef = useRef<SVGSVGElement | null>(null);
   const birdRef = useRef<BirdStage | null>(null);
+  const sizeRef = useRef({ scale: 0, perch: 0 });
   const playedRef = useRef(false);
   const giveUpRef = useRef<(problem?: unknown) => void>(() => {});
   const latest = useRef(options);
@@ -71,7 +78,7 @@ export function useBirdScene<T extends HTMLElement>(options: BirdOptions): BirdR
       if (latest.current.clickFinishes !== false) birdRef.current?.hurry();
     };
     const tooLate = setTimeout(() => giveUp(), LATEST_START_MS);
-    const { load, scale = NOTE_SCALE, perch = NOTE_PERCH, phone = PHONE } = latest.current;
+    const { load } = latest.current;
     const sheet = stageRef.current;
 
     Promise.all([import("@/features/bird/birdStage"), load(), document.fonts.ready])
@@ -79,8 +86,9 @@ export function useBirdScene<T extends HTMLElement>(options: BirdOptions): BirdR
         const layer = layerRef.current;
         if (!wanted || !sheet || !layer) return;
         clearTimeout(tooLate);
-        const size = window.matchMedia(phone).matches ? "phone" : "desktop";
-        birdRef.current = new BirdStage(sheet, layer, { scale: scale[size], perch: perch[size], onError: giveUp });
+        const size = sizeFor(latest.current);
+        sizeRef.current = size;
+        birdRef.current = new BirdStage(sheet, layer, { ...size, onError: giveUp });
         playedRef.current = false;
         setPhase("live");
       })
@@ -113,6 +121,34 @@ export function useBirdScene<T extends HTMLElement>(options: BirdOptions): BirdR
       wanted = false;
     };
   }, [phase, scene]);
+
+  // The window crossed into another layout: a bird of the new size stands on the finished scene.
+  useEffect(() => {
+    if (phase !== "live") return;
+    let wanted = true;
+    const refit = (): void => {
+      const size = sizeFor(latest.current);
+      if (size.scale === sizeRef.current.scale && size.perch === sizeRef.current.perch) return;
+      sizeRef.current = size;
+      Promise.all([import("@/features/bird/birdStage"), latest.current.load()])
+        .then(([{ BirdStage }, build]) => {
+          const [sheet, layer] = [stageRef.current, layerRef.current];
+          if (!wanted || !birdRef.current || !sheet || !layer) return;
+          birdRef.current.destroy();
+          birdRef.current = new BirdStage(sheet, layer, { ...size, onError: (problem) => giveUpRef.current(problem) });
+          playedRef.current = true;
+          birdRef.current.show(build);
+        })
+        .catch((problem: unknown) => giveUpRef.current(problem));
+    };
+    refit();
+    window.addEventListener("resize", refit);
+    return () => {
+      wanted = false;
+      window.removeEventListener("resize", refit);
+    };
+    // The numbers, not the objects: screens build these on every render.
+  }, [phase, options.scale?.desktop, options.scale?.phone, options.perch?.desktop, options.perch?.phone]);
 
   return { phase, stageRef, layerRef };
 }

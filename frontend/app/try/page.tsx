@@ -18,7 +18,7 @@ function Synced() {
   return (
     <>
       <SyncMount />
-      <OfferPage place="app" />
+      <OfferPage place="journey" />
     </>
   );
 }

@@ -84,6 +84,8 @@ export const REDPEN_COPY = {
   codeBusy: "Working on it. This can take a few seconds.",
 } as const;
 
+const COUNT_WORDS: Readonly<Record<number, string>> = { 1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five" };
+
 /** Copy for the one-step-per-screen flow (spec 007). Text comes from the approved canvas. */
 export const STEP_COPY = {
   home: {
@@ -114,11 +116,10 @@ export const STEP_COPY = {
     label: "Your draft",
     paste: "Mark my draft",
     pasting: "Reading it…",
-    pastingSlow: "Taking longer than usual. Your draft is safe.",
   },
   marked: {
     title: "What your draft says",
-    actually: "What it actually says:",
+    notes: "Notes in the margin",
     fixIt: "Fix it",
     shareScore: "Share score",
     back: "Edit my draft",
@@ -137,8 +138,8 @@ export const STEP_COPY = {
   asking: {
     looking: "Looking for what's missing",
     lookingNote: "Reading it through. A few short questions are next.",
-    writing: "Writing your post",
-    writingNote: "Using only what you told us.",
+    writing: "Writing your post.",
+    writingNote: "Only what you told us.",
     slow: "Taking longer than usual.",
     slowSafe: "Your answers are safe.",
     yourDraft: "Your draft",
@@ -147,17 +148,18 @@ export const STEP_COPY = {
   question: {
     of: (n: number, m: number) => `Question ${n} of ${m}`,
     next: "Next",
-    back: "Previous question",
+    back: "Back",
+    soFar: "So far",
+    oneLine: "One line is enough.",
     write: "Write my post",
     skip: "Skip",
     writeNow: "Write it now",
     skipAndWrite: "Skip and write",
     needOne: "Answer at least one, even in a few words.",
-    placeholder: "One line is enough",
   },
   post: {
     title: "Your post",
-    firstTitle: "Your first post.",
+    firstTitle: "First post.",
     praise: (firstName: string | null) => (firstName ? `Nicely done, ${firstName}.` : "Nicely done."),
     follow: "Follow the thread from any line to what you said.",
     followPhone: "Tap a line to follow its thread.",
@@ -173,15 +175,19 @@ export const STEP_COPY = {
     copy: "Copy text",
     shareBefore: "Share before and after",
     channels: "Versions for X and Threads (Pro)",
-    held: (count: number) => `You can post once every line has a source: ${count} to fix above. Copying always works.`,
+    held: (count: number) => `${count} ${count === 1 ? "line" : "lines"} to fix or cut before you can post.`,
     savedTools: "Saved facts and voice",
     briefLink: "Turn your week into posts: Monday brief (Pro)",
     startOver: "Start with another post",
   },
   limit: {
-    title: "Those were your free posts.",
-    body: "Finish this one with Pro. Your answers stay here.",
-    proAdds: (posts: number) => `Pro adds ${posts} for 30 days.`,
+    /** Counts the posts only when that many are listed under it. */
+    title: (listed: number, free: number) =>
+      listed >= free ? `${COUNT_WORDS[free] ?? free} ${free === 1 ? "post" : "posts"}. All yours.` : "No free posts left.",
+    copyThese: "Your free posts are used. These stay here to copy.",
+    finish: "Finish this one with Pro. Your answers stay here.",
+    keepGoing: "Keep going with Pro",
+    notNow: "Not now",
     waiting: "Waiting for this post",
     price: (amountInr: number) => `Pro is ₹${amountInr} for 30 days`,
     paidOnce: "Paid once. It never renews by itself.",
@@ -202,8 +208,8 @@ export const STEP_COPY = {
   },
   /** Back from Google with the answers kept (spec 038, canvas row 13). */
   back: {
-    title: "Your answers are here.",
-    sub: "Read them once more, then we write your post from your own words and nothing else.",
+    title: "Ready to write.",
+    sub: "Read your answers once more, then we write your post from your own words and nothing else.",
     checking: "Checking your sign-in…",
     draftSaid: "Your draft said",
     write: "Write my post",
@@ -214,8 +220,8 @@ export const STEP_COPY = {
       `This one uses ${remaining === limit ? "the first" : remaining === 1 ? "the last" : "one"}.`,
   },
   signIn: {
-    title: "Sign in to get your post.",
-    body: "Your words and answers stay here while you sign in.",
+    title: "Your week, in your words.",
+    body: "Sign in and we write the post from these lines only.",
     google: "Continue with Google",
     change: "Change my answers",
   },

@@ -5,6 +5,7 @@ import { flowReducer, INITIAL_FLOW_STATE } from "@/lib/flow/reducer";
 import { canWriteNow } from "@/lib/flow/steps";
 import { googleSignInHref } from "@/lib/auth/redirects";
 import { REDPEN_COPY } from "@/features/redpen/copy";
+import { JOURNEY_COLUMN } from "@/features/layout/styles";
 import { STEP_COLUMN } from "@/features/redpen/styles";
 import { useFlowActions } from "@/features/redpen/useFlowActions";
 import { useFlowPersistence } from "@/features/redpen/useFlowPersistence";
@@ -36,9 +37,10 @@ import { VaultSheet } from "@/features/vault/components/VaultSheet";
  * The homepage flow, one screen per step (spec 007): Home, Draft, Marked, questions one at a time, Post.
  * The step comes from the reducer; Back and Forward follow it (useStepHistory) and a reload keeps the tab's work
  * (useFlowPersistence). Waits, the limit screen and the failed screens are drawn over the step they belong to.
+ * `landing` is true on `/`, whose first screen keeps the landing page's width.
  * `free` is how many free posts a new account gets; it is server configuration, so the page passes it in.
  */
-export function StepFlow({ free }: { free: number }) {
+export function StepFlow({ free, landing }: { free: number; landing: boolean }) {
   const [state, dispatch] = useReducer(flowReducer, INITIAL_FLOW_STATE);
   const { post, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, codeNotice, busy, error, signIn, markFailed, markOnLoad, step, questionIndex } =
     state;
@@ -117,6 +119,7 @@ export function StepFlow({ free }: { free: number }) {
           headingRef={headingRef}
           errorRef={limitErrorRef}
           free={free}
+          posts={recent.posts}
           draft={roastedPost}
           questions={items}
           answers={answers}
@@ -192,7 +195,7 @@ export function StepFlow({ free }: { free: number }) {
           onLockedTap={tapLocked}
           paywall={
             paywall === "channels" ? (
-              <div className="mt-10">
+              <div className="mt-6">
                 <Paywall
                   initialCode={rejectedCode || accessCode}
                   onUseCode={(code) => void runRewrite({ code, at: "channels" })}
@@ -231,17 +234,14 @@ export function StepFlow({ free }: { free: number }) {
     if (step === "question" && questions) {
       const question = items[questionIndex];
       if (question) {
-        const before = items[questionIndex - 1];
-        const said = before ? (answers[before.id] ?? "").trim() : "";
         return (
           <QuestionStep
             headingRef={headingRef}
             draft={roastedPost}
+            questions={items}
             question={question}
-            previous={before && said ? { ask: before.ask, answer: said } : null}
             index={questionIndex}
-            count={items.length}
-            answer={answers[question.id] ?? ""}
+            answers={answers}
             onAnswer={(answer) => dispatch({ type: "answer", id: question.id, answer })}
             onNext={() => dispatch({ type: "next" })}
             onSkip={() => dispatch({ type: "skip" })}
@@ -285,24 +285,26 @@ export function StepFlow({ free }: { free: number }) {
     }
 
     return (
-      <HomeStep
-        headingRef={headingRef}
-        inputRef={inputRef}
-        post={post}
-        onEdit={(text) => dispatch({ type: "edit", post: text })}
-        onRoast={() => void runRoast(post)}
-        onCode={(code) => dispatch({ type: "codeLoaded", code })}
-        busy={busy !== null}
-      />
+      <div className={landing ? STEP_COLUMN : `${JOURNEY_COLUMN} py-12`}>
+        <HomeStep
+          headingRef={headingRef}
+          inputRef={inputRef}
+          post={post}
+          onEdit={(text) => dispatch({ type: "edit", post: text })}
+          onRoast={() => void runRoast(post)}
+          onCode={(code) => dispatch({ type: "codeLoaded", code })}
+          busy={busy !== null}
+        />
+      </div>
     );
   }
 
   return (
     <section id="roast" className="theme-paper bg-background text-foreground">
-      <div className="mx-auto w-full max-w-5xl px-6 pt-6 empty:hidden">
+      <div className={`${landing ? "mx-auto w-full max-w-5xl px-6" : JOURNEY_COLUMN} pt-6 empty:hidden`}>
         <PeopleBar people={people} canAdd={accessCode.trim() !== ""} />
       </div>
-      <div key={`${busy ?? ""}|${paywall ?? ""}|${markFailed}|${step}|${questionIndex}`} className={`${STEP_COLUMN} step-enter`}>
+      <div key={`${busy ?? ""}|${paywall ?? ""}|${markFailed}|${step}|${questionIndex}`} className="step-enter">
         {screen()}
       </div>
     </section>

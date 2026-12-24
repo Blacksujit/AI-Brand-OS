@@ -7,6 +7,8 @@ import type { BirdStage, Scene } from "@/features/bird/birdStage";
 import { useBirdScene } from "@/features/bird/useBirdScene";
 import type { PostLine, SourceCard } from "@/lib/sources/postLines";
 import { laneOffset, loosePath, threadPath, type Point } from "@/lib/sources/threads";
+import { journeyBird } from "@/features/layout/bird";
+import { useDesk } from "@/features/layout/useDesk";
 import { SOURCES_COPY } from "@/features/sources/copy";
 import { OUTLINE_BUTTON } from "@/features/redpen/styles";
 
@@ -31,16 +33,15 @@ interface Thread {
   path: string;
 }
 
-const BIRD_SCALE = { desktop: 0.34, phone: 0.28 };
-/** Over the sheet, clear of the cards. */
-const PERCH = { desktop: 0.277, phone: 0.5 };
+/** On a desk the stage also holds the cards, so the sheet's right end is near its middle. */
+const DESK_PERCH = { desktop: 0.4975, phone: 0.84 };
 const LOOSE_LENGTH = 48;
 /** Up to this many lines the sheet keeps the drawing's wide rows; a longer post closes up. */
 const ROOMY_LINES = 4;
 /** On a phone the threads share one narrow strip: past this many cards they are drawn thin and the cards close up. */
 const ROOMY_CARDS = 5;
 const DOT = "pointer-events-none absolute h-[9px] w-[9px] rounded-full bg-foreground";
-const LINE_TEXT = "block w-full break-words text-left text-[18px] leading-[1.45] text-foreground md:text-[21px]";
+const LINE_TEXT = "block w-full break-words text-left py-3 text-lg leading-6 text-foreground desk:py-0 desk:text-2xl desk:leading-8";
 
 /** Draws after layout, but not while rendering on the server. */
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -86,14 +87,15 @@ function useThreads(stageRef: RefObject<HTMLDivElement | null>, lines: readonly 
  */
 export function SourceThreads({ lines, cards, onCut, drawn, onDrawn }: SourceThreadsProps) {
   const id = useId();
+  const desk = useDesk();
   const [picked, setPicked] = useState<Picked>(null);
   const pathsRef = useRef<SVGGElement>(null);
   const [tied, setTied] = useState(drawn);
   const tiedRef = useRef(drawn);
   const bird = useBirdScene<HTMLDivElement>({
     scene: "threads",
-    scale: BIRD_SCALE,
-    perch: PERCH,
+    ...journeyBird(desk),
+    ...(desk && { perch: DESK_PERCH }),
     perched: drawn,
     load: async () => {
       const { threadScene } = await import("@/features/sources/threadScene");
@@ -128,33 +130,33 @@ export function SourceThreads({ lines, cards, onCut, drawn, onDrawn }: SourceThr
     picked === null || (picked.kind === "line" ? thread.line === picked.index : thread.card === picked.index);
   const pick = (kind: "line" | "card", index: number): void =>
     setPicked((now) => (now?.kind === kind && now.index === index ? null : { kind, index }));
-  const roomy = lines.length <= ROOMY_LINES ? "md:min-h-[136px]" : "";
+  const roomy = lines.length <= ROOMY_LINES ? "desk:min-h-[136px]" : "";
   const crowded = cards.length > ROOMY_CARDS;
-  const cardGap = crowded ? "gap-3" : "gap-10";
+  const cardGap = crowded ? "gap-3" : "gap-8";
   const lane = (card: number): CSSProperties => ({ "--lane": `${laneOffset(card, cards.length)}px` }) as CSSProperties;
 
   return (
     <div
       ref={bird.stageRef}
-      className="relative mt-[84px] md:mt-[92px] md:grid md:grid-cols-[minmax(0,540fr)_minmax(0,136fr)_minmax(0,300fr)]"
+      className="relative desk:grid desk:grid-cols-[minmax(0,700fr)_minmax(0,100fr)_minmax(0,400fr)]"
     >
       <div
         aria-hidden="true"
-        className="hidden border border-foreground bg-[var(--sheet)] md:col-start-1 md:block"
+        className="hidden border border-foreground bg-[var(--sheet)] desk:col-start-1 desk:block"
         style={{ gridRow: `1 / span ${lines.length}` }}
       />
       <ol
         role="list"
         aria-label={SOURCES_COPY.postLabel}
-        className="border border-foreground bg-[var(--sheet)] pb-3.5 pl-[18px] pr-[62px] pt-1.5 md:contents"
+        className="border border-foreground bg-[var(--sheet)] py-1 pl-4 pr-[72px] desk:contents"
       >
         {lines.map((line, i) => {
           const from = cardsOf(i);
           return (
-            <li key={`${i}-${line.text}`} className="md:contents">
+            <li key={`${i}-${line.text}`} className="desk:contents">
               <div
                 data-box
-                className={`relative py-[9px] md:col-start-1 md:pb-5 md:pl-9 md:pr-[64px] md:pt-7 ${roomy}`}
+                className={`relative desk:col-start-1 desk:py-6 desk:pl-8 desk:pr-[72px] ${roomy}`}
                 style={{ gridRow: i + 1 }}
               >
                 {from.length > 0 ? (
@@ -163,7 +165,7 @@ export function SourceThreads({ lines, cards, onCut, drawn, onDrawn }: SourceThr
                     aria-pressed={picked?.kind === "line" && picked.index === i}
                     aria-describedby={from.map((c) => `${id}-card-${c}`).join(" ")}
                     onClick={() => pick("line", i)}
-                    className={`${LINE_TEXT} min-h-[44px] underline decoration-2 underline-offset-[5px] md:min-h-0 ${lineOn(i) ? "decoration-[var(--pen)]" : "decoration-transparent hover:decoration-[var(--hairline)]"}`}
+                    className={`${LINE_TEXT} underline decoration-2 underline-offset-[5px] ${lineOn(i) ? "decoration-[var(--pen)]" : "decoration-transparent hover:decoration-[var(--hairline)]"}`}
                   >
                     {line.text}
                   </button>
@@ -176,23 +178,23 @@ export function SourceThreads({ lines, cards, onCut, drawn, onDrawn }: SourceThr
                     aria-hidden="true"
                     data-dot={`line-${i}-${c}`}
                     style={lane(c)}
-                    className={`${DOT} right-[calc(var(--lane)-62px)] top-[18px] md:right-[18px] md:top-[41px]`}
+                    className={`${DOT} right-[calc(var(--lane)-72px)] top-5 desk:right-6 desk:top-[35px]`}
                   />
                 ))}
                 {line.flagged && (
                   <span
                     aria-hidden="true"
                     data-dot={`line-${i}-loose`}
-                    className={`${DOT} right-[-18px] top-[18px] md:right-[18px] md:top-[41px]`}
+                    className={`${DOT} right-[-12px] top-5 desk:right-6 desk:top-[35px]`}
                   />
                 )}
               </div>
               {line.flagged && (
-                <div className="pb-3 md:col-start-3 md:pb-5 md:pt-5" style={{ gridRow: i + 1 }}>
-                  <div className="flex flex-wrap items-center gap-x-[18px] gap-y-1 md:flex-col md:items-start md:gap-y-2">
+                <div className="pb-3 desk:col-start-3 desk:pb-6 desk:pt-4" style={{ gridRow: i + 1 }}>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 desk:flex-col desk:items-start desk:gap-y-2">
                     <p
                       data-says-who
-                      className={`font-hand text-[32px] font-bold leading-[1.1] text-[var(--pen)] md:text-[42px] ${shown ? "" : "opacity-0"}`}
+                      className={`font-hand text-[32px] font-bold leading-10 text-[var(--pen)] desk:text-[40px] desk:leading-[48px] ${shown ? "" : "opacity-0"}`}
                     >
                       {SOURCES_COPY.saysWho}
                     </p>
@@ -208,7 +210,7 @@ export function SourceThreads({ lines, cards, onCut, drawn, onDrawn }: SourceThr
                       {SOURCES_COPY.cut}
                     </button>
                   </div>
-                  <p className="mt-2 text-sm text-muted-foreground">{SOURCES_COPY.noSource(line.items)}</p>
+                  <p className="mt-2 text-base leading-6 text-muted-foreground">{SOURCES_COPY.noSource(line.items)}</p>
                 </div>
               )}
             </li>
@@ -216,7 +218,7 @@ export function SourceThreads({ lines, cards, onCut, drawn, onDrawn }: SourceThr
         })}
       </ol>
 
-      <div className={`mt-14 flex flex-col-reverse ${cardGap} empty:hidden md:contents`}>
+      <div className={`mt-12 flex flex-col-reverse ${cardGap} empty:hidden desk:contents`}>
         {lines.map((_, i) => {
           // A card sits on the row of the first line that uses it.
           const here = cards.flatMap((card, c) => (card.lines[0] === i ? [{ card, c }] : []));
@@ -224,7 +226,7 @@ export function SourceThreads({ lines, cards, onCut, drawn, onDrawn }: SourceThr
           return (
             <div
               key={i}
-              className={`flex flex-col-reverse ${cardGap} md:col-start-3 md:flex-col md:gap-4 md:pb-5 md:pt-3.5`}
+              className={`flex flex-col-reverse ${cardGap} desk:col-start-3 desk:flex-col desk:gap-4 desk:pb-6 desk:pt-4`}
               style={{ gridRow: i + 1 }}
             >
               {here.map(({ card, c }) => (
@@ -234,22 +236,22 @@ export function SourceThreads({ lines, cards, onCut, drawn, onDrawn }: SourceThr
                     id={`${id}-card-${c}`}
                     aria-pressed={picked?.kind === "card" && picked.index === c}
                     onClick={() => pick("card", c)}
-                    className={`block min-h-[66px] w-[calc(100%-62px)] border border-foreground bg-[var(--sheet)] px-4 pb-2.5 pt-2 text-left text-foreground transition-shadow md:min-h-[70px] md:w-full ${cardOn(c) ? "shadow-[5px_5px_0_var(--ink)]" : ""}`}
+                    className={`block min-h-[48px] w-[calc(100%-72px)] border border-foreground bg-[var(--sheet)] px-4 py-3 text-left text-foreground transition-shadow desk:w-full ${cardOn(c) ? "shadow-[5px_5px_0_var(--ink)]" : ""}`}
                   >
-                    <span className="block text-[15px] leading-[1.3] text-muted-foreground">{SOURCES_COPY.cardLabel(card.kind, card.said !== null)}</span>
+                    <span className={cardOn(c) || card.said === null ? "block text-base leading-6 text-muted-foreground" : "sr-only"}>{SOURCES_COPY.cardLabel(card.kind, card.said !== null)}</span>
                     {card.said !== null && (
-                      <span className={`block break-words font-hand text-[24px] font-bold leading-[1.1] md:text-[25px] ${cardOn(c) ? "" : "line-clamp-4"}`}>
+                      <span className={`block break-words font-hand text-2xl font-bold leading-6 ${cardOn(c) ? "" : "line-clamp-4"}`}>
                         {card.said}
                       </span>
                     )}
                     {cardOn(c) && card.asked && (
-                      <span className="mt-1.5 block break-words text-[15px] leading-[1.3] text-muted-foreground">{SOURCES_COPY.asked(card.asked)}</span>
+                      <span className="mt-2 block break-words text-base leading-6 text-muted-foreground">{SOURCES_COPY.asked(card.asked)}</span>
                     )}
                   </button>
                   <span
                     aria-hidden="true"
                     data-dot={`card-${c}`}
-                    className={`${DOT} right-[var(--lane)] top-[26px] md:left-[-16px] md:right-auto md:top-[27px]`}
+                    className={`${DOT} right-[var(--lane)] top-5 desk:left-[-16px] desk:right-auto`}
                   />
                 </div>
               ))}
@@ -268,7 +270,7 @@ export function SourceThreads({ lines, cards, onCut, drawn, onDrawn }: SourceThr
               fill="none"
               stroke="var(--pen)"
               strokeLinecap="round"
-              className={`pen-draw transition-opacity md:stroke-[3px] ${crowded && picked === null ? "stroke-[1.25px]" : "stroke-[3px]"}`}
+              className={`pen-draw transition-opacity desk:stroke-[3px] ${crowded && picked === null ? "stroke-[1.25px]" : "stroke-[3px]"}`}
               opacity={threadOn(thread) ? 1 : 0.25}
             />
           ))}
