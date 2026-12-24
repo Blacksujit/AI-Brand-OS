@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { skipOptions } from "@/features/waitlist/skipTheLine";
 import { WAITLIST_PAGE_COPY as copy } from "@/features/waitlist/copy";
-import { OUTLINE_BUTTON } from "@/features/redpen/styles";
+import { LARGE_OUTLINE_BUTTON } from "@/features/redpen/styles";
 
 /** Paying is optional. Both options link to the existing pay pages; nothing here takes money. */
 export function SkipTheLine() {
@@ -17,7 +17,7 @@ export function SkipTheLine() {
             <p className="font-medium">{option.title}</p>
             <p className="mt-1 text-2xl font-bold tabular-nums">{option.price}</p>
             <p className="mt-2 flex-1 text-base text-muted-foreground">{option.detail}</p>
-            <Link href={option.href} className={`${OUTLINE_BUTTON} mt-4`}>
+            <Link href={option.href} className={`${LARGE_OUTLINE_BUTTON} mt-4`}>
               {copy.skipButton(option.price)}
             </Link>
           </li>

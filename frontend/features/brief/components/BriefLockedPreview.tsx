@@ -21,11 +21,10 @@ export function BriefLockedPreview({ onUseCode }: BriefLockedPreviewProps) {
   return (
     <div className="max-w-[752px]">
       <p className="text-base text-muted-foreground">{copy.questionsLabel}</p>
-      <ol className="mt-3 space-y-4" aria-label={copy.questionsLabel}>
+      <ol className="mt-3 divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]" aria-label={copy.questionsLabel}>
         {questions.map((question) => (
-          <li key={question.id}>
-            <p className="text-lg font-semibold text-muted-foreground">{question.ask}</p>
-            <div aria-hidden="true" className="mt-2 h-16 border border-dashed border-muted-foreground" />
+          <li key={question.id} className="py-3 text-lg font-semibold text-muted-foreground">
+            {question.ask}
           </li>
         ))}
       </ol>

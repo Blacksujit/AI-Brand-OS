@@ -5,7 +5,7 @@ import Link from "next/link";
 import { FIX_ANSWER_MAX } from "@/lib/fix/schema";
 import { wordsMissing, type BriefQuestion } from "@/lib/brief/questions";
 import { BRIEF_COPY } from "@/features/brief/copy";
-import { OUTLINE_BUTTON, SOLID_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
+import { LARGE_OUTLINE_BUTTON, LARGE_SOLID_BUTTON, TEXT_LINK } from "@/features/redpen/styles";
 
 interface BriefQuestionsProps {
   questions: readonly BriefQuestion[];
@@ -56,7 +56,7 @@ export function BriefQuestions({ questions, answers, onAnswer, onSubmit, busy, h
       </p>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <button type="submit" disabled={busy || missing > 0} className={quiet ? `${OUTLINE_BUTTON} shrink-0` : `${SOLID_BUTTON} shrink-0 text-lg`}>
+        <button type="submit" disabled={busy || missing > 0} className={`${quiet ? LARGE_OUTLINE_BUTTON : LARGE_SOLID_BUTTON} shrink-0`}>
           {BRIEF_COPY.button}
         </button>
         <p className="text-base text-muted-foreground">{missing > 0 ? BRIEF_COPY.moreWords(missing) : BRIEF_COPY.cost}</p>

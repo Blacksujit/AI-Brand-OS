@@ -12,8 +12,8 @@ export const OUTLINE_BUTTON =
 export const TEXT_LINK = "text-base leading-6 text-muted-foreground underline underline-offset-4 hover:text-foreground active:text-foreground";
 /** The same look standing on its own, so it needs a full tap target. */
 export const TEXT_BUTTON = `${TEXT_LINK} inline-flex min-h-[44px] items-center disabled:opacity-60`;
-/** A small label on the page, not a mark on the post: never red. */
-export const LABEL = "rounded-[4px] border border-foreground px-2 text-base font-bold leading-6 text-foreground";
+/** A small label on the page: no box, because a box reads as a button. Never red. */
+export const LABEL = "text-base font-bold leading-6 text-foreground";
 /** One-line answer on a rule. Pencil, not hairline: the rule is the field's only edge. */
 export const LINE_INPUT =
   "block min-h-[44px] w-full border-0 border-b border-muted-foreground bg-transparent px-0 py-2 text-foreground placeholder:text-muted-foreground focus:border-foreground";
@@ -33,7 +33,7 @@ export const LARGE_OUTLINE_BUTTON =
 export const LARGE_OFF_BUTTON =
   "inline-flex min-h-[52px] cursor-not-allowed items-center justify-center rounded-[4px] border border-muted-foreground bg-transparent px-8 py-3 text-lg font-bold leading-6 text-muted-foreground";
 /** The main button and the links beside it: on a phone the button takes its own row. */
-export const ACTION_ROW = "mt-6 flex flex-wrap items-center gap-x-6 gap-y-2";
+export const ACTION_ROW = "mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 desk:gap-x-8";
 /** A step's `h1`: focused on each move, so no outline; the headline face comes from the component. */
 export const STEP_HEADING = "text-foreground focus:outline-none";
 /** The column every step sits in. */

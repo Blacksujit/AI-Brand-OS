@@ -20,7 +20,7 @@ export function CopyUpiId({ upiId }: { upiId: string }) {
 
   return (
     <span className="mt-2 flex flex-wrap items-center gap-3">
-      <code className="select-all break-all border border-foreground px-2 py-1 font-mono text-base">{upiId}</code>
+      <code className="flex min-h-[44px] select-all items-center break-all font-mono text-base font-bold">{upiId}</code>
       <button
         type="button"
         onClick={copy}
