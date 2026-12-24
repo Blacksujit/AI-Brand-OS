@@ -28,13 +28,13 @@ export function JourneyScreen({ title, note, perch, bird = false, children, dock
     // 61px: the header and its hairline. The dock then reaches the bottom of the window on short screens too.
     <div className="journey flex min-h-[calc(100dvh-61px)] flex-col text-lg leading-6 text-foreground">
       <div className={`${JOURNEY_COLUMN} flex flex-1 flex-col`}>
-        <div ref={stage?.ref} className={`relative flex flex-1 flex-col ${aside ? "desk:grid desk:grid-cols-[minmax(0,752fr)_minmax(0,400fr)] desk:gap-12" : ""}`}>
+        <div ref={stage?.ref} className={`relative flex flex-1 flex-col ${stage ? "[container-type:inline-size]" : ""} ${aside ? "desk:grid desk:grid-cols-[minmax(0,752fr)_minmax(0,400fr)] desk:gap-12" : ""}`}>
           <div className="flex min-w-0 flex-1 flex-col pt-6 desk:py-12">
             <div className="h-20 md:h-28 desk:h-40">
               {note && (
                 <p className="truncate font-hand text-[32px] leading-10 text-[var(--pen)] md:leading-[56px] desk:max-w-[560px] desk:text-[40px] desk:leading-[72px]">{note}</p>
               )}
-              <h1 className="max-w-[8.6em] text-balance font-display text-[40px] uppercase leading-none text-foreground max-[359px]:text-[36px] max-[359px]:leading-10 md:text-[56px] desk:text-[80px]">
+              <h1 className="max-w-[8.6em] text-balance font-display text-[40px] uppercase leading-none text-foreground max-[359px]:text-[36px] max-[359px]:leading-10 md:text-[56px] desk:text-[80px] desk:tracking-normal">
                 {title}
               </h1>
             </div>

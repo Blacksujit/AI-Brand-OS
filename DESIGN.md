@@ -41,7 +41,7 @@ Also banned: eyebrow labels, section numbers, em-dashes in UI copy, filler words
 Founder's rule (2026-12-24): buttons, spacing and layout match on every screen and at every width. Drawn on the onboarding canvas, page "Journey".
 
 - **Spacing**: 4 8 12 16 24 32 48 72. No other margin, padding or gap.
-- **One column**: 24px sides, 560px wide at most, centred.
+- **One column** under 1200px: 24px sides, 560px wide at most, centred.
 - **Same skeleton on every journey screen**, top to bottom:
   1. Header, 60px and a hairline.
   2. 24px, then the headline slot: always two lines. Either a two-line headline, or one line (handwritten note or progress) and a one-line headline.
@@ -50,11 +50,17 @@ Founder's rule (2026-12-24): buttons, spacing and layout match on every screen a
   5. Sections, 24px apart, each opening with a 44px heading row. Cards in a stack are 12px apart. Helper text is 16px under its sheet.
   6. The dock: the main button, 24px above the screen edge or the tab bar, and it stays there while the page scrolls. Links sit above it.
 - **Headline**: 40px (36px under 360px, 56px from 768px), two lines at most.
-- **Button in the dock**: one per screen, 52px, full column width. Filled, except where the cards are the choice (Start): then outlined.
-- **Bird**: 72px tall on phones, 120px from 768px. No other size at rest.
+- **Button in the dock**: one per screen, 52px, full column width. Filled, except where the cards are the choice (Start): then outlined. From 1200px there is no dock (see Desk).
+- **Bird**: 72px tall on phones, 120px from 768px, 144px from 1200px. No other size at rest.
 - **Tab bar**: Home, Write, Facts, 56px, under 768px. From 768px the same three links are in the header.
+- **Desk, from 1200px** (`desk:` in Tailwind, `useDesk` in code):
+  - 1200px wide. Two columns, 752 and 400 with 48px between and a hairline before the second: the work on the left, what is saved on the right. Facts is a wall of three tiles instead, 24px apart, and the form to add one is always the first tile.
+  - The headline is 80px with no tightened letter spacing. The first sheet starts at 293px and has 32px padding.
+  - The main button is as wide as its words and ends the sheet it belongs to, 32px under the rest. On the first visit, where the sheet is the field, it is 24px under it.
+  - Facts lie in a loose pile at 28/32. Picked ones shrink to three equal places on the sheet, 96px tall; the pile keeps their spot open.
+  - Header: 18px links, 32px apart.
 - **Text sizes**: 18/24 body, 16/24 small, 24/32 price, 32/40 handwritten note, 24/24 fact card.
-- Check every screen at 320, 360, 390, 430, 768 and 1440: no sideways scroll, no cut text.
+- Check every screen at 320, 360, 390, 430, 768, 1200 and 1440: no sideways scroll, no cut text.
 
 ## Elevation & depth
 - No shadows, except a hard offset ink shadow (no blur) on buttons and the taped card. The sheet has a 1px ink edge.

@@ -15,6 +15,8 @@ const copy = HOME_COPY.desk;
 /** A card is as wide as its place on the sheet: the sheet's edge and padding (34px) shared out over the columns. */
 const CARD_SIZE = "h-[72px] w-[calc(100%-17px)] sm:w-[calc(100%-11.33px)]";
 const COLUMNS = "grid grid-cols-2 gap-3 sm:grid-cols-3";
+/** On a desk: the first column of JourneyScreen, less the sheet's edge and padding (66px) and two gaps (32px), in three. */
+const PLACE_WIDTH = "w-[calc(((100cqw-48px)*752/1152-98px)/3)]";
 /** Longer than this doesn't fit two lines of large handwriting. */
 const SHORT_FACT = 34;
 const CARD = "relative flex select-none items-center border border-foreground text-left font-hand text-foreground lg:cursor-grab lg:active:cursor-grabbing";
@@ -39,7 +41,7 @@ function PhoneCard({ id, text, picked, onToggle }: CardProps) {
   );
 }
 
-/** Large in the pile, the size of its place once picked. An unseen copy holds its spot, so the pile never moves. */
+/** Large in the pile, the size of its place once picked. An unseen copy holds its spot, so the pile never moves; the negative margin keeps a picked card from stretching a one-line spot. */
 function DeskCard({ id, text, picked, onToggle }: CardProps) {
   return (
     <li className={`grid ${PILE_PLACE}`}>
@@ -52,7 +54,7 @@ function DeskCard({ id, text, picked, onToggle }: CardProps) {
         aria-pressed={picked}
         title={text}
         onClick={onToggle}
-        className={`${CARD} col-start-1 row-start-1 place-self-center ${picked ? `h-24 w-[206px] bg-background px-4 py-1 ${smallText(text)}` : `h-full w-full ${PILE_CARD}`}`}
+        className={`${CARD} col-start-1 row-start-1 place-self-center ${picked ? `-my-4 h-24 ${PLACE_WIDTH} bg-background px-4 py-1 ${smallText(text)}` : `h-full w-full ${PILE_CARD}`}`}
       >
         <span className="line-clamp-3 break-words">{text}</span>
       </button>
@@ -84,10 +86,10 @@ export function FactDesk({ desk, facts, slots, onSlots, writing, dock }: FactDes
   const sheet = (
     <div data-sheet="" className={JOURNEY_SHEET}>
       {writing}
-      <p aria-live="polite" className={`mb-2 mt-3 ${JOURNEY_SMALL}`}>
+      <p aria-live="polite" className={`mb-2 mt-3 desk:mb-3 desk:mt-6 ${JOURNEY_SMALL}`}>
         {line}
       </p>
-      <div aria-hidden="true" className={`${COLUMNS} desk:grid-cols-[repeat(3,206px)]`}>
+      <div aria-hidden="true" className={`${COLUMNS} desk:gap-4`}>
         {slots.map((_, index) => (
           <div key={index} data-slot="" className="h-[72px] border border-dashed border-muted-foreground desk:h-24" />
         ))}

@@ -123,7 +123,7 @@ function FactList({ vault, startAdding }: { vault: FactVaultState; startAdding: 
   return (
     <JourneyScreen
       title={copy.title}
-      perch={<p className="text-muted-foreground desk:w-96">{facts.length > 0 ? copy.note : copy.empty}</p>}
+      perch={<p className="text-muted-foreground desk:mb-6 desk:w-96">{facts.length > 0 ? copy.note : copy.empty}</p>}
       dock={!desk && dock}
       tabs
     >
