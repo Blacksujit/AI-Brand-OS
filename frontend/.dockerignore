@@ -1,0 +1,11 @@
+# Secrets must never reach the image.
+.env*
+.git
+.next
+.netlify
+node_modules
+supabase
+*.tsbuildinfo
+*.log
+Dockerfile*
+fly.toml

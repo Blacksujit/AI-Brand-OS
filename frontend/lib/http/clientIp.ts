@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { isIPv4, isIPv6 } from "node:net";
+import { directAddressHeader, onFly } from "@/lib/http/host";
 
 const UNKNOWN = "unknown";
 
@@ -34,14 +35,14 @@ function visitorFrom(address: string): string {
 
 /**
  * Who a request counts against (spec 009 ADR-003). Our Cloudflare rule adds `edgeSecret` to each request, which is
- * what makes Cloudflare's visitor header trustworthy; a request without it came straight to Netlify.
+ * what makes Cloudflare's visitor header trustworthy; a request without it came straight to our host.
  * Set the secret only while the rule works: without the rule, everyone behind one Cloudflare server shares an allowance.
- * With no secret configured this reads x-forwarded-for, which a visitor can make up.
+ * With no secret configured, off Fly, this reads x-forwarded-for, which a visitor can make up.
  */
 export function clientIp(request: Request, edgeSecret: string | undefined): string {
   const { headers } = request;
   const secret = edgeSecret?.trim();
-  if (!secret) return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || UNKNOWN;
-  const seenByCloudflare = sameSecret(headers.get("x-plainspoke-edge"), secret) ? headers.get("cf-connecting-ip") : null;
-  return visitorFrom((seenByCloudflare ?? headers.get("x-nf-client-connection-ip") ?? "").trim());
+  if (!secret && !onFly()) return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || UNKNOWN;
+  const seenByCloudflare = secret && sameSecret(headers.get("x-plainspoke-edge"), secret) ? headers.get("cf-connecting-ip") : null;
+  return visitorFrom((seenByCloudflare ?? headers.get(directAddressHeader()) ?? "").trim());
 }
