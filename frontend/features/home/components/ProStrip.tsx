@@ -59,7 +59,7 @@ export function ProStrip({ post, facts }: ProStripProps) {
       </ol>
 
       {/* Outlined: the filled button on this screen is the one in the dock. */}
-      <Link href={`/pay/${proPlan.price.item}`} className={`${LARGE_OUTLINE_BUTTON} mt-6 w-full`}>
+      <Link href={`/pay/${proPlan.price.item}`} className={`${LARGE_OUTLINE_BUTTON} mt-6 w-full desk:w-auto`}>
         {copy.getPro(proPlan.price.inr)}
       </Link>
       <p className={`mt-2 ${JOURNEY_SMALL}`}>{copy.terms(proPlan.periodFixes)}</p>

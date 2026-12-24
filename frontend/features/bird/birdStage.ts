@@ -25,7 +25,7 @@ export type SceneBuilder = (stage: BirdStage) => Scene;
 
 export interface StageOptions {
   scale: number;
-  /** Where the bird rests along the stage's top edge, from 0 to 1. */
+  /** Where the bird rests along the sheet's top edge, from 0 to 1. The sheet is `[data-sheet]` in the stage, or the stage itself. */
   perch: number;
   /** Drawing failed midway: take the bird away and show the plain screen. */
   onError: (problem: unknown) => void;
@@ -48,6 +48,7 @@ export class BirdStage {
   readonly bird: BirdFlight;
   readonly scale: number;
   private readonly el: HTMLElement;
+  private readonly sheet: Element;
   private readonly layer: SVGSVGElement;
   private readonly ink: SVGGElement;
   private readonly options: StageOptions;
@@ -67,6 +68,7 @@ export class BirdStage {
     const ink = layer.querySelector<SVGGElement>("[data-bird-ink]");
     if (!bird || !ink) throw new Error("BirdStage needs a BirdLayer");
     this.el = el;
+    this.sheet = el.querySelector("[data-sheet]") ?? el;
     this.layer = layer;
     this.ink = ink;
     this.options = options;
@@ -78,13 +80,15 @@ export class BirdStage {
       if (this.size !== "" && this.size !== this.measuredSize()) this.finish();
     });
     this.resize.observe(el);
+    // It can grow inside a stage that stays the same size.
+    if (this.sheet !== el) this.resize.observe(this.sheet);
   }
 
   /** `from` "right": flies in from outside the sheet; "perch": already standing; "here": goes on from where it is. */
   play(build: SceneBuilder, from: "right" | "perch" | "here"): void {
     this.build = build;
     this.prepare();
-    if (from === "right") this.bird.place({ x: this.width + 190 * this.scale + 60, y: -150 }, true);
+    if (from === "right") this.bird.place({ x: this.width + 190 * this.scale + 60, y: this.perch.y - 150 }, true);
     if (from === "perch") this.bird.place(this.perch);
     // It rests looking at the words.
     const home = [this.flyTo(this.perch), act(() => this.bird.faceLeft())];
@@ -147,7 +151,9 @@ export class BirdStage {
   }
 
   get perch(): Spot {
-    return { x: this.width * this.options.perch, y: 0 };
+    if (this.sheet === this.el) return { x: this.width * this.options.perch, y: 0 };
+    const { x, y, w } = this.box(this.sheet);
+    return { x: x + w * this.options.perch, y };
   }
 
   /** An element's place on the sheet. */
@@ -300,7 +306,8 @@ export class BirdStage {
   }
 
   private measuredSize(): string {
-    return `${this.width}x${this.height}`;
+    const { width, height } = this.sheet.getBoundingClientRect();
+    return [this.width, this.height, width, height].join("x");
   }
 
   private toSheet(rect: DOMRect): Box {

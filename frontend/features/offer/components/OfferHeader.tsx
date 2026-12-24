@@ -8,7 +8,7 @@ export function OfferHeader({ place = "app" }: { place?: HeaderPlace }) {
   // Above <main> (z-10): the account menu hangs over the page, and the page must not cover it or take its clicks.
   return (
     <header className="relative z-20">
-      <div className={`mx-auto flex items-center justify-between px-6 ${journey ? "h-[60px] max-w-[608px]" : "max-w-5xl py-4"}`}>
+      <div className={`mx-auto flex items-center justify-between px-6 ${journey ? "h-[60px] max-w-[608px] desk:max-w-[1248px]" : "max-w-5xl py-4"}`}>
       <BrandLink>
         <span className="font-hand inline-block -rotate-2 text-[26px] font-bold leading-none">{siteConfig.name}</span>
         {!journey && <span className="hidden text-sm text-muted-foreground sm:inline">{siteConfig.tagline}</span>}

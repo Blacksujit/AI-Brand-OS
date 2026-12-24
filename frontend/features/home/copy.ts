@@ -23,6 +23,8 @@ export const HOME_COPY = {
   desk: {
     title: "What's this one about?",
     label: "A few words, or a fact from below",
+    /** On a desk the facts lie beside the sheet. */
+    labelBeside: "A few words, or a fact from the right",
     subNoFacts: "Write a few lines. We'll ask about the rest.",
     placeholder: "What happened this week?",
     start: "Start my post",
@@ -49,6 +51,7 @@ export const HOME_COPY = {
   },
   shelf: {
     lastPost: "Your last post",
+    posts: "Your posts",
     earlier: (n: number) => `${n} earlier ${n === 1 ? "post" : "posts"} on this device`,
     copy: "Copy",
     copied: "Copied",

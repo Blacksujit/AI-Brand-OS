@@ -4,13 +4,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { readAccount } from "@/features/auth/account";
 import { FirstRun } from "@/features/home/components/FirstRun";
+import { PILE, PILE_CARD, PILE_PLACE, PILE_TILT } from "@/features/home/components/pile";
 import { PenBox } from "@/features/home/components/PenBoxes";
-import { PostShelf } from "@/features/home/components/PostShelf";
+import { PostList, PostShelf, VoiceLine } from "@/features/home/components/PostShelf";
 import { ProStrip } from "@/features/home/components/ProStrip";
 import { freePostsLine, greetingOf, HOME_COPY, isMonday, marginOf, planViewOf } from "@/features/home/copy";
 import { waitingDraft, type WaitingDraft } from "@/features/home/waitingDraft";
 import { JourneyLoading, JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
-import { JOURNEY_LINK, JOURNEY_SHEET, JOURNEY_SMALL } from "@/features/layout/styles";
+import { JOURNEY_LINK, JOURNEY_SHEET, JOURNEY_SHEET_END, JOURNEY_SMALL } from "@/features/layout/styles";
+import { useDesk } from "@/features/layout/useDesk";
 import { loadAccessCode } from "@/features/offer/accessCode";
 import { activePersonKey } from "@/features/people/activeKey";
 import { useRecentPosts } from "@/features/posts/useRecentPosts";
@@ -64,6 +66,20 @@ function FactPile({ facts }: { facts: readonly Fact[] }) {
   );
 }
 
+/** The same on a desk: a loose pile, large enough to read. */
+function DeskPile({ facts }: { facts: readonly Fact[] }) {
+  if (facts.length === 0) return <p className="text-muted-foreground">{copy.week.noFacts}</p>;
+  return (
+    <ul className={PILE}>
+      {facts.slice(0, 4).map((fact) => (
+        <li key={fact.id} className={`${PILE_PLACE} ${PILE_CARD} ${PILE_TILT}`}>
+          <span className="line-clamp-3 break-words">{fact.text}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Home (spec 039): this week's post, the weeks so far, and what is saved. Everything shown is read in the browser: this device's posts, facts, voice. */
 export function HomeWorkspace() {
   // undefined = still reading; null = could not be read.
@@ -91,6 +107,7 @@ export function HomeWorkspace() {
     };
   }, []);
 
+  const desk = useDesk();
   const recent = useRecentPosts();
   const vault = useFactVault(hasCode);
   const voice = useVoiceProfile(hasCode);
@@ -110,44 +127,67 @@ export function HomeWorkspace() {
   const href = waiting ? waiting.href : weeks.thisWeek ? "/facts?add=1" : "/write";
   const written = copy.week.written(weeks.count, recent.posts.length >= RECENT_LIMITS.entries);
   const plan = planText(allowance);
+  const button = (
+    <Link href={href} className={`${LARGE_SOLID_BUTTON} w-full desk:w-auto`}>
+      {state.button}
+    </Link>
+  );
+  const factsSection = (
+    <JourneySection
+      title={copy.desk.facts}
+      action={
+        <Link href={vault.facts.length > 0 ? "/facts" : "/facts?add=1"} className={JOURNEY_LINK}>
+          {vault.facts.length > 0 ? copy.desk.seeAll(vault.facts.length) : copy.week.addFact}
+        </Link>
+      }
+    >
+      {desk ? <DeskPile facts={vault.facts} /> : <FactPile facts={vault.facts} />}
+    </JourneySection>
+  );
   return (
     <JourneyScreen
       title={state.title}
       note={greeting}
       bird
       tabs
-      dock={
-        <Link href={href} className={`${LARGE_SOLID_BUTTON} w-full`}>
-          {state.button}
-        </Link>
+      dock={!desk && button}
+      aside={
+        desk && (
+          <>
+            {factsSection}
+            <div className="mt-12 border-t border-[var(--hairline)] pt-4 [&>section]:mt-0">
+              <VoiceLine voice={voice.profile} />
+              <p className="mt-4 min-h-6 text-muted-foreground">{plan}</p>
+            </div>
+          </>
+        )
       }
     >
       <div className={JOURNEY_SHEET}>
-        <p className="break-words">{"line" in state ? state.line : waiting && copy.week.waiting(waiting.start, waiting.questions)}</p>
-        <div className="flex min-h-[44px] items-center justify-between gap-4">
+        <p className="break-words desk:text-2xl desk:leading-8">{"line" in state ? state.line : waiting && copy.week.waiting(waiting.start, waiting.questions)}</p>
+        <div className="flex min-h-[44px] items-center justify-between gap-4 desk:mt-4">
           <h2 className="font-extrabold">{copy.week.weeks}</h2>
           <p className={JOURNEY_SMALL}>{written}</p>
         </div>
-        <div role="img" aria-label={written} className="flex justify-between gap-1">
+        <div role="img" aria-label={written} className="flex justify-between gap-1 desk:mt-2 desk:justify-start desk:gap-6">
           {weeks.boxes.map((box, i) => (
-            <PenBox key={i} used={box === "written"} ahead={box === "ahead"} className="h-11 min-w-0 flex-[0_1_44px]" />
+            <PenBox key={i} used={box === "written"} ahead={box === "ahead"} className="h-11 min-w-0 flex-[0_1_44px] desk:h-[72px] desk:flex-[0_1_72px]" />
           ))}
         </div>
+        {desk && <div className={JOURNEY_SHEET_END}>{button}</div>}
       </div>
       {view === "pro" && monday && <MondayCard />}
-      <JourneySection
-        title={copy.desk.facts}
-        action={
-          <Link href={vault.facts.length > 0 ? "/facts" : "/facts?add=1"} className={JOURNEY_LINK}>
-            {vault.facts.length > 0 ? copy.desk.seeAll(vault.facts.length) : copy.week.addFact}
-          </Link>
-        }
-      >
-        <FactPile facts={vault.facts} />
-      </JourneySection>
-      <PostShelf posts={recent.posts} voice={voice.profile} />
-      {/* Holds its place, so nothing below moves when the count arrives. */}
-      <p className="mt-6 min-h-[41px] border-t border-[var(--hairline)] pt-4 text-muted-foreground">{plan}</p>
+      {desk ? (
+        <PostList posts={recent.posts} />
+      ) : (
+        <>
+          {factsSection}
+          <PostShelf posts={recent.posts} />
+          <VoiceLine voice={voice.profile} />
+          {/* Holds its place, so nothing below moves when the count arrives. */}
+          <p className="mt-6 min-h-[41px] border-t border-[var(--hairline)] pt-4 text-muted-foreground">{plan}</p>
+        </>
+      )}
       {view === "free" && lastPost && <ProStrip post={lastPost} facts={vault.facts} />}
     </JourneyScreen>
   );

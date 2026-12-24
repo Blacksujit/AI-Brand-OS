@@ -24,6 +24,8 @@ const config: Config = {
       },
     },
     extend: {
+      // Two columns on the journey screens (DESIGN.md "Layout"). Same width as features/layout/useDesk.ts.
+      screens: { desk: "1200px" },
       colors: {
         border: token("--border"),
         input: token("--input"),
