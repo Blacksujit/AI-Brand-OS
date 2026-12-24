@@ -9,7 +9,7 @@ interface BetaNoteProps {
 /** Beta label and a feedback email link. The email starts empty: the visitor's post is never put in it. */
 export function BetaNote({ supportEmail }: BetaNoteProps) {
   return (
-    <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+    <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-muted-foreground">
       <span className={LABEL}>
         {REDPEN_COPY.betaLabel}
       </span>

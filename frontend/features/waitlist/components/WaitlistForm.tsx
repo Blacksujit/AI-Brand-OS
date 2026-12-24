@@ -54,7 +54,7 @@ export function WaitlistForm() {
   const sending = status.kind === "sending";
   return (
     <form onSubmit={submit} className="mt-8 max-w-md" noValidate>
-      <label htmlFor="waitlist-email" className="text-sm text-muted-foreground">
+      <label htmlFor="waitlist-email" className="text-base text-muted-foreground">
         {copy.emailLabel}
       </label>
       <input
@@ -71,7 +71,7 @@ export function WaitlistForm() {
         aria-describedby={status.kind === "error" ? "waitlist-error" : undefined}
       />
 
-      <label htmlFor="waitlist-note" className="mt-6 block text-sm text-muted-foreground">
+      <label htmlFor="waitlist-note" className="mt-6 block text-base text-muted-foreground">
         {copy.noteLabel}
       </label>
       <input
@@ -96,10 +96,10 @@ export function WaitlistForm() {
         </p>
       )}
 
-      <button type="submit" disabled={sending} className={`${LARGE_SOLID_BUTTON} mt-8 w-full sm:w-auto`}>
+      <button type="submit" disabled={sending} className={`${LARGE_SOLID_BUTTON} mt-8 w-full desk:w-auto`}>
         {sending ? copy.sending : copy.submit}
       </button>
-      <p className="mt-4 text-sm text-muted-foreground">
+      <p className="mt-4 text-base text-muted-foreground">
         {copy.privacy}{" "}
         <Link href="/legal/privacy" className={TEXT_LINK}>
           Privacy

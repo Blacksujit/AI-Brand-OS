@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HEADER_COPY } from "@/features/auth/copy";
 import { TAB_HREF, TAB_ITEMS } from "@/features/auth/headerItems";
+import { useSignedInHint } from "@/features/auth/useSignedInHint";
 
 /** Home, Write, Facts at the bottom of a phone. From 768px the header carries the same three links. */
 export function TabBar() {
@@ -24,4 +25,9 @@ export function TabBar() {
       </div>
     </nav>
   );
+}
+
+/** The same tabs under account, pricing and the other pages with a footer, for someone signed in. */
+export function SignedInTabBar() {
+  return useSignedInHint() === true ? <TabBar /> : null;
 }

@@ -1,5 +1,9 @@
 /** Shared looks of the journey screens (DESIGN.md "Layout"). Spacing here and in every file that uses it: 4 8 12 16 24 32 48 72. */
 export const JOURNEY_COLUMN = "mx-auto w-full max-w-[608px] px-6 desk:max-w-[1248px]";
+/** The two columns of a desk screen: the work, and what goes with it. */
+export const DESK_COLUMNS = "desk:grid desk:grid-cols-[minmax(0,752fr)_minmax(0,400fr)] desk:gap-12";
+/** The second of them, on pages where it follows the first on a phone. */
+export const DESK_ASIDE = "mt-12 min-w-0 desk:mt-0 desk:border-l desk:border-[var(--hairline)] desk:pl-12";
 export const JOURNEY_SHEET = "border border-foreground bg-[var(--sheet)] p-4 desk:p-8";
 /** A sheet in a stack on phones, a tile in a wall of three on a desk. */
 export const JOURNEY_TILE = "border border-foreground bg-[var(--sheet)] p-4 desk:flex desk:min-h-[232px] desk:flex-col desk:p-6";

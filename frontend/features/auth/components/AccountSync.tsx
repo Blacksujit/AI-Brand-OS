@@ -57,7 +57,7 @@ export function AccountSync() {
   }
 
   return (
-    <div className="mt-8 max-w-[52ch]">
+    <div className="max-w-[52ch]">
       {loaded && (
         <p className="text-muted-foreground" role="status">
           {note ? `${copy.lastSynced} ${new Date(note.at).toLocaleString()}.${note.ok ? "" : ` ${copy.lastFailed}`}` : copy.neverSynced}
@@ -80,7 +80,7 @@ export function AccountSync() {
         </button>
       )}
       {failed && (
-        <p className="mt-3 text-sm text-foreground" role="alert">
+        <p className="mt-3 text-base text-foreground" role="alert">
           {copy.deleteFailed}
         </p>
       )}

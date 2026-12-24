@@ -20,7 +20,7 @@ export function CopyUpiId({ upiId }: { upiId: string }) {
 
   return (
     <span className="mt-2 flex flex-wrap items-center gap-3">
-      <code className="select-all break-all border border-foreground px-2 py-1 font-mono text-sm">{upiId}</code>
+      <code className="flex min-h-[44px] select-all items-center break-all font-mono text-base font-bold">{upiId}</code>
       <button
         type="button"
         onClick={copy}
@@ -28,7 +28,7 @@ export function CopyUpiId({ upiId }: { upiId: string }) {
       >
         {status === "copied" ? "Copied" : "Copy UPI ID"}
       </button>
-      <span role="status" className={status === "failed" ? "basis-full text-sm" : "sr-only"}>
+      <span role="status" className={status === "failed" ? "basis-full text-base" : "sr-only"}>
         {status === "failed" ? "Your browser blocked copying. Select the ID and copy it by hand." : status === "copied" ? "Copied" : ""}
       </span>
     </span>

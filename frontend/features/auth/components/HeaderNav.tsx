@@ -15,7 +15,6 @@ const WIDE_ONLY =
 const HREF: Record<Exclude<HeaderItem, "account">, string> = {
   ...TAB_HREF,
   workspace: "/home",
-  brief: "/brief",
   waitlist: "/waitlist",
   pricing: "/pricing",
   signIn: "/login",
@@ -32,7 +31,7 @@ export function HeaderNav({ showWaitlist, place }: { showWaitlist: boolean; plac
   const signedIn = items.includes("account");
 
   return (
-    <nav className={`flex items-center gap-6 text-[15px] font-semibold text-foreground ${place === "journey" ? "desk:gap-8 desk:text-lg" : ""}`}>
+    <nav className="flex items-center gap-6 text-base font-semibold text-foreground desk:gap-8 desk:text-lg">
       {items.map((item) => {
         if (item === "account") return <AccountMenu key={item} />;
         if (item === "signIn" && hint === null) {
@@ -45,7 +44,7 @@ export function HeaderNav({ showWaitlist, place }: { showWaitlist: boolean; plac
         // Signed in, everything but the account button folds into its menu on phones.
         const className = signedIn ? WIDE_ONLY : LINK;
         return (
-          <Link key={item} href={HREF[item]} aria-current={place === "journey" && path === HREF[item] ? "page" : undefined} className={className}>
+          <Link key={item} href={HREF[item]} aria-current={signedIn && path === HREF[item] ? "page" : undefined} className={className}>
             {copy[item]}
           </Link>
         );

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OfferShell } from "@/features/offer/components/OfferShell";
-import { LARGE_SOLID_BUTTON, STEP_HEADING } from "@/features/redpen/styles";
+import { LARGE_SOLID_BUTTON, PAGE_HEADING_SIZE, STEP_COLUMN, STEP_HEADING } from "@/features/redpen/styles";
 import { scoreBand } from "@/lib/roast/band";
 import { isFixCard, type CardPayload } from "@/lib/roast/card";
 import { SHARE_PAGE_COPY as copy } from "@/lib/roast/share";
@@ -41,7 +41,7 @@ function CardView({ card }: { card: CardPayload | null }) {
   if (!card) {
     return (
       <>
-        <h1 className={`${DISPLAY} text-[48px] leading-[0.95] sm:text-[72px]`}>{copy.neutralTitle}</h1>
+        <h1 className={`${DISPLAY} ${PAGE_HEADING_SIZE}`}>{copy.neutralTitle}</h1>
         <p className="mt-6 text-lg text-muted-foreground">{copy.neutralLine}</p>
       </>
     );
@@ -50,10 +50,10 @@ function CardView({ card }: { card: CardPayload | null }) {
     return (
       <>
         <p className={EYEBROW}>{copy.fixEyebrow}</p>
-        <h1 className={`${DISPLAY} mt-2 text-[44px] leading-[0.95] sm:text-[64px]`}>{copy.fixScore(card.s, card.a)}</h1>
-        <div className="ruled-sheet mt-8 px-6 py-4">
+        <h1 className={`${DISPLAY} mt-2 ${PAGE_HEADING_SIZE}`}>{copy.fixScore(card.s, card.a)}</h1>
+        <div className="ruled-sheet mt-8 px-6 py-4 desk:max-w-[752px]">
           {/* Line height stays the sheet's, so each line sits on a rule. */}
-          <p className="text-sm leading-[var(--sheet-line)] text-muted-foreground">{copy.cutLabel}</p>
+          <p className="text-base leading-[var(--sheet-line)] text-muted-foreground">{copy.cutLabel}</p>
           <ul>
             {card.x.map((phrase) => (
               <li key={phrase} className="text-lg leading-[var(--sheet-line)]">
@@ -83,12 +83,12 @@ export default function SharePage({ searchParams }: SharePageProps) {
   const card = readCardToken(tokenParam(searchParams));
   return (
     <OfferShell place="landing">
-      <div className="mx-auto w-full max-w-2xl px-6 pb-20 pt-10 sm:pt-16">
+      <div className={STEP_COLUMN}>
         <CardView card={card} />
-        <Link href="/" className={`${LARGE_SOLID_BUTTON} mt-10 w-full sm:w-auto`}>
+        <Link href="/" className={`${LARGE_SOLID_BUTTON} mt-8 w-full desk:w-auto`}>
           {copy.cta}
         </Link>
-        <p className="mt-3 text-sm text-muted-foreground">{copy.ctaNote}</p>
+        <p className="mt-3 text-base text-muted-foreground">{copy.ctaNote}</p>
       </div>
     </OfferShell>
   );

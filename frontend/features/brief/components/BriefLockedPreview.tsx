@@ -19,26 +19,25 @@ export function BriefLockedPreview({ onUseCode }: BriefLockedPreviewProps) {
   const copy = BRIEF_COPY.locked;
   const questions = pickBriefQuestions(BRIEF_QUESTIONS, []);
   return (
-    <div className="max-w-3xl">
-      <p className="text-sm text-muted-foreground">{copy.questionsLabel}</p>
-      <ol className="mt-3 space-y-4" aria-label={copy.questionsLabel}>
+    <div className="max-w-[752px]">
+      <p className="text-base text-muted-foreground">{copy.questionsLabel}</p>
+      <ol className="mt-3 divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]" aria-label={copy.questionsLabel}>
         {questions.map((question) => (
-          <li key={question.id}>
-            <p className="text-lg font-semibold text-muted-foreground">{question.ask}</p>
-            <div aria-hidden="true" className="mt-2 h-16 border border-dashed border-muted-foreground" />
+          <li key={question.id} className="py-3 text-lg font-semibold text-muted-foreground">
+            {question.ask}
           </li>
         ))}
       </ol>
 
-      <figure className="mt-10 border-l-4 border-muted-foreground pl-5">
+      <figure className="mt-8 border-l-4 border-muted-foreground pl-4">
         <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className={LABEL}>{copy.sampleLabel}</span>
-          <span className="text-sm text-muted-foreground">{copy.sampleNote}</span>
+          <span className="text-base text-muted-foreground">{copy.sampleNote}</span>
         </figcaption>
-        <p className="mt-4 whitespace-pre-line text-[17px] text-foreground">{copy.samplePost}</p>
+        <p className="mt-4 whitespace-pre-line text-lg text-foreground">{copy.samplePost}</p>
       </figure>
 
-      <div className="mt-10">
+      <div className="mt-8">
         <Paywall initialCode="" onUseCode={onUseCode} busy={false} error={null} copy={BRIEF_COPY.paywall} autoFocus={false} />
       </div>
     </div>

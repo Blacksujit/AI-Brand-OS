@@ -20,7 +20,7 @@ import { BriefQuestions } from "@/features/brief/components/BriefQuestions";
 import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
 import { Paywall } from "@/features/redpen/components/Paywall";
 import { RewriteResult } from "@/features/redpen/components/RewriteResult";
-import { INK_ALERT, LABEL, PAGE_HEADING_SIZE, TEXT_BUTTON } from "@/features/redpen/styles";
+import { INK_ALERT, LABEL, PAGE_HEADING_SIZE, STEP_COLUMN, TEXT_BUTTON } from "@/features/redpen/styles";
 import { scrollToRef, useLoadingLine } from "@/features/redpen/ui";
 import { LOADING_LINE_INTERVAL_MS } from "@/features/roast/copy";
 import { VaultSavePrompt } from "@/features/vault/components/VaultSavePrompt";
@@ -51,14 +51,14 @@ function openDraftStore(): JsonStore<BriefDraft> | null {
 
 function Intro({ proOffer }: { proOffer: boolean }) {
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-[752px]">
       {/* As tall as the link in it, so the heading stays put when the Pro offer appears. */}
-      <p className="flex min-h-[44px] flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:min-h-[28px]">
+      <p className="flex min-h-[44px] flex-wrap items-center gap-x-3 gap-y-1 text-base">
         <span className="font-bold text-foreground">{BRIEF_COPY.label}</span>
         {proOffer && (
           <>
             <span className={LABEL}>{BRIEF_COPY.proLabel}</span>
-            <Link href="/pricing" className={TEXT_BUTTON}>
+            <Link href="/pricing" className={`${TEXT_BUTTON} relative`}>
               {BRIEF_COPY.proLink}
             </Link>
           </>
@@ -67,8 +67,8 @@ function Intro({ proOffer }: { proOffer: boolean }) {
       <h1 className={`font-display uppercase mt-4 text-foreground ${PAGE_HEADING_SIZE}`}>
         {BRIEF_COPY.title} <span className="whitespace-nowrap">{BRIEF_COPY.titleEnd}</span>
       </h1>
-      <p className="mt-5 max-w-[60ch] text-lg text-muted-foreground">{BRIEF_COPY.body}</p>
-      <p className="mt-2 max-w-[60ch] text-sm text-muted-foreground">{BRIEF_COPY.anyDay}</p>
+      <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">{BRIEF_COPY.body}</p>
+      <p className="mt-2 max-w-[60ch] text-base text-muted-foreground">{BRIEF_COPY.anyDay}</p>
     </div>
   );
 }
@@ -166,14 +166,14 @@ export function BriefFlow() {
 
   return (
     <section className="theme-paper bg-background text-foreground">
-      <div ref={topRef} className="mx-auto max-w-5xl scroll-mt-8 px-6 pb-20 pt-10 sm:pt-16">
+      <div ref={topRef} className={`${STEP_COLUMN} scroll-mt-8`}>
         <div className="mb-8 empty:hidden">
           <PeopleBar people={people} canAdd={accessCode !== ""} />
         </div>
         <Intro proOffer={showsProOffer(view)} />
 
         {/* Holds the space while the saved facts are read, so nothing below jumps. */}
-        <div className="mt-10 min-h-[480px]">
+        <div className="mt-8 min-h-[480px]">
           {/* A typed code opens the form for this visit only; write() saves it once the server accepts it. */}
           {view === "locked" && <BriefLockedPreview onUseCode={setAccessCode} />}
           {view === "live" && questions && (
@@ -189,7 +189,7 @@ export function BriefFlow() {
           )}
 
           {paywall && (
-            <div ref={paywallRef} className="mt-10 scroll-mt-6">
+            <div ref={paywallRef} className="mt-8 scroll-mt-6">
               <Paywall
                 initialCode={accessCode}
                 onUseCode={(code) => void write(code)}
@@ -211,7 +211,7 @@ export function BriefFlow() {
 
         <div ref={resultRef} className="scroll-mt-8">
           {written && (
-            <div className="mt-10">
+            <div className="mt-8">
               <RewriteResult
                 result={written.result}
                 text={written.text}
@@ -236,7 +236,7 @@ export function BriefFlow() {
         </div>
 
         {view === "live" && (
-          <div className="mt-14">
+          <div className="mt-12">
             <VoiceSheet
               profile={voice.profile}
               maxPosts={voice.maxPosts}

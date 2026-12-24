@@ -11,7 +11,7 @@ export function VaultSheet({ vault }: { vault: FactVaultState }) {
   const { facts } = vault;
   const [changed, setChanged] = useState(false);
   return (
-    <details className="max-w-3xl border border-foreground bg-[var(--sheet)] p-6 sm:p-8">
+    <details className="max-w-[752px] border border-foreground bg-[var(--sheet)] p-6 desk:p-8">
       <summary className="min-h-[44px] cursor-pointer content-center text-2xl font-extrabold text-foreground">
         {VAULT_COPY.sheet.title(facts.length)}
       </summary>

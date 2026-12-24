@@ -19,8 +19,9 @@ test("the brand name opens the workspace when signed in, the landing page otherw
   assert.equal(brandHref(null), "/");
 });
 
-test("app pages show the workspace tabs and account menu when signed in", () => {
-  assert.deepEqual(headerItems("app", true, false), ["workspace", "brief", "pricing", "account"]);
+test("signed in, app pages carry the same links as journey pages", () => {
+  assert.deepEqual(headerItems("app", true, false), ["home", "write", "facts", "account"]);
+  assert.deepEqual(headerItems("app", true, true), headerItems("journey", true, true));
 });
 
 test("journey pages carry the three tabs, and none of them signed out", () => {

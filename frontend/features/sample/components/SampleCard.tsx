@@ -174,15 +174,15 @@ export function SampleCard({ pasteTargetId }: SampleCardProps) {
           </svg>
         </div>
       </div>
-      <p className="mt-8 text-sm text-muted-foreground">{copy.note}</p>
+      <p className="mt-8 text-base text-muted-foreground">{copy.note}</p>
       <div className="mt-4 flex flex-wrap gap-3">
         {!reduced && (
-          <button type="button" onClick={state === "playing" ? finish : replay} className={`${LARGE_OUTLINE_BUTTON} w-full sm:w-auto`}>
+          <button type="button" onClick={state === "playing" ? finish : replay} className={`${LARGE_OUTLINE_BUTTON} w-full desk:w-auto`}>
             {state === "playing" ? copy.skip : copy.mark}
           </button>
         )}
         {pasteTargetId && (
-          <button type="button" onClick={pasteMine} className={`${LARGE_OUTLINE_BUTTON} w-full sm:w-auto`}>
+          <button type="button" onClick={pasteMine} className={`${LARGE_OUTLINE_BUTTON} w-full desk:w-auto`}>
             {copy.paste}
           </button>
         )}

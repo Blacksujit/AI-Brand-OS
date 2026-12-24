@@ -9,7 +9,7 @@ interface ShareBarProps {
 }
 
 const BUTTON =
-  "inline-flex items-center justify-center gap-2 rounded-[4px] border border-foreground px-5 py-3 text-sm font-bold transition-colors";
+  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] border border-foreground px-6 py-2 text-base font-bold leading-6 transition-colors";
 const OUTLINE = `${BUTTON} bg-transparent text-foreground hover:bg-[var(--sheet)]`;
 
 /** X, LinkedIn, native share and copy-link for a share card. All secondary: the flow owns the one primary button. */

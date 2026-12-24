@@ -1,11 +1,11 @@
-/** Where the header sits: the landing page starts the journey; app pages link to the workspace; journey pages carry Home, Write, Facts. */
+/** Where the header sits: the landing page starts the journey; every other page carries Home, Write, Facts once signed in. */
 export type HeaderPlace = "landing" | "app" | "journey";
 
 export const TAB_ITEMS = ["home", "write", "facts"] as const;
 export type TabItem = (typeof TAB_ITEMS)[number];
 export const TAB_HREF: Record<TabItem, string> = { home: "/home", write: "/write", facts: "/facts" };
 
-export type HeaderItem = TabItem | "workspace" | "brief" | "waitlist" | "pricing" | "signIn" | "account";
+export type HeaderItem = TabItem | "workspace" | "waitlist" | "pricing" | "signIn" | "account";
 
 /**
  * Header links, left to right. The landing page never carries the app tabs, but it must not say "Sign in" to someone
@@ -16,9 +16,8 @@ export function headerItems(place: HeaderPlace, signedIn: boolean | null, showWa
   const waitlist: HeaderItem[] = showWaitlist ? ["waitlist"] : [];
   if (signedIn !== true) return [...waitlist, "pricing", "signIn"];
   if (place === "landing") return [...waitlist, "pricing", "workspace"];
-  // Monday brief and Pricing are in the account menu.
-  if (place === "journey") return [...TAB_ITEMS, "account"];
-  return ["workspace", "brief", ...waitlist, "pricing", "account"];
+  // The same links on every page, so none moves under the pointer. Monday brief and Pricing are in the account menu.
+  return [...TAB_ITEMS, "account"];
 }
 
 /** Where the brand name leads. */

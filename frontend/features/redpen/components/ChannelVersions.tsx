@@ -36,7 +36,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   }
 
   return (
-    <button type="button" onClick={() => void copy()} className={`${OUTLINE_BUTTON} px-3 py-1.5`} aria-label={label}>
+    <button type="button" onClick={() => void copy()} className={`${OUTLINE_BUTTON} px-3 py-1`} aria-label={label}>
       {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
       {copied ? REDPEN_COPY.copied : REDPEN_COPY.copyButton}
     </button>
@@ -50,11 +50,11 @@ function VersionCard({ version }: { version: ChannelVersion }) {
   const first = version.parts[0] ?? "";
 
   return (
-    <section aria-label={name} className="border border-foreground bg-[var(--sheet)] p-5">
+    <section aria-label={name} className="border border-foreground bg-[var(--sheet)] p-4">
       <div className="flex items-baseline justify-between gap-3">
         <h4 className="text-lg font-extrabold text-foreground">{name}</h4>
         {version.parts.length > 1 && (
-          <span className="text-sm text-muted-foreground">{REDPEN_COPY.threadOf(version.parts.length)}</span>
+          <span className="text-base text-muted-foreground">{REDPEN_COPY.threadOf(version.parts.length)}</span>
         )}
       </div>
 
@@ -63,7 +63,7 @@ function VersionCard({ version }: { version: ChannelVersion }) {
           <li key={i} className="border-l-2 border-[var(--hairline)] pl-4">
             <p className="whitespace-pre-line text-[15px] text-foreground">{part}</p>
             <div className="mt-2 flex items-center justify-between gap-3">
-              <span className="text-sm tabular-nums text-muted-foreground">
+              <span className="text-base tabular-nums text-muted-foreground">
                 {weightedLength(part, channel)} / {maxChars}
               </span>
               <CopyButton text={part} label={REDPEN_COPY.copyPart(name, i + 1)} />
@@ -72,7 +72,7 @@ function VersionCard({ version }: { version: ChannelVersion }) {
         ))}
       </ol>
 
-      {version.truncated && <p className="mt-3 text-sm text-[var(--pen)]">{REDPEN_COPY.truncatedNote}</p>}
+      {version.truncated && <p className="mt-3 text-base text-[var(--pen)]">{REDPEN_COPY.truncatedNote}</p>}
 
       <a
         href={COMPOSE_URL[channel](first)}
@@ -94,7 +94,7 @@ export function ChannelVersions({ versions, locked, onLockedTap, paywall }: Chan
     <div className="mt-12">
       <h3 className="text-xl font-extrabold text-foreground">{REDPEN_COPY.versionsTitle}</h3>
       {versions.length > 0 && (
-        <div className="mt-4 grid gap-5 md:grid-cols-2">
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
           {versions.map((version) => (
             <VersionCard key={version.channel} version={version} />
           ))}
