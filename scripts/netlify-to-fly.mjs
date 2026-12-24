@@ -57,13 +57,14 @@ if (listed.status !== 0) stop("Fly did not list the app's secrets. Run: fly auth
 const onFly = new Set((JSON.parse(listed.stdout) ?? []).map((secret) => secret.name ?? secret.Name));
 const localFile = join(root, "frontend", ".env.local");
 const local = existsSync(localFile) ? parseEnv(readFileSync(localFile, "utf8")) : {};
-const { copy, hidden, unsafe, missing, kept } = fillHidden(plan(variables, options.stage), {
+const { copy, hidden, unsafe, missing, kept, check } = fillHidden(plan(variables, options.stage), {
   stage: options.stage, local, onFly, random: () => randomBytes(32).toString("hex"),
 });
 
 console.log(`Netlify "${site.name}" (${options.stage} values) -> Fly app "${app}"`);
 for (const { name, from } of copy) console.log(`  copy     ${name}  (from ${from})`);
 for (const name of kept) console.log(`  already  ${name}  (on Fly, left as it is)`);
+for (const name of check) console.log(`  CHECK    ${name}  (on Fly, but it may be the test copy's random value: paste the live one)`);
 for (const name of hidden) console.log(`  BY HAND  ${name}  (marked secret in Netlify, which never shows it again)`);
 for (const name of unsafe) console.log(`  BY HAND  ${name}  (has line breaks or mixed quotes)`);
 for (const name of missing) console.log(`  MISSING  ${name}  (not set in Netlify for ${options.stage})`);
