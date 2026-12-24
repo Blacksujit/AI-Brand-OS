@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { JOURNEY_LINK, JOURNEY_SMALL } from "@/features/layout/styles";
 import { FactField } from "@/features/vault/components/FactField";
 import { VAULT_COPY } from "@/features/vault/copy";
+import { useUnsavedFact } from "@/features/vault/useUnsavedFact";
 import { VAULT_LIMITS, type EditFactProblem, type Fact } from "@/lib/vault/vault";
 
 const copy = VAULT_COPY.sheet;
@@ -23,8 +24,9 @@ type Mode = "shown" | "editing" | "removing";
 
 /** One saved fact with the question it answered. A refused edit keeps the old text; removing can't be undone, so it asks once more. */
 export function FactItem({ fact, onEdit, onRemove }: FactItemProps) {
-  const [mode, setMode] = useState<Mode>("shown");
-  const [draft, setDraft] = useState("");
+  const [kept, keep] = useUnsavedFact(fact.id);
+  const [mode, setMode] = useState<Mode>(kept === "" ? "shown" : "editing");
+  const [draft, setDraft] = useState(kept);
   const [problem, setProblem] = useState<EditFactProblem | null>(null);
   const editRef = useRef<HTMLButtonElement>(null);
   const removeRef = useRef<HTMLButtonElement>(null);
@@ -45,11 +47,16 @@ export function FactItem({ fact, onEdit, onRemove }: FactItemProps) {
     setMode("editing");
   }
 
+  function stopEditing(): void {
+    keep("");
+    setMode("shown");
+  }
+
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     const refused = onEdit(fact.id, draft);
     setProblem(refused);
-    if (!refused) setMode("shown");
+    if (!refused) stopEditing();
   }
 
   if (mode === "editing") {
@@ -61,17 +68,18 @@ export function FactItem({ fact, onEdit, onRemove }: FactItemProps) {
           value={draft}
           onChange={(text) => {
             setDraft(text);
+            keep(text === fact.text ? "" : text);
             setProblem(null);
           }}
           problem={problem && problemText(problem)}
           autoFocus
-          onEscape={() => setMode("shown")}
+          onEscape={stopEditing}
         />
         <div className="mt-2 flex gap-6">
           <button type="submit" className={`${JOURNEY_LINK} font-bold`}>
             {copy.save}
           </button>
-          <button type="button" onClick={() => setMode("shown")} className={JOURNEY_LINK}>
+          <button type="button" onClick={stopEditing} className={JOURNEY_LINK}>
             {copy.cancel}
           </button>
         </div>

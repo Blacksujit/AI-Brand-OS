@@ -22,6 +22,8 @@ import {
   type People,
   type Person,
 } from "@/lib/people/people";
+import { PICKED_FACTS_STORAGE_KEY } from "@/features/home/usePickedFacts";
+import { UNSAVED_FACTS_STORAGE_KEY } from "@/lib/vault/unsaved";
 import { VAULT_STORAGE_KEY } from "@/features/vault/useFactVault";
 import { VOICE_STORAGE_KEY } from "@/features/voice/useVoiceProfile";
 import { RECENT_POSTS_STORAGE_KEY } from "@/features/posts/useRecentPosts";
@@ -29,7 +31,13 @@ import { PEOPLE_COPY } from "@/features/people/copy";
 
 /** Every store that holds one person's data. A new per-person store must be listed here so Remove deletes it. */
 export const PERSON_LOCAL_KEYS =[VAULT_STORAGE_KEY, VOICE_STORAGE_KEY, RECENT_POSTS_STORAGE_KEY] as const;
-const PERSON_TAB_KEYS = [FLOW_STORAGE_KEY, HOME_DRAFT_STORAGE_KEY, BRIEF_DRAFT_STORAGE_KEY] as const;
+export const PERSON_TAB_KEYS = [
+  FLOW_STORAGE_KEY,
+  HOME_DRAFT_STORAGE_KEY,
+  BRIEF_DRAFT_STORAGE_KEY,
+  PICKED_FACTS_STORAGE_KEY,
+  UNSAVED_FACTS_STORAGE_KEY,
+] as const;
 
 export interface PeopleState {
   people: Person[];
@@ -119,7 +127,9 @@ export function usePeople(): PeopleState {
         return;
       }
       setPeople(next);
-      storeRef.current?.save(next);
+      // Another tab may have switched person since: its choice is the stored one, and this tab only removed someone.
+      const stored = storeRef.current?.load();
+      storeRef.current?.save(stored ? switchPerson(next, stored.activeId) : next);
     },
     [people, commit],
   );

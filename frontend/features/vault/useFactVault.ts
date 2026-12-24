@@ -92,7 +92,7 @@ export function useFactVault(pro: boolean): FactVaultState {
 
   const edit = useCallback(
     (id: string, text: string): EditFactProblem | null => {
-      const result = editFact(vault, id, text);
+      const result = editFact(vault, id, text, new Date().toISOString());
       if ("problem" in result) return result.problem;
       persist(result.vault);
       return null;

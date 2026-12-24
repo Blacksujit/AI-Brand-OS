@@ -14,6 +14,8 @@ export interface Fact {
   question: string;
   /** ISO time the answer was saved; unchanged by edits. */
   givenAt: string;
+  /** ISO time of the last edit; absent when never edited. Decides which device's text wins when both have this fact. */
+  editedAt?: string;
 }
 
 /** Everything stored under one localStorage key (data-model.md `Vault`). */
@@ -57,7 +59,7 @@ function boundedText(value: unknown, max: number): string | null {
 }
 
 /** A fact without its id: what an export file carries back in (contracts/vault-file.md). */
-export type FactFields = Omit<Fact, "id">;
+export type FactFields = Omit<Fact, "id" | "editedAt">;
 
 /** Text, question and date of one fact, trimmed, or null if any breaks its rule. Shared by storage and import. */
 export function parseFactFields(raw: unknown): FactFields | null {
@@ -74,9 +76,17 @@ export function parseFactFields(raw: unknown): FactFields | null {
 export function parseFact(raw: unknown): Fact | null {
   const fields = parseFactFields(raw);
   if (fields === null) return null;
-  const id = (raw as Record<string, unknown>).id;
+  const { id, editedAt } = raw as Record<string, unknown>;
   if (typeof id !== "string" || id.length === 0) return null;
-  return { id, ...fields };
+  const edited = typeof editedAt === "string" && !Number.isNaN(Date.parse(editedAt)) ? { editedAt } : {};
+  return { id, ...fields, ...edited };
+}
+
+/** This id, or the first free one made from it. The same on every device, so two devices repair a vault alike. */
+export function freeId(id: string, taken: ReadonlySet<string>): string {
+  let free = id;
+  for (let n = 2; taken.has(free); n++) free = `${id}-${n}`;
+  return free;
 }
 
 /** Stored JSON → Vault; damaged data, an unknown version or any invalid fact is null (loads as empty). */
@@ -85,10 +95,14 @@ export function parseVault(raw: unknown): Vault | null {
   const vault = raw as Record<string, unknown>;
   if (vault.version !== 1 || !Array.isArray(vault.facts)) return null;
   const facts: Fact[] = [];
+  // An earlier sync could store two facts under one id; removing one then removed both.
+  const ids = new Set<string>();
   for (const item of vault.facts) {
     const fact = parseFact(item);
     if (fact === null) return null;
-    facts.push(fact);
+    const id = freeId(fact.id, ids);
+    ids.add(id);
+    facts.push({ ...fact, id });
   }
   return { version: 1, facts };
 }
@@ -143,20 +157,26 @@ export function addFacts(vault: Vault, incoming: readonly Fact[], { limit }: { l
   return { vault: { version: 1, facts }, added, duplicates, notKept };
 }
 
+/** Always after the edit it replaces: a device whose clock runs behind would otherwise lose its newer text in a merge. */
+function editTimeAfter(previous: string | undefined, now: string): string {
+  const last = previous ? Date.parse(previous) : 0;
+  return Date.parse(now) > last ? now : new Date(last + 1).toISOString();
+}
+
 /** Why an edit was refused; the sheet keeps the old text and shows the matching message. */
 export type EditFactProblem = "empty" | "tooLong" | "missing";
 
 /**
- * Replaces one fact's text, trimmed; the question and date stay (FR-005, US3 #1, #3). An edit that
+ * Replaces one fact's text, trimmed, and notes when; the question and date stay (FR-005, US3 #1, #3). An edit that
  * matches another fact is allowed (plan, conflict note 3).
  */
-export function editFact(vault: Vault, id: string, text: string): { vault: Vault } | { problem: EditFactProblem } {
+export function editFact(vault: Vault, id: string, text: string, now: string): { vault: Vault } | { problem: EditFactProblem } {
   const trimmed = text.trim();
   if (trimmed.length === 0) return { problem: "empty" };
   if (trimmed.length > VAULT_LIMITS.textMax) return { problem: "tooLong" };
   if (!vault.facts.some((fact) => fact.id === id)) return { problem: "missing" };
   return {
-    vault: { version: 1, facts: vault.facts.map((fact) => (fact.id === id ? { ...fact, text: trimmed } : fact)) },
+    vault: { version: 1, facts: vault.facts.map((fact) => (fact.id === id ? { ...fact, text: trimmed, editedAt: editTimeAfter(fact.editedAt, now) } : fact)) },
   };
 }
 

@@ -14,6 +14,26 @@ describe("mergeVault", () => {
     const merged = mergeVault(local, remote);
     assert.deepEqual(merged.facts.map((f) => f.id), ["a", "b", "c"]);
   });
+  const vault = (...facts: Fact[]) => ({ version: 1 as const, facts });
+  const editedOn = (f: Fact, day: string): Fact => ({ ...f, editedAt: `2026-12-${day}T00:00:00.000Z` });
+  it("a fact edited on one device stays one fact, with the later text, whichever side it is on", () => {
+    const old = fact("a", "Cut churn 4%");
+    const edited = editedOn(fact("a", "Cut churn 5%"), "20");
+    const later = editedOn(fact("a", "Cut churn 6%"), "21");
+    const added = fact("b", "Won Acme");
+    assert.deepEqual(mergeVault(vault(edited), vault(old, added)).facts, [edited, added]);
+    assert.deepEqual(mergeVault(vault(old, added), vault(edited)).facts, [edited, added]);
+    assert.deepEqual(mergeVault(vault(edited), vault(later)).facts, [later]);
+    assert.deepEqual(mergeVault(vault(later), vault(edited)).facts, [later]);
+  });
+  it("two texts of one fact with no edit times both stay, each with its own id", () => {
+    const merged = mergeVault(vault(fact("a", "New")), vault(fact("a", "Old"), fact("a-2", "Other")));
+    assert.deepEqual(merged.facts.map((f) => [f.id, f.text]), [["a", "New"], ["a-3", "Old"], ["a-2", "Other"]]);
+  });
+  it("a remote fact that says what an edited fact used to say is kept", () => {
+    const merged = mergeVault(vault(fact("a", "Won Acme")), vault(editedOn(fact("a", "Won Acme twice"), "20"), fact("b", "Won Acme")));
+    assert.deepEqual(merged.facts.map((f) => f.id), ["a", "b"]);
+  });
   it("with nothing local returns the remote vault", () => {
     const remote = { version: 1 as const, facts: [fact("c", "Hired two")] };
     assert.deepEqual(mergeVault(null, remote), remote);

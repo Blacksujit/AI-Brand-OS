@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { BirdLayer } from "@/features/bird/BirdLayer";
 import { HOME_COPY } from "@/features/home/copy";
-import { HAND_SIZE, nextHand, type Slots } from "@/features/home/factDesk";
+import { fitHand, nextHand, type Slots } from "@/features/home/factDesk";
 import { useFactDesk } from "@/features/home/useFactDesk";
 import { JourneySection } from "@/features/layout/JourneyScreen";
 import { JOURNEY_LINK, JOURNEY_SHEET, JOURNEY_SMALL } from "@/features/layout/styles";
@@ -28,7 +28,8 @@ interface FactTableProps {
 /** The sheet with places for facts, and the saved facts as cards beside it (spec 038, canvas row 16). */
 export function FactTable({ facts, slots, onSlots, children }: FactTableProps) {
   const ids = facts.map((fact) => fact.id);
-  const [hand, setHand] = useState(() => ids.slice(0, HAND_SIZE));
+  const [dealt, setDealt] = useState(() => fitHand([], ids, slots));
+  const hand = useMemo(() => fitHand(dealt, facts.map((fact) => fact.id), slots), [dealt, facts, slots]);
   const { bird, full, toggle } = useFactDesk(hand, slots, onSlots);
   const count = slots.filter(Boolean).length;
   const line = full ? copy.full : count > 0 ? copy.picked(count, slots.length) : copy.pick(slots.length);
@@ -74,7 +75,7 @@ export function FactTable({ facts, slots, onSlots, children }: FactTableProps) {
           })}
         </ul>
         {ids.length > hand.length && (
-          <button type="button" onClick={() => setHand(nextHand(ids, hand, slots))} className={`${JOURNEY_LINK} mt-2`}>
+          <button type="button" onClick={() => setDealt(nextHand(ids, hand, slots))} className={`${JOURNEY_LINK} mt-2`}>
             {copy.others}
           </button>
         )}

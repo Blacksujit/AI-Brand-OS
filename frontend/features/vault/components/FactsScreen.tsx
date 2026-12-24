@@ -10,7 +10,9 @@ import { FactItem } from "@/features/vault/components/FactItem";
 import { VaultFileRow } from "@/features/vault/components/VaultFileRow";
 import { VaultLimitNotice } from "@/features/vault/components/VaultLimitNotice";
 import { VAULT_COPY } from "@/features/vault/copy";
+import { useUnsavedFact } from "@/features/vault/useUnsavedFact";
 import { useFactVault, type FactVaultState } from "@/features/vault/useFactVault";
+import { NEW_FACT } from "@/lib/vault/unsaved";
 
 const copy = VAULT_COPY.page;
 const FORM_ID = "add-fact";
@@ -30,24 +32,26 @@ type Outcome = "none" | "saved" | "changed";
 
 function FactList({ vault, startAdding }: { vault: FactVaultState; startAdding: boolean }) {
   const { facts, storageRefused } = vault;
-  const [open, setOpen] = useState(startAdding);
-  const [text, setText] = useState("");
+  const [kept, keep] = useUnsavedFact(NEW_FACT);
+  const [open, setOpen] = useState(startAdding || kept !== "");
+  const [text, setText] = useState(kept);
   const [problem, setProblem] = useState<string | null>(null);
   const [notKept, setNotKept] = useState(0);
   const [outcome, setOutcome] = useState<Outcome>("none");
-  const addRef = useRef<HTMLButtonElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [toButton, setToButton] = useState(0);
   // With nothing saved there is nothing else to do here, so the form is the page.
   const adding = open || facts.length === 0;
 
   // The control that was pressed is gone after a save, a cancel or a removal; keep a keyboard's place.
   useEffect(() => {
-    if (toButton > 0) addRef.current?.focus({ preventScroll: true });
+    if (toButton > 0) buttonRef.current?.focus({ preventScroll: true });
   }, [toButton]);
 
   function close(): void {
     setOpen(false);
     setText("");
+    keep("");
     setProblem(null);
     setNotKept(0);
     setToButton((n) => n + 1);
@@ -92,13 +96,13 @@ function FactList({ vault, startAdding }: { vault: FactVaultState; startAdding: 
       )}
       {/* Two keys: one button changing its type while pressed would also send the form. */}
       {adding ? (
-        <button key="save" type="submit" form={FORM_ID} className={`${LARGE_SOLID_BUTTON} w-full`}>
+        <button key="save" ref={buttonRef} type="submit" form={FORM_ID} className={`${LARGE_SOLID_BUTTON} w-full`}>
           {copy.save}
         </button>
       ) : (
         <button
           key="add"
-          ref={addRef}
+          ref={buttonRef}
           type="button"
           onClick={() => {
             setOpen(true);
@@ -129,6 +133,9 @@ function FactList({ vault, startAdding }: { vault: FactVaultState; startAdding: 
               value={text}
               onChange={(next) => {
                 setText(next);
+                keep(next);
+                // Facts may arrive from a file or another device while someone types; the form stays.
+                setOpen(true);
                 setProblem(null);
                 setNotKept(0);
                 setOutcome("none");

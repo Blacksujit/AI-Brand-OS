@@ -1,24 +1,20 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRef, type FormEvent } from "react";
 import { BirdLayer } from "@/features/bird/BirdLayer";
 import { DraftProblemNote, DraftSubmit } from "@/features/home/components/DraftSubmit";
 import { FreePosts } from "@/features/home/components/FreePosts";
+import { StartStopNote } from "@/features/home/components/StartStopNote";
 import { HOME_COPY } from "@/features/home/copy";
-import { handOffDraft } from "@/features/home/handoff";
 import { useDraftBird } from "@/features/home/useDraftBird";
 import { useDraftProblem } from "@/features/home/useDraftProblem";
 import { useKeptDraft } from "@/features/home/useKeptDraft";
+import { useStartPost } from "@/features/home/useStartPost";
 import { JourneyScreen } from "@/features/layout/JourneyScreen";
-import { JOURNEY_ALERT, JOURNEY_HELP, JOURNEY_LINK } from "@/features/layout/styles";
-import { activePersonKey } from "@/features/people/activeKey";
+import { JOURNEY_HELP, JOURNEY_LINK } from "@/features/layout/styles";
 import { LivePenInput } from "@/features/redpen/components/LivePenInput";
-import { tabStore } from "@/features/redpen/useFlowPersistence";
 import { sampleText } from "@/features/sample/sampleDraft";
 import type { FixAllowanceResponse } from "@/lib/fix/schema";
-import { FLOW_STORAGE_KEY } from "@/lib/flow/persist";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
 
 const copy = HOME_COPY.firstRun;
@@ -33,32 +29,19 @@ interface FirstRunProps {
 /** The first visit (spec 038, canvas row 11): one sheet to paste a draft on. Pressing the button marks it on /try. */
 export function FirstRun({ greeting, allowance }: FirstRunProps) {
   const [post, setPost, forget] = useKeptDraft();
-  const [notKept, setNotKept] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const { problem, ready } = useDraftProblem(post, inputRef);
   const { bird, scene, noteRef, noteFits, onMarked } = useDraftBird();
-  const router = useRouter();
-
-  function edit(text: string): void {
-    setPost(text);
-    setNotKept(false);
-  }
+  const { stop, start } = useStartPost(post, forget);
 
   function replaceWith(text: string): void {
-    edit(text);
+    setPost(text);
     inputRef.current?.focus();
   }
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (!ready()) return;
-    const store = tabStore();
-    if (store && handOffDraft(store, post, activePersonKey(FLOW_STORAGE_KEY))) {
-      forget();
-      router.push("/try");
-      return;
-    }
-    setNotKept(true);
+    if (ready()) start();
   }
 
   const empty = scene.kind === "empty";
@@ -81,14 +64,7 @@ export function FirstRun({ greeting, allowance }: FirstRunProps) {
   const dock = (
     <>
       <DraftProblemNote id={PROBLEM_ID} problem={problem} />
-      {notKept && (
-        <p role="alert" className={`mb-4 ${JOURNEY_ALERT}`}>
-          {HOME_COPY.draftRefused}{" "}
-          <Link href="/try" className="underline underline-offset-4">
-            {HOME_COPY.draftOpenEditor}
-          </Link>
-        </p>
-      )}
+      <StartStopNote stop={stop} onReplace={() => start(true)} />
       <button type="button" onClick={() => replaceWith(offerSample ? sampleText() : "")} className={`${JOURNEY_LINK} mb-2`}>
         {offerSample ? copy.sample : copy.clear}
       </button>
@@ -108,7 +84,7 @@ export function FirstRun({ greeting, allowance }: FirstRunProps) {
           look="sheet"
           inputRef={inputRef}
           value={post}
-          onChange={edit}
+          onChange={setPost}
           maxLength={ROAST_LIMITS.postMax}
           placeholder={HOME_COPY.draftPlaceholder}
           label={HOME_COPY.draftLabel}

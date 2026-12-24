@@ -4,10 +4,12 @@
  * would arrive as /account?code=<one-time code> (in history and Referer). A query of our own stops that.
  */
 export function afterSignInUrl(origin: string, next: ReturnPath | null = null): URL {
-  return new URL(`${next ?? "/home"}?signed_in=1`, origin);
+  const url = new URL(next ?? "/home", origin);
+  url.searchParams.set("signed_in", "1");
+  return url;
 }
 
-const RETURN_PATHS = ["/try", "/brief", "/home", "/write", "/facts", "/account"] as const;
+const RETURN_PATHS = ["/try", "/brief", "/home", "/write", "/facts", "/facts?add=1", "/account"] as const;
 export type ReturnPath = (typeof RETURN_PATHS)[number];
 
 /** Where to come back to after Google, only from a fixed list so it can never send someone to another site. */

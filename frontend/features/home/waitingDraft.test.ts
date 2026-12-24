@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { waitingDraft } from "@/features/home/waitingDraft";
+import { replacedBy, waitingDraft } from "@/features/home/waitingDraft";
 import { saveFlow, type KeyValueStore } from "@/lib/flow/persist";
 import { INITIAL_FLOW_STATE } from "@/lib/flow/reducer";
 
@@ -30,4 +30,24 @@ test("work in the editor wins over the desk and counts the questions left", () =
   const questions = { fallback: false, items: [item("a"), item("b"), item("c")] };
   saveFlow(store, { ...INITIAL_FLOW_STATE, step: "question", post: "A client left.", questions, questionIndex: 2 }, "f");
   assert.deepEqual(waitingDraft(store, "f", "d"), { start: "A client left.", questions: 1, href: "/try" });
+});
+
+test("starting a post names the half-done one it would replace", () => {
+  const store = memory();
+  assert.equal(replacedBy(null, "f", "New."), null);
+  assert.equal(replacedBy(store, "f", "New."), null);
+  for (const step of ["draft", "marked", "question"] as const) {
+    saveFlow(store, { ...INITIAL_FLOW_STATE, step, post: "A client left.\nMore." }, "f");
+    assert.equal(replacedBy(store, "f", "New."), "A client left.", step);
+  }
+});
+
+test("the same text again loses nothing, unless questions were answered; a finished post is never in the way", () => {
+  const store = memory();
+  saveFlow(store, { ...INITIAL_FLOW_STATE, step: "marked", post: "A client left." }, "f");
+  assert.equal(replacedBy(store, "f", " A client left. "), null);
+  saveFlow(store, { ...INITIAL_FLOW_STATE, step: "question", post: "A client left.", answers: { a: "In March" } }, "f");
+  assert.equal(replacedBy(store, "f", "A client left."), "A client left.");
+  saveFlow(store, { ...INITIAL_FLOW_STATE, step: "post", post: "A client left." }, "f");
+  assert.equal(replacedBy(store, "f", "New."), null);
 });
