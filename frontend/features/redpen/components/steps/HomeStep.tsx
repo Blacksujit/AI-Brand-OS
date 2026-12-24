@@ -43,7 +43,7 @@ export function HomeStep({ headingRef, inputRef, post, onEdit, onRoast, onCode, 
   }
 
   return (
-    <div className="grid gap-12 desk:grid-cols-[minmax(0,752fr)_minmax(0,400fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-12 desk:grid-cols-[minmax(0,752fr)_minmax(0,400fr)]">
       <div>
         <StepHeading headingRef={headingRef} size="landing">
           {copy.title}
