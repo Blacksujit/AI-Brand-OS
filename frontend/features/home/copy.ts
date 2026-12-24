@@ -9,6 +9,12 @@ export const HOME_COPY = {
   draftButton: "Mark my draft",
   draftRefused: "Your browser didn't let us keep the draft for the next page.",
   draftOpenEditor: "Open the editor and paste it there",
+  /** Said before a new start replaces the post still open in the editor. */
+  halfDone: {
+    line: (start: string) => `“${start}” is still half done. Starting this post replaces it.`,
+    finish: "Finish that one",
+    replace: "Replace it",
+  },
   margin: {
     unknown: "We couldn't read your count just now. Your free posts are still there.",
     expired: "Your Pro code has ended. You're back on the free plan.",

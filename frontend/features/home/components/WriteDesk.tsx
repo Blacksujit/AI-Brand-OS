@@ -1,22 +1,19 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRef, type FormEvent } from "react";
 import { DraftProblemNote, DraftSubmit } from "@/features/home/components/DraftSubmit";
 import { FactTable } from "@/features/home/components/FactTable";
+import { StartStopNote } from "@/features/home/components/StartStopNote";
 import { HOME_COPY } from "@/features/home/copy";
 import type { DraftProblem } from "@/features/home/draftCheck";
-import { emptySlots, startingText } from "@/features/home/factDesk";
-import { handOffDraft } from "@/features/home/handoff";
+import { startingText } from "@/features/home/factDesk";
 import { useDraftProblem } from "@/features/home/useDraftProblem";
 import { useKeptDraft } from "@/features/home/useKeptDraft";
+import { usePickedFacts } from "@/features/home/usePickedFacts";
+import { useStartPost } from "@/features/home/useStartPost";
 import { JourneyLoading, JourneyScreen } from "@/features/layout/JourneyScreen";
-import { JOURNEY_ALERT, JOURNEY_HELP, JOURNEY_SHEET } from "@/features/layout/styles";
-import { activePersonKey } from "@/features/people/activeKey";
+import { JOURNEY_HELP, JOURNEY_SHEET } from "@/features/layout/styles";
 import { LivePenInput } from "@/features/redpen/components/LivePenInput";
-import { tabStore } from "@/features/redpen/useFlowPersistence";
-import { FLOW_STORAGE_KEY } from "@/lib/flow/persist";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
 import { useFactVault } from "@/features/vault/useFactVault";
 import type { Fact } from "@/lib/vault/vault";
@@ -41,26 +38,21 @@ export function WriteScreen() {
 
 /** Starting the next post: a few lines, saved facts, or both (spec 038 T15). /try marks it on arrival. */
 function WriteDesk({ facts }: { facts: readonly Fact[] }) {
-  const [draft, setDraft, forget] = useKeptDraft();
-  const [slots, setSlots] = useState(() => emptySlots(facts.length));
-  const [notKept, setNotKept] = useState(false);
+  const [draft, setDraft, forgetDraft] = useKeptDraft();
+  const [slots, setSlots, forgetPicked] = usePickedFacts(facts);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const text = startingText(draft, facts, slots);
   const { problem: found, ready } = useDraftProblem(text, inputRef);
   const problem = facts.length > 0 ? inDeskWords(found) : found;
-  const router = useRouter();
+  const { stop, start } = useStartPost(text, () => {
+    forgetDraft();
+    forgetPicked();
+  });
   const hasFacts = facts.length > 0;
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (!ready()) return;
-    const store = tabStore();
-    if (store && handOffDraft(store, text, activePersonKey(FLOW_STORAGE_KEY))) {
-      forget();
-      router.push("/try");
-      return;
-    }
-    setNotKept(true);
+    if (ready()) start();
   }
 
   const writing = (
@@ -69,10 +61,7 @@ function WriteDesk({ facts }: { facts: readonly Fact[] }) {
       look="inset"
       inputRef={inputRef}
       value={draft}
-      onChange={(next) => {
-        setDraft(next);
-        setNotKept(false);
-      }}
+      onChange={setDraft}
       maxLength={ROAST_LIMITS.postMax}
       placeholder={copy.placeholder}
       label={hasFacts ? copy.label : HOME_COPY.draftLabel}
@@ -84,14 +73,7 @@ function WriteDesk({ facts }: { facts: readonly Fact[] }) {
   const dock = (
     <>
       <DraftProblemNote id={PROBLEM_ID} problem={problem} />
-      {notKept && (
-        <p role="alert" className={`mb-4 ${JOURNEY_ALERT}`}>
-          {HOME_COPY.draftRefused}{" "}
-          <Link href="/try" className="underline underline-offset-4">
-            {HOME_COPY.draftOpenEditor}
-          </Link>
-        </p>
-      )}
+      <StartStopNote stop={stop} onReplace={() => start(true)} />
       <DraftSubmit label={copy.start} problem={problem} />
     </>
   );

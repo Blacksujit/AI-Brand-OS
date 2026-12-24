@@ -226,28 +226,44 @@ test("toRewriteFacts sends only text and question", () => {
 
 const OTHER: Fact = { id: "b2", text: "Saved them 6 hours a week", question: "What did it save?", givenAt: "2026-12-02T09:00:00.000Z" };
 
+const EDITED_AT = "2026-12-20T08:00:00.000Z";
+
+test("two stored facts under one id get their own ids, the same way every time", () => {
+  const stored = { version: 1, facts: [FACT, { ...OTHER, id: FACT.id }, { ...OTHER, id: `${FACT.id}-2` }] };
+  const vault = parseVault(stored);
+  assert.deepEqual(vault?.facts.map((fact) => fact.id), [FACT.id, `${FACT.id}-2`, `${FACT.id}-2-2`]);
+  assert.deepEqual(parseVault(stored), vault);
+  assert.deepEqual(parseVault(vault), vault);
+});
+
+test("the time of an edit is kept, and a damaged one is dropped without losing the fact", () => {
+  const edited = { ...FACT, editedAt: EDITED_AT };
+  assert.deepEqual(parseVault({ version: 1, facts: [edited] })?.facts, [edited]);
+  assert.deepEqual(parseVault({ version: 1, facts: [{ ...FACT, editedAt: "soon" }] })?.facts, [FACT]);
+});
+
 test("editFact trims the new text and keeps the question and date (US3 #1)", () => {
   const vault = vaultOf([FACT, OTHER]);
-  const result = editFact(vault, "a1", "  Cut onboarding from 14 days to 3  ");
+  const result = editFact(vault, "a1", "  Cut onboarding from 14 days to 3  ", EDITED_AT);
   assert.ok("vault" in result);
-  assert.deepEqual(result.vault.facts, [{ ...FACT, text: "Cut onboarding from 14 days to 3" }, OTHER]);
+  assert.deepEqual(result.vault.facts, [{ ...FACT, text: "Cut onboarding from 14 days to 3", editedAt: EDITED_AT }, OTHER]);
   assert.deepEqual(vault.facts, [FACT, OTHER], "the vault it is given is unchanged");
 });
 
 test("editFact refuses blank text and keeps the old fact (US3 #3)", () => {
-  assert.deepEqual(editFact(vaultOf([FACT]), "a1", "   "), { problem: "empty" });
+  assert.deepEqual(editFact(vaultOf([FACT]), "a1", "   ", EDITED_AT), { problem: "empty" });
 });
 
 test("editFact refuses text over the limit and unknown ids", () => {
-  assert.deepEqual(editFact(vaultOf([FACT]), "a1", "x".repeat(VAULT_LIMITS.textMax + 1)), { problem: "tooLong" });
-  const atLimit = editFact(vaultOf([FACT]), "a1", "x".repeat(VAULT_LIMITS.textMax));
+  assert.deepEqual(editFact(vaultOf([FACT]), "a1", "x".repeat(VAULT_LIMITS.textMax + 1), EDITED_AT), { problem: "tooLong" });
+  const atLimit = editFact(vaultOf([FACT]), "a1", "x".repeat(VAULT_LIMITS.textMax), EDITED_AT);
   assert.ok("vault" in atLimit);
-  assert.deepEqual(editFact(vaultOf([FACT]), "zz", "new"), { problem: "missing" });
+  assert.deepEqual(editFact(vaultOf([FACT]), "zz", "new", EDITED_AT), { problem: "missing" });
 });
 
 test("editFact allows an edit that matches another fact (plan conflict note 3)", () => {
   const twin: Fact = { ...OTHER, id: "c3", question: FACT.question };
-  const result = editFact(vaultOf([FACT, twin]), "c3", FACT.text);
+  const result = editFact(vaultOf([FACT, twin]), "c3", FACT.text, EDITED_AT);
   assert.ok("vault" in result);
   assert.equal(result.vault.facts.length, 2);
 });

@@ -12,6 +12,28 @@ export function emptySlots(factCount: number): Slots {
   return Array.from({ length: Math.min(MOST_PICKED, factCount) }, () => null);
 }
 
+/** The slots after facts came or went: as many places as there may be now, and nothing in them that no longer exists. */
+export function fitSlots(slots: Slots, ids: readonly string[]): Slots {
+  const places = emptySlots(ids.length);
+  const held = slots.map((id) => (id !== null && ids.includes(id) ? id : null));
+  const fitted = places.map((_, index) => held[index] ?? null);
+  return held.slice(places.length).reduce<Slots>((onSheet, id) => (id === null ? onSheet : (putOn(onSheet, id) ?? onSheet)), fitted);
+}
+
+/** The cards after facts came or went: cards still there keep their order, picked ones always show, new ones fill up. */
+export function fitHand(hand: readonly string[], ids: readonly string[], slots: Slots): string[] {
+  const kept = hand.filter((id) => ids.includes(id));
+  let room = HAND_SIZE - slots.filter((id) => id !== null).length;
+  return [...kept, ...ids.filter((id) => !kept.includes(id))].filter((id) => slots.includes(id) || room-- > 0);
+}
+
+/** Slots as they were kept; anything else is an empty sheet. */
+export function parseSlots(raw: unknown): Slots {
+  if (!Array.isArray(raw)) return [];
+  const slots = raw.slice(0, MOST_PICKED).map((id) => (typeof id === "string" ? id : null));
+  return slots.map((id, index) => (slots.indexOf(id) === index ? id : null));
+}
+
 /** The slots with this fact in the first free one, or null when the sheet is full. A fact already there stays put. */
 export function putOn(slots: Slots, id: string): Slots | null {
   if (slots.includes(id)) return slots;

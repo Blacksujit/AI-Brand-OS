@@ -1,5 +1,5 @@
 import { PEOPLE_LIMITS, DEFAULT_PERSON_ID, type People } from "@/lib/people/people";
-import { factKey, type Vault } from "@/lib/vault/vault";
+import { factKey, freeId, type Fact, type Vault } from "@/lib/vault/vault";
 import type { VoiceProfile } from "@/lib/voice/fingerprint";
 
 /**
@@ -7,16 +7,31 @@ import type { VoiceProfile } from "@/lib/voice/fingerprint";
  * Merging never drops a side's data; a true two-device conflict can bring back something deleted on the other device (accepted, no tombstones).
  */
 
-/** Both sides' facts; the same question and answer (ignoring case and spacing) counts once. Local first. */
+const editTime = (fact: Fact): number => (fact.editedAt ? Date.parse(fact.editedAt) : 0);
+
+/**
+ * Both sides' facts, local first. The same question and answer (ignoring case and spacing) counts once. One fact with
+ * two texts keeps the later edit; when neither side says when it was edited, both texts stay, each under its own id.
+ */
 export function mergeVault(local: Vault | null, remote: Vault): Vault {
   if (!local) return remote;
-  const seen = new Set(local.facts.map(factKey));
-  const facts = [...local.facts];
+  const theirs = new Map(remote.facts.map((fact) => [fact.id, fact]));
+  const facts = local.facts.map((mine) => {
+    const other = theirs.get(mine.id);
+    return other && editTime(other) > editTime(mine) ? other : mine;
+  });
+  const mine = new Map(local.facts.map((fact) => [fact.id, fact]));
+  const seen = new Set(facts.map(factKey));
+  const ids = new Set([...mine.keys(), ...theirs.keys()]);
   for (const fact of remote.facts) {
     const key = factKey(fact);
     if (seen.has(key)) continue;
+    const same = mine.get(fact.id);
+    if (same && editTime(same) + editTime(fact) > 0) continue; // the older text of a fact edited since
     seen.add(key);
-    facts.push(fact);
+    const id = same ? freeId(fact.id, ids) : fact.id;
+    ids.add(id);
+    facts.push({ ...fact, id });
   }
   return { version: 1, facts };
 }
