@@ -25,3 +25,8 @@ export function headerItems(place: HeaderPlace, signedIn: boolean | null, showWa
 export function brandHref(signedIn: boolean | null): "/home" | "/" {
   return signedIn === true ? "/home" : "/";
 }
+
+/** Where "write a post" leads: the writing desk needs an account, so a signed-out buyer starts on /try. */
+export function writeHref(signedIn: boolean | null): "/write" | "/try" {
+  return signedIn === true ? "/write" : "/try";
+}

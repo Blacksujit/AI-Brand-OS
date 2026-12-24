@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { writeHref } from "@/features/auth/headerItems";
+import { useSignedInHint } from "@/features/auth/useSignedInHint";
 import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
 import { TURN_ON_COPY as copy } from "@/features/pro/copy";
 import { afterSavedKey, turnOnPro, type KeyProblem } from "@/features/pro/turnOnPro";
@@ -17,6 +19,7 @@ const HEADING = `font-display uppercase ${STEP_HEADING} ${PAGE_HEADING_SIZE}`;
 
 /** The page a buyer opens after paying: paste the key, Pro is on, write (spec 037). Works signed in or out. */
 export function TurnOnPro() {
+  const signedIn = useSignedInHint();
   const [view, setView] = useState<View>({ step: "form" });
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
@@ -94,7 +97,7 @@ export function TurnOnPro() {
           {copy.on.title}
         </h1>
         <p className="mt-5 text-lg font-semibold">{view.line}</p>
-        <Link href="/try" className={`${LARGE_SOLID_BUTTON} mt-8 w-full sm:w-auto`}>
+        <Link href={writeHref(signedIn)} className={`${LARGE_SOLID_BUTTON} mt-8 w-full sm:w-auto`}>
           {view.justNow ? copy.on.firstPost : copy.on.nextPost}
         </Link>
         <p className="mt-6 max-w-[48ch] text-muted-foreground">{copy.on.otherDevice}</p>

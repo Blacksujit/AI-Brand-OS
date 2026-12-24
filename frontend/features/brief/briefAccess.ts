@@ -10,3 +10,8 @@ export function briefView(codeRead: boolean, accessCode: string): BriefView {
   if (!codeRead) return "loading";
   return accessCode.trim() === "" ? "locked" : "live";
 }
+
+/** The "Part of Pro / See Pro" line is an offer, so only someone without a code sees it. */
+export function showsProOffer(view: BriefView): boolean {
+  return view === "locked";
+}

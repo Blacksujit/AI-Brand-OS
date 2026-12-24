@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { brandHref, headerItems } from "@/features/auth/headerItems";
+import { brandHref, headerItems, writeHref } from "@/features/auth/headerItems";
 
 test("landing page never carries the app tabs, and never says Sign in to someone signed in", () => {
   assert.deepEqual(headerItems("landing", true, false), ["pricing", "workspace"]);
@@ -56,4 +56,10 @@ test("the account page leads back to the workspace, not the bare editor", async 
   const page = await readFile(new URL("../../app/account/page.tsx", import.meta.url), "utf8");
   assert.match(page, /href="\/home"/);
   assert.doesNotMatch(page, /href="\/try"/);
+});
+
+test("after Pro is on, a signed-in buyer writes at their desk; signed out they start on /try", () => {
+  assert.equal(writeHref(true), "/write");
+  assert.equal(writeHref(false), "/try");
+  assert.equal(writeHref(null), "/try");
 });
