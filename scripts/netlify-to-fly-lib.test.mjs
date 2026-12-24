@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { REQUIRED, fillHidden, importLine, plan, stageProblem, valueFor } from "./netlify-to-fly-lib.mjs";
+import { REQUIRED, fillHidden, importLine, plan, stageProblem, tokenIn, valueFor } from "./netlify-to-fly-lib.mjs";
 
 const variable = (key, values, is_secret = false) => ({ key, is_secret, values });
 
@@ -66,6 +66,18 @@ test("hidden values are filled on staging only, and never replace what Fly has",
   assert.deepEqual(fill().hidden, ["INVITE_CODES"]);
   assert.deepEqual(names(fill({ stage: "production" })), ["SUPABASE_URL"]);
   assert.deepEqual(fill({ onFly: new Set(["QUOTA_HASH_SECRET"]) }).kept, ["QUOTA_HASH_SECRET"]);
+  // Live: Fly may still hold the test copy's random value, so it is never called done.
+  const live = fill({ stage: "production", onFly: new Set(["QUOTA_HASH_SECRET", "GEMINI_API_KEY"]) });
+  assert.deepEqual([live.check, live.kept], [["QUOTA_HASH_SECRET"], ["GEMINI_API_KEY"]]);
   // A key for another Supabase project is not used.
   assert.ok(fill({ local: { ...local, SUPABASE_URL: "https://other.test" } }).hidden.includes("SUPABASE_SERVICE_ROLE_KEY"));
+});
+
+test("only a token is taken from the clipboard", () => {
+  const token = "AbC1".repeat(10);
+  assert.equal(tokenIn("A_TOKEN", ` ${token}\r\n`), token);
+  assert.equal(tokenIn("A_TOKEN", `A_URL="https://x.test"\nA_TOKEN="${token}"`), token);
+  for (const other of ["", "https://example.test/a/long/address/1234567", "node scripts/fly-secret-paste.mjs A_TOKEN", "UPSTASH_REDIS_REST_TOKEN", `B_TOKEN="${token}"`]) {
+    assert.equal(tokenIn("A_TOKEN", other), null, other);
+  }
 });

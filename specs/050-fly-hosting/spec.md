@@ -35,3 +35,8 @@ Public `NEXT_PUBLIC_*` values and `WAITLIST_ONLY` are fixed at build time, so `s
 `node scripts/netlify-to-fly.mjs` shows what would be copied, by name only; `--apply` copies it. Netlify never gives back
 a value marked secret, so on staging those come from `frontend/.env.local` or are made new, and names Fly already has are
 left alone. Production is refused until `fly.toml` builds production, and its hidden values must be added by hand.
+
+Both stages use the same Supabase project and Upstash database, so those keys carry over. `QUOTA_HASH_SECRET` and
+`ROAST_CARD_SECRET` do not: the test copy has random ones, and the script says CHECK for them in production. With a new
+`QUOTA_HASH_SECRET` every count restarts at 0; with a new `ROAST_CARD_SECRET` old share links stop showing their card.
+`EDGE_SECRET` must equal the one Cloudflare sends, or all visitors through one Cloudflare server share one limit.

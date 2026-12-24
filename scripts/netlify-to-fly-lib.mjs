@@ -51,15 +51,24 @@ export function plan(variables, stage) {
   return result;
 }
 
+/** The token in copied text: the value alone, or the NAME="value" line that Upstash's .env tab copies. */
+export function tokenIn(name, text) {
+  const line = text.split(/\r?\n/).find((l) => l.trim().startsWith(`${name}=`));
+  const value = (line ? line.trim().slice(name.length + 1) : text).trim().replace(/^(["'])(.*)\1$/, "$2");
+  // One long unbroken run with a digit and a small letter: skips a sentence, a command, a web address or the name itself.
+  return /^(?=.*[0-9])(?=.*[a-z])[A-Za-z0-9_\-+/.]{30,}={0,2}$/.test(value) ? value : null;
+}
+
 /** Random strings of our own. A new one on a test copy only resets its test limits and old test share links. */
 const GENERATED = ["QUOTA_HASH_SECRET", "ROAST_CARD_SECRET"];
 
 /**
  * Other sources for what Netlify hides, on a test copy only: live values must be the real ones.
  * `onFly` holds names Fly already has; those are left alone so a second run changes nothing.
+ * `check` holds the ones that may still be a test copy's random value: with a new QUOTA_HASH_SECRET every live count restarts at 0.
  */
 export function fillHidden(planned, { stage, local, onFly, random }) {
-  const result = { ...planned, copy: [...planned.copy], hidden: [], kept: [] };
+  const result = { ...planned, copy: [...planned.copy], hidden: [], kept: [], check: [] };
   // Keys for another Supabase project would not work with the address we copy.
   const address = planned.copy.find(({ name }) => name === "SUPABASE_URL")?.line;
   const sameProject = Boolean(local.SUPABASE_URL) && importLine("SUPABASE_URL", local.SUPABASE_URL) === address;
@@ -67,7 +76,7 @@ export function fillHidden(planned, { stage, local, onFly, random }) {
     const usable = local[name] && (name !== "SUPABASE_SERVICE_ROLE_KEY" || sameProject);
     const [value, from] = usable ? [local[name], ".env.local"] : GENERATED.includes(name) ? [random(), "new random value"] : [];
     const line = value && importLine(name, value);
-    if (onFly.has(name)) result.kept.push(name);
+    if (onFly.has(name)) (stage === "production" && GENERATED.includes(name) ? result.check : result.kept).push(name);
     else if (stage === "staging" && line) result.copy.push({ name, from, line });
     else result.hidden.push(name);
   }
