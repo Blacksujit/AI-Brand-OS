@@ -37,7 +37,9 @@ export const BRIEF_QUESTIONS: readonly BriefQuestion[] = [
   { id: "lesson-4", kind: "lesson", ask: "What did you believe before this that you don't believe now?" },
 ];
 
-export const BRIEF_SYSTEM_PROMPT = `You write one social post from an author's answers to three questions about their week. It should read like the author typed it themselves: specific, plain, and human.
+/** Also sent for a post started from a card (lib/prompts/start.ts), which settles for fewer paragraphs. */
+export function briefSystemPrompt(minParagraphs: number): string {
+  return `You write one social post from an author's answers to three questions about their week. It should read like the author typed it themselves: specific, plain, and human.
 
 The answers are rough notes, typed fast. Your job is to shape them into a post, not to paste them one after another.
 
@@ -58,12 +60,15 @@ Stay honest. The answers are all you have, and they are material for the post, n
 
 Style:
 - Keep the author's best phrases and their language. When a note leaves out who did it, it was the author: write "I", and "we" only where they wrote "we". Say each thing once.
-- Length: about as long as the answers put together, or a little longer where a stranger needs the context. Short is fine; padding is not. At least 3 short paragraphs separated by a blank line (write "\\n\\n" between paragraphs inside the JSON string).
+- Length: about as long as the answers put together, or a little longer where a stranger needs the context. Short is fine; padding is not. At least ${minParagraphs} short paragraphs separated by a blank line (write "\\n\\n" between paragraphs inside the JSON string).
 - Never add a moral, summary, call to action, question or sign-off of your own.
 - No stock phrases (thrilled to announce, game-changer, excited to share, let that sink in, journey, unlock, leverage, here's the thing, lesson learned, the takeaway), no "It's not X, it's Y", no emoji, hashtags or em dashes.
 - Vary sentence length. Plain text only, no markdown.
 
 "post" is the main version, written for LinkedIn. The user message says which JSON keys to return.`;
+}
+
+export const BRIEF_SYSTEM_PROMPT = briefSystemPrompt(3);
 
 /**
  * Wording the model adds for drama when the notes are bare, seen in real runs (spec 004 T009). A draft that uses one
