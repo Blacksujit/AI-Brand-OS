@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { authEnv, supabaseFor } from "@/app/api/_shared/authServer";
+import { publicOrigin } from "@/lib/http/host";
 import { AFTER_SIGN_OUT_PATH } from "@/lib/auth/redirects";
 import { isSessionCookie } from "@/lib/auth/sessionHint";
 
@@ -9,7 +10,7 @@ export const maxDuration = 10;
 /** POST only, so a link or an image on another site cannot sign anyone out. */
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const env = authEnv();
-  const response = NextResponse.redirect(new URL(AFTER_SIGN_OUT_PATH, request.nextUrl.origin), 303);
+  const response = NextResponse.redirect(new URL(AFTER_SIGN_OUT_PATH, publicOrigin(request)), 303);
   if (env) {
     const { client, apply } = supabaseFor(request, env);
     try {

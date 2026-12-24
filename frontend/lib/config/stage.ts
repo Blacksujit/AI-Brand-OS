@@ -1,8 +1,8 @@
-/** Where this build runs. Only a Netlify production build is "production"; everything else is "staging". */
+/** Where this build runs. Only a build with CONTEXT=production is "production"; everything else is "staging". */
 export type Stage = "production" | "staging";
 
 /**
- * Maps Netlify's build CONTEXT to a stage (ADR-029-1). Anything but "production" (branch-deploy, deploy-preview,
+ * Maps the build's CONTEXT (from Netlify, or fly.toml) to a stage (ADR-029-1). Anything but "production" (branch-deploy, deploy-preview,
  * dev, local, CI, missing) is staging, so a build that lost the value writes test data, never live data.
  */
 export function stageFromContext(context: string | undefined): Stage {
