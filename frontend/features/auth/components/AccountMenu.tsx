@@ -103,12 +103,13 @@ export function AccountMenu() {
         hidden={!open}
         className="fixed inset-x-3 top-[68px] z-20 border border-foreground bg-[var(--sheet)] py-2 shadow-[4px_4px_0_var(--hairline)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72"
       >
-        {view?.email || plan ? (
-          <div className="border-b border-[var(--hairline)] px-4 pb-3 pt-1">
-            {view?.email ? <p className="break-all text-sm text-foreground">{view.email}</p> : null}
-            {plan ? <p className="mt-1 text-sm text-muted-foreground">{plan}</p> : null}
-          </div>
-        ) : null}
+        {/* Both lines keep their height while empty: details that arrive late must not move the items under a click. */}
+        <div className="border-b border-[var(--hairline)] px-4 pb-3 pt-1">
+          <p className="h-5 truncate text-sm text-foreground" title={view?.email ?? undefined}>
+            {view?.email}
+          </p>
+          <p className="mt-1 h-5 truncate text-sm text-muted-foreground">{plan}</p>
+        </div>
         <ul className="py-1">
           <li>
             <Link ref={firstItem} href="/home" className={ITEM} onClick={() => setOpen(false)}>
