@@ -14,7 +14,7 @@ import { DEFAULT_VOICE_METRICS } from "@/lib/voice/metrics";
 import { VOICE_STOPWORDS } from "@/lib/voice/stopwords";
 import { writeBrief } from "@/features/brief/api";
 import { BRIEF_COPY, BRIEF_LOADING_LINES } from "@/features/brief/copy";
-import { briefView } from "@/features/brief/briefAccess";
+import { briefView, showsProOffer } from "@/features/brief/briefAccess";
 import { BriefLockedPreview } from "@/features/brief/components/BriefLockedPreview";
 import { BriefQuestions } from "@/features/brief/components/BriefQuestions";
 import { loadAccessCode, saveAccessCode } from "@/features/offer/accessCode";
@@ -49,17 +49,20 @@ function openDraftStore(): JsonStore<BriefDraft> | null {
   }
 }
 
-function Intro() {
+function Intro({ proOffer }: { proOffer: boolean }) {
   return (
     <div className="max-w-3xl">
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+      {/* As tall as the link in it, so the heading stays put when the Pro offer appears. */}
+      <p className="flex min-h-[44px] flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:min-h-[28px]">
         <span className="font-bold text-foreground">{BRIEF_COPY.label}</span>
-        <span className={LABEL}>
-          {BRIEF_COPY.proLabel}
-        </span>
-        <Link href="/pricing" className={TEXT_BUTTON}>
-          {BRIEF_COPY.proLink}
-        </Link>
+        {proOffer && (
+          <>
+            <span className={LABEL}>{BRIEF_COPY.proLabel}</span>
+            <Link href="/pricing" className={TEXT_BUTTON}>
+              {BRIEF_COPY.proLink}
+            </Link>
+          </>
+        )}
       </p>
       <h1 className={`font-display uppercase mt-4 text-foreground ${PAGE_HEADING_SIZE}`}>
         {BRIEF_COPY.title} <span className="whitespace-nowrap">{BRIEF_COPY.titleEnd}</span>
@@ -167,7 +170,7 @@ export function BriefFlow() {
         <div className="mb-8 empty:hidden">
           <PeopleBar people={people} canAdd={accessCode !== ""} />
         </div>
-        <Intro />
+        <Intro proOffer={showsProOffer(view)} />
 
         {/* Holds the space while the saved facts are read, so nothing below jumps. */}
         <div className="mt-10 min-h-[480px]">
