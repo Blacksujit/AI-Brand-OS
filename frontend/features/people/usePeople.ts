@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LocalJsonStore, type JsonStore } from "@/lib/storage/local";
 import { notifySaved } from "@/features/sync/notifySaved";
+import { onSynced } from "@/features/sync/onSynced";
 import { browserSyncDeps } from "@/features/sync/deps";
 import { removePersonRemote } from "@/lib/sync/client";
 import { HOME_DRAFT_STORAGE_KEY } from "@/lib/flow/keptDraft";
@@ -58,6 +59,8 @@ export function usePeople(): PeopleState {
   const storeRef = useRef<JsonStore<People> | null>(null);
   const [people, setPeople] = useState<People>(() => defaultPeople(PEOPLE_COPY.author));
   const [loaded, setLoaded] = useState(false);
+  const activeRef = useRef(people.activeId);
+  activeRef.current = people.activeId;
 
   useEffect(() => {
     try {
@@ -67,6 +70,15 @@ export function usePeople(): PeopleState {
       storeRef.current = null;
     }
     setLoaded(true);
+    return onSynced(PEOPLE_STORAGE_KEY, () => {
+      const stored = storeRef.current?.load();
+      if (!stored) return;
+      const mine = activeRef.current;
+      // This tab's person was removed elsewhere: its other hooks still hold that person's facts, so start over.
+      if (!stored.people.some((person) => person.id === mine)) window.location.reload();
+      // Another tab may have switched person; this tab's hooks hold their own person's data, so it keeps its choice.
+      else setPeople({ ...stored, activeId: mine });
+    });
   }, []);
 
   /** Saves, then reloads so every hook picks its keys for the new active person. */
