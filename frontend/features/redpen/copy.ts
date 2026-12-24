@@ -145,6 +145,16 @@ export const STEP_COPY = {
     yourDraft: "Your draft",
     yourAnswers: "What you told us",
   },
+  start: {
+    title: "What happened this week?",
+    pickOne: "pick one",
+    cards: {
+      fixed: { title: "I fixed something", line: "A slow job, a bug, a mess" },
+      finished: { title: "I finished something", line: "Big or small" },
+      learned: { title: "I learned something", line: "Even the hard way" },
+    },
+    haveDraft: "I have a draft",
+  },
   question: {
     of: (n: number, m: number) => `Question ${n} of ${m}`,
     next: "Next",
@@ -156,6 +166,7 @@ export const STEP_COPY = {
     writeNow: "Write it now",
     skipAndWrite: "Skip and write",
     needOne: "Answer at least one, even in a few words.",
+    needWords: (words: number) => (words === 1 ? "One more word and we can write it." : `About ${words} more words and we can write it. Any answer counts.`),
   },
   post: {
     title: "Your post",

@@ -2,7 +2,7 @@
 
 import { useEffect, useReducer, useRef, type ReactNode } from "react";
 import { flowReducer, INITIAL_FLOW_STATE } from "@/lib/flow/reducer";
-import { canWriteNow } from "@/lib/flow/steps";
+import { canWriteNow, wordsToGo } from "@/lib/flow/steps";
 import { googleSignInHref } from "@/lib/auth/redirects";
 import { REDPEN_COPY } from "@/features/redpen/copy";
 import { JOURNEY_COLUMN } from "@/features/layout/styles";
@@ -14,6 +14,7 @@ import { useHeadingFocus } from "@/features/redpen/useHeadingFocus";
 import { useStepHistory } from "@/features/redpen/useStepHistory";
 import { Paywall } from "@/features/redpen/components/Paywall";
 import { HomeStep } from "@/features/redpen/components/steps/HomeStep";
+import { StartStep } from "@/features/redpen/components/steps/StartStep";
 import { DraftStep } from "@/features/redpen/components/steps/DraftStep";
 import { MarkedStep } from "@/features/redpen/components/steps/MarkedStep";
 import { WaitStep } from "@/features/redpen/components/steps/WaitStep";
@@ -247,6 +248,7 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
             onSkip={() => dispatch({ type: "skip" })}
             onBack={() => dispatch({ type: "goTo", step: "question", questionIndex: questionIndex - 1 })}
             canWriteNow={canWriteNow(state)}
+            wordsToGo={wordsToGo(state)}
             onWrite={() => void runRewrite()}
             fallback={questions.fallback}
             busy={busy !== null}
@@ -284,8 +286,18 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
       );
     }
 
+    if (!landing) {
+      return (
+        <StartStep
+          headingRef={headingRef}
+          onStart={(start) => dispatch({ type: "started", start })}
+          onDraft={() => dispatch({ type: "goTo", step: "draft" })}
+        />
+      );
+    }
+
     return (
-      <div className={landing ? STEP_COLUMN : `${JOURNEY_COLUMN} py-12`}>
+      <div className={STEP_COLUMN}>
         <HomeStep
           headingRef={headingRef}
           inputRef={inputRef}
