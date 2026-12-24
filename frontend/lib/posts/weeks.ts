@@ -19,6 +19,14 @@ function weekOf(at: Date): string {
   return new Date(at.getFullYear(), at.getMonth(), at.getDate() - sinceMonday).toDateString();
 }
 
+/**
+ * This is the person's first week, as far as anyone can tell: one week here, and no free post used on another device.
+ * `used` is null with a Pro code, where nothing says what was written before.
+ */
+export function isFirstWeek(weeks: Pick<WeeksWritten, "count" | "thisWeek">, posts: number, used: number | null): boolean {
+  return weeks.thisWeek && weeks.count === 1 && used !== null && used <= posts;
+}
+
 export function weeksWritten(posts: readonly Pick<RecentPost, "at">[], now: Date): WeeksWritten {
   const weeks = new Set(posts.map((post) => weekOf(new Date(post.at))));
   const thisWeek = weeks.has(weekOf(now));

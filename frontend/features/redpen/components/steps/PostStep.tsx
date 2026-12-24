@@ -22,7 +22,7 @@ import { PostDock } from "@/features/redpen/components/steps/PostDock";
 import { SourceThreads } from "@/features/sources/components/SourceThreads";
 import { KeepFacts } from "@/features/vault/components/KeepFacts";
 import type { VaultSaveCounts } from "@/features/vault/useFactVault";
-import { readFirstName } from "@/features/auth/account";
+import { useFirstName } from "@/features/auth/useFirstName";
 import { freePostsLine, marginOf } from "@/features/home/copy";
 import { PenBoxes } from "@/features/home/components/PenBoxes";
 import { siteConfig } from "@/lib/config/site";
@@ -49,6 +49,8 @@ interface PostStepProps {
   storageRefused: boolean;
   scoreShare: { score: number; headline: string; token: string | null } | null;
   onStartOver: () => void;
+  /** The post is out, or copied: on to what comes next. */
+  onDone: () => void;
 }
 
 const MIN_ROWS = 8;
@@ -61,26 +63,21 @@ function rowsFor(text: string): number {
 
 /** The finished post (spec 038, canvas row 15): each line tied to what the person said, and a way out for one that isn't. */
 export function PostStep(props: PostStepProps) {
-  const { headingRef, rewrite, draft, free, onEdit, onLockedTap, paywall, answers, facts, notice, tools, onKeep, storageRefused, scoreShare, onStartOver } = props;
+  const { headingRef, rewrite, draft, free, onEdit, onLockedTap, paywall, answers, facts, notice, tools, onKeep, storageRefused, scoreShare, onStartOver, onDone } = props;
   const { result, text, paid } = rewrite;
   const copy = STEP_COPY.post;
   const desk = useDesk();
   const [toolsOpen, setToolsOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [origin, setOrigin] = useState("");
-  const [person, setPerson] = useState<{ signedIn: boolean; firstName: string | null }>({ signedIn: false, firstName: null });
+  const person = useFirstName();
   /** Takes focus when the text box closes, or when a cut line's button goes away. */
   const stageRef = useRef<HTMLDivElement>(null);
   const [threadsDrawn, setThreadsDrawn] = useState(false);
   const editorRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    let live = true;
     setOrigin(window.location.origin);
-    readFirstName(fetch).then((next) => live && setPerson(next));
-    return () => {
-      live = false;
-    };
   }, []);
 
   const lines = useMemo(() => postLines(text, result), [text, result]);
@@ -120,6 +117,7 @@ export function PostStep(props: PostStepProps) {
       names={result.names}
       editing={showEditor}
       onToggleEdit={lines.length > 0 ? () => setEditing((now) => !now) : undefined}
+      onPosted={onDone}
     />
   );
   const hint = toFix > 0 ? copy.noSource(toFix) : cards.length > 0 && !showEditor ? (desk ? copy.follow : copy.followPhone) : null;
@@ -127,7 +125,7 @@ export function PostStep(props: PostStepProps) {
   return (
     <JourneyScreen
       headingRef={headingRef}
-      note={copy.praise(person.firstName)}
+      note={copy.praise(person?.firstName ?? null)}
       title={first ? copy.firstTitle : copy.title}
       // The bird stands at the right of it on phones; on a desk this sits over the cards.
       perch={
@@ -176,7 +174,7 @@ export function PostStep(props: PostStepProps) {
 
       <div className="desk:mt-6 desk:grid desk:grid-cols-[minmax(0,752fr)_minmax(0,400fr)] desk:items-start desk:gap-12">
         <div>
-          {given > 0 && <KeepFacts count={given} onSave={onKeep} storageRefused={storageRefused} hasDesk={person.signedIn} />}
+          {given > 0 && <KeepFacts count={given} onSave={onKeep} storageRefused={storageRefused} hasDesk={person?.signedIn ?? false} />}
           <ChannelVersions versions={result.versions} locked={result.locked} onLockedTap={onLockedTap} paywall={paywall} />
         </div>
         <div>
@@ -204,6 +202,9 @@ export function PostStep(props: PostStepProps) {
             )
           )}
           <div className="mt-6 flex flex-col items-start">
+            <button type="button" onClick={onDone} className={JOURNEY_LINK}>
+              {copy.done}
+            </button>
             <Link href="/brief" className={`${JOURNEY_LINK} !whitespace-normal`}>
               {copy.briefLink}
             </Link>

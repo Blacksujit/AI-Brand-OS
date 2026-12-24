@@ -190,6 +190,19 @@ export const STEP_COPY = {
     savedTools: "Saved facts and voice",
     briefLink: "Turn your week into posts: Monday brief (Pro)",
     startOver: "Start with another post",
+    done: "I'm done with this post",
+  },
+  after: {
+    firstWeek: "Week one, done.",
+    week: "Done this week.",
+    done: "That one's done.",
+    kept: (count: number) => `We kept ${count} ${count === 1 ? "fact" : "facts"} for next time`,
+    channels: "Also for X and Threads",
+    seePro: "See Pro",
+    partOfPro: (price: number) => `Part of Pro, ₹${price} for 30 days`,
+    home: "See my home",
+    back: "Back to the post",
+    another: "Start another post",
   },
   limit: {
     /** Counts the posts only when that many are listed under it. */

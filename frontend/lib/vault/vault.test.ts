@@ -9,6 +9,7 @@ import {
   emptyVault,
   factKey,
   factsFromAnswers,
+  factsOfAnswers,
   parseVault,
   VAULT_LIMITS,
   type Fact,
@@ -332,4 +333,15 @@ test("a client's export carries their name, safe for a file name (spec 033)", ()
   assert.equal(exportFileName(day, "Asha Rao"), "plainspoke-facts-asha-rao-2026-12-18.json");
   assert.equal(exportFileName(day, "../José/..\\x"), "plainspoke-facts-jose-x-2026-12-18.json");
   assert.equal(exportFileName(day, "  "), "plainspoke-facts-2026-12-18.json");
+});
+
+test("factsOfAnswers finds only this post's facts, and not one edited since", () => {
+  const { vault } = addFacts(emptyVault(), factsFromAnswers(ANSWERS, NOW, idsFrom("f")), { limit: Infinity });
+  const other = { id: "x", text: "From another post", question: "What else?", givenAt: NOW };
+  const mine = factsOfAnswers([other, ...vault.facts], ANSWERS);
+  assert.deepEqual(mine, vault.facts);
+  assert.ok(mine.length > 0);
+  assert.deepEqual(factsOfAnswers([{ ...mine[0]!, text: "Reworded since" }], ANSWERS), []);
+  // A skipped question matches nothing.
+  assert.deepEqual(factsOfAnswers([other], [{ ask: "What else?", answer: "" }]), []);
 });

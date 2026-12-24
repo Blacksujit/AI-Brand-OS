@@ -3,15 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { readAccount } from "@/features/auth/account";
+import { FactPile } from "@/features/home/components/FactPile";
 import { FirstRun } from "@/features/home/components/FirstRun";
-import { PILE, PILE_CARD, PILE_PLACE, PILE_TILT } from "@/features/home/components/pile";
-import { PenBox } from "@/features/home/components/PenBoxes";
 import { PostList, PostShelf, VoiceLine } from "@/features/home/components/PostShelf";
 import { ProStrip } from "@/features/home/components/ProStrip";
+import { WeeksRow } from "@/features/home/components/WeeksRow";
 import { freePostsLine, greetingOf, HOME_COPY, isMonday, marginOf, planViewOf } from "@/features/home/copy";
 import { waitingDraft, type WaitingDraft } from "@/features/home/waitingDraft";
 import { JourneyLoading, JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
-import { JOURNEY_LINK, JOURNEY_SHEET, JOURNEY_SHEET_END, JOURNEY_SMALL } from "@/features/layout/styles";
+import { JOURNEY_LINK, JOURNEY_SHEET, JOURNEY_SHEET_END } from "@/features/layout/styles";
 import { useDesk } from "@/features/layout/useDesk";
 import { loadAccessCode } from "@/features/offer/accessCode";
 import { activePersonKey } from "@/features/people/activeKey";
@@ -25,7 +25,6 @@ import { HOME_DRAFT_STORAGE_KEY } from "@/lib/flow/keptDraft";
 import { FLOW_STORAGE_KEY } from "@/lib/flow/persist";
 import { RECENT_LIMITS } from "@/lib/posts/recent";
 import { weeksWritten } from "@/lib/posts/weeks";
-import type { Fact } from "@/lib/vault/vault";
 
 const copy = HOME_COPY;
 
@@ -50,34 +49,6 @@ function planText(allowance: FixAllowanceResponse | null | undefined): string | 
   if (margin.kind !== "free" || allowance?.plan !== "free") return null;
   const line = freePostsLine(allowance.remaining, allowance.limit);
   return `${line.count}.${line.note ? ` ${line.note}` : ""}`;
-}
-
-/** The newest facts as a small pile of cards. */
-function FactPile({ facts }: { facts: readonly Fact[] }) {
-  if (facts.length === 0) return <p className="text-muted-foreground">{copy.week.noFacts}</p>;
-  return (
-    <ul className="flex gap-1 py-1">
-      {facts.slice(0, 3).map((fact) => (
-        <li key={fact.id} className="h-[72px] min-w-0 flex-1 border border-foreground bg-background p-2 font-hand text-[18px] leading-[18px] odd:-rotate-1 even:rotate-1">
-          <span className="line-clamp-3 break-words">{fact.text}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** The same on a desk: a loose pile, large enough to read. */
-function DeskPile({ facts }: { facts: readonly Fact[] }) {
-  if (facts.length === 0) return <p className="text-muted-foreground">{copy.week.noFacts}</p>;
-  return (
-    <ul className={PILE}>
-      {facts.slice(0, 4).map((fact) => (
-        <li key={fact.id} className={`${PILE_PLACE} ${PILE_CARD} ${PILE_TILT}`}>
-          <span className="line-clamp-3 break-words">{fact.text}</span>
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 /** Home (spec 039): this week's post, the weeks so far, and what is saved. Everything shown is read in the browser: this device's posts, facts, voice. */
@@ -125,7 +96,6 @@ export function HomeWorkspace() {
   const weeks = weeksWritten(recent.posts, new Date());
   const state = waiting ? copy.week.draft : weeks.thisWeek ? copy.week.done : copy.week.todo;
   const href = waiting ? waiting.href : weeks.thisWeek ? "/facts?add=1" : "/write";
-  const written = copy.week.written(weeks.count, recent.posts.length >= RECENT_LIMITS.entries);
   const plan = planText(allowance);
   const button = (
     <Link href={href} className={`${LARGE_SOLID_BUTTON} w-full desk:w-auto`}>
@@ -141,7 +111,7 @@ export function HomeWorkspace() {
         </Link>
       }
     >
-      {desk ? <DeskPile facts={vault.facts} /> : <FactPile facts={vault.facts} />}
+      {vault.facts.length > 0 ? <FactPile facts={vault.facts} /> : <p className="text-muted-foreground">{copy.week.noFacts}</p>}
     </JourneySection>
   );
   return (
@@ -165,14 +135,8 @@ export function HomeWorkspace() {
     >
       <div className={JOURNEY_SHEET}>
         <p className="break-words desk:text-2xl desk:leading-8">{"line" in state ? state.line : waiting && copy.week.waiting(waiting.start, waiting.questions)}</p>
-        <div className="flex min-h-[44px] items-center justify-between gap-4 desk:mt-4">
-          <h2 className="font-extrabold">{copy.week.weeks}</h2>
-          <p className={JOURNEY_SMALL}>{written}</p>
-        </div>
-        <div role="img" aria-label={written} className="flex justify-between gap-1 desk:mt-2 desk:justify-start desk:gap-6">
-          {weeks.boxes.map((box, i) => (
-            <PenBox key={i} used={box === "written"} ahead={box === "ahead"} className="h-11 min-w-0 flex-[0_1_44px] desk:h-[72px] desk:flex-[0_1_72px]" />
-          ))}
+        <div className="desk:mt-4">
+          <WeeksRow weeks={weeks} more={recent.posts.length >= RECENT_LIMITS.entries} />
         </div>
         {desk && <div className={JOURNEY_SHEET_END}>{button}</div>}
       </div>

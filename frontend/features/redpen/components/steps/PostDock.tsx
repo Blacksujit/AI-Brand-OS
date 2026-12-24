@@ -16,13 +16,15 @@ interface PostDockProps {
   editing: boolean;
   /** Missing when there is nothing to go back to: the text box is all there is. */
   onToggleEdit?: () => void;
+  /** LinkedIn was opened with the post. */
+  onPosted: () => void;
 }
 
 const copy = STEP_COPY.post;
 const NOTE_ID = "post-dock-note";
 
 /** The finished post's main button, "Edit the text" and "Copy text", and what to know before pressing them. */
-export function PostDock({ text, toFix, names, editing, onToggleEdit }: PostDockProps) {
+export function PostDock({ text, toFix, names, editing, onToggleEdit, onPosted }: PostDockProps) {
   const { copied, copy: copyText } = usePostCopy(text);
   const empty = text.trim().length === 0;
   const off = empty || toFix > 0;
@@ -45,7 +47,11 @@ export function PostDock({ text, toFix, names, editing, onToggleEdit }: PostDock
               target="_blank"
               rel="noopener noreferrer"
               aria-describedby={NOTE_ID}
-              onClick={() => void copyText()}
+              onClick={() => {
+                void copyText();
+                // After the click has opened the tab: this screen, and the link with it, goes away.
+                window.setTimeout(onPosted, 0);
+              }}
               className={`${LARGE_SOLID_BUTTON} w-full desk:w-auto`}
             >
               {copy.postOn}

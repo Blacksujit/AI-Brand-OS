@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { REDPEN_COPY, STEP_COPY } from "@/features/redpen/copy";
 import { payableItems } from "@/features/offer/content";
@@ -69,4 +70,11 @@ test("keeping one fact speaks of one", () => {
   assert.equal(keep.onDesk(1), "It's on your desk for the next post.");
   assert.equal(keep.onDesk(2), "They're on your desk for the next post.");
   for (const line of [keep.ready(1), keep.already(1)]) assert.doesNotMatch(line, /them|these/);
+});
+
+// The receipt and /pay tell buyers to use "Have an access code?" on /try, so its first screen must have the field.
+test("the first screen of /try has the access code field", () => {
+  const screen = readFileSync("features/redpen/components/steps/StartStep.tsx", "utf8");
+  assert.match(screen, /<CodeEntry onAccepted=\{onCode\} linkClass/);
+  assert.equal(REDPEN_COPY.codeLabel, "Have an access code?");
 });

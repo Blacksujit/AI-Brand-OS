@@ -21,6 +21,7 @@ import { WaitStep } from "@/features/redpen/components/steps/WaitStep";
 import { WritingStep } from "@/features/redpen/components/steps/WritingStep";
 import { QuestionStep } from "@/features/redpen/components/steps/QuestionStep";
 import { PostStep } from "@/features/redpen/components/steps/PostStep";
+import { AfterStep } from "@/features/redpen/components/steps/AfterStep";
 import { LimitStep } from "@/features/redpen/components/steps/LimitStep";
 import { MarkFailedStep } from "@/features/redpen/components/steps/MarkFailedStep";
 import { SignInStep } from "@/features/redpen/components/steps/SignInStep";
@@ -35,7 +36,7 @@ import { useRecentPosts } from "@/features/posts/useRecentPosts";
 import { VaultSheet } from "@/features/vault/components/VaultSheet";
 
 /**
- * The homepage flow, one screen per step (spec 007): Home, Draft, Marked, questions one at a time, Post.
+ * The homepage flow, one screen per step (spec 007): Home, Draft, Marked, questions one at a time, Post, After.
  * The step comes from the reducer; Back and Forward follow it (useStepHistory) and a reload keeps the tab's work
  * (useFlowPersistence). Waits, the limit screen and the failed screens are drawn over the step they belong to.
  * `landing` is true on `/`, whose first screen keeps the landing page's width.
@@ -228,6 +229,24 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
           }
           scoreShare={roast?.scored ? { score: roast.score, headline: roast.roast.headline, token: roast.share.token } : null}
           onStartOver={() => dispatch({ type: "reset" })}
+          onDone={() => dispatch({ type: "goTo", step: "after" })}
+        />
+      );
+    }
+
+    if (step === "after" && rewrite) {
+      return (
+        <AfterStep
+          headingRef={headingRef}
+          rewrite={rewrite}
+          free={free}
+          posts={recent.posts}
+          answers={rewriteAnswers}
+          facts={vault.facts}
+          onKeep={() => vault.saveAnswers(rewriteAnswers)}
+          storageRefused={vault.storageRefused}
+          onBack={() => dispatch({ type: "goTo", step: "post" })}
+          onStartOver={() => dispatch({ type: "reset" })}
         />
       );
     }
@@ -292,6 +311,7 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
           headingRef={headingRef}
           onStart={(start) => dispatch({ type: "started", start })}
           onDraft={() => dispatch({ type: "goTo", step: "draft" })}
+          onCode={(code) => dispatch({ type: "codeLoaded", code })}
         />
       );
     }
