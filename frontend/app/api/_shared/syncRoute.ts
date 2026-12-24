@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createQuotaGuard } from "@/app/api/_shared/quotaStore";
 import { authEnv, supabaseFor } from "@/app/api/_shared/authServer";
 import { currentStage } from "@/lib/config/stage";
+import { publicOrigin } from "@/lib/http/host";
 import { handleSync, type SyncRequest } from "@/lib/sync/handler";
 import { userBlobsTable } from "@/lib/sync/blob";
 import { SupabaseBlobStore } from "@/lib/sync/store";
@@ -16,7 +17,7 @@ const syncQuota = createQuotaGuard("sync", {
 /** A page of ours sends Origin on every write. A different one means another site is driving the user's browser. */
 function sameOrigin(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
-  return origin === null || origin === request.nextUrl.origin;
+  return origin === null || origin === publicOrigin(request);
 }
 
 /** Resolves the signed-in user from the session cookie, then runs the pure sync rules. Shared by the two sync routes. */

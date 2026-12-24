@@ -211,9 +211,9 @@ test("without a Groq key nothing is sent to Groq", async (t) => {
   };
   process.env.GEMINI_API_KEY = "g";
   process.env.GROQ_API_KEY = " ";
-  assert.deepEqual(await hosts(), ["generativelanguage.googleapis.com"]);
+  assert.deepEqual(await hosts(), ["generativelanguage.googleapis.com", "generativelanguage.googleapis.com"]);
   process.env.GROQ_API_KEY = "q";
-  assert.deepEqual(await hosts(), ["generativelanguage.googleapis.com", "api.groq.com"]);
+  assert.deepEqual(await hosts(), ["generativelanguage.googleapis.com", "generativelanguage.googleapis.com", "api.groq.com"]);
   delete process.env.GEMINI_API_KEY;
   assert.equal(createRewriteLlmFromEnv(() => {}, Date.now() + 28_500), null);
 });

@@ -1,4 +1,5 @@
 import type { BriefErrorResponse, BriefRequest, BriefResponse } from "@/lib/brief/schema";
+import { announcePostUsed } from "@/features/offer/postUsed";
 import { NETWORK_MESSAGE, postJson } from "@/features/redpen/api";
 
 export type BriefOutcome =
@@ -9,7 +10,10 @@ export type BriefOutcome =
 export async function writeBrief(request: BriefRequest): Promise<BriefOutcome> {
   try {
     const { status, body } = await postJson("/api/brief", request);
-    if (status === 200) return { ok: true, data: body as BriefResponse };
+    if (status === 200) {
+      announcePostUsed();
+      return { ok: true, data: body as BriefResponse };
+    }
     const { error, message } = body as BriefErrorResponse;
     return { ok: false, error, message };
   } catch {

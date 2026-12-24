@@ -53,6 +53,16 @@ test("parseQuestions keeps only questions whose quote is in the post, max 3", ()
   );
 });
 
+test("parseQuestions reads a bare list, which the model sometimes sends", () => {
+  const items = [{ quote: "game-changer", ask: "What changed?" }];
+  const object = JSON.stringify({ questions: items });
+  const expected = parseQuestions(object, POST);
+  assert.deepEqual(parseQuestions(JSON.stringify(items), POST), expected);
+  assert.deepEqual(parseQuestions(`\`\`\`json\n${JSON.stringify(items)}\n\`\`\``, POST), expected);
+  assert.deepEqual(parseQuestions(`Here [as asked]: ${object}`, POST), expected);
+  assert.throws(() => parseQuestions("[]", POST), FixParseError);
+});
+
 test("parseQuestions throws when nothing usable survives", () => {
   assert.throws(() => parseQuestions("no json here", POST), FixParseError);
   assert.throws(() => parseQuestions('{"questions":[{"quote":"absent","ask":"x"}]}', POST), FixParseError);

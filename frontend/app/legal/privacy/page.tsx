@@ -9,7 +9,7 @@ export default function PrivacyPage() {
   const email = displayOrMissing(siteConfig.supportEmail, "NEXT_PUBLIC_SUPPORT_EMAIL");
 
   return (
-    <LegalPage title="Privacy Policy" updated="13 December 2026">
+    <LegalPage title="Privacy Policy" updated="25 December 2026">
       <p>
         This policy explains what {siteConfig.name} (run by {seller}) collects and why. We collect as little as we can
         and use it only to deliver what you ordered.
@@ -74,7 +74,7 @@ export default function PrivacyPage() {
           requires it. <a href="https://console.groq.com/docs/legal/services-agreement">Groq&apos;s terms</a> don&apos;t
           let it train AI models on them without our permission, and we don&apos;t give it.
         </li>
-        <li>Hosting: Netlify, with Cloudflare in front of our own domain.</li>
+        <li>Hosting: Fly.io, with Cloudflare in front of our own domain.</li>
         <li>
           Visit counts: Cloudflare Web Analytics counts page visits on our own domain without cookies. It never sees
           what you type.

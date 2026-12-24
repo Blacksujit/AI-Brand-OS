@@ -2,11 +2,16 @@ import { BackupLlm } from "@/lib/llm/backup";
 import { withDeadline } from "@/lib/llm/deadline";
 import { GeminiClient } from "@/lib/llm/gemini";
 import { GroqTextClient } from "@/lib/llm/groqText";
+import { SecondModelLlm } from "@/lib/llm/secondModel";
 import type { LlmClient } from "@/lib/llm/types";
 
 // gemini-2.5-* returns 404 for projects created after Google's 2026 cutover; 3.8-flash exceeded a 25s budget
 // (thinking), so the low-latency flash-lite tier is the default. Override with GEMINI_MODEL.
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+
+// Asked when the default model is busy or over its limit (15 calls a minute on the free tier). Google counts limits
+// per model, and it is the same provider, so the privacy page stays true.
+const SECOND_MODEL = "gemini-3.1-flash-lite";
 
 // Fast enough to answer after a slow refusal, and closest to flash-lite at keeping the author's meaning
 // (docs/mvp/03_FIX_IT_SPEC.md). A preview model: Groq may withdraw it at short notice.
@@ -18,12 +23,20 @@ const BACKUP_MODEL = "qwen/qwen3.8-27b";
  */
 const REWRITE_TIME = { totalMs: 27_000, primaryMs: 13_000, backupMs: 6_000 } as const;
 
-/** Builds the configured LLM client, or null when no API key is set (callers degrade gracefully). */
+/**
+ * Builds the configured LLM client, or null when no API key is set (callers degrade gracefully).
+ * GEMINI_MODEL picks one model and only that one, so an eval measures what it names.
+ */
 export function createLlmFromEnv(timeoutMs: number): LlmClient | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return null;
-  const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
-  return new GeminiClient({ apiKey, model, timeoutMs });
+  const chosen = process.env.GEMINI_MODEL?.trim();
+  if (chosen) return new GeminiClient({ apiKey, model: chosen, timeoutMs });
+  return new SecondModelLlm({
+    first: new GeminiClient({ apiKey, model: DEFAULT_MODEL, timeoutMs }),
+    second: new GeminiClient({ apiKey, model: SECOND_MODEL, timeoutMs }),
+    timeoutMs,
+  });
 }
 
 /** Must end before the questions route's maxDuration of 20 s, with the fallback questions still to build. */

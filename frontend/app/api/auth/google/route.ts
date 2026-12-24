@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { NEXT_COOKIE, NEXT_COOKIE_MAX_AGE_SECONDS, authEnv, supabaseFor } from "@/app/api/_shared/authServer";
+import { publicOrigin } from "@/lib/http/host";
 import { safeNextPath } from "@/lib/auth/redirects";
 
 export const runtime = "nodejs";
@@ -7,7 +8,7 @@ export const maxDuration = 10;
 
 /** Starts Google sign-in for anyone. `?next=` is kept only when it is one of our own pages. */
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const back = (reason: string) => NextResponse.redirect(new URL(`/login?problem=${reason}`, request.nextUrl.origin));
+  const back = (reason: string) => NextResponse.redirect(new URL(`/login?problem=${reason}`, publicOrigin(request)));
   const env = authEnv();
   if (!env) return back("unavailable");
 
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const { data, error } = await client.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: new URL("/auth/callback", request.nextUrl.origin).toString(),
+      redirectTo: new URL("/auth/callback", publicOrigin(request)).toString(),
       skipBrowserRedirect: true,
       // Without this, Google silently reuses the last account after a sign-out (spec 038).
       queryParams: { prompt: "select_account" },
