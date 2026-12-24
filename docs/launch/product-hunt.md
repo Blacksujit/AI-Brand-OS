@@ -59,5 +59,5 @@ Video (optional, 40 seconds): screens 1 to 3 in one take, no voice needed.
 - [ ] Check the Gemini and Groq daily limits against 500 visitors in a day, and what a visitor sees when they run out.
 - [ ] Check the Fly bill. There is no spending cap.
 - [ ] Check the field limits in the Product Hunt form: 260 characters comes from guides, not from its own help page.
-- [ ] Make the gallery images and the thumbnail.
+- [x] Make the gallery images and the thumbnail (docs/launch/gallery, upload in number order).
 - [ ] Create the Product Hunt draft and set the date (Sujit's account).
