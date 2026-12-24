@@ -26,6 +26,8 @@ export interface BirdOptions {
   load: () => SceneBuilder | Promise<SceneBuilder>;
   scale?: BySize;
   perch?: BySize;
+  /** Which windows get the phone size. */
+  phone?: string;
   /** It was on this sheet a moment ago, so it stands there instead of flying in. */
   perched?: boolean;
   /** False on a sheet whose own things are clicked and moved: a click there must not finish the scene. */
@@ -69,7 +71,7 @@ export function useBirdScene<T extends HTMLElement>(options: BirdOptions): BirdR
       if (latest.current.clickFinishes !== false) birdRef.current?.hurry();
     };
     const tooLate = setTimeout(() => giveUp(), LATEST_START_MS);
-    const { load, scale = NOTE_SCALE, perch = NOTE_PERCH } = latest.current;
+    const { load, scale = NOTE_SCALE, perch = NOTE_PERCH, phone = PHONE } = latest.current;
     const sheet = stageRef.current;
 
     Promise.all([import("@/features/bird/birdStage"), load(), document.fonts.ready])
@@ -77,7 +79,7 @@ export function useBirdScene<T extends HTMLElement>(options: BirdOptions): BirdR
         const layer = layerRef.current;
         if (!wanted || !sheet || !layer) return;
         clearTimeout(tooLate);
-        const size = window.matchMedia(PHONE).matches ? "phone" : "desktop";
+        const size = window.matchMedia(phone).matches ? "phone" : "desktop";
         birdRef.current = new BirdStage(sheet, layer, { scale: scale[size], perch: perch[size], onError: giveUp });
         playedRef.current = false;
         setPhase("live");

@@ -17,7 +17,7 @@ interface LivePenInputProps {
   placeholder: string;
   label: string;
   minRows?: number;
-  /** `inset`: ruled lines on a sheet the page draws. `sheet`: the /home first visit (spec 038): a visible label, no shadow, no score, and a count only near the limit. */
+  /** `inset`: ruled lines on a sheet the page draws. `sheet`: the /home first visit (spec 038): no shadow, no score, and a count only near the limit. */
   look?: "card" | "sheet" | "inset";
   /** The id of the text that says what is wrong with this draft, when something is. */
   problemId?: string;
@@ -82,7 +82,7 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
 
   return (
     <div>
-      <label htmlFor={id} className={look !== "card" ? "mb-2 block font-bold text-foreground" : "sr-only"}>
+      <label htmlFor={id} className={look === "inset" ? "mb-2 block font-bold text-foreground" : "sr-only"}>
         {label}
       </label>
       <div ref={sheetRef} className={`ruled-sheet relative ${SHEET_EDGE[look]} focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground`}>

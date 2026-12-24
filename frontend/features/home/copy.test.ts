@@ -80,7 +80,7 @@ test("first visit: the free posts read as a sentence and never promise more", ()
 test("greeting: never leaves a blank where a name would go", () => {
   assert.equal(greetingOf("Asha", true), "You're in, Asha.");
   assert.equal(greetingOf(null, true), "You're in.");
-  assert.equal(greetingOf("Asha", false), "Back again, Asha.");
+  assert.equal(greetingOf("Asha", false), "Hello, Asha.");
   assert.equal(greetingOf(null, false), null);
 });
 

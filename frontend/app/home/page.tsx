@@ -5,7 +5,7 @@ import { HomeWorkspace } from "@/features/home/components/HomeWorkspace";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { SyncMount } from "@/features/sync/SyncMount";
 
-export const metadata: Metadata = { title: "Workspace", robots: { index: false } };
+export const metadata: Metadata = { title: "Home", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 /** The signed-in workspace (spec 036 S4). Signed out goes to sign-in and comes back here. */
@@ -13,7 +13,7 @@ export default async function HomePage() {
   const email = await signedInEmail();
   if (!email) redirect("/login?next=/home");
   return (
-    <OfferShell>
+    <OfferShell place="journey">
       <SyncMount />
       <HomeWorkspace />
     </OfferShell>

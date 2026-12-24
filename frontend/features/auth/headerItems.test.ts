@@ -23,6 +23,19 @@ test("app pages show the workspace tabs and account menu when signed in", () => 
   assert.deepEqual(headerItems("app", true, false), ["workspace", "brief", "pricing", "account"]);
 });
 
+test("journey pages carry the three tabs, and none of them signed out", () => {
+  assert.deepEqual(headerItems("journey", true, false), ["home", "write", "facts", "account"]);
+  assert.deepEqual(headerItems("journey", false, false), ["pricing", "signIn"]);
+});
+
+// The journey header has no room for them, so the menu is the only way there.
+test("the account menu leads to the Monday brief and to pricing", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const menu = await readFile(new URL("./components/AccountMenu.tsx", import.meta.url), "utf8");
+  assert.match(menu, /href="\/brief"/);
+  assert.match(menu, /href="\/pricing"/);
+});
+
 test("app pages signed out or not yet known show Pricing and Sign in", () => {
   assert.deepEqual(headerItems("app", false, false), ["pricing", "signIn"]);
   assert.deepEqual(headerItems("app", null, true), ["waitlist", "pricing", "signIn"]);

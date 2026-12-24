@@ -6,9 +6,8 @@ import { useBirdScene, type BirdRefs } from "@/features/bird/useBirdScene";
 import { putOn, takeOff, type Slots } from "@/features/home/factDesk";
 import type { DeskHands, FactDeskScene } from "@/features/home/factDeskScene";
 import { layCards } from "@/features/home/layCards";
+import { JOURNEY_BIRD } from "@/features/layout/bird";
 
-/** On the sheet's edge: the sheet is 400 of the desk's 976px, or its full width on a phone. */
-const PERCH = { desktop: 0.31, phone: 0.78 };
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
 interface FactDesk {
@@ -42,7 +41,7 @@ export function useFactDesk(hand: readonly string[], slots: Slots, onSlots: (slo
 
   const bird = useBirdScene<HTMLDivElement>({
     scene: key,
-    perch: PERCH,
+    ...JOURNEY_BIRD,
     clickFinishes: false,
     load: async () => {
       const { factDeskScene } = await import("@/features/home/factDeskScene");

@@ -116,6 +116,11 @@ export function AccountMenu() {
             </Link>
           </li>
           <li>
+            <Link href="/brief" className={ITEM} onClick={() => setOpen(false)}>
+              {copy.brief}
+            </Link>
+          </li>
+          <li>
             <Link href="/account" className={ITEM} onClick={() => setOpen(false)}>
               {copy.account}
             </Link>

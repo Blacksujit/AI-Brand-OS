@@ -11,15 +11,10 @@ import { handOffDraft } from "@/features/home/handoff";
 import { useDraftBird } from "@/features/home/useDraftBird";
 import { useDraftProblem } from "@/features/home/useDraftProblem";
 import { useKeptDraft } from "@/features/home/useKeptDraft";
+import { JourneyScreen } from "@/features/layout/JourneyScreen";
+import { JOURNEY_ALERT, JOURNEY_HELP, JOURNEY_LINK } from "@/features/layout/styles";
 import { activePersonKey } from "@/features/people/activeKey";
 import { LivePenInput } from "@/features/redpen/components/LivePenInput";
-import {
-  ACTION_ROW,
-  INK_ALERT,
-  PAGE_HEADING_SIZE,
-  STEP_HEADING,
-  TEXT_BUTTON,
-} from "@/features/redpen/styles";
 import { tabStore } from "@/features/redpen/useFlowPersistence";
 import { sampleText } from "@/features/sample/sampleDraft";
 import type { FixAllowanceResponse } from "@/lib/fix/schema";
@@ -83,13 +78,31 @@ export function FirstRun({ greeting, allowance }: FirstRunProps) {
     </>
   );
   const offerSample = post.trim() === "" || problem?.kind === "refused";
+  const dock = (
+    <>
+      <DraftProblemNote id={PROBLEM_ID} problem={problem} />
+      {notKept && (
+        <p role="alert" className={`mb-4 ${JOURNEY_ALERT}`}>
+          {HOME_COPY.draftRefused}{" "}
+          <Link href="/try" className="underline underline-offset-4">
+            {HOME_COPY.draftOpenEditor}
+          </Link>
+        </p>
+      )}
+      <button type="button" onClick={() => replaceWith(offerSample ? sampleText() : "")} className={`${JOURNEY_LINK} mb-2`}>
+        {offerSample ? copy.sample : copy.clear}
+      </button>
+      <DraftSubmit label={HOME_COPY.draftButton} problem={problem} />
+    </>
+  );
   return (
     <form onSubmit={submit} noValidate>
-      {greeting && <p className="mb-2 font-hand text-[32px] leading-none text-[var(--pen)]">{greeting}</p>}
-      <h1 className={`font-display uppercase ${STEP_HEADING} ${PAGE_HEADING_SIZE} text-balance`}>{copy.title}</h1>
-      <p className="mt-[18px] max-w-[52ch] text-pretty text-lg text-muted-foreground">{copy.sub}</p>
-      {/* Leaves the bird room to stand on the sheet, clear of the words above. */}
-      <div className="mt-12 sm:mt-11">
+      <JourneyScreen
+        title={copy.title}
+        perch={greeting && <p className="max-w-[70%] truncate font-hand text-[32px] leading-10 text-[var(--pen)]">{greeting}</p>}
+        dock={dock}
+        tabs
+      >
         <LivePenInput
           id="first-draft"
           look="sheet"
@@ -105,23 +118,9 @@ export function FirstRun({ greeting, allowance }: FirstRunProps) {
           overlay={overlay}
           onMarked={onMarked}
         />
-      </div>
-      <DraftProblemNote id={PROBLEM_ID} problem={problem} />
-      {notKept && (
-        <p role="alert" className={`mt-6 ${INK_ALERT}`}>
-          {HOME_COPY.draftRefused}{" "}
-          <Link href="/try" className="underline underline-offset-4">
-            {HOME_COPY.draftOpenEditor}
-          </Link>
-        </p>
-      )}
-      <FreePosts allowance={allowance} />
-      <div className={ACTION_ROW}>
-        <DraftSubmit label={HOME_COPY.draftButton} problem={problem} />
-        <button type="button" onClick={() => replaceWith(offerSample ? sampleText() : "")} className={TEXT_BUTTON}>
-          {offerSample ? copy.sample : copy.clear}
-        </button>
-      </div>
+        <p className={JOURNEY_HELP}>{copy.sub}</p>
+        <FreePosts allowance={allowance} />
+      </JourneyScreen>
     </form>
   );
 }

@@ -7,7 +7,7 @@ export function afterSignInUrl(origin: string, next: ReturnPath | null = null): 
   return new URL(`${next ?? "/home"}?signed_in=1`, origin);
 }
 
-const RETURN_PATHS = ["/try", "/brief", "/home", "/account"] as const;
+const RETURN_PATHS = ["/try", "/brief", "/home", "/write", "/facts", "/account"] as const;
 export type ReturnPath = (typeof RETURN_PATHS)[number];
 
 /** Where to come back to after Google, only from a fixed list so it can never send someone to another site. */

@@ -7,7 +7,7 @@ interface OfferShellProps {
   children: ReactNode;
   /** Paper look for the whole page. Off for pages that still use the site theme (the Studio). */
   paper?: boolean;
-  /** "landing" keeps the header to Pricing and Sign in; app tabs live inside the app. */
+  /** "landing" keeps the header to Pricing and Sign in. "journey" is for JourneyScreen: a 60px header with tabs, no footer. */
   place?: HeaderPlace;
 }
 
@@ -15,12 +15,12 @@ interface OfferShellProps {
 export function OfferShell({ children, paper = true, place = "app" }: OfferShellProps) {
   return (
     <div className={`${paper ? "theme-paper " : ""}relative min-h-dvh bg-background text-foreground`}>
-      <div className="theme-paper bg-background text-foreground">
+      <div className={`theme-paper bg-background text-foreground ${place === "journey" ? "border-b border-[var(--hairline)]" : ""}`}>
         <OfferHeader place={place} />
       </div>
       {/* The bird flies in from past the right edge; that must not widen the page. */}
       <main className="relative z-10 overflow-x-clip">{children}</main>
-      <OfferFooter />
+      {place !== "journey" && <OfferFooter />}
     </div>
   );
 }

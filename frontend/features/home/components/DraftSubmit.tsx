@@ -1,11 +1,12 @@
+import { JOURNEY_ALERT } from "@/features/layout/styles";
 import type { DraftProblem } from "@/features/home/draftCheck";
-import { INK_ALERT, LARGE_OFF_BUTTON, LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
+import { LARGE_OFF_BUTTON, LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
 
 /** Why the draft can't be marked. Give its id to the field as `problemId`. */
 export function DraftProblemNote({ id, problem }: { id: string; problem: DraftProblem | null }) {
   if (!problem) return null;
   return (
-    <p id={id} role="alert" className={`mt-4 ${INK_ALERT}`}>
+    <p id={id} role="alert" className={`mb-4 ${JOURNEY_ALERT}`}>
       {problem.message}
     </p>
   );
@@ -25,7 +26,7 @@ export function DraftSubmit({ label, problem, busy = false }: DraftSubmitProps) 
       type="submit"
       disabled={busy}
       aria-disabled={refused || undefined}
-      className={`${refused ? LARGE_OFF_BUTTON : LARGE_SOLID_BUTTON} w-full sm:w-auto`}
+      className={`${refused ? LARGE_OFF_BUTTON : LARGE_SOLID_BUTTON} w-full`}
     >
       {label}
     </button>

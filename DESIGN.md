@@ -37,6 +37,25 @@ Also banned: eyebrow labels, section numbers, em-dashes in UI copy, filler words
 - All fonts are OFL and loaded with next/font (self-hosted at build).
 - Measure ≤ 60ch for prose.
 
+## Layout
+Founder's rule (2026-12-24): buttons, spacing and layout match on every screen and at every width. Drawn on the onboarding canvas, page "Journey".
+
+- **Spacing**: 4 8 12 16 24 32 48 72. No other margin, padding or gap.
+- **One column**: 24px sides, 560px wide at most, centred.
+- **Same skeleton on every journey screen**, top to bottom:
+  1. Header, 60px and a hairline.
+  2. 24px, then the headline slot: always two lines. Either a two-line headline, or one line (handwritten note or progress) and a one-line headline.
+  3. The perch, 72px: the bird stands on the first sheet, 16px from its right edge. A screen without the bird puts its helper text here.
+  4. The first sheet. It starts at 237px on every phone screen and 269px from 768px up.
+  5. Sections, 24px apart, each opening with a 44px heading row. Cards in a stack are 12px apart. Helper text is 16px under its sheet.
+  6. The dock: the main button, 24px above the screen edge or the tab bar, and it stays there while the page scrolls. Links sit above it.
+- **Headline**: 40px (36px under 360px, 56px from 768px), two lines at most.
+- **Button in the dock**: one per screen, 52px, full column width. Filled, except where the cards are the choice (Start): then outlined.
+- **Bird**: 72px tall on phones, 120px from 768px. No other size at rest.
+- **Tab bar**: Home, Write, Facts, 56px, under 768px. From 768px the same three links are in the header.
+- **Text sizes**: 18/24 body, 16/24 small, 24/32 price, 32/40 handwritten note, 24/24 fact card.
+- Check every screen at 320, 360, 390, 430, 768 and 1440: no sideways scroll, no cut text.
+
 ## Elevation & depth
 - No shadows, except a hard offset ink shadow (no blur) on buttons and the taped card. The sheet has a 1px ink edge.
 - Radius 4px max.
