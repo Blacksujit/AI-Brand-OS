@@ -98,7 +98,7 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
     const changeAnswers = (): void => dispatch({ type: "goTo", step: "question", questionIndex: 0 });
 
     if (busy === "roast" || busy === "questions") {
-      return column(<WaitStep key={busy} headingRef={headingRef} kind={busy} draft={busy === "roast" ? post : roastedPost} slow={slow} />);
+      return <WaitStep key={busy} headingRef={headingRef} kind={busy} draft={busy === "roast" ? post : roastedPost} slow={slow} />;
     }
 
     if (busy === "rewrite" && step !== "post") {
@@ -106,22 +106,23 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
     }
 
     if (draftNotMarked) {
-      return column(
+      return (
         <MarkFailedStep
           headingRef={headingRef}
           draft={post}
           onTryAgain={() => void runRoast(post)}
           onEdit={() => dispatch({ type: "goTo", step: "draft" })}
-        />,
+        />
       );
     }
 
     if (paywall === "fixes") {
-      return column(
+      return (
         <LimitStep
           headingRef={headingRef}
           errorRef={limitErrorRef}
           free={free}
+          posts={recent.posts}
           draft={roastedPost}
           questions={items}
           answers={answers}
@@ -131,7 +132,7 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
           busy={busy !== null}
           error={error}
           notice={notice}
-        />,
+        />
       );
     }
 
@@ -258,7 +259,7 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
     }
 
     if (step === "marked" && roast) {
-      return column(
+      return (
         <MarkedStep
           headingRef={headingRef}
           roast={roast}
@@ -268,12 +269,12 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
           onBack={() => dispatch({ type: "goTo", step: "draft" })}
           busy={busy !== null}
           error={error}
-        />,
+        />
       );
     }
 
     if (step === "draft") {
-      return column(
+      return (
         <DraftStep
           headingRef={headingRef}
           inputRef={inputRef}
@@ -282,7 +283,7 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
           onPaste={() => void runRoast(post)}
           busy={busy !== null}
           error={error}
-        />,
+        />
       );
     }
 

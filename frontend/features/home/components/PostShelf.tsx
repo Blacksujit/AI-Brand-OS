@@ -43,7 +43,8 @@ interface PostsProps {
   posts: readonly RecentPost[];
 }
 
-function PostRows({ posts }: PostsProps) {
+/** One post a row, each with its own copy button. */
+export function PostRows({ posts }: PostsProps) {
   return (
     <ul className="divide-y divide-[var(--hairline)]">
       {posts.map((post) => (

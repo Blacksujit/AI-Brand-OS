@@ -3,13 +3,18 @@ import { BirdArt } from "@/features/bird/BirdArt";
 import { TabBar } from "@/features/layout/TabBar";
 import { JOURNEY_COLUMN } from "@/features/layout/styles";
 
+const SHORT_TITLE = "max-w-[8.6em] text-[40px] leading-none max-[359px]:text-[36px] max-[359px]:leading-10 md:text-[56px] desk:text-[80px] desk:tracking-normal";
+/** From 768px the bird reaches up beside the last line, so the text stops before it. */
+const LONG_TITLE = "md:max-w-[424px] desk:max-w-[560px] desk:tracking-normal";
+const LONG_TITLE_SIZE = "text-[32px] leading-9 md:text-[40px] md:leading-[44px] desk:text-[56px] desk:leading-[60px]";
+
 interface JourneyScreenProps {
   /** Text, or a question's label. */
   title: ReactNode;
   /** The `h1` takes focus when a step opens (useStepHistory), so screen readers hear the new step. */
   headingRef?: RefObject<HTMLHeadingElement | null>;
-  /** A title of any length: smaller, the whole column wide, and the slot grows with it. */
-  longTitle?: boolean;
+  /** A title of any length: smaller, clear of the bird, and the slot grows with it. `very`: more than a few lines, smaller again. */
+  longTitle?: boolean | "very";
   /** Where the note goes, on a screen that counts its steps. */
   progress?: ReactNode;
   /** One handwritten line above the headline. With it, the headline must fit one line. */
@@ -45,7 +50,7 @@ export function JourneyScreen({ title, headingRef, longTitle = false, progress, 
               <h1
                 ref={headingRef}
                 tabIndex={headingRef && -1}
-                className={`text-balance break-words font-display uppercase text-foreground focus:outline-none ${longTitle ? "text-[32px] leading-9 md:text-[40px] md:leading-[44px] desk:text-[56px] desk:leading-[60px] desk:tracking-normal" : "max-w-[8.6em] text-[40px] leading-none max-[359px]:text-[36px] max-[359px]:leading-10 md:text-[56px] desk:text-[80px] desk:tracking-normal"}`}
+                className={`text-balance break-words font-display uppercase text-foreground focus:outline-none ${longTitle ? `${LONG_TITLE} ${longTitle === "very" ? "text-2xl leading-7 md:text-[32px] md:leading-9" : LONG_TITLE_SIZE}` : SHORT_TITLE}`}
               >
                 {title}
               </h1>

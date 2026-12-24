@@ -38,6 +38,8 @@ interface QuestionStepProps {
 
 /** The longest question that still fits one headline line on a 320px phone. */
 const ONE_LINE = 17;
+/** Past this a question takes the smaller size, or it would push the answer line off a laptop screen. */
+const FEW_LINES = 90;
 
 /** One question (spec 039, "Tell"): their own sentence with the phrase struck, one line to answer, and what they said so far. */
 export function QuestionStep(props: QuestionStepProps) {
@@ -114,7 +116,7 @@ export function QuestionStep(props: QuestionStepProps) {
       <JourneyScreen
         headingRef={headingRef}
         title={<label htmlFor="step-answer">{question.ask}</label>}
-        longTitle={question.ask.length > ONE_LINE}
+        longTitle={question.ask.length > FEW_LINES ? "very" : question.ask.length > ONE_LINE}
         progress={
           <>
             <p className={JOURNEY_SMALL}>{copy.of(index + 1, count)}</p>

@@ -3,14 +3,18 @@
 import type { ReactNode, RefObject } from "react";
 import Link from "next/link";
 import type { FixQuestion } from "@/lib/fix/schema";
+import type { RecentPost } from "@/lib/posts/recent";
+import { PostRows } from "@/features/home/components/PostShelf";
+import { JourneyActions } from "@/features/layout/JourneyActions";
+import { JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
+import { JOURNEY_ALERT, JOURNEY_LINK, JOURNEY_SHEET_END, JOURNEY_SMALL } from "@/features/layout/styles";
+import { useDesk } from "@/features/layout/useDesk";
 import { proPlan } from "@/features/offer/content";
-import { marginOf } from "@/features/home/copy";
-import { PenBoxes } from "@/features/home/components/PenBoxes";
 import { REDPEN_COPY, STEP_COPY } from "@/features/redpen/copy";
-import { ACTION_ROW, INK_ALERT, LARGE_SOLID_BUTTON, TEXT_BUTTON } from "@/features/redpen/styles";
+import { LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
 import { AccessCodeForm } from "@/features/redpen/components/AccessCodeForm";
 import { ToldSheet } from "@/features/redpen/components/ToldSheet";
-import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
+import { StepPerch } from "@/features/redpen/components/steps/StepPerch";
 
 interface LimitStepProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -18,6 +22,8 @@ interface LimitStepProps {
   errorRef: RefObject<HTMLParagraphElement | null>;
   /** How many free posts an account gets. */
   free: number;
+  /** The posts on this device, newest first. It can hold fewer than were written. */
+  posts: readonly RecentPost[];
   draft: string;
   questions: readonly FixQuestion[];
   answers: Readonly<Record<string, string>>;
@@ -32,69 +38,93 @@ interface LimitStepProps {
 
 const copy = STEP_COPY.limit;
 
-/** The free posts are used (spec 038, canvas row 17): what is waiting to be written, beside what Pro costs and gives. */
+/** The free posts are used (spec 039, "Free posts used"): the posts they made, the one still waiting, and what Pro gives and costs. */
 export function LimitStep(props: LimitStepProps) {
-  const { headingRef, errorRef, free, draft, questions, answers, onChange, initialCode, onUseCode, busy, error, notice } = props;
-  const margin = marginOf({ plan: "free", remaining: 0, limit: free });
+  const { headingRef, errorRef, free, posts, draft, questions, answers, onChange, initialCode, onUseCode, busy, error, notice } = props;
+  const desk = useDesk();
+  const written = posts.slice(0, free);
+  const listed = written.length > 0;
+
+  const actions = (
+    <JourneyActions
+      button={
+        <Link href="/pricing" className={`${LARGE_SOLID_BUTTON} w-full desk:w-auto`}>
+          {REDPEN_COPY.paywallLink}
+        </Link>
+      }
+      links={
+        <Link href="/home" className={JOURNEY_LINK}>
+          {copy.notNow}
+        </Link>
+      }
+    />
+  );
+  const pro = (
+    <JourneySection title={copy.keepGoing}>
+      <ul className="divide-y divide-[var(--hairline)]">
+        {proPlan.inShort.map((line) => (
+          <li key={line} className="py-3">
+            {line}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-2xl font-extrabold leading-8">{copy.price(proPlan.price.inr)}</p>
+      <p className={JOURNEY_SMALL}>{copy.paidOnce}</p>
+      {desk && <div className={JOURNEY_SHEET_END}>{actions}</div>}
+    </JourneySection>
+  );
+  // Focus scrolls here from the top of the page; the margin keeps it above the dock.
+  const code = (
+    <div className="mt-6 [&_input]:scroll-mb-40">
+      <AccessCodeForm id="fix-access-code" label={REDPEN_COPY.paywallCodeLabel} initialCode={initialCode} onUseCode={onUseCode} busy={busy} boxed />
+      {error && (
+        <p ref={errorRef} role="alert" tabIndex={-1} className={`${JOURNEY_ALERT} mt-4 scroll-mb-40`}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+  const change = (
+    <button type="button" onClick={onChange} disabled={busy} className={JOURNEY_LINK}>
+      {copy.change}
+    </button>
+  );
+  const waiting = <ToldSheet draft={draft} questions={questions} answers={answers} />;
 
   return (
-    <div>
-      <StepHeading headingRef={headingRef}>{copy.title}</StepHeading>
-      <p className="mt-4 text-lg text-muted-foreground">{copy.body}</p>
-      {notice}
-      {margin.kind === "free" && (
-        <div className="mt-6 flex items-center gap-4">
-          <PenBoxes margin={margin} small />
-          <div>
-            <p className="font-bold text-foreground">{margin.summary}</p>
-            <p className="text-muted-foreground">{copy.proAdds(proPlan.periodFixes)}</p>
+    <JourneyScreen
+      headingRef={headingRef}
+      title={copy.title(written.length, free)}
+      perch={<StepPerch>{listed ? copy.copyThese : copy.finish}</StepPerch>}
+      dock={!desk && actions}
+      aside={
+        desk && (
+          <>
+            {pro}
+            {code}
+          </>
+        )
+      }
+    >
+      {listed ? (
+        <>
+          <div className="border border-foreground bg-[var(--sheet)] px-4 desk:px-8">
+            <PostRows posts={written} />
           </div>
-        </div>
+          {notice}
+          <JourneySection title={copy.waiting} action={change}>
+            {waiting}
+          </JourneySection>
+        </>
+      ) : (
+        <>
+          {waiting}
+          <div className="mt-2">{change}</div>
+          {notice}
+        </>
       )}
-      <div className="grid gap-x-14 md:grid-cols-2 md:items-start">
-        <section aria-labelledby="limit-waiting" className="mt-8">
-          <h2 id="limit-waiting" className="mb-3 text-muted-foreground">
-            {copy.waiting}
-          </h2>
-          <ToldSheet draft={draft} questions={questions} answers={answers} />
-        </section>
-        <section aria-labelledby="limit-pro" className="mt-8">
-          <h2 id="limit-pro" className="text-[26px] font-bold leading-tight text-foreground">
-            {copy.price(proPlan.price.inr)}
-          </h2>
-          <p className="mt-1 text-lg text-muted-foreground">{copy.paidOnce}</p>
-          <ul className="mt-4 text-lg text-foreground">
-            {proPlan.inShort.map((line) => (
-              <li key={line} className="border-t border-[var(--hairline)] py-3 first:border-t-0">
-                {line}
-              </li>
-            ))}
-          </ul>
-          <div className={ACTION_ROW}>
-            <Link href="/pricing" className={`${LARGE_SOLID_BUTTON} w-full sm:w-auto`}>
-              {REDPEN_COPY.paywallLink}
-            </Link>
-            <button type="button" onClick={onChange} disabled={busy} className={TEXT_BUTTON}>
-              {copy.change}
-            </button>
-          </div>
-          <div className="mt-5">
-            <AccessCodeForm
-              id="fix-access-code"
-              label={REDPEN_COPY.paywallCodeLabel}
-              initialCode={initialCode}
-              onUseCode={onUseCode}
-              busy={busy}
-              boxed
-            />
-          </div>
-          {error && (
-            <p ref={errorRef} role="alert" tabIndex={-1} className={`${INK_ALERT} mt-4`}>
-              {error}
-            </p>
-          )}
-        </section>
-      </div>
-    </div>
+      {!desk && pro}
+      {!desk && code}
+    </JourneyScreen>
   );
 }

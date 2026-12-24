@@ -84,6 +84,8 @@ export const REDPEN_COPY = {
   codeBusy: "Working on it. This can take a few seconds.",
 } as const;
 
+const COUNT_WORDS: Readonly<Record<number, string>> = { 1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five" };
+
 /** Copy for the one-step-per-screen flow (spec 007). Text comes from the approved canvas. */
 export const STEP_COPY = {
   home: {
@@ -114,11 +116,10 @@ export const STEP_COPY = {
     label: "Your draft",
     paste: "Mark my draft",
     pasting: "Reading it…",
-    pastingSlow: "Taking longer than usual. Your draft is safe.",
   },
   marked: {
     title: "What your draft says",
-    actually: "What it actually says:",
+    notes: "Notes in the margin",
     fixIt: "Fix it",
     shareScore: "Share score",
     back: "Edit my draft",
@@ -180,9 +181,13 @@ export const STEP_COPY = {
     startOver: "Start with another post",
   },
   limit: {
-    title: "Those were your free posts.",
-    body: "Finish this one with Pro. Your answers stay here.",
-    proAdds: (posts: number) => `Pro adds ${posts} for 30 days.`,
+    /** Counts the posts only when that many are listed under it. */
+    title: (listed: number, free: number) =>
+      listed >= free ? `${COUNT_WORDS[free] ?? free} ${free === 1 ? "post" : "posts"}. All yours.` : "No free posts left.",
+    copyThese: "Your free posts are used. These stay here to copy.",
+    finish: "Finish this one with Pro. Your answers stay here.",
+    keepGoing: "Keep going with Pro",
+    notNow: "Not now",
     waiting: "Waiting for this post",
     price: (amountInr: number) => `Pro is ₹${amountInr} for 30 days`,
     paidOnce: "Paid once. It never renews by itself.",
