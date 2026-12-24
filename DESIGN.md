@@ -59,6 +59,8 @@ Founder's rule (2026-12-24): buttons, spacing and layout match on every screen a
   - The main button is as wide as its words and ends the sheet it belongs to, 32px under the rest. On the first visit, where the sheet is the field, it is 24px under it.
   - Facts lie in a loose pile at 28/32. Picked ones shrink to three equal places on the sheet, 96px tall; the pile keeps their spot open.
   - Header: 18px links, 32px apart.
+- **Finished post**: under 1200px each card has its own thread lane in the 72px at the right of the sheet. From 1200px the sheet is 700px, the threads get 100px and the cards 400px, in line with the second column.
+- **Long work on a desk** (marked draft, finished post): the button row stays at the bottom of the window until its own place scrolls into view.
 - **Text sizes**: 18/24 body, 16/24 small, 24/32 price, 32/40 handwritten note, 24/24 fact card.
 - Check every screen at 320, 360, 390, 430, 768, 1200 and 1440: no sideways scroll, no cut text.
 

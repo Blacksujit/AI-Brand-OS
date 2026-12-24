@@ -159,7 +159,7 @@ export const STEP_COPY = {
   },
   post: {
     title: "Your post",
-    firstTitle: "Your first post.",
+    firstTitle: "First post.",
     praise: (firstName: string | null) => (firstName ? `Nicely done, ${firstName}.` : "Nicely done."),
     follow: "Follow the thread from any line to what you said.",
     followPhone: "Tap a line to follow its thread.",
@@ -175,7 +175,7 @@ export const STEP_COPY = {
     copy: "Copy text",
     shareBefore: "Share before and after",
     channels: "Versions for X and Threads (Pro)",
-    held: (count: number) => `You can post once every line has a source: ${count} to fix above. Copying always works.`,
+    held: (count: number) => `${count} ${count === 1 ? "line" : "lines"} to fix or cut before you can post.`,
     savedTools: "Saved facts and voice",
     briefLink: "Turn your week into posts: Monday brief (Pro)",
     startOver: "Start with another post",

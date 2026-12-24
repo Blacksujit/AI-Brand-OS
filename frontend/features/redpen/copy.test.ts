@@ -60,8 +60,8 @@ test("the count on the way back from Google reads as a sentence", () => {
 });
 
 test("the reason Post is off counts what is left to fix", () => {
-  assert.match(STEP_COPY.post.held(1), /1 to fix/);
-  assert.match(STEP_COPY.post.held(3), /3 to fix/);
+  assert.match(STEP_COPY.post.held(1), /^1 line to fix/);
+  assert.match(STEP_COPY.post.held(3), /^3 lines to fix/);
 });
 
 test("keeping one fact speaks of one", () => {

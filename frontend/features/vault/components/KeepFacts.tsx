@@ -17,7 +17,7 @@ interface KeepFactsProps {
 }
 
 const copy = VAULT_COPY.keep;
-const TITLE = "text-xl font-bold leading-snug text-foreground";
+const TITLE = "text-lg font-extrabold leading-6 text-foreground";
 
 /** Keeps this post's answers as facts, under the finished post (spec 038, canvas row 15). */
 export function KeepFacts({ count, onSave, storageRefused, hasDesk }: KeepFactsProps) {
@@ -38,7 +38,7 @@ export function KeepFacts({ count, onSave, storageRefused, hasDesk }: KeepFactsP
     <div
       ref={boxRef}
       tabIndex={-1}
-      className="mt-7 flex flex-col items-start gap-3.5 border-y border-[var(--hairline)] py-5 focus:outline-none sm:flex-row sm:items-center sm:justify-between sm:gap-8"
+      className="mt-6 flex flex-col items-start gap-4 border-y border-[var(--hairline)] py-4 focus:outline-none sm:flex-row sm:items-center sm:justify-between sm:gap-8"
     >
       <div role="status">
         {counts === null && (

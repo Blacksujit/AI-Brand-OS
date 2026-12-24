@@ -90,9 +90,6 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
     </p>
   );
 
-  /** Steps that are not on JourneyScreen yet, and the first screen. */
-  const column = (content: ReactNode): ReactNode => <div className={landing ? STEP_COLUMN : `${JOURNEY_COLUMN} py-12`}>{content}</div>;
-
   function screen(): ReactNode {
     const items = questions?.items ?? [];
     const changeAnswers = (): void => dispatch({ type: "goTo", step: "question", questionIndex: 0 });
@@ -186,7 +183,7 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
     if (step === "post" && rewrite) {
       // With no post left, a rewrite would swap this finished one for the limit screen.
       const canRewrite = accessCode.trim() !== "" || rewrite.result.remaining > 0;
-      return column(
+      return (
         <PostStep
           headingRef={headingRef}
           // A new post starts fresh: nothing open, picked or already kept.
@@ -198,7 +195,7 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
           onLockedTap={tapLocked}
           paywall={
             paywall === "channels" ? (
-              <div className="mt-12">
+              <div className="mt-6">
                 <Paywall
                   initialCode={rejectedCode || accessCode}
                   onUseCode={(code) => void runRewrite({ code, at: "channels" })}
@@ -230,7 +227,7 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
           }
           scoreShare={roast?.scored ? { score: roast.score, headline: roast.roast.headline, token: roast.share.token } : null}
           onStartOver={() => dispatch({ type: "reset" })}
-        />,
+        />
       );
     }
 
@@ -287,16 +284,18 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
       );
     }
 
-    return column(
-      <HomeStep
-        headingRef={headingRef}
-        inputRef={inputRef}
-        post={post}
-        onEdit={(text) => dispatch({ type: "edit", post: text })}
-        onRoast={() => void runRoast(post)}
-        onCode={(code) => dispatch({ type: "codeLoaded", code })}
-        busy={busy !== null}
-      />,
+    return (
+      <div className={landing ? STEP_COLUMN : `${JOURNEY_COLUMN} py-12`}>
+        <HomeStep
+          headingRef={headingRef}
+          inputRef={inputRef}
+          post={post}
+          onEdit={(text) => dispatch({ type: "edit", post: text })}
+          onRoast={() => void runRoast(post)}
+          onCode={(code) => dispatch({ type: "codeLoaded", code })}
+          busy={busy !== null}
+        />
+      </div>
     );
   }
 

@@ -8,23 +8,23 @@ import { postLines, sourceCards } from "@/lib/sources/postLines";
 import { VOICE_STOPWORDS } from "@/lib/voice/stopwords";
 import type { FlowRewrite } from "@/lib/flow/types";
 import type { AskedAnswer, Fact } from "@/lib/vault/vault";
+import { JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
+import { JOURNEY_HELP, JOURNEY_LINK, JOURNEY_SMALL } from "@/features/layout/styles";
+import { useDesk } from "@/features/layout/useDesk";
 import { PenScore } from "@/features/roast/components/PenScore";
 import { ShareBar } from "@/features/roast/components/ShareBar";
 import { shareUrl } from "@/features/roast/api";
 import { fixShareText, shareText } from "@/lib/roast/share";
 import { REDPEN_COPY, STEP_COPY } from "@/features/redpen/copy";
-import { TEXT_BUTTON } from "@/features/redpen/styles";
-import { PostActions } from "@/features/redpen/components/PostActions";
 import { ChannelVersions } from "@/features/redpen/components/ChannelVersions";
 import { BetaNote } from "@/features/redpen/components/BetaNote";
-import { StepHeading } from "@/features/redpen/components/steps/StepHeading";
+import { PostDock } from "@/features/redpen/components/steps/PostDock";
 import { SourceThreads } from "@/features/sources/components/SourceThreads";
 import { KeepFacts } from "@/features/vault/components/KeepFacts";
 import type { VaultSaveCounts } from "@/features/vault/useFactVault";
 import { readFirstName } from "@/features/auth/account";
 import { freePostsLine, marginOf } from "@/features/home/copy";
 import { PenBoxes } from "@/features/home/components/PenBoxes";
-import { NameNote } from "@/features/sources/components/NameNote";
 import { siteConfig } from "@/lib/config/site";
 
 interface PostStepProps {
@@ -64,8 +64,8 @@ export function PostStep(props: PostStepProps) {
   const { headingRef, rewrite, draft, free, onEdit, onLockedTap, paywall, answers, facts, notice, tools, onKeep, storageRefused, scoreShare, onStartOver } = props;
   const { result, text, paid } = rewrite;
   const copy = STEP_COPY.post;
+  const desk = useDesk();
   const [toolsOpen, setToolsOpen] = useState(false);
-  const [shareOpen, setShareOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [origin, setOrigin] = useState("");
   const [person, setPerson] = useState<{ signedIn: boolean; firstName: string | null }>({ signedIn: false, firstName: null });
@@ -95,6 +95,9 @@ export function PostStep(props: PostStepProps) {
     if (shown.current === showEditor) return;
     shown.current = showEditor;
     (showEditor ? editorRef : stageRef).current?.focus({ preventScroll: true });
+    // The dock's "Edit the text" works from anywhere on the page, so the text may be above the window.
+    const stage = stageRef.current;
+    if (stage && stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: "start" });
   }, [showEditor]);
 
   // The before-and-after card when the rewrite cut listed phrases; otherwise the draft's score card.
@@ -110,24 +113,32 @@ export function PostStep(props: PostStepProps) {
   const left = freePostsLine(result.remaining, free);
   const given = answers.filter((item) => item.answer.trim() !== "").length;
 
-  return (
-    <div>
-      <p className="mb-2 font-hand text-3xl font-bold text-[var(--pen)]">{copy.praise(person.firstName)}</p>
-      <StepHeading headingRef={headingRef}>{first ? copy.firstTitle : copy.title}</StepHeading>
-      <p aria-live="polite" className="mt-4 text-lg text-muted-foreground">
-        {toFix > 0 ? (
-          copy.noSource(toFix)
-        ) : cards.length > 0 && !showEditor ? (
-          <>
-            <span className="md:hidden">{copy.followPhone}</span>
-            <span className="hidden md:inline">{copy.follow}</span>
-          </>
-        ) : null}
-      </p>
-      {notice}
-      {result.voiced && <p className="mt-3 text-sm text-muted-foreground">{REDPEN_COPY.voicedNote(result.baseline)}</p>}
+  const dock = (
+    <PostDock
+      text={text}
+      toFix={toFix}
+      names={result.names}
+      editing={showEditor}
+      onToggleEdit={lines.length > 0 ? () => setEditing((now) => !now) : undefined}
+    />
+  );
+  const hint = toFix > 0 ? copy.noSource(toFix) : cards.length > 0 && !showEditor ? (desk ? copy.follow : copy.followPhone) : null;
 
-      <div ref={stageRef} tabIndex={-1} className="mt-8 focus:outline-none">
+  return (
+    <JourneyScreen
+      headingRef={headingRef}
+      note={copy.praise(person.firstName)}
+      title={first ? copy.firstTitle : copy.title}
+      // The bird stands at the right of it on phones; on a desk this sits over the cards.
+      perch={
+        <p aria-live="polite" className="max-w-[calc(100%-112px)] text-base leading-6 text-muted-foreground md:max-w-[340px] desk:mb-6 desk:w-[400px] desk:max-w-none desk:text-lg desk:leading-6">
+          {hint}
+        </p>
+      }
+      dock={!desk && dock}
+    >
+      {/* The scroll margin keeps a focused line or card above the dock. */}
+      <div ref={stageRef} tabIndex={-1} className="scroll-mt-6 focus:outline-none [&_button]:scroll-mb-48">
         {showEditor ? (
           <textarea
             ref={editorRef}
@@ -140,7 +151,7 @@ export function PostStep(props: PostStepProps) {
               onEdit(event.target.value);
             }}
             rows={rowsFor(text)}
-            className="ruled-sheet block w-full max-w-[640px] resize-y px-5 py-4 text-[17px] text-foreground sm:px-7"
+            className="ruled-sheet block w-full resize-y p-4 text-lg text-foreground desk:max-w-[700px] desk:px-8"
           />
         ) : (
           <SourceThreads
@@ -155,66 +166,58 @@ export function PostStep(props: PostStepProps) {
           />
         )}
       </div>
+      {/* Under a post of any length the button stays in the window. */}
+      {desk && <div className="sticky bottom-0 z-10 mt-4 bg-background py-4">{dock}</div>}
+      <p className={`${JOURNEY_HELP} desk:mt-0`}>
+        {REDPEN_COPY.postNote}
+        {result.voiced && ` ${REDPEN_COPY.voicedNote(result.baseline)}`}
+      </p>
+      {notice}
 
-      <div className="mt-6">
-        <NameNote names={result.names} />
-        <PostActions text={text} large held={toFix > 0 ? copy.held(toFix) : undefined}>
-          {lines.length > 0 && (
-            <button type="button" onClick={() => setEditing((now) => !now)} className={TEXT_BUTTON}>
-              {showEditor ? copy.editDone : copy.edit}
-            </button>
+      <div className="desk:mt-6 desk:grid desk:grid-cols-[minmax(0,752fr)_minmax(0,400fr)] desk:items-start desk:gap-12">
+        <div>
+          {given > 0 && <KeepFacts count={given} onSave={onKeep} storageRefused={storageRefused} hasDesk={person.signedIn} />}
+          <ChannelVersions versions={result.versions} locked={result.locked} onLockedTap={onLockedTap} paywall={paywall} />
+        </div>
+        <div>
+          {result.after !== null && (
+            <JourneySection title={REDPEN_COPY.scoreLabel}>
+              <PenScore score={result.after} verdict={scoreBand(result.after).title} />
+            </JourneySection>
           )}
           {share && (
-            <button type="button" aria-expanded={shareOpen} onClick={() => setShareOpen((open) => !open)} className={TEXT_BUTTON}>
-              {beforeAfter ? copy.shareBefore : copy.shareScore}
-            </button>
+            <JourneySection title={beforeAfter ? copy.shareBefore : copy.shareScore}>
+              <ShareBar text={share.text} url={shareUrl(origin, share.token)} />
+            </JourneySection>
           )}
-        </PostActions>
-        {share && shareOpen && (
-          <div className="mt-4">
-            <ShareBar text={share.text} url={shareUrl(origin, share.token)} />
+          {paid ? (
+            <p className={`mt-6 ${JOURNEY_SMALL}`}>{REDPEN_COPY.remaining(result.remaining, true)}</p>
+          ) : (
+            margin.kind === "free" && (
+              <div className="mt-6 flex items-center gap-4">
+                <PenBoxes margin={margin} small />
+                <div>
+                  <p className="font-bold">{left.count}</p>
+                  {left.note && <p className="text-muted-foreground">{left.note}</p>}
+                </div>
+              </div>
+            )
+          )}
+          <div className="mt-6 flex flex-col items-start">
+            <Link href="/brief" className={`${JOURNEY_LINK} !whitespace-normal`}>
+              {copy.briefLink}
+            </Link>
+            <button type="button" aria-expanded={toolsOpen} onClick={() => setToolsOpen((open) => !open)} className={JOURNEY_LINK}>
+              {copy.savedTools}
+            </button>
+            <button type="button" onClick={onStartOver} className={JOURNEY_LINK}>
+              {copy.startOver}
+            </button>
           </div>
-        )}
-      </div>
-
-      {given > 0 && <KeepFacts count={given} onSave={onKeep} storageRefused={storageRefused} hasDesk={person.signedIn} />}
-
-      {paid ? (
-        <p className="mt-6 text-muted-foreground">{REDPEN_COPY.remaining(result.remaining, true)}</p>
-      ) : (
-        margin.kind === "free" && (
-          <div className="mt-6 flex items-center gap-4">
-            <PenBoxes margin={margin} small />
-            <div>
-              <p className="font-bold text-foreground">{left.count}</p>
-              {left.note && <p className="text-muted-foreground">{left.note}</p>}
-            </div>
-          </div>
-        )
-      )}
-      <BetaNote supportEmail={siteConfig.supportEmail} />
-
-      {result.after !== null && (
-        <div className="mt-10">
-          <span className="text-sm text-muted-foreground">{REDPEN_COPY.scoreLabel}</span>
-          <PenScore score={result.after} verdict={scoreBand(result.after).title} />
+          <BetaNote supportEmail={siteConfig.supportEmail} />
         </div>
-      )}
-
-      <ChannelVersions versions={result.versions} locked={result.locked} onLockedTap={onLockedTap} paywall={paywall} />
-
-      <div className="mt-8 flex flex-col items-start gap-y-2">
-        <Link href="/brief" className={TEXT_BUTTON}>
-          {copy.briefLink}
-        </Link>
-        <button type="button" aria-expanded={toolsOpen} onClick={() => setToolsOpen((open) => !open)} className={TEXT_BUTTON}>
-          {copy.savedTools}
-        </button>
-        {toolsOpen && <div className="mb-6 mt-4 w-full space-y-14">{tools}</div>}
-        <button type="button" onClick={onStartOver} className={TEXT_BUTTON}>
-          {copy.startOver}
-        </button>
       </div>
-    </div>
+      {toolsOpen && <div className="mb-6 mt-6 space-y-12">{tools}</div>}
+    </JourneyScreen>
   );
 }
