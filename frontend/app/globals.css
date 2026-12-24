@@ -195,6 +195,11 @@
     line-height: 1.65;
   }
 
+  /* Journey screens set their own line height (DESIGN.md "Layout": 18/24). */
+  :where(.journey) :is(p, li) {
+    line-height: inherit;
+  }
+
   p, span, li, a, button, input, textarea, label {
     font-weight: 450;
   }

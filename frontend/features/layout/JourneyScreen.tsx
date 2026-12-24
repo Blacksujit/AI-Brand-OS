@@ -22,7 +22,7 @@ interface JourneyScreenProps {
 export function JourneyScreen({ title, note, perch, bird = false, children, dock, tabs = false }: JourneyScreenProps) {
   return (
     // 61px: the header and its hairline. The dock then reaches the bottom of the window on short screens too.
-    <div className="flex min-h-[calc(100dvh-61px)] flex-col text-lg leading-6 text-foreground">
+    <div className="journey flex min-h-[calc(100dvh-61px)] flex-col text-lg leading-6 text-foreground">
       <div className={`${JOURNEY_COLUMN} flex flex-1 flex-col pt-6`}>
         <div className="h-20 md:h-28">
           {note && <p className="truncate font-hand text-[32px] leading-10 text-[var(--pen)] md:leading-[56px]">{note}</p>}
@@ -45,7 +45,7 @@ export function JourneyScreen({ title, note, perch, bird = false, children, dock
           )}
         </div>
         {children}
-        <div className={`sticky z-10 mt-auto bg-background pb-6 pt-4 ${tabs ? "bottom-[57px] md:bottom-0" : "bottom-0"}`}>{dock}</div>
+        <div className={`sticky z-10 -mx-6 mt-auto bg-background px-6 pb-6 pt-4 ${tabs ? "bottom-[57px] md:bottom-0" : "bottom-0"}`}>{dock}</div>
       </div>
       {tabs && <TabBar />}
     </div>

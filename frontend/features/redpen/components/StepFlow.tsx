@@ -219,14 +219,7 @@ export function StepFlow({ free }: { free: number }) {
                 busy={busy !== null}
               />
               {/* Always shown: on a new browser the vault is empty and import is how facts come back. */}
-              <VaultSheet
-                facts={vault.facts}
-                onEdit={vault.edit}
-                onRemove={vault.remove}
-                onExport={vault.exportFile}
-                onImport={vault.importFile}
-                storageRefused={vault.storageRefused}
-              />
+              <VaultSheet vault={vault} />
             </>
           }
           scoreShare={roast?.scored ? { score: roast.score, headline: roast.roast.headline, token: roast.share.token } : null}
