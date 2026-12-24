@@ -1,3 +1,4 @@
+import { startWordsMissing } from "@/lib/start/start";
 import type { FlowState, FlowStep } from "./types";
 
 /** Pure rules for which step can show (spec 007 plan ADR-001, ADR-004). */
@@ -16,8 +17,8 @@ export function reachableStep(state: FlowState, wanted: FlowStep, questionIndex 
   const count = state.questions?.items.length ?? 0;
   const stay = (step: FlowStep): StepPosition => ({ step, questionIndex: state.questionIndex });
 
-  if (wanted === "post" && state.rewrite) return stay("post");
-  if ((wanted === "post" || wanted === "question") && count > 0) {
+  if ((wanted === "post" || wanted === "after") && state.rewrite) return stay(wanted);
+  if ((wanted === "post" || wanted === "after" || wanted === "question") && count > 0) {
     const index = wanted === "question" ? questionIndex : state.questionIndex;
     return { step: "question", questionIndex: Math.min(Math.max(0, Math.trunc(index) || 0), count - 1) };
   }
@@ -25,8 +26,16 @@ export function reachableStep(state: FlowState, wanted: FlowStep, questionIndex 
   return stay(wanted === "home" ? "home" : "draft");
 }
 
-/** The server refuses a rewrite with no answer at all, which is what keeps the post true. */
+function answersOnScreen(state: FlowState): string[] {
+  return (state.questions?.items ?? []).map((question) => (state.answers[question.id] ?? "").trim());
+}
+
+/** Words still needed before a card's answers can become a post; 0 when there is a draft. */
+export function wordsToGo(state: FlowState): number {
+  return state.questions?.start ? startWordsMissing(answersOnScreen(state)) : 0;
+}
+
+/** The server refuses a rewrite with no answer at all, or a card's answers with too few words: that keeps the post true. */
 export function canWriteNow(state: FlowState): boolean {
-  if (!state.questions) return false;
-  return state.questions.items.some((question) => (state.answers[question.id] ?? "").trim() !== "");
+  return answersOnScreen(state).some((answer) => answer !== "") && wordsToGo(state) === 0;
 }

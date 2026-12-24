@@ -1,3 +1,4 @@
+import { isStartId } from "@/lib/start/start";
 import type { FlowRewrite, FlowState, FlowStep, RewriteGiven } from "./types";
 
 /**
@@ -25,10 +26,10 @@ export type SavedFlow = Pick<
   "post" | "roastedPost" | "roast" | "questions" | "answers" | "rewrite" | "step" | "questionIndex" | "signIn" | "markOnLoad"
 >;
 
-const STEPS: readonly FlowStep[] = ["home", "draft", "marked", "question", "post"];
+const STEPS: readonly FlowStep[] = ["home", "draft", "marked", "question", "post", "after"];
 
 function isEmpty(state: FlowState): boolean {
-  return state.step === "home" && state.post === "" && state.roast === null;
+  return state.step === "home" && state.post === "" && state.roast === null && state.questions === null;
 }
 
 /** `key` is the active person's copy of FLOW_STORAGE_KEY (spec 033). */
@@ -85,6 +86,7 @@ function isQuestions(value: unknown): value is SavedFlow["questions"] {
   return (
     isRecord(value) &&
     typeof value.fallback === "boolean" &&
+    (value.start === undefined || isStartId(value.start)) &&
     Array.isArray(value.items) &&
     value.items.every(
       (item) =>
