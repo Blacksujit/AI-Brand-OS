@@ -3,8 +3,8 @@ app = "plainspoke"
 primary_region = "sin"
 
 [build.args]
-  # Becomes "production" only in the commit that moves plainspoke.sujit.top here.
-  CONTEXT = "staging"
+  # The live site. For a test copy, use another Fly app and pass --build-arg CONTEXT=staging.
+  CONTEXT = "production"
 
 [http_service]
   internal_port = 3000
