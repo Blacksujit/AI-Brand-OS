@@ -105,10 +105,10 @@ export function AccountMenu() {
       >
         {/* Both lines keep their height while empty: details that arrive late must not move the items under a click. */}
         <div className="border-b border-[var(--hairline)] px-4 pb-3 pt-1">
-          <p className="h-5 truncate text-sm text-foreground" title={view?.email ?? undefined}>
+          <p className="h-5 truncate text-base text-foreground" title={view?.email ?? undefined}>
             {view?.email}
           </p>
-          <p className="mt-1 h-5 truncate text-sm text-muted-foreground">{plan}</p>
+          <p className="mt-1 h-5 truncate text-base text-muted-foreground">{plan}</p>
         </div>
         <ul className="py-1">
           <li>

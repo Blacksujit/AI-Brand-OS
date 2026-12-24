@@ -57,12 +57,12 @@ export function RewriteResult({ result, text, onTextChange, paid, onLockedTap, p
   return (
     <div>
       <h3 className="text-2xl font-extrabold text-foreground">{copy.resultTitle}</h3>
-      {copy.resultNote && <p className="mt-2 text-sm text-muted-foreground">{copy.resultNote}</p>}
-      {result.voiced && <p className="mt-2 text-sm text-muted-foreground">{REDPEN_COPY.voicedNote(result.baseline)}</p>}
+      {copy.resultNote && <p className="mt-2 text-base text-muted-foreground">{copy.resultNote}</p>}
+      {result.voiced && <p className="mt-2 text-base text-muted-foreground">{REDPEN_COPY.voicedNote(result.baseline)}</p>}
 
       <div className="mt-6 grid gap-8 md:grid-cols-[minmax(0,1fr)_220px]">
         <div>
-          <label htmlFor="fix-rewrite" className="text-sm text-muted-foreground">
+          <label htmlFor="fix-rewrite" className="text-base text-muted-foreground">
             {REDPEN_COPY.editHint}
           </label>
           <textarea
@@ -70,7 +70,7 @@ export function RewriteResult({ result, text, onTextChange, paid, onLockedTap, p
             value={text}
             onChange={(event) => onTextChange(event.target.value)}
             rows={rowsFor(text)}
-            className="ruled-sheet mt-2 block w-full resize-y px-5 py-4 text-[17px] text-foreground sm:px-7"
+            className="ruled-sheet mt-2 block w-full resize-y px-4 py-4 text-lg text-foreground sm:px-6"
           />
           <SentenceSources sentences={result.sentences} answers={answers} facts={facts} edited={text !== result.post} />
         </div>
@@ -78,13 +78,13 @@ export function RewriteResult({ result, text, onTextChange, paid, onLockedTap, p
         <aside className="flex flex-col gap-4">
           {before !== null && after !== null && (
             <p className="flex items-baseline gap-3 text-muted-foreground">
-              <span className="text-sm">{REDPEN_COPY.beforeLabel}</span>
+              <span className="text-base">{REDPEN_COPY.beforeLabel}</span>
               <span className="pen-strike-bare text-3xl font-bold tabular-nums">{before}</span>
             </p>
           )}
           {after !== null && (
             <div>
-              <span className="text-sm text-muted-foreground">
+              <span className="text-base text-muted-foreground">
                 {before === null ? REDPEN_COPY.scoreLabel : REDPEN_COPY.afterLabel}
               </span>
               <PenScore score={after} verdict={scoreBand(after).title} />
@@ -95,7 +95,7 @@ export function RewriteResult({ result, text, onTextChange, paid, onLockedTap, p
               <p className={`font-hand -rotate-2 text-[30px] font-bold leading-none text-[var(--pen)]`}>
                 {REDPEN_COPY.checkTitle}: {result.unsupported.join(", ")}
               </p>
-              <p className="mt-2 text-sm text-muted-foreground">{copy.checkBody}</p>
+              <p className="mt-2 text-base text-muted-foreground">{copy.checkBody}</p>
             </div>
           )}
         </aside>
@@ -104,7 +104,7 @@ export function RewriteResult({ result, text, onTextChange, paid, onLockedTap, p
       <div className="mt-8">
         <NameNote names={result.names} />
         <PostActions text={text} />
-        <p className="mt-2 text-sm text-muted-foreground">{REDPEN_COPY.remaining(result.remaining, paid)}</p>
+        <p className="mt-2 text-base text-muted-foreground">{REDPEN_COPY.remaining(result.remaining, paid)}</p>
         <BetaNote supportEmail={siteConfig.supportEmail} />
       </div>
 

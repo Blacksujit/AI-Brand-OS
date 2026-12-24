@@ -5,6 +5,7 @@ import { signedInEmail } from "@/app/api/_shared/authServer";
 import { AccountSync } from "@/features/auth/components/AccountSync";
 import { ACCOUNT_COPY as copy } from "@/features/auth/copy";
 import { OfferShell } from "@/features/offer/components/OfferShell";
+import { DESK_ASIDE, DESK_COLUMNS } from "@/features/layout/styles";
 import { ACTION_ROW, LARGE_SOLID_BUTTON, PAGE_HEADING_SIZE, STEP_COLUMN, STEP_HEADING, TEXT_BUTTON } from "@/features/redpen/styles";
 
 export const metadata: Metadata = { title: "Account", robots: { index: false } };
@@ -23,6 +24,8 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
     <OfferShell>
       <div className={STEP_COLUMN}>
         <h1 className={`font-display uppercase ${STEP_HEADING} ${PAGE_HEADING_SIZE}`}>{copy.title}</h1>
+        <div className={DESK_COLUMNS}>
+        <div>
         {justSignedIn && (
           <p role="status" className="mt-6 text-lg font-bold text-foreground">
             {copy.welcome}
@@ -39,15 +42,19 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
           </form>
         </div>
         <div className={ACTION_ROW}>
-          <Link href="/home" className={`${LARGE_SOLID_BUTTON} w-full sm:w-auto`}>
+          <Link href="/home" className={`${LARGE_SOLID_BUTTON} w-full desk:w-auto`}>
             {copy.openWorkspace}
           </Link>
           <Link href="/brief" className={TEXT_BUTTON}>
             {copy.openBrief}
           </Link>
         </div>
-        <p className="mt-10 max-w-[52ch] text-muted-foreground">{copy.note}</p>
-        <AccountSync />
+        <p className="mt-8 max-w-[52ch] text-muted-foreground">{copy.note}</p>
+        </div>
+        <div className={DESK_ASIDE}>
+          <AccountSync />
+        </div>
+        </div>
       </div>
     </OfferShell>
   );

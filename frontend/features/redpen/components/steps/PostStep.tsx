@@ -75,10 +75,18 @@ export function PostStep(props: PostStepProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [threadsDrawn, setThreadsDrawn] = useState(false);
   const editorRef = useRef<HTMLTextAreaElement>(null);
+  const toolsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setOrigin(window.location.origin);
   }, []);
+
+  // The panel opens under everything else, out of the window: without this the tap looks dead.
+  useEffect(() => {
+    if (!toolsOpen) return;
+    toolsRef.current?.focus({ preventScroll: true });
+    toolsRef.current?.scrollIntoView({ block: "start" });
+  }, [toolsOpen]);
 
   const lines = useMemo(() => postLines(text, result), [text, result]);
   const cards = useMemo(() => sourceCards(lines, { draft, answers, facts }, VOICE_STOPWORDS), [lines, draft, answers, facts]);
@@ -218,7 +226,11 @@ export function PostStep(props: PostStepProps) {
           <BetaNote supportEmail={siteConfig.supportEmail} />
         </div>
       </div>
-      {toolsOpen && <div className="mb-6 mt-6 space-y-12">{tools}</div>}
+      {toolsOpen && (
+        <div ref={toolsRef} tabIndex={-1} className="mb-6 mt-6 scroll-mt-6 space-y-12 focus:outline-none">
+          {tools}
+        </div>
+      )}
     </JourneyScreen>
   );
 }

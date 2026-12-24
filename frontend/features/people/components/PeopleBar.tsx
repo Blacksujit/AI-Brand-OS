@@ -32,7 +32,7 @@ export function PeopleBar({ people, canAdd }: PeopleBarProps) {
   }
 
   return (
-    <div className="border-b border-[var(--hairline)] pb-4 text-sm text-foreground">
+    <div className="border-b border-[var(--hairline)] pb-4 text-base text-foreground">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <label htmlFor={selectId} className="font-bold">
           {PEOPLE_COPY.label}
@@ -41,7 +41,7 @@ export function PeopleBar({ people, canAdd }: PeopleBarProps) {
           id={selectId}
           value={active.id}
           onChange={(event) => people.switchTo(event.target.value)}
-          className="min-h-[44px] rounded-[4px] border border-foreground bg-transparent px-3 py-2 text-foreground sm:min-h-[36px]"
+          className="min-h-[44px] rounded-[4px] border border-foreground bg-transparent px-3 py-2 text-foreground"
         >
           {people.people.map((person) => (
             <option key={person.id} value={person.id}>

@@ -48,7 +48,7 @@ export function StartStep({ headingRef, onStart, lostBy, open, onReturn, onDraft
       perch={<p className="self-end pb-2 font-hand text-[32px] leading-10 text-[var(--pen)] desk:hidden">{copy.pickOne}</p>}
       dock={!desk && draft}
     >
-      <ul className="grid gap-2 desk:grid-cols-3 desk:gap-6">
+      <ul className="grid gap-3 desk:grid-cols-3 desk:gap-6">
         {START_IDS.map((start) => (
           <li key={start}>
             <button

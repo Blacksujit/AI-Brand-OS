@@ -9,3 +9,11 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# Sign-in only works on plainspoke.sujit.top, so the old Netlify address sends people there (path and query are kept).
+# Name the exact host: a bare "/*" would loop on the real site and would redirect staging and previews too.
+[[redirects]]
+  from = "https://plainspoke.netlify.app/*"
+  to = "https://plainspoke.sujit.top/:splat"
+  status = 301
+  force = true

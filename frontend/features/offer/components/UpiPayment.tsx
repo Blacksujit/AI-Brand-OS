@@ -5,6 +5,8 @@ import type { PayableItem } from "@/features/offer/content";
 import { buildUpiUri } from "@/lib/payments/upi";
 
 interface UpiPaymentProps {
+  /** In the narrow second column, so the code sits above the steps at every width. */
+  beside?: boolean;
   item: PayableItem;
   upiId: string;
   payeeName: string;
@@ -27,7 +29,7 @@ function utrMailto(email: string, item: PayableItem): string {
  * UPI ID, QR code and proof-of-payment steps for one UPI payment (spec 04 §9.1 U2-U4). Rendered on the server.
  * The URI goes into the QR code only, never into a link: UPI apps declined it when opened from the page (decision 9).
  */
-export async function UpiPayment({ item, upiId, payeeName, supportEmail }: UpiPaymentProps) {
+export async function UpiPayment({ beside = false, item, upiId, payeeName, supportEmail }: UpiPaymentProps) {
   const uri = buildUpiUri({
     payeeId: upiId,
     payeeName,
@@ -49,7 +51,7 @@ export async function UpiPayment({ item, upiId, payeeName, supportEmail }: UpiPa
   const amount = `₹${formatInr(item.amountInr)}`;
 
   return (
-    <div className="grid gap-8 md:grid-cols-[280px_1fr] md:items-start">
+    <div className={`grid gap-8 ${beside ? "" : "desk:grid-cols-[280px_1fr] desk:items-start"}`}>
       {/* Black on white, outside the paper palette, so every camera reads it. */}
       <figure className="order-last mx-auto w-full max-w-[280px] border border-foreground bg-white p-2 md:order-none md:mx-0">
         {/* SVG built by the qrcode library from our own URI: no user input reaches it. */}
@@ -58,17 +60,17 @@ export async function UpiPayment({ item, upiId, payeeName, supportEmail }: UpiPa
           aria-label={`UPI QR code to pay ${amount} to ${upiId}`}
           dangerouslySetInnerHTML={{ __html: qrSvg }}
         />
-        <figcaption className="mt-1 text-center text-sm font-bold text-black">{amount}</figcaption>
+        <figcaption className="mt-1 text-center text-base font-bold text-black">{amount}</figcaption>
         <a
           href={qrPng}
           download="plainspoke-upi-qr.png"
-          className="mt-2 flex min-h-[44px] items-center justify-center border border-black text-sm font-bold text-black underline-offset-4 hover:underline"
+          className="mt-2 flex min-h-[44px] items-center justify-center border border-black text-base font-bold text-black underline-offset-4 hover:underline"
         >
           Save QR code
         </a>
       </figure>
 
-      <ol className="list-decimal space-y-5 pl-5 leading-relaxed">
+      <ol className="list-decimal space-y-4 pl-4 leading-relaxed">
         <li>
           <span className="md:hidden">
             Copy this UPI ID. Or save the QR code below, then open your UPI app&apos;s scanner and pick the image from
@@ -86,7 +88,7 @@ export async function UpiPayment({ item, upiId, payeeName, supportEmail }: UpiPa
         <li>
           Email us the UTR (the 12-digit transaction ID in your UPI app).{" "}
           {supportEmail ? (
-            <a href={utrMailto(supportEmail, item)} className="inline-flex min-h-[44px] items-center font-bold underline underline-offset-4 sm:min-h-0">
+            <a href={utrMailto(supportEmail, item)} className="inline-flex min-h-[44px] items-center font-bold underline underline-offset-4">
               Paid? Email us your UTR
             </a>
           ) : null}

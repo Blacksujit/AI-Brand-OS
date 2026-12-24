@@ -31,8 +31,8 @@ interface LivePenInputProps {
 const MIN_ROWS = 7;
 /** Shared by the mirror and the textarea: any difference here misaligns the marks. */
 const TEXT_BOX = {
-  card: "px-5 py-4 text-[17px] whitespace-pre-wrap break-words",
-  sheet: "px-5 py-4 text-[18px] whitespace-pre-wrap break-words sm:px-7",
+  card: "px-4 py-4 text-lg whitespace-pre-wrap break-words",
+  sheet: "px-4 py-4 text-[18px] whitespace-pre-wrap break-words sm:px-6",
   inset: "text-[18px] whitespace-pre-wrap break-words",
 };
 const SHEET_EDGE = {
@@ -116,11 +116,11 @@ export function LivePenInput({ id, value, onChange, inputRef, maxLength, placeho
         {overlay}
       </div>
       {look !== "card" ? (
-        <p aria-live="polite" className="mt-2 text-sm tabular-nums text-muted-foreground empty:hidden">
+        <p aria-live="polite" className="mt-2 text-base tabular-nums text-muted-foreground empty:hidden">
           {value.length >= maxLength * NEAR_LIMIT ? REDPEN_COPY.nearLimit(value.length, maxLength) : null}
         </p>
       ) : (
-        <div className="mt-2 flex items-baseline justify-between gap-4 text-sm tabular-nums text-muted-foreground">
+        <div className="mt-2 flex items-baseline justify-between gap-4 text-base tabular-nums text-muted-foreground">
           <span aria-live="polite">
             {value.trim() ? (scorable ? REDPEN_COPY.liveScore(report.score, markedCount) : feedback) : ""}
           </span>

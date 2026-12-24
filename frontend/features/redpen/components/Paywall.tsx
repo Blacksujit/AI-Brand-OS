@@ -38,13 +38,13 @@ export function Paywall({ initialCode, onUseCode, busy, error, copy, autoFocus =
   }, [autoFocus]);
 
   return (
-    <section aria-label={copy.paywallTitle} className="max-w-3xl border border-foreground bg-[var(--sheet)] p-6 sm:p-8">
+    <section aria-label={copy.paywallTitle} className="max-w-[752px] border border-foreground bg-[var(--sheet)] p-6 desk:p-8">
       <h3 ref={titleRef} tabIndex={-1} className="text-2xl font-extrabold text-foreground focus:outline-none">
         {copy.paywallTitle}
       </h3>
       <p className="mt-2 text-muted-foreground">{copy.paywallBody}</p>
       <p className="mt-2 font-semibold text-foreground">{REDPEN_COPY.paywallPrice(payableItems["pro-month"].amountInr)}</p>
-      <Link href="/pricing" className={`${LARGE_SOLID_BUTTON} mt-5 w-full sm:w-auto`}>
+      <Link href="/pricing" className={`${LARGE_SOLID_BUTTON} mt-4 w-full desk:w-auto`}>
         {REDPEN_COPY.paywallLink}
       </Link>
 
@@ -57,11 +57,11 @@ export function Paywall({ initialCode, onUseCode, busy, error, copy, autoFocus =
           busy={busy}
         />
       </div>
-      <p aria-live="polite" className="mt-3 min-h-5 text-sm text-muted-foreground">
+      <p aria-live="polite" className="mt-3 min-h-5 text-base text-muted-foreground">
         {busy ? REDPEN_COPY.codeBusy : ""}
       </p>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-[var(--pen)]">
+        <p role="alert" className="mt-3 text-base text-[var(--pen)]">
           {error}
         </p>
       )}

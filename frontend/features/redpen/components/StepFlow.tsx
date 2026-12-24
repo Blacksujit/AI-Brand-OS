@@ -336,7 +336,7 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
 
   return (
     <section id="roast" className="theme-paper bg-background text-foreground">
-      <div className={`${landing ? "mx-auto w-full max-w-5xl px-6" : JOURNEY_COLUMN} pt-6 empty:hidden`}>
+      <div className={`${JOURNEY_COLUMN} pt-6 empty:hidden`}>
         <PeopleBar people={people} canAdd={accessCode.trim() !== ""} />
       </div>
       <div key={`${busy ?? ""}|${paywall ?? ""}|${markFailed}|${step}|${questionIndex}`} className="step-enter">

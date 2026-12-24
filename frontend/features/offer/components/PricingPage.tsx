@@ -5,11 +5,12 @@ import { PayButton } from "@/features/offer/components/PayButton";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 import { formatInr, PlanRow, Price } from "@/features/offer/components/PlanRow";
 import { ProPurchase } from "@/features/offer/components/ProPurchase";
-import { OUTLINE_BUTTON, PAGE_HEADING_SIZE, TEXT_BUTTON } from "@/features/redpen/styles";
+import { JOURNEY_COLUMN } from "@/features/layout/styles";
+import { LARGE_OUTLINE_BUTTON, PAGE_HEADING_SIZE, STEP_COLUMN, TEXT_BUTTON } from "@/features/redpen/styles";
 
 function Pricing() {
   return (
-    <section className="mx-auto max-w-5xl px-6 pb-16 pt-10 sm:pt-16">
+    <section className={STEP_COLUMN}>
       <h1 className={`font-display uppercase text-foreground ${PAGE_HEADING_SIZE}`}>
         Post like you, every week.
       </h1>
@@ -18,10 +19,10 @@ function Pricing() {
         days, each ready for LinkedIn, X and Threads. {chargePromise}
       </p>
 
-      <div className="mt-12 border-b border-[var(--hairline)]">
+      <div className="mt-8 flex flex-col gap-6">
         <PlanRow name={freePlan.name} audience={freePlan.audience} summary={freePlan.summary} includes={freePlan.includes}>
           <Price inr={0} />
-          <Link href="/" className={`${OUTLINE_BUTTON} mt-5 w-full`}>
+          <Link href="/" className={`${LARGE_OUTLINE_BUTTON} mt-4 w-full`}>
             Write a post free
           </Link>
         </PlanRow>
@@ -32,9 +33,9 @@ function Pricing() {
 
         <PlanRow name="Founding seat" summary={foundingSeat.summary}>
           <Price inr={foundingSeat.priceInr} per="for 12 months, paid by UPI" />
-          <p className="mt-2 text-sm font-bold">{seatsLine()}</p>
+          <p className="mt-2 text-base font-bold">{seatsLine()}</p>
           {isSoldOut(foundingSeat.item) ? null : (
-            <div className="mt-5">
+            <div className="mt-4">
               <PayButton item={foundingSeat.item} label={`Pay ₹${formatInr(foundingSeat.priceInr)}`} variant="outline" />
             </div>
           )}
@@ -47,11 +48,11 @@ function Pricing() {
 
 function Faq() {
   return (
-    <section id="faq" className="mx-auto max-w-5xl scroll-mt-12 px-6 pb-20">
-      <h2 className="font-display text-3xl uppercase sm:text-4xl">Questions</h2>
-      <dl className="mt-6 max-w-3xl divide-y divide-[var(--hairline)]">
+    <section id="faq" className={`${JOURNEY_COLUMN} scroll-mt-12 pb-[72px]`}>
+      <h2 className="font-display text-[32px] uppercase leading-9">Questions</h2>
+      <dl className="mt-6 max-w-[752px] divide-y divide-[var(--hairline)]">
         {faqs.map((item) => (
-          <div key={item.q} className="py-5">
+          <div key={item.q} className="py-4">
             <dt className="font-semibold">{item.q}</dt>
             <dd className="mt-2 leading-relaxed text-muted-foreground">
               {item.a}

@@ -26,7 +26,7 @@ export function VaultSavePrompt({ savedFor, onSave, storageRefused }: VaultSaveP
             <p aria-live="polite" className="text-foreground">
               {counts.added > 0 ? VAULT_COPY.save.saved(counts.added) : VAULT_COPY.save.alreadySaved}
               {counts.added > 0 && storageRefused && (
-                <span className="mt-1 block text-sm text-muted-foreground">{VAULT_COPY.save.notStored}</span>
+                <span className="mt-1 block text-base text-muted-foreground">{VAULT_COPY.save.notStored}</span>
               )}
             </p>
           )}

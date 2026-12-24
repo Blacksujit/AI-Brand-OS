@@ -59,13 +59,13 @@ export function VoiceSheet({ profile, maxPosts, onSave, onRemove, onRewriteInVoi
   }
 
   const problemNote = problem && (
-    <p role="alert" className="mt-4 text-sm text-[var(--pen)]">
+    <p role="alert" className="mt-4 text-base text-[var(--pen)]">
       {voiceProblemMessage(problem, maxPosts)}
     </p>
   );
 
   return (
-    <div className="max-w-3xl border border-foreground bg-[var(--sheet)] p-6 sm:p-8">
+    <div className="max-w-[752px] border border-foreground bg-[var(--sheet)] p-6 desk:p-8">
       <h3 className="text-2xl font-extrabold text-foreground">
         {showForm ? VOICE_COPY.title : VOICE_COPY.savedTitle}
       </h3>
@@ -73,10 +73,10 @@ export function VoiceSheet({ profile, maxPosts, onSave, onRemove, onRewriteInVoi
       {showForm ? (
         <form onSubmit={submit}>
           <p className="mt-2 max-w-[60ch] text-muted-foreground">{VOICE_COPY.body}</p>
-          <ol className="mt-6 space-y-5">
+          <ol className="mt-6 space-y-4">
             {drafts.map((draft, index) => (
               <li key={index}>
-                <label htmlFor={`voice-post-${index}`} className="text-sm text-muted-foreground">
+                <label htmlFor={`voice-post-${index}`} className="text-base text-muted-foreground">
                   {VOICE_COPY.postLabel(index)}
                 </label>
                 <textarea
@@ -98,7 +98,7 @@ export function VoiceSheet({ profile, maxPosts, onSave, onRemove, onRewriteInVoi
               </button>
             )}
             {maxPosts < VOICE_LIMITS.proPosts && drafts.length >= maxPosts && (
-              <p className="text-sm text-muted-foreground">{VOICE_COPY.proNote}</p>
+              <p className="text-base text-muted-foreground">{VOICE_COPY.proNote}</p>
             )}
           </div>
           {problemNote}
@@ -119,7 +119,7 @@ export function VoiceSheet({ profile, maxPosts, onSave, onRemove, onRewriteInVoi
             {VOICE_COPY.summary(profile.exemplars.length, Math.round(profile.stats.avgSentenceWords))}
           </p>
           {profile.stats.signatureWords.length > 0 && (
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 text-base text-muted-foreground">
               {VOICE_COPY.signatureLabel}{" "}
               <span className="text-foreground">{profile.stats.signatureWords.join(", ")}</span>
             </p>

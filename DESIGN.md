@@ -41,6 +41,11 @@ Also banned: eyebrow labels, section numbers, em-dashes in UI copy, filler words
 Founder's rule (2026-12-24): buttons, spacing and layout match on every screen and at every width. Drawn on the onboarding canvas, page "Journey".
 
 - **Spacing**: 4 8 12 16 24 32 48 72. No other margin, padding or gap.
+- **One map for every page**, landing, pricing, pay, sign-in and legal included (2026-12-24). `JOURNEY_COLUMN` is the only centred column, so the left edge never moves between pages: 24px on phones, 120px at 1440. One header (60px and a hairline, no tagline), one page headline size (40, 56, 80), one footer.
+- **Second column on any page**: `DESK_COLUMNS` and `DESK_ASIDE` (752 and 400, 48 between). Reading text stops at 752px.
+- **Two button heights at every width**: 52px with 18px text (`LARGE_*`), 44px with 16px text (the rest, and links standing alone). Buttons offered side by side or in one list share a height.
+- **Looks tappable, is tappable**: a box with an ink edge is a button, a field or a sheet. Labels have no box. Signed in, every page has the same three links (header, or tab bar on phones).
+- **Order of work**: place the screen on this map first, in code, then draw on top of it. A drawing never brings its own widths or gaps. `features/layout/spacing.test.ts` fails when a page leaves the map.
 - **One column** under 1200px: 24px sides, 560px wide at most, centred.
 - **Same skeleton on every journey screen**, top to bottom:
   1. Header, 60px and a hairline.

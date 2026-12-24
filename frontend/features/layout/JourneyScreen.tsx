@@ -1,7 +1,7 @@
 import { useId, type ReactNode, type RefObject } from "react";
 import { BirdArt } from "@/features/bird/BirdArt";
 import { TabBar } from "@/features/layout/TabBar";
-import { JOURNEY_COLUMN } from "@/features/layout/styles";
+import { DESK_COLUMNS, JOURNEY_COLUMN } from "@/features/layout/styles";
 
 const SHORT_TITLE = "max-w-[8.6em] text-[40px] leading-none max-[359px]:text-[36px] max-[359px]:leading-10 md:text-[56px] desk:text-[80px] desk:tracking-normal";
 /** From 768px the bird reaches up beside the last line, so the text stops before it. */
@@ -40,7 +40,7 @@ export function JourneyScreen({ title, headingRef, longTitle = false, progress, 
     // 61px: the header and its hairline. The dock then reaches the bottom of the window on short screens too.
     <div className="journey flex min-h-[calc(100dvh-61px)] flex-col text-lg leading-6 text-foreground">
       <div className={`${JOURNEY_COLUMN} flex flex-1 flex-col`}>
-        <div ref={stage?.ref} className={`relative flex flex-1 flex-col ${stage ? "[container-type:inline-size]" : ""} ${aside ? "desk:grid desk:grid-cols-[minmax(0,752fr)_minmax(0,400fr)] desk:gap-12" : ""}`}>
+        <div ref={stage?.ref} className={`relative flex flex-1 flex-col ${stage ? "[container-type:inline-size]" : ""} ${aside ? DESK_COLUMNS : ""}`}>
           <div className="flex min-w-0 flex-1 flex-col pt-6 desk:py-12">
             <div className={longTitle ? "min-h-20 md:min-h-28 desk:min-h-40" : "h-20 md:h-28 desk:h-40"}>
               {progress && <div className="flex h-10 items-center justify-between gap-4 md:h-14 desk:h-[72px]">{progress}</div>}
