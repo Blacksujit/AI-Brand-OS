@@ -2,7 +2,7 @@
 
 import { useEffect, useReducer, useRef, type ReactNode } from "react";
 import { flowReducer, INITIAL_FLOW_STATE } from "@/lib/flow/reducer";
-import { canWriteNow } from "@/lib/flow/steps";
+import { canWriteNow, lostByStarting, wordsToGo } from "@/lib/flow/steps";
 import { googleSignInHref } from "@/lib/auth/redirects";
 import { REDPEN_COPY } from "@/features/redpen/copy";
 import { JOURNEY_COLUMN } from "@/features/layout/styles";
@@ -14,12 +14,14 @@ import { useHeadingFocus } from "@/features/redpen/useHeadingFocus";
 import { useStepHistory } from "@/features/redpen/useStepHistory";
 import { Paywall } from "@/features/redpen/components/Paywall";
 import { HomeStep } from "@/features/redpen/components/steps/HomeStep";
+import { StartStep } from "@/features/redpen/components/steps/StartStep";
 import { DraftStep } from "@/features/redpen/components/steps/DraftStep";
 import { MarkedStep } from "@/features/redpen/components/steps/MarkedStep";
 import { WaitStep } from "@/features/redpen/components/steps/WaitStep";
 import { WritingStep } from "@/features/redpen/components/steps/WritingStep";
 import { QuestionStep } from "@/features/redpen/components/steps/QuestionStep";
 import { PostStep } from "@/features/redpen/components/steps/PostStep";
+import { AfterStep } from "@/features/redpen/components/steps/AfterStep";
 import { LimitStep } from "@/features/redpen/components/steps/LimitStep";
 import { MarkFailedStep } from "@/features/redpen/components/steps/MarkFailedStep";
 import { SignInStep } from "@/features/redpen/components/steps/SignInStep";
@@ -34,7 +36,7 @@ import { useRecentPosts } from "@/features/posts/useRecentPosts";
 import { VaultSheet } from "@/features/vault/components/VaultSheet";
 
 /**
- * The homepage flow, one screen per step (spec 007): Home, Draft, Marked, questions one at a time, Post.
+ * The homepage flow, one screen per step (spec 007): Home, Draft, Marked, questions one at a time, Post, After.
  * The step comes from the reducer; Back and Forward follow it (useStepHistory) and a reload keeps the tab's work
  * (useFlowPersistence). Waits, the limit screen and the failed screens are drawn over the step they belong to.
  * `landing` is true on `/`, whose first screen keeps the landing page's width.
@@ -227,6 +229,24 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
           }
           scoreShare={roast?.scored ? { score: roast.score, headline: roast.roast.headline, token: roast.share.token } : null}
           onStartOver={() => dispatch({ type: "reset" })}
+          onDone={() => dispatch({ type: "goTo", step: "after" })}
+        />
+      );
+    }
+
+    if (step === "after" && rewrite) {
+      return (
+        <AfterStep
+          headingRef={headingRef}
+          rewrite={rewrite}
+          free={free}
+          posts={recent.posts}
+          answers={rewriteAnswers}
+          facts={vault.facts}
+          onKeep={() => vault.saveAnswers(rewriteAnswers)}
+          storageRefused={vault.storageRefused}
+          onBack={() => dispatch({ type: "goTo", step: "post" })}
+          onStartOver={() => dispatch({ type: "reset" })}
         />
       );
     }
@@ -247,6 +267,7 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
             onSkip={() => dispatch({ type: "skip" })}
             onBack={() => dispatch({ type: "goTo", step: "question", questionIndex: questionIndex - 1 })}
             canWriteNow={canWriteNow(state)}
+            wordsToGo={wordsToGo(state)}
             onWrite={() => void runRewrite()}
             fallback={questions.fallback}
             busy={busy !== null}
@@ -284,8 +305,22 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
       );
     }
 
+    if (!landing) {
+      return (
+        <StartStep
+          headingRef={headingRef}
+          onStart={(start) => dispatch({ type: "started", start })}
+          lostBy={(start) => lostByStarting(state, start)}
+          open={rewrite ? rewrite.text.trim() || rewrite.result.post : roastedPost}
+          onReturn={() => dispatch({ type: "goTo", step: rewrite ? "post" : "question" })}
+          onDraft={() => dispatch({ type: "goTo", step: "draft" })}
+          onCode={(code) => dispatch({ type: "codeLoaded", code })}
+        />
+      );
+    }
+
     return (
-      <div className={landing ? STEP_COLUMN : `${JOURNEY_COLUMN} py-12`}>
+      <div className={STEP_COLUMN}>
         <HomeStep
           headingRef={headingRef}
           inputRef={inputRef}

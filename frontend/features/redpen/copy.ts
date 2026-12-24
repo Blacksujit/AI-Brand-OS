@@ -145,6 +145,21 @@ export const STEP_COPY = {
     yourDraft: "Your draft",
     yourAnswers: "What you told us",
   },
+  start: {
+    title: "What happened this week?",
+    pickOne: "pick one",
+    cards: {
+      fixed: { title: "I fixed something", line: "A slow job, a bug, a mess" },
+      finished: { title: "I finished something", line: "Big or small" },
+      learned: { title: "I learned something", line: "Even the hard way" },
+    },
+    haveDraft: "I have a draft",
+    /** Said before a card replaces the post finished in this tab. */
+    finished: {
+      line: (start: string) => `“${start}” is your finished post. Starting another replaces it.`,
+      back: "Back to your post",
+    },
+  },
   question: {
     of: (n: number, m: number) => `Question ${n} of ${m}`,
     next: "Next",
@@ -156,6 +171,7 @@ export const STEP_COPY = {
     writeNow: "Write it now",
     skipAndWrite: "Skip and write",
     needOne: "Answer at least one, even in a few words.",
+    needWords: (words: number) => (words === 1 ? "One more word and we can write it." : `About ${words} more words and we can write it. Any answer counts.`),
   },
   post: {
     title: "Your post",
@@ -179,6 +195,19 @@ export const STEP_COPY = {
     savedTools: "Saved facts and voice",
     briefLink: "Turn your week into posts: Monday brief (Pro)",
     startOver: "Start with another post",
+    done: "I'm done with this post",
+  },
+  after: {
+    firstWeek: "Week one, done.",
+    week: "Done this week.",
+    done: "That one's done.",
+    kept: (count: number) => `We kept ${count} ${count === 1 ? "fact" : "facts"} for next time`,
+    channels: "Also for X and Threads",
+    seePro: "See Pro",
+    partOfPro: (price: number) => `Part of Pro, ₹${price} for 30 days`,
+    home: "See my home",
+    back: "Back to the post",
+    another: "Start another post",
   },
   limit: {
     /** Counts the posts only when that many are listed under it. */

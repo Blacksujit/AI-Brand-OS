@@ -121,6 +121,18 @@ export function factsFromAnswers(answers: readonly AskedAnswer[], now: string, n
   return facts;
 }
 
+/** The saved facts that are these answers. One whose text was edited since is no longer the same answer. */
+export function factsOfAnswers(facts: readonly Fact[], answers: readonly AskedAnswer[]): Fact[] {
+  const given = new Set(answers.map(({ ask, answer }) => factKey({ question: ask, text: answer })));
+  return facts.filter((fact) => given.has(factKey(fact)));
+}
+
+/** How many of these answers are not saved yet. */
+export function answersToKeep(facts: readonly Fact[], answers: readonly AskedAnswer[]): number {
+  const saved = new Set(facts.map(factKey));
+  return answers.filter(({ ask, answer }) => answer.trim() !== "" && !saved.has(factKey({ question: ask, text: answer }))).length;
+}
+
 /** What one save or import did; the UI shows these counts and opens the paywall when `notKept > 0`. */
 export interface AddFactsResult {
   vault: Vault;

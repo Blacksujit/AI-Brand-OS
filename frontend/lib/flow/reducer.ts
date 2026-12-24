@@ -1,4 +1,5 @@
 import { reachableStep } from "@/lib/flow/steps";
+import { startQuestions } from "@/lib/start/start";
 import type { FlowAction, FlowPhase, FlowState } from "./types";
 
 /** Pure state machine for the homepage red-pen flow (spec 05 §6). Side effects (fetch, scroll, storage) stay in the component. */
@@ -74,6 +75,24 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
       };
     case "roastSucceeded":
       return { ...state, ...CLEARED_FIX, roast: action.roast, roastedPost: action.post, busy: null, step: "marked" };
+    case "started":
+      // The card already open: its answers, and a post written from them, are still good.
+      if (state.questions?.start === action.start) {
+        return { ...state, paywall: null, rejectedCode: "", codeNotice: null, error: null, signIn: false, markFailed: false, step: "question", questionIndex: 0 };
+      }
+      return {
+        ...state,
+        ...CLEARED_FIX,
+        // Ids are unique per card, so looking at another card loses nothing. A typed draft stays in `post`.
+        answers: state.questions?.start && !state.rewrite ? state.answers : {},
+        roast: null,
+        roastedPost: "",
+        questions: { items: startQuestions(action.start), fallback: false, start: action.start },
+        codeNotice: null,
+        error: null,
+        markFailed: false,
+        step: "question",
+      };
     case "questionsStarted":
       return { ...state, busy: "questions", error: null };
     case "questionsSucceeded":

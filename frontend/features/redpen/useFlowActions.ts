@@ -12,7 +12,7 @@ import { DEFAULT_VOICE_METRICS } from "@/lib/voice/metrics";
 import type { VoiceProfileState } from "@/features/voice/useVoiceProfile";
 import type { FactVaultState } from "@/features/vault/useFactVault";
 import type { RecentPostsState } from "@/features/posts/useRecentPosts";
-import type { FixAnswer, FixRewriteRequest } from "@/lib/fix/schema";
+import type { FixAnswer, FixRewriteRequest, FixStartRequest } from "@/lib/fix/schema";
 import { rewriteWithSavedCode, type RewriteResult as RewriteOutcome } from "@/lib/fix/savedCode";
 import { selectFacts, toRewriteFacts } from "@/lib/vault/select";
 import { VAULT_LIMITS, type Fact } from "@/lib/vault/vault";
@@ -87,7 +87,7 @@ export function useFlowActions({ state, dispatch, vault, voice, recent, onLanded
   }
 
   /** Sends with the saved code, or without one if the server refuses it. Returns the code that counted. */
-  async function sendWithSavedCode(request: FixRewriteRequest): Promise<{ outcome: RewriteOutcome; code: string }> {
+  async function sendWithSavedCode(request: FixRewriteRequest | FixStartRequest): Promise<{ outcome: RewriteOutcome; code: string }> {
     const { outcome, codeProblem } = await rewriteWithSavedCode(rewritePost, request);
     if (!codeProblem) return { outcome, code: request.accessCode ?? "" };
     // An unknown code stays saved: the mistake may be in our list of codes, and the next visit tries it again.
@@ -104,11 +104,13 @@ export function useFlowActions({ state, dispatch, vault, voice, recent, onLanded
     const from = typed?.at ?? "fixes";
     dispatch({ type: "rewriteStarted" });
     const sent = questions.items.map((question) => ({ ...question, answer: (answers[question.id] ?? "").trim() }));
-    const chosen = selectFacts(vault.facts, roastedPost, VAULT_LIMITS.perRequest, VOICE_STOPWORDS);
+    const { start } = questions;
+    // With no draft, the answers say what the post is about.
+    const about = start ? sent.map(({ answer }) => answer).join("\n") : roastedPost;
+    const chosen = selectFacts(vault.facts, about, VAULT_LIMITS.perRequest, VOICE_STOPWORDS);
     const facts = toRewriteFacts(chosen);
-    const request: FixRewriteRequest = {
-      post: roastedPost,
-      answers: sent,
+    const request: FixRewriteRequest | FixStartRequest = {
+      ...(start ? { start, answers: sent.map(({ id, answer }) => ({ id, answer })) } : { post: roastedPost, answers: sent }),
       accessCode: (typed?.code ?? accessCode.trim()) || undefined,
       voice: voice.profile
         ? { exemplars: promptExemplars(voice.profile, DEFAULT_VOICE_METRICS), stats: voice.profile.stats }

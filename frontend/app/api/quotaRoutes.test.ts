@@ -134,6 +134,44 @@ test("free rewrites count down per account, from any address, and do not reset",
   assert.equal((await sendFree("10.2.0.1", "acct-b")).body.remaining, 2);
 });
 
+const START = {
+  start: "fixed",
+  answers: [
+    { id: "fixed-1", answer: "Closing the books took 9 days." },
+    { id: "fixed-2", answer: "One shared checklist. Boring." },
+    { id: "fixed-3", answer: "4 days now. Priya wrote it." },
+  ],
+};
+
+test("a post from a start card uses the same sign-in and free posts as a rewrite", async () => {
+  const signedOut = await send(rewrite, START, "10.2.2.1");
+  assert.deepEqual([signedOut.status, signedOut.body.error, modelCalls], [401, "signin", 0]);
+  assert.equal((await sendFree("10.2.2.1", "acct-start")).body.remaining, 2);
+  const started = await send(rewrite, START, "10.2.2.2", sessionCookie("acct-start"));
+  assert.deepEqual([started.status, started.body.remaining, started.body.before], [200, 1, null]);
+  assert.match(String(started.body.promptVersion), /^start-/);
+});
+
+test("start answers too thin, unreadable or for another card are refused before a post is used", async () => {
+  const cookie = sessionCookie("acct-start-bad");
+  const thin = await send(rewrite, { ...START, answers: START.answers.slice(1, 2) }, "10.2.2.3", cookie);
+  assert.deepEqual([thin.status, thin.body.error], [400, "validation"]);
+  const junk = { ...START, answers: [{ id: "fixed-1", answer: "asdf ghjk qwer zxcv asdf hjkl qwer tyui zxcv bnmn sdfg" }] };
+  assert.equal((await send(rewrite, junk, "10.2.2.3", cookie)).status, 422);
+  assert.equal((await send(rewrite, { ...START, start: "learned" }, "10.2.2.3", cookie)).status, 400);
+  assert.equal(modelCalls, 0);
+  assert.equal((await sendFree("10.2.2.3", "acct-start-bad")).body.remaining, 2);
+});
+
+test("a start card whose model call fails uses no free post", async () => {
+  modelWorks = false;
+  const cookie = sessionCookie("acct-start-fail");
+  for (let i = 0; i < 4; i++) assert.equal((await send(rewrite, START, "10.2.2.4", cookie)).status, 503);
+  modelWorks = true;
+  const written = await send(rewrite, START, "10.2.2.4", cookie);
+  assert.deepEqual([written.status, written.body.remaining], [200, 2]);
+});
+
 const sendAllowance = (body: object, cookie?: string) => send(allowance, body, "10.9.0.1", cookie);
 
 test("allowance: signed out or forged, no code -> sign in; nothing counted, no model", async () => {

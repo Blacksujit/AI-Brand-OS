@@ -3,6 +3,7 @@ import type {
   FixQuestionsResponse,
   FixRewriteRequest,
   FixRewriteResponse,
+  FixStartRequest,
 } from "@/lib/fix/schema";
 import type { RewriteResult } from "@/lib/fix/savedCode";
 
@@ -31,8 +32,8 @@ export async function fetchQuestions(post: string): Promise<QuestionsResult> {
   }
 }
 
-/** Rewrites the post with only the author's facts. Status 402: no fixes left (free or on the code), or an ended code. 0: network failure. */
-export async function rewritePost(request: FixRewriteRequest): Promise<RewriteResult> {
+/** A post with only the author's facts, from a draft or from a start card's answers. Status 402: no fixes left (free or on the code), or an ended code. 0: network failure. */
+export async function rewritePost(request: FixRewriteRequest | FixStartRequest): Promise<RewriteResult> {
   try {
     const { status, body } = await postJson("/api/fix/rewrite", request);
     if (status === 200) return { ok: true, data: body as FixRewriteResponse };

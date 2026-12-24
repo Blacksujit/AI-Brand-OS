@@ -20,6 +20,8 @@ export function refusalResponse(reason: RefusalReason, route: GateRoute): NextRe
 /** What a route does with a paste: send `refusal` when set; otherwise carry on, scoring only when `scorable`. */
 export interface GateOutcome {
   refusal: NextResponse<NotAPostResponse> | null;
+  /** Why it was refused; null when it wasn't. */
+  reason: RefusalReason | null;
   /** False when the English-only score can't read the post (not-english); questions and rewrite still run. */
   scorable: boolean;
 }
@@ -30,6 +32,6 @@ export interface GateOutcome {
  */
 export function gatePost(post: string, route: GateRoute): GateOutcome {
   const verdict = classifyPost(post, DEFAULT_GATE_RULES, DEFAULT_GATE_WORDS);
-  if (verdict.kind === "refused") return { refusal: refusalResponse(verdict.reason, route), scorable: false };
-  return { refusal: null, scorable: verdict.kind === "post" };
+  if (verdict.kind === "refused") return { refusal: refusalResponse(verdict.reason, route), reason: verdict.reason, scorable: false };
+  return { refusal: null, reason: null, scorable: verdict.kind === "post" };
 }

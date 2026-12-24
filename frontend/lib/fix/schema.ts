@@ -5,6 +5,7 @@ import type { ChannelVersion } from "@/lib/channels/limits";
 import type { ExtraChannel } from "@/lib/prompts/channels";
 import { VOICE_LIMITS } from "@/lib/voice/fingerprint";
 import { VAULT_LIMITS } from "@/lib/vault/vault";
+import { START_IDS, START_QUESTIONS } from "@/lib/prompts/start";
 
 export const FIX_ANSWER_MAX = 400;
 
@@ -16,7 +17,7 @@ const postField = z
 
 export interface FixQuestion {
   id: string;
-  /** Exact phrase from the post the question is about. */
+  /** Exact phrase from the post the question is about; "" when there is no draft. */
   quote: string;
   ask: string;
 }
@@ -56,16 +57,36 @@ export const rewriteFactSchema = z.object({
   question: z.string().trim().min(1).max(VAULT_LIMITS.questionMax),
 });
 
+/** Sent with every request for a post, whatever it starts from. */
+const writerFields = {
+  accessCode: z.string().trim().max(64).optional(),
+  voice: rewriteVoiceSchema.optional(),
+  facts: z.array(rewriteFactSchema).max(VAULT_LIMITS.perRequest, "Too many saved facts in one rewrite.").optional(),
+};
+
 export const fixRewriteRequestSchema = z.object({
   post: postField,
   answers: z
     .array(fixAnswerSchema)
     .max(3)
     .refine((answers) => answers.some((a) => a.answer.length > 0), "Answer at least one question, even in a few words."),
-  accessCode: z.string().trim().max(64).optional(),
-  voice: rewriteVoiceSchema.optional(),
-  facts: z.array(rewriteFactSchema).max(VAULT_LIMITS.perRequest, "Too many saved facts in one rewrite.").optional(),
+  ...writerFields,
 });
+
+/** A post from a start card: no draft, only answers. The question texts stay on the server (spec 039). */
+export const fixStartRequestSchema = z
+  .object({
+    start: z.enum(START_IDS),
+    answers: z.array(fixAnswerSchema.pick({ id: true, answer: true }).extend({ id: z.string().trim().min(1).max(16) })).max(3),
+    ...writerFields,
+  })
+  .refine(
+    ({ start, answers }) => {
+      const ids = answers.map(({ id }) => id);
+      return new Set(ids).size === ids.length && ids.every((id) => START_QUESTIONS[start].some((question) => question.id === id));
+    },
+    "These answers don't match the questions. Reload the page and try again.",
+  );
 
 /** The code travels in the body, never the URL, so it stays out of logs and history. */
 export const fixAllowanceRequestSchema = z.object({
@@ -80,6 +101,7 @@ export type FixAllowanceResponse =
 
 export type FixAnswer = z.infer<typeof fixAnswerSchema>;
 export type FixRewriteRequest = z.infer<typeof fixRewriteRequestSchema>;
+export type FixStartRequest = z.infer<typeof fixStartRequestSchema>;
 
 export interface FixQuestionsResponse {
   questions: FixQuestion[];

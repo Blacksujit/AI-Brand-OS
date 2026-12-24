@@ -1,7 +1,7 @@
 // Run: node --import ./test/alias.mjs --test lib/posts/weeks.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { weeksWritten, WEEK_BOXES } from "@/lib/posts/weeks";
+import { isFirstWeek, weeksWritten, WEEK_BOXES } from "@/lib/posts/weeks";
 
 /** Local time, as the author's own calendar shows it. December 2026: the 21st is a Monday. */
 const day = (d: number, hour = 12): Date => new Date(2026, 11, d, hour);
@@ -39,4 +39,15 @@ test("a full row keeps a box for this week until it is written", () => {
   assert.deepEqual(before.boxes.slice(-2), ["written", "now"]);
   const after = weeksWritten(posts(NOW, ...long), NOW);
   assert.deepEqual(after.boxes, Array(WEEK_BOXES).fill("written"));
+});
+
+test("a first week is claimed only when nothing says there was one before", () => {
+  const first = weeksWritten(posts(day(23)), NOW);
+  assert.equal(isFirstWeek(first, 1, 1), true);
+  // Free posts used on another device: this one lists fewer than the account wrote.
+  assert.equal(isFirstWeek(first, 1, 2), false);
+  // A Pro code says nothing about earlier weeks.
+  assert.equal(isFirstWeek(first, 1, null), false);
+  assert.equal(isFirstWeek(weeksWritten(posts(day(16), day(23)), NOW), 2, 2), false);
+  assert.equal(isFirstWeek(weeksWritten(posts(day(16)), NOW), 1, 1), false);
 });

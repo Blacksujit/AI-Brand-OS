@@ -14,7 +14,17 @@ import { FixCoach } from "@/lib/fix/coach";
 import { voiceCheckFor } from "@/lib/fix/voiceCheck";
 import { rewritePromptVersion } from "@/lib/prompts/fix";
 import { PRO_CHANNELS } from "@/lib/prompts/channels";
-import { fixRewriteRequestSchema, type FixErrorResponse, type FixRewriteResponse } from "@/lib/fix/schema";
+import {
+  fixRewriteRequestSchema,
+  fixStartRequestSchema,
+  type FixAnswer,
+  type FixErrorResponse,
+  type FixRewriteResponse,
+} from "@/lib/fix/schema";
+import { BriefCoach } from "@/lib/brief/coach";
+import { BRIEF_MESSAGES } from "@/lib/brief/copy";
+import { START_MIN_PARAGRAPHS, START_QUESTIONS, START_SYSTEM_PROMPT, startPromptVersion, type StartId } from "@/lib/prompts/start";
+import { startAnswers, startWordsMissing } from "@/lib/start/start";
 import { slopReport } from "@/lib/roast/score";
 import { fixShare } from "@/lib/roast/fixCard";
 import { createCardSignerFromEnv } from "@/lib/roast/signerFromEnv";
@@ -27,6 +37,24 @@ export const maxDuration = 30;
 
 function fail(status: number, body: FixErrorResponse): NextResponse<FixErrorResponse> {
   return NextResponse.json(body, { status });
+}
+
+/** What the post is written from: a draft and answers about it, or a start card's answers alone. */
+type Source = { kind: "draft"; post: string; answers: FixAnswer[] } | { kind: "start"; start: StartId; answers: FixAnswer[] };
+
+function parseRequest(body: unknown) {
+  if (typeof body === "object" && body !== null && "start" in body) {
+    const parsed = fixStartRequestSchema.safeParse(body);
+    if (!parsed.success) return parsed;
+    const { start, answers, ...writer } = parsed.data;
+    const source: Source = { kind: "start", start, answers: startAnswers(start, answers) };
+    return { success: true as const, source, writer };
+  }
+  const parsed = fixRewriteRequestSchema.safeParse(body);
+  if (!parsed.success) return parsed;
+  const { post, answers, ...writer } = parsed.data;
+  const source: Source = { kind: "draft", post, answers };
+  return { success: true as const, source, writer };
 }
 
 type RewriteReply = NextResponse<FixRewriteResponse | FixErrorResponse | NotAPostResponse>;
@@ -42,14 +70,21 @@ export async function POST(request: NextRequest): Promise<RewriteReply> {
 
 async function rewrite(request: NextRequest, session: AuthSession | null, startedAt: number): Promise<RewriteReply> {
   const body: unknown = await request.json().catch(() => null);
-  const parsed = fixRewriteRequestSchema.safeParse(body);
+  const parsed = parseRequest(body);
   if (!parsed.success) {
     return fail(400, { error: "validation", message: parsed.error.issues[0]?.message ?? "Invalid request." });
   }
-  const { post, answers, accessCode, voice, facts: sentFacts = [] } = parsed.data;
+  const { source, writer } = parsed;
+  const { accessCode, voice, facts: sentFacts = [] } = writer;
+  const given = source.answers.map(({ answer }) => answer).filter((answer) => answer !== "");
+  if (source.kind === "start" && startWordsMissing(given) > 0) {
+    return fail(400, { error: "validation", message: BRIEF_MESSAGES.thin });
+  }
 
   // Junk never reaches the model or the fix quota (spec 002 FR-007).
-  const { refusal, scorable } = gatePost(post, "rewrite");
+  const { refusal, reason, scorable } = gatePost(source.kind === "draft" ? source.post : given.join("\n"), "rewrite");
+  // The gate's own message is about a pasted draft.
+  if (refusal && source.kind === "start") return fail(422, { error: "validation", message: BRIEF_MESSAGES[reason === "abuse" ? "abuse" : "junk"] });
   if (refusal) return refusal;
 
   let codeStatus: CodeStatus | null = null;
@@ -109,13 +144,17 @@ async function rewrite(request: NextRequest, session: AuthSession | null, starte
   const voiceCheck = voiceCheckFor(voice);
 
   try {
-    const outcome = await new FixCoach(llm, SOURCE_LEXICON).rewrite(post, answers, {
-      channels: pro ? PRO_CHANNELS : [],
-      voice: voiceCheck,
-      facts,
-    });
+    const options = { channels: pro ? PRO_CHANNELS : [], voice: voiceCheck, facts };
+    const outcome =
+      source.kind === "draft"
+        ? await new FixCoach(llm, SOURCE_LEXICON).rewrite(source.post, source.answers, options)
+        : await new BriefCoach(llm, SOURCE_LEXICON, undefined, {
+            system: START_SYSTEM_PROMPT,
+            questions: START_QUESTIONS[source.start],
+            minParagraphs: START_MIN_PARAGRAPHS,
+          }).write(source.answers, options);
     // No false 0 → 0 for a post the English-only score can't read (spec 002 US4); quota is charged as usual.
-    const beforeReport = scorable ? slopReport(post) : null;
+    const beforeReport = scorable && source.kind === "draft" ? slopReport(source.post) : null;
     const afterReport = scorable ? slopReport(outcome.post) : null;
     return NextResponse.json({
       post: outcome.post,
@@ -130,7 +169,10 @@ async function rewrite(request: NextRequest, session: AuthSession | null, starte
       locked: pro ? [] : [...PRO_CHANNELS],
       voiced: voiceCheck !== undefined,
       baseline: voiceCheck?.baseline ?? null,
-      promptVersion: rewritePromptVersion({ voiced: voiceCheck !== undefined, withFacts: facts.length > 0 }),
+      promptVersion: (source.kind === "draft" ? rewritePromptVersion : startPromptVersion)({
+        voiced: voiceCheck !== undefined,
+        withFacts: facts.length > 0,
+      }),
     });
   } catch (error: unknown) {
     await fix.release();

@@ -31,6 +31,8 @@ interface QuestionStepProps {
   onBack: () => void;
   /** At least one answer has text (ADR-004): the server refuses a rewrite with none. */
   canWriteNow: boolean;
+  /** Words a start card's answers still need together; 0 with a draft. */
+  wordsToGo: number;
   onWrite: () => void;
   fallback: boolean;
   busy: boolean;
@@ -43,13 +45,14 @@ const FEW_LINES = 90;
 
 /** One question (spec 039, "Tell"): their own sentence with the phrase struck, one line to answer, and what they said so far. */
 export function QuestionStep(props: QuestionStepProps) {
-  const { headingRef, draft, questions, question, index, answers, onAnswer, onNext, onSkip, onBack, canWriteNow, onWrite, fallback, busy } = props;
+  const { headingRef, draft, questions, question, index, answers, onAnswer, onNext, onSkip, onBack, canWriteNow, wordsToGo, onWrite, fallback, busy } = props;
   const copy = STEP_COPY.question;
   const desk = useDesk();
   const count = questions.length;
   const answer = answers[question.id] ?? "";
   const earlier = questions.slice(0, index);
-  const line = quoteContext(draft, question.quote);
+  // From a start card there is no draft, so nothing to quote or strike.
+  const line = question.quote ? quoteContext(draft, question.quote) : null;
   const last = index === count - 1;
   const quoteRef = useRef<HTMLElement>(null);
   const noteRef = useRef<HTMLParagraphElement>(null);
@@ -129,7 +132,7 @@ export function QuestionStep(props: QuestionStepProps) {
         }
         dock={!desk && actions}
         aside={
-          desk && (
+          desk && (draft !== "" || answered(earlier, answers).length > 0) && (
             <JourneySection title={copy.soFar}>
               <ToldSheet draft={draft} questions={earlier} answers={answers} />
             </JourneySection>
@@ -138,21 +141,25 @@ export function QuestionStep(props: QuestionStepProps) {
       >
         <div ref={bird.stageRef} className={`relative ${JOURNEY_SHEET}`}>
           <BirdLayer layerRef={bird.layerRef} />
-          <p className="break-words">
-            {line.before}
-            <mark ref={quoteRef} className={`bg-transparent text-foreground ${plain ? "pen-strike-bare" : ""}`}>
-              {line.quote}
-            </mark>
-            {line.after}
-          </p>
-          {/* A scribble under their sentence. The headline says it in full. */}
-          <p
-            ref={noteRef}
-            aria-hidden="true"
-            className={`ml-auto mr-4 mt-2 w-fit font-hand text-[32px] leading-10 text-[var(--pen)] ${plain ? "" : "opacity-0"}`}
-          >
-            {marginNote(question.ask)}
-          </p>
+          {line && (
+            <>
+              <p className="break-words">
+                {line.before}
+                <mark ref={quoteRef} className={`bg-transparent text-foreground ${plain ? "pen-strike-bare" : ""}`}>
+                  {line.quote}
+                </mark>
+                {line.after}
+              </p>
+              {/* A scribble under their sentence. The headline says it in full. */}
+              <p
+                ref={noteRef}
+                aria-hidden="true"
+                className={`ml-auto mr-4 mt-2 w-fit font-hand text-[32px] leading-10 text-[var(--pen)] ${plain ? "" : "opacity-0"}`}
+              >
+                {marginNote(question.ask)}
+              </p>
+            </>
+          )}
           <input
             id="step-answer"
             type="text"
@@ -165,7 +172,7 @@ export function QuestionStep(props: QuestionStepProps) {
           {desk && <div className={JOURNEY_SHEET_END}>{actions}</div>}
         </div>
         <p id="step-answer-help" className={JOURNEY_HELP}>
-          {last && !canWriteNow && !hasAnswerHere ? copy.needOne : copy.oneLine}
+          {last && wordsToGo > 0 ? copy.needWords(wordsToGo) : last && !canWriteNow && !hasAnswerHere ? copy.needOne : copy.oneLine}
         </p>
         {fallback && <p className={`mt-2 ${JOURNEY_SMALL}`}>{REDPEN_COPY.fallbackNote}</p>}
         {!desk && answered(earlier, answers).length > 0 && (

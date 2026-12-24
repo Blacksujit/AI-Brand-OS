@@ -2,6 +2,7 @@ import type { RoastResponse } from "@/lib/roast/schema";
 import type { FixAnswer, FixQuestion, FixRewriteResponse } from "@/lib/fix/schema";
 import type { Fact } from "@/lib/vault/vault";
 import type { SavedFlow } from "@/lib/flow/persist";
+import type { StartId } from "@/lib/prompts/start";
 
 /** Which request is in flight; one at a time. */
 export type FlowBusy = "roast" | "questions" | "rewrite" | null;
@@ -16,7 +17,7 @@ export type FlowPhase = "idle" | "marked" | "questions_ready" | "answering" | "r
  * The screen the visitor is on (spec 007 plan ADR-001): one step per screen. Stored, unlike the phase, because Back can
  * return to an earlier step while its data stays. Waits, the limit screen and the failed screen are drawn over a step.
  */
-export type FlowStep = "home" | "draft" | "marked" | "question" | "post";
+export type FlowStep = "home" | "draft" | "marked" | "question" | "post" | "after";
 
 /**
  * Where the Pro panel is open (spec 005 ADR-002): under the questions, for a rewrite that needs Pro, or under the
@@ -28,6 +29,8 @@ export interface FlowQuestions {
   items: FixQuestion[];
   /** True when the server used templated questions because the model was unavailable. */
   fallback: boolean;
+  /** The card these came from, when there is no draft (spec 039). */
+  start?: StartId;
 }
 
 /** What was sent with a rewrite, in request order: the sources of its lines point into these lists. */
@@ -84,6 +87,8 @@ export type FlowAction =
   | { type: "roastFailed"; message: string }
   /** The gate refused the paste as not a post (422): the previous result belongs to other text, so it goes. */
   | { type: "roastRefused"; message: string }
+  /** A start card was picked: its questions, and no draft. */
+  | { type: "started"; start: StartId }
   | { type: "questionsStarted" }
   | { type: "questionsSucceeded"; items: FixQuestion[]; fallback: boolean }
   | { type: "questionsFailed"; message: string }
