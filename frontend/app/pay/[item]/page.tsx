@@ -41,7 +41,7 @@ export default function PayPage({ params }: PayPageProps) {
   return (
     <OfferShell>
       <section className={STEP_COLUMN}>
-        <Link href="/pricing" className={TEXT_BUTTON}>
+        <Link href="/pricing" className={`${TEXT_BUTTON} relative`}>
           Back to pricing
         </Link>
         <h1 className={`font-display uppercase mt-4 ${PAGE_HEADING_SIZE}`}>{item.name}</h1>

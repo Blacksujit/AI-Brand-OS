@@ -14,7 +14,7 @@ import type { Fact } from "@/lib/vault/vault";
 const copy = HOME_COPY.desk;
 /** A card is as wide as its place on the sheet: the sheet's edge and padding (34px) shared out over the columns. */
 const CARD_SIZE = "h-[72px] w-[calc(100%-17px)] sm:w-[calc(100%-11.33px)]";
-const COLUMNS = "grid grid-cols-2 gap-3 sm:grid-cols-3";
+const COLUMNS = "grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3";
 /** On a desk: the first column of JourneyScreen, less the sheet's edge and padding (66px) and two gaps (32px), in three. */
 const PLACE_WIDTH = "w-[calc(((100cqw-48px)*752/1152-98px)/3)]";
 /** Longer than this doesn't fit two lines of large handwriting. */
@@ -106,7 +106,7 @@ export function FactDesk({ desk, facts, slots, onSlots, writing, dock }: FactDes
         </Link>
       }
     >
-      <ul aria-label={copy.facts} className={desk ? PILE : `${COLUMNS} py-1`}>
+      <ul aria-label={copy.facts} className={desk ? PILE : `${COLUMNS} py-2`}>
         {hand.map((id) => (
           <Card key={id} id={id} text={facts.find((fact) => fact.id === id)?.text ?? ""} picked={slots.includes(id)} onToggle={() => toggle(id)} />
         ))}

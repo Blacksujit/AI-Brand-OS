@@ -22,7 +22,7 @@ export function FactPile({ facts }: { facts: readonly Fact[] }) {
     );
   }
   return (
-    <ul className="flex gap-2 py-1">
+    <ul className="flex gap-2 py-2">
       {facts.slice(0, 3).map((fact) => (
         <li key={fact.id} className="min-w-0 flex-1 odd:-rotate-1 even:rotate-1">
           <Link href="/facts" className="block h-[72px] border border-foreground bg-background p-2 font-hand text-[18px] leading-[18px] active:bg-[var(--sheet)]">

@@ -58,7 +58,7 @@ function Intro({ proOffer }: { proOffer: boolean }) {
         {proOffer && (
           <>
             <span className={LABEL}>{BRIEF_COPY.proLabel}</span>
-            <Link href="/pricing" className={TEXT_BUTTON}>
+            <Link href="/pricing" className={`${TEXT_BUTTON} relative`}>
               {BRIEF_COPY.proLink}
             </Link>
           </>
