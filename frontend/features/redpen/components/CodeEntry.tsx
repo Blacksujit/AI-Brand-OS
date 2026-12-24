@@ -16,10 +16,12 @@ interface CodeEntryProps {
   /** The words that open the field. The default is what the receipt tells buyers to look for on /try, so keep it there. */
   label?: string;
   fieldLabel?: string;
+  /** The look of the words that open the field. */
+  linkClass?: string;
 }
 
 /** "Have an access code?" on the first screen, where the receipt sends buyers, and on the sign-in screen. */
-export function CodeEntry({ onAccepted, label = REDPEN_COPY.codeLabel, fieldLabel }: CodeEntryProps) {
+export function CodeEntry({ onAccepted, label = REDPEN_COPY.codeLabel, fieldLabel, linkClass = TEXT_BUTTON }: CodeEntryProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,7 +79,7 @@ export function CodeEntry({ onAccepted, label = REDPEN_COPY.codeLabel, fieldLabe
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className={TEXT_BUTTON}>
+      <button type="button" onClick={() => setOpen(true)} className={linkClass}>
         {label}
       </button>
     );

@@ -137,8 +137,8 @@ export const STEP_COPY = {
   asking: {
     looking: "Looking for what's missing",
     lookingNote: "Reading it through. A few short questions are next.",
-    writing: "Writing your post",
-    writingNote: "Using only what you told us.",
+    writing: "Writing your post.",
+    writingNote: "Only what you told us.",
     slow: "Taking longer than usual.",
     slowSafe: "Your answers are safe.",
     yourDraft: "Your draft",
@@ -147,13 +147,14 @@ export const STEP_COPY = {
   question: {
     of: (n: number, m: number) => `Question ${n} of ${m}`,
     next: "Next",
-    back: "Previous question",
+    back: "Back",
+    soFar: "So far",
+    oneLine: "One line is enough.",
     write: "Write my post",
     skip: "Skip",
     writeNow: "Write it now",
     skipAndWrite: "Skip and write",
     needOne: "Answer at least one, even in a few words.",
-    placeholder: "One line is enough",
   },
   post: {
     title: "Your post",
@@ -202,8 +203,8 @@ export const STEP_COPY = {
   },
   /** Back from Google with the answers kept (spec 038, canvas row 13). */
   back: {
-    title: "Your answers are here.",
-    sub: "Read them once more, then we write your post from your own words and nothing else.",
+    title: "Ready to write.",
+    sub: "Read your answers once more, then we write your post from your own words and nothing else.",
     checking: "Checking your sign-in…",
     draftSaid: "Your draft said",
     write: "Write my post",
@@ -214,8 +215,8 @@ export const STEP_COPY = {
       `This one uses ${remaining === limit ? "the first" : remaining === 1 ? "the last" : "one"}.`,
   },
   signIn: {
-    title: "Sign in to get your post.",
-    body: "Your words and answers stay here while you sign in.",
+    title: "Your week, in your words.",
+    body: "Sign in and we write the post from these lines only.",
     google: "Continue with Google",
     change: "Change my answers",
   },

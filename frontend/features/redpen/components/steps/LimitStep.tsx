@@ -52,7 +52,12 @@ export function LimitStep(props: LimitStepProps) {
         </div>
       )}
       <div className="grid gap-x-14 md:grid-cols-2 md:items-start">
-        <ToldSheet title={copy.waiting} draft={draft} questions={questions} answers={answers} />
+        <section aria-labelledby="limit-waiting" className="mt-8">
+          <h2 id="limit-waiting" className="mb-3 text-muted-foreground">
+            {copy.waiting}
+          </h2>
+          <ToldSheet draft={draft} questions={questions} answers={answers} />
+        </section>
         <section aria-labelledby="limit-pro" className="mt-8">
           <h2 id="limit-pro" className="text-[26px] font-bold leading-tight text-foreground">
             {copy.price(proPlan.price.inr)}

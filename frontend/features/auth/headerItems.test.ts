@@ -43,10 +43,10 @@ test("app pages signed out or not yet known show Pricing and Sign in", () => {
 
 // Ledger entry 1 regressed once: /try reused the landing header and lost the workspace tabs (#124).
 // Page components can't render under node:test, so check which header each page asks for.
-test("/ asks for the landing header and /try for the app header", async () => {
+test("/ asks for the landing header and /try for the journey header", async () => {
   const { readFile } = await import("node:fs/promises");
   const read = (path: string): Promise<string> => readFile(new URL(path, import.meta.url), "utf8");
-  assert.match(await read("../../app/try/page.tsx"), /<OfferPage place="app" \/>/);
+  assert.match(await read("../../app/try/page.tsx"), /<OfferPage place="journey" \/>/);
   assert.match(await read("../../app/page.tsx"), /<OfferPage \/>/);
 });
 

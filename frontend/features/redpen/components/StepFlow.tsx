@@ -5,6 +5,7 @@ import { flowReducer, INITIAL_FLOW_STATE } from "@/lib/flow/reducer";
 import { canWriteNow } from "@/lib/flow/steps";
 import { googleSignInHref } from "@/lib/auth/redirects";
 import { REDPEN_COPY } from "@/features/redpen/copy";
+import { JOURNEY_COLUMN } from "@/features/layout/styles";
 import { STEP_COLUMN } from "@/features/redpen/styles";
 import { useFlowActions } from "@/features/redpen/useFlowActions";
 import { useFlowPersistence } from "@/features/redpen/useFlowPersistence";
@@ -36,9 +37,10 @@ import { VaultSheet } from "@/features/vault/components/VaultSheet";
  * The homepage flow, one screen per step (spec 007): Home, Draft, Marked, questions one at a time, Post.
  * The step comes from the reducer; Back and Forward follow it (useStepHistory) and a reload keeps the tab's work
  * (useFlowPersistence). Waits, the limit screen and the failed screens are drawn over the step they belong to.
+ * `landing` is true on `/`, whose first screen keeps the landing page's width.
  * `free` is how many free posts a new account gets; it is server configuration, so the page passes it in.
  */
-export function StepFlow({ free }: { free: number }) {
+export function StepFlow({ free, landing }: { free: number; landing: boolean }) {
   const [state, dispatch] = useReducer(flowReducer, INITIAL_FLOW_STATE);
   const { post, roastedPost, roast, questions, answers, rewrite, paywall, accessCode, rejectedCode, codeNotice, busy, error, signIn, markFailed, markOnLoad, step, questionIndex } =
     state;
@@ -88,12 +90,15 @@ export function StepFlow({ free }: { free: number }) {
     </p>
   );
 
+  /** Steps that are not on JourneyScreen yet, and the first screen. */
+  const column = (content: ReactNode): ReactNode => <div className={landing ? STEP_COLUMN : `${JOURNEY_COLUMN} py-12`}>{content}</div>;
+
   function screen(): ReactNode {
     const items = questions?.items ?? [];
     const changeAnswers = (): void => dispatch({ type: "goTo", step: "question", questionIndex: 0 });
 
     if (busy === "roast" || busy === "questions") {
-      return <WaitStep key={busy} headingRef={headingRef} kind={busy} draft={busy === "roast" ? post : roastedPost} slow={slow} />;
+      return column(<WaitStep key={busy} headingRef={headingRef} kind={busy} draft={busy === "roast" ? post : roastedPost} slow={slow} />);
     }
 
     if (busy === "rewrite" && step !== "post") {
@@ -101,18 +106,18 @@ export function StepFlow({ free }: { free: number }) {
     }
 
     if (draftNotMarked) {
-      return (
+      return column(
         <MarkFailedStep
           headingRef={headingRef}
           draft={post}
           onTryAgain={() => void runRoast(post)}
           onEdit={() => dispatch({ type: "goTo", step: "draft" })}
-        />
+        />,
       );
     }
 
     if (paywall === "fixes") {
-      return (
+      return column(
         <LimitStep
           headingRef={headingRef}
           errorRef={limitErrorRef}
@@ -126,7 +131,7 @@ export function StepFlow({ free }: { free: number }) {
           busy={busy !== null}
           error={error}
           notice={notice}
-        />
+        />,
       );
     }
 
@@ -180,7 +185,7 @@ export function StepFlow({ free }: { free: number }) {
     if (step === "post" && rewrite) {
       // With no post left, a rewrite would swap this finished one for the limit screen.
       const canRewrite = accessCode.trim() !== "" || rewrite.result.remaining > 0;
-      return (
+      return column(
         <PostStep
           headingRef={headingRef}
           // A new post starts fresh: nothing open, picked or already kept.
@@ -192,7 +197,7 @@ export function StepFlow({ free }: { free: number }) {
           onLockedTap={tapLocked}
           paywall={
             paywall === "channels" ? (
-              <div className="mt-10">
+              <div className="mt-12">
                 <Paywall
                   initialCode={rejectedCode || accessCode}
                   onUseCode={(code) => void runRewrite({ code, at: "channels" })}
@@ -224,24 +229,21 @@ export function StepFlow({ free }: { free: number }) {
           }
           scoreShare={roast?.scored ? { score: roast.score, headline: roast.roast.headline, token: roast.share.token } : null}
           onStartOver={() => dispatch({ type: "reset" })}
-        />
+        />,
       );
     }
 
     if (step === "question" && questions) {
       const question = items[questionIndex];
       if (question) {
-        const before = items[questionIndex - 1];
-        const said = before ? (answers[before.id] ?? "").trim() : "";
         return (
           <QuestionStep
             headingRef={headingRef}
             draft={roastedPost}
+            questions={items}
             question={question}
-            previous={before && said ? { ask: before.ask, answer: said } : null}
             index={questionIndex}
-            count={items.length}
-            answer={answers[question.id] ?? ""}
+            answers={answers}
             onAnswer={(answer) => dispatch({ type: "answer", id: question.id, answer })}
             onNext={() => dispatch({ type: "next" })}
             onSkip={() => dispatch({ type: "skip" })}
@@ -256,7 +258,7 @@ export function StepFlow({ free }: { free: number }) {
     }
 
     if (step === "marked" && roast) {
-      return (
+      return column(
         <MarkedStep
           headingRef={headingRef}
           roast={roast}
@@ -266,12 +268,12 @@ export function StepFlow({ free }: { free: number }) {
           onBack={() => dispatch({ type: "goTo", step: "draft" })}
           busy={busy !== null}
           error={error}
-        />
+        />,
       );
     }
 
     if (step === "draft") {
-      return (
+      return column(
         <DraftStep
           headingRef={headingRef}
           inputRef={inputRef}
@@ -280,11 +282,11 @@ export function StepFlow({ free }: { free: number }) {
           onPaste={() => void runRoast(post)}
           busy={busy !== null}
           error={error}
-        />
+        />,
       );
     }
 
-    return (
+    return column(
       <HomeStep
         headingRef={headingRef}
         inputRef={inputRef}
@@ -293,16 +295,16 @@ export function StepFlow({ free }: { free: number }) {
         onRoast={() => void runRoast(post)}
         onCode={(code) => dispatch({ type: "codeLoaded", code })}
         busy={busy !== null}
-      />
+      />,
     );
   }
 
   return (
     <section id="roast" className="theme-paper bg-background text-foreground">
-      <div className="mx-auto w-full max-w-5xl px-6 pt-6 empty:hidden">
+      <div className={`${landing ? "mx-auto w-full max-w-5xl px-6" : JOURNEY_COLUMN} pt-6 empty:hidden`}>
         <PeopleBar people={people} canAdd={accessCode.trim() !== ""} />
       </div>
-      <div key={`${busy ?? ""}|${paywall ?? ""}|${markFailed}|${step}|${questionIndex}`} className={`${STEP_COLUMN} step-enter`}>
+      <div key={`${busy ?? ""}|${paywall ?? ""}|${markFailed}|${step}|${questionIndex}`} className="step-enter">
         {screen()}
       </div>
     </section>
