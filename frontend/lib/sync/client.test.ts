@@ -234,3 +234,24 @@ describe("syncKey", () => {
     assert.deepEqual(server.calls, []);
   });
 });
+
+describe("saving while a sync request is on its way", () => {
+  it("keeps a fact saved between the request and the answer", async () => {
+    const { server, deps, storage } = setup();
+    storage.setItem("plainspoke-vault", vault(fact("a", "one")));
+    server.blobs.set("vault|me", { version: 3, body: JSON.parse(vault(fact("b", "two"))) });
+    const answer = deps.fetch;
+    let saved = false;
+    deps.fetch = async (url, init) => {
+      const response = await answer(url, init);
+      if (!saved && url.startsWith("/api/sync/vault")) {
+        saved = true;
+        storage.setItem("plainspoke-vault", vault(fact("a", "one"), fact("c", "three")));
+      }
+      return response;
+    };
+    await syncKey(deps, "plainspoke-vault");
+    const ids = JSON.parse(storage.getItem("plainspoke-vault")!).facts.map((f: { id: string }) => f.id).sort();
+    assert.deepEqual(ids, ["a", "b", "c"]);
+  });
+});

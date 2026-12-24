@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LocalJsonStore, type JsonStore } from "@/lib/storage/local";
 import { notifySaved } from "@/features/sync/notifySaved";
+import { onSynced } from "@/features/sync/onSynced";
 import { activePersonKey } from "@/features/people/activeKey";
 import {
   buildVoiceProfile,
@@ -32,8 +33,11 @@ export function useVoiceProfile(hasAccessCode: boolean): VoiceProfileState {
 
   // Created after mount: window does not exist during server rendering.
   useEffect(() => {
-    storeRef.current = new LocalJsonStore(window.localStorage, activePersonKey(VOICE_STORAGE_KEY), parseVoiceProfile, notifySaved);
-    setProfile(storeRef.current.load());
+    const key = activePersonKey(VOICE_STORAGE_KEY);
+    const store = new LocalJsonStore(window.localStorage, key, parseVoiceProfile, notifySaved);
+    storeRef.current = store;
+    setProfile(store.load());
+    return onSynced(key, () => setProfile(store.load()));
   }, []);
 
   const save = useCallback(

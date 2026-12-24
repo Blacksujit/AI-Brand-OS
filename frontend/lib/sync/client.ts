@@ -113,6 +113,14 @@ const JSON_HEADERS = { "content-type": "application/json" };
 async function syncTarget<T>(deps: SyncDeps, t: Target<T>, canRetry = true): Promise<Outcome> {
   const { storage } = deps;
   const path = `/api/sync/${t.kind}?person=${t.person}`;
+
+  const got = await deps.fetch(path);
+  if (got.status === 401) return { ok: true, changed: false, signedOut: true };
+  if (!got.ok) return failed;
+  const blob = (await readJson(got)).blob as { version?: unknown; body?: unknown } | null | undefined;
+
+  // Read local only now: something saved while the request was on its way must be merged, not overwritten.
+  // Nothing may await between here and the writes to t.localKey below.
   const localText = storage.getItem(t.localKey);
   let local: T | null = null;
   try {
@@ -122,11 +130,6 @@ async function syncTarget<T>(deps: SyncDeps, t: Target<T>, canRetry = true): Pro
   }
   const state = readState(storage, t);
   const localHash = hash(local ? t.canon(local) : "");
-
-  const got = await deps.fetch(path);
-  if (got.status === 401) return { ok: true, changed: false, signedOut: true };
-  if (!got.ok) return failed;
-  const blob = (await readJson(got)).blob as { version?: unknown; body?: unknown } | null | undefined;
 
   const push = async (value: T, version: number | null): Promise<Outcome | "conflict"> => {
     const put = await deps.fetch(path, { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ version, body: value }) });

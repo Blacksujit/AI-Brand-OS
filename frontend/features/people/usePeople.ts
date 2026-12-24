@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LocalJsonStore, type JsonStore } from "@/lib/storage/local";
 import { notifySaved } from "@/features/sync/notifySaved";
+import { onSynced } from "@/features/sync/onSynced";
 import { browserSyncDeps } from "@/features/sync/deps";
 import { removePersonRemote } from "@/lib/sync/client";
 import { HOME_DRAFT_STORAGE_KEY } from "@/lib/flow/keptDraft";
@@ -67,6 +68,11 @@ export function usePeople(): PeopleState {
       storeRef.current = null;
     }
     setLoaded(true);
+    return onSynced(PEOPLE_STORAGE_KEY, () => {
+      const stored = storeRef.current?.load();
+      // Another tab may have switched person. This tab's hooks still hold the old one's data, so it keeps its choice.
+      if (stored) setPeople((mine) => (stored.people.some((p) => p.id === mine.activeId) ? { ...stored, activeId: mine.activeId } : stored));
+    });
   }, []);
 
   /** Saves, then reloads so every hook picks its keys for the new active person. */

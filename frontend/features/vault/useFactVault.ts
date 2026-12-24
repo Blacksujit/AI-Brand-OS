@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LocalJsonStore, type JsonStore } from "@/lib/storage/local";
 import { notifySaved } from "@/features/sync/notifySaved";
+import { onSynced } from "@/features/sync/onSynced";
 import { activePersonKey, activePersonName } from "@/features/people/activeKey";
 import {
   addFacts,
@@ -18,6 +19,7 @@ import {
   type Fact,
   type Vault,
 } from "@/lib/vault/vault";
+import { mergeVault } from "@/lib/sync/merge";
 import { buildVaultFile, exportFileName, parseVaultFile, type VaultFileProblem } from "@/lib/vault/file";
 
 export const VAULT_STORAGE_KEY = "plainspoke-vault";
@@ -52,13 +54,23 @@ export function useFactVault(pro: boolean): FactVaultState {
   const [loaded, setLoaded] = useState(false);
   const [storageRefused, setStorageRefused] = useState(false);
   const [lastSave, setLastSave] = useState<VaultSaveCounts | null>(null);
+  // The newest values, for callbacks that run later than the render they were made in.
+  const now = useRef({ vault, storageRefused });
+  now.current = { vault, storageRefused };
   const limit = pro ? Infinity : VAULT_LIMITS.freeFacts;
 
   // Created after mount: window does not exist during server rendering. Damaged data loads empty.
   useEffect(() => {
-    storeRef.current = new LocalJsonStore(window.localStorage, activePersonKey(VAULT_STORAGE_KEY), parseVault, notifySaved);
-    setVault(storeRef.current.load() ?? emptyVault());
+    const key = activePersonKey(VAULT_STORAGE_KEY);
+    const store = new LocalJsonStore(window.localStorage, key, parseVault, notifySaved);
+    storeRef.current = store;
+    setVault(store.load() ?? emptyVault());
     setLoaded(true);
+    return onSynced(key, () => {
+      const stored = store.load() ?? emptyVault();
+      // Facts the browser refused to store exist only here: keep them beside the new ones.
+      setVault(now.current.storageRefused ? mergeVault(now.current.vault, stored) : stored);
+    });
   }, []);
 
   const saveAnswers = useCallback(
@@ -108,12 +120,12 @@ export function useFactVault(pro: boolean): FactVaultState {
       const parsed = parseVaultFile(await file.text());
       if ("problem" in parsed) return parsed.problem;
       const incoming = parsed.facts.map((fact) => ({ id: crypto.randomUUID(), ...fact }));
-      const { vault: next, ...counts } = addFacts(vault, incoming, { limit });
+      const { vault: next, ...counts } = addFacts(now.current.vault, incoming, { limit });
       setLastSave(counts);
       if (counts.added > 0) persist(next);
       return counts;
     },
-    [vault, limit, persist],
+    [limit, persist],
   );
 
   const facts = useMemo(() => [...vault.facts].reverse(), [vault]);

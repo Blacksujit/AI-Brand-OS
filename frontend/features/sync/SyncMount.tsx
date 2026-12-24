@@ -6,6 +6,7 @@ import { syncAll, syncKey } from "@/lib/sync/client";
 import { mayReload } from "@/lib/sync/reloadGuard";
 import { browserSyncDeps } from "@/features/sync/deps";
 import { SAVED_EVENT } from "@/features/sync/notifySaved";
+import { notifySynced } from "@/features/sync/onSynced";
 
 const SAVE_DEBOUNCE_MS = 2_000;
 
@@ -28,13 +29,19 @@ export function SyncMount(): null {
 
     void syncAll(deps).then((result) => {
       signedIn = result.signedIn;
-      if (result.reload && reloadAllowed()) window.location.reload();
+      if (!result.reload) return;
+      if (reloadAllowed()) window.location.reload();
+      else notifySynced();
     });
 
     const flush = (): void => {
       const keys = [...pending];
       pending.clear();
-      for (const key of keys) void syncKey(deps, key).then((r) => { if (!r.signedIn) signedIn = false; });
+      for (const key of keys) void syncKey(deps, key).then((r) => {
+        if (!r.signedIn) signedIn = false;
+        // A merge with another device: the page has to show it, or its next save would drop those facts.
+        if (r.reload) notifySynced(key);
+      });
     };
     const onSaved = (event: Event): void => {
       const key = (event as CustomEvent<{ key?: unknown }>).detail?.key;
