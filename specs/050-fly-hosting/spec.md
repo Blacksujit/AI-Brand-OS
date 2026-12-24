@@ -22,11 +22,14 @@
 
 A forged `Host` only affects the sender: a browser always sends the real one, so the cross-site check on sync holds.
 
-The stage is set by the `CONTEXT` build argument in `fly.toml`: `staging` now, `production` in the commit that moves the domain.
+The stage is set by the `CONTEXT` build argument in `fly.toml`: `production` since the move on 2026-12-25.
 Public `NEXT_PUBLIC_*` values and `WAITLIST_ONLY` are fixed at build time, so `scripts/fly-deploy.sh` passes them from
 `frontend/.env.fly.local` (not in git). Server secrets go in with `fly secrets`, never as build arguments.
 
-## Moving the domain (needs the founder's yes)
+## Moving the domain (done 2026-12-25)
+To undo: point the proxied Cloudflare CNAME `plainspoke` back to `plainspoke.netlify.app` (now `ymk80k0.plainspoke.fly.dev`).
+The live `QUOTA_HASH_SECRET` and `ROAST_CARD_SECRET` are new, so counts restarted and older share cards no longer show.
+
 1. A full signed-in post, the share image and the visitor limits pass on fly.dev.
 2. `CONTEXT = "production"`, `NEXT_PUBLIC_SITE_URL = https://plainspoke.sujit.top`, and the privacy page names Fly.io.
 3. `fly certs add plainspoke.sujit.top`, then change the DNS record. Netlify stays as the way back.
