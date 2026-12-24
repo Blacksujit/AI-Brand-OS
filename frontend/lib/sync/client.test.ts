@@ -255,3 +255,56 @@ describe("saving while a sync request is on its way", () => {
     assert.deepEqual(ids, ["a", "b", "c"]);
   });
 });
+
+describe("telling the page that sync rewrote its data", () => {
+  for (const [name, putStatus] of [["before the upload is answered", 200], ["when the upload fails", 500]] as const) {
+    it(name, async () => {
+      const { server, deps, storage } = setup();
+      storage.setItem("plainspoke-vault", vault(fact("a", "one")));
+      server.blobs.set("vault|me", { version: 3, body: JSON.parse(vault(fact("b", "two"))) });
+      const written: string[] = [];
+      deps.onWritten = (key) => written.push(key);
+      const answer = deps.fetch;
+      let toldBeforeUpload = false;
+      deps.fetch = async (url, init) => {
+        if (init?.method !== "PUT") return answer(url, init);
+        toldBeforeUpload = written.includes("plainspoke-vault");
+        return putStatus === 200 ? answer(url, init) : { status: putStatus, ok: false, json: async () => ({}) };
+      };
+      await syncKey(deps, "plainspoke-vault");
+      assert.equal(toldBeforeUpload, true);
+      assert.deepEqual(written, ["plainspoke-vault"]);
+    });
+  }
+
+  it("a conflict after a merge still reports the rewrite", async () => {
+    const { server, deps, storage } = setup();
+    storage.setItem("plainspoke-vault", vault(fact("a", "one")));
+    server.blobs.set("vault|me", { version: 3, body: JSON.parse(vault(fact("b", "two"))) });
+    server.conflictOnce = true;
+    assert.equal((await syncKey(deps, "plainspoke-vault")).reload, true);
+  });
+});
+
+it("a slow answer older than what this device already synced does not bring a removed fact back", async () => {
+  const { server, deps, storage } = setup();
+  storage.setItem("plainspoke-vault", vault(fact("a", "one"), fact("b", "two")));
+  await syncKey(deps, "plainspoke-vault");
+  const answer = deps.fetch;
+  let first = true;
+  const slow: SyncDeps = {
+    ...deps,
+    fetch: async (url, init) => {
+      const response = await answer(url, init);
+      if (first) {
+        first = false;
+        storage.setItem("plainspoke-vault", vault(fact("a", "one")));
+        await syncKey(deps, "plainspoke-vault");
+      }
+      return response;
+    },
+  };
+  await syncKey(slow, "plainspoke-vault");
+  assert.equal(storage.getItem("plainspoke-vault"), vault(fact("a", "one")));
+  assert.deepEqual(server.blobs.get("vault|me")?.body, JSON.parse(vault(fact("a", "one"))));
+});

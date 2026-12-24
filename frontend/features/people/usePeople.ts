@@ -59,6 +59,8 @@ export function usePeople(): PeopleState {
   const storeRef = useRef<JsonStore<People> | null>(null);
   const [people, setPeople] = useState<People>(() => defaultPeople(PEOPLE_COPY.author));
   const [loaded, setLoaded] = useState(false);
+  const activeRef = useRef(people.activeId);
+  activeRef.current = people.activeId;
 
   useEffect(() => {
     try {
@@ -70,8 +72,12 @@ export function usePeople(): PeopleState {
     setLoaded(true);
     return onSynced(PEOPLE_STORAGE_KEY, () => {
       const stored = storeRef.current?.load();
-      // Another tab may have switched person. This tab's hooks still hold the old one's data, so it keeps its choice.
-      if (stored) setPeople((mine) => (stored.people.some((p) => p.id === mine.activeId) ? { ...stored, activeId: mine.activeId } : stored));
+      if (!stored) return;
+      const mine = activeRef.current;
+      // This tab's person was removed elsewhere: its other hooks still hold that person's facts, so start over.
+      if (!stored.people.some((person) => person.id === mine)) window.location.reload();
+      // Another tab may have switched person; this tab's hooks hold their own person's data, so it keeps its choice.
+      else setPeople({ ...stored, activeId: mine });
     });
   }, []);
 

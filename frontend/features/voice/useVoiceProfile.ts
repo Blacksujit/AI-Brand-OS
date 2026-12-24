@@ -29,6 +29,8 @@ export interface VoiceProfileState {
 export function useVoiceProfile(hasAccessCode: boolean): VoiceProfileState {
   const storeRef = useRef<JsonStore<VoiceProfile> | null>(null);
   const [profile, setProfile] = useState<VoiceProfile | null>(null);
+  // The browser refused the last save: that profile exists only here, so a re-read must not replace it.
+  const onlyHere = useRef(false);
   const maxPosts = hasAccessCode ? VOICE_LIMITS.proPosts : VOICE_LIMITS.freePosts;
 
   // Created after mount: window does not exist during server rendering.
@@ -37,7 +39,9 @@ export function useVoiceProfile(hasAccessCode: boolean): VoiceProfileState {
     const store = new LocalJsonStore(window.localStorage, key, parseVoiceProfile, notifySaved);
     storeRef.current = store;
     setProfile(store.load());
-    return onSynced(key, () => setProfile(store.load()));
+    return onSynced(key, () => {
+      if (!onlyHere.current) setProfile(store.load());
+    });
   }, []);
 
   const save = useCallback(
@@ -46,13 +50,15 @@ export function useVoiceProfile(hasAccessCode: boolean): VoiceProfileState {
       if (problem) return problem;
       const next = buildVoiceProfile(posts, new Date().toISOString(), DEFAULT_VOICE_METRICS);
       setProfile(next);
-      return storeRef.current?.save(next) ? null : "notStored";
+      onlyHere.current = !storeRef.current?.save(next);
+      return onlyHere.current ? "notStored" : null;
     },
     [maxPosts],
   );
 
   const clear = useCallback((): void => {
     storeRef.current?.clear();
+    onlyHere.current = false;
     setProfile(null);
   }, []);
 
