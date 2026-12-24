@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, type FormEvent } from "react";
+import Link from "next/link";
 import { DraftProblemNote, DraftSubmit } from "@/features/home/components/DraftSubmit";
-import { FactTable } from "@/features/home/components/FactTable";
+import { FactDesk } from "@/features/home/components/FactDesk";
 import { StartStopNote } from "@/features/home/components/StartStopNote";
 import { HOME_COPY } from "@/features/home/copy";
 import type { DraftProblem } from "@/features/home/draftCheck";
@@ -11,8 +12,9 @@ import { useDraftProblem } from "@/features/home/useDraftProblem";
 import { useKeptDraft } from "@/features/home/useKeptDraft";
 import { usePickedFacts } from "@/features/home/usePickedFacts";
 import { useStartPost } from "@/features/home/useStartPost";
-import { JourneyLoading, JourneyScreen } from "@/features/layout/JourneyScreen";
-import { JOURNEY_HELP, JOURNEY_SHEET } from "@/features/layout/styles";
+import { JourneyLoading, JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
+import { JOURNEY_HELP, JOURNEY_LINK, JOURNEY_SHEET, JOURNEY_SHEET_END } from "@/features/layout/styles";
+import { useDesk } from "@/features/layout/useDesk";
 import { LivePenInput } from "@/features/redpen/components/LivePenInput";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
 import { useFactVault } from "@/features/vault/useFactVault";
@@ -38,6 +40,7 @@ export function WriteScreen() {
 
 /** Starting the next post: a few lines, saved facts, or both (spec 038 T15). /try marks it on arrival. */
 function WriteDesk({ facts }: { facts: readonly Fact[] }) {
+  const desk = useDesk();
   const [draft, setDraft, forgetDraft] = useKeptDraft();
   const [slots, setSlots, forgetPicked] = usePickedFacts(facts);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -64,8 +67,8 @@ function WriteDesk({ facts }: { facts: readonly Fact[] }) {
       onChange={setDraft}
       maxLength={ROAST_LIMITS.postMax}
       placeholder={copy.placeholder}
-      label={hasFacts ? copy.label : HOME_COPY.draftLabel}
-      minRows={hasFacts ? 2 : 3}
+      label={!hasFacts ? HOME_COPY.draftLabel : desk ? copy.labelBeside : copy.label}
+      minRows={desk ? 6 : hasFacts ? 2 : 3}
       problemId={problem ? PROBLEM_ID : undefined}
     />
   );
@@ -80,18 +83,34 @@ function WriteDesk({ facts }: { facts: readonly Fact[] }) {
 
   return (
     <form onSubmit={submit} noValidate>
-      <JourneyScreen title={copy.title} bird={!hasFacts} dock={dock} tabs>
-        {hasFacts ? (
-          <FactTable facts={facts} slots={slots} onSlots={setSlots}>
+      {hasFacts ? (
+        // The bird and the cards are measured where they start, so another layout gets a new desk. Text and picks live here.
+        <FactDesk key={desk ? "desk" : "phone"} desk={desk} facts={facts} slots={slots} onSlots={setSlots} writing={writing} dock={dock} />
+      ) : (
+        <JourneyScreen title={copy.title} bird dock={!desk && dock} aside={desk && <NoFacts />} tabs>
+          <div className={JOURNEY_SHEET}>
             {writing}
-          </FactTable>
-        ) : (
-          <>
-            <div className={JOURNEY_SHEET}>{writing}</div>
-            <p className={JOURNEY_HELP}>{copy.subNoFacts}</p>
-          </>
-        )}
-      </JourneyScreen>
+            {desk && <div className={JOURNEY_SHEET_END}>{dock}</div>}
+          </div>
+          <p className={JOURNEY_HELP}>{copy.subNoFacts}</p>
+        </JourneyScreen>
+      )}
     </form>
+  );
+}
+
+/** The facts column before there are any. */
+function NoFacts() {
+  return (
+    <JourneySection
+      title={copy.facts}
+      action={
+        <Link href="/facts?add=1" className={JOURNEY_LINK}>
+          {HOME_COPY.week.addFact}
+        </Link>
+      }
+    >
+      <p className="text-muted-foreground">{HOME_COPY.week.noFacts}</p>
+    </JourneySection>
   );
 }

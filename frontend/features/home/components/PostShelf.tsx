@@ -38,44 +38,71 @@ function PostText({ post }: { post: RecentPost }) {
   );
 }
 
-interface PostShelfProps {
+interface PostsProps {
   /** Newest first. */
   posts: readonly RecentPost[];
-  voice: VoiceProfile | null;
 }
 
-/** What is already on this device, under the desk: the last post, earlier ones on request, the learned voice. */
-export function PostShelf({ posts, voice }: PostShelfProps) {
+function PostRows({ posts }: PostsProps) {
+  return (
+    <ul className="divide-y divide-[var(--hairline)]">
+      {posts.map((post) => (
+        <li key={post.id} className="flex items-start justify-between gap-4 py-4 desk:items-center">
+          <PostText post={post} />
+          <CopyButton text={post.post} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function EarlierPosts({ posts }: PostsProps) {
+  if (posts.length === 0) return null;
+  return (
+    <details className="mt-2">
+      <summary className={`${JOURNEY_LINK} cursor-pointer`}>{copy.earlier(posts.length)}</summary>
+      <PostRows posts={posts} />
+    </details>
+  );
+}
+
+/** What is already on this device, under the desk: the last post, earlier ones on request. */
+export function PostShelf({ posts }: PostsProps) {
   const [last, ...earlier] = posts;
-  const lines = voiceLines(voice);
-  if (!last && lines.length === 0) return null;
+  if (!last) return null;
   return (
     <>
-      {last && (
-        <JourneySection title={copy.lastPost} action={<CopyButton text={last.post} />}>
-          <div className={JOURNEY_SHEET}>
-            <PostText post={last} />
-          </div>
-        </JourneySection>
-      )}
-      {earlier.length > 0 && (
-        <details className="mt-2">
-          <summary className={`${JOURNEY_LINK} cursor-pointer`}>{copy.earlier(earlier.length)}</summary>
-          <ul className="divide-y divide-[var(--hairline)]">
-            {earlier.map((post) => (
-              <li key={post.id} className="flex items-start justify-between gap-4 py-4">
-                <PostText post={post} />
-                <CopyButton text={post.post} />
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-      {lines.length > 0 && (
-        <JourneySection title={copy.voice}>
-          <p className="text-muted-foreground">{lines.join(" · ")}</p>
-        </JourneySection>
-      )}
+      <JourneySection title={copy.lastPost} action={<CopyButton text={last.post} />}>
+        <div className={JOURNEY_SHEET}>
+          <PostText post={last} />
+        </div>
+      </JourneySection>
+      <EarlierPosts posts={earlier} />
     </>
+  );
+}
+
+/** Rows shown before the rest folds away. */
+const ROWS = 4;
+
+/** The same posts where there is room for a list. */
+export function PostList({ posts }: PostsProps) {
+  if (posts.length === 0) return null;
+  return (
+    <JourneySection title={copy.posts}>
+      <PostRows posts={posts.slice(0, ROWS)} />
+      <EarlierPosts posts={posts.slice(ROWS)} />
+    </JourneySection>
+  );
+}
+
+/** What was learned about how the author writes. */
+export function VoiceLine({ voice }: { voice: VoiceProfile | null }) {
+  const lines = voiceLines(voice);
+  if (lines.length === 0) return null;
+  return (
+    <JourneySection title={copy.voice}>
+      <p className="text-muted-foreground">{lines.join(" · ")}</p>
+    </JourneySection>
   );
 }

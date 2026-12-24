@@ -4,7 +4,7 @@ import type { Box } from "@/features/bird/ink";
 import { act, wait } from "@/features/bird/steps";
 import { CardTable, type Lie } from "@/features/home/cardTable";
 import type { Slots } from "@/features/home/factDesk";
-import { tiltOf } from "@/features/home/layCards";
+import { homeOf, tiltOf } from "@/features/home/layCards";
 
 /** What a dragged card changes on the page. */
 export interface DeskHands {
@@ -34,9 +34,9 @@ export function factDeskScene(stage: BirdStage, root: HTMLElement, hands: DeskHa
   const sheet = stage.box(sheetEl);
   const places = [...root.querySelectorAll("[data-slot]")].map((el) => middle(stage.box(el), 0));
   const cards = els.map((el, index) => {
-    const box = stage.box(el);
+    const box = stage.box(homeOf(el));
     const id = el.dataset.card ?? "";
-    return { id, el, w: box.w, h: box.h, home: middle(box, tiltOf(index)), slot: places[hands.slots().indexOf(id)] };
+    return { id, el, w: box.w, h: box.h, home: middle(box, tiltOf(index, box.w)), slot: places[hands.slots().indexOf(id)] };
   });
   const table = new CardTable(stage.width, stage.height, cards);
   const listening = new AbortController();

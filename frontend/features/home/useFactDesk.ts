@@ -6,7 +6,7 @@ import { useBirdScene, type BirdRefs } from "@/features/bird/useBirdScene";
 import { putOn, takeOff, type Slots } from "@/features/home/factDesk";
 import type { DeskHands, FactDeskScene } from "@/features/home/factDeskScene";
 import { layCards } from "@/features/home/layCards";
-import { JOURNEY_BIRD } from "@/features/layout/bird";
+import { journeyBird } from "@/features/layout/bird";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
@@ -18,7 +18,7 @@ interface FactDesk {
 }
 
 /** Picking facts. The page's own state changes at once; the cards and the bird catch up, or jump there when nothing may move. */
-export function useFactDesk(hand: readonly string[], slots: Slots, onSlots: (slots: Slots) => void): FactDesk {
+export function useFactDesk(hand: readonly string[], slots: Slots, onSlots: (slots: Slots) => void, desk: boolean): FactDesk {
   const [full, setFull] = useState(false);
   const slotsRef = useRef(slots);
   slotsRef.current = slots;
@@ -41,7 +41,7 @@ export function useFactDesk(hand: readonly string[], slots: Slots, onSlots: (slo
 
   const bird = useBirdScene<HTMLDivElement>({
     scene: key,
-    ...JOURNEY_BIRD,
+    ...journeyBird(desk),
     clickFinishes: false,
     load: async () => {
       const { factDeskScene } = await import("@/features/home/factDeskScene");
@@ -53,9 +53,9 @@ export function useFactDesk(hand: readonly string[], slots: Slots, onSlots: (slo
           layCards(root, slotsRef.current);
           return { steps: [] };
         }
-        const desk = factDeskScene(stage, root, hands);
-        sceneRef.current = { key, desk };
-        return desk;
+        const scene = factDeskScene(stage, root, hands);
+        sceneRef.current = { key, desk: scene };
+        return scene;
       };
     },
   });
@@ -72,6 +72,9 @@ export function useFactDesk(hand: readonly string[], slots: Slots, onSlots: (slo
     if (!stage) return;
     const resize = new ResizeObserver(() => layRef.current());
     resize.observe(stage);
+    // The writing can push the places down while the whole desk stays the same size.
+    const sheet = stage.querySelector("[data-sheet]");
+    if (sheet) resize.observe(sheet);
     return () => resize.disconnect();
   }, [stageRef]);
 

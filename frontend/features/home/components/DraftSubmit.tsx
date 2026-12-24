@@ -26,7 +26,7 @@ export function DraftSubmit({ label, problem, busy = false }: DraftSubmitProps) 
       type="submit"
       disabled={busy}
       aria-disabled={refused || undefined}
-      className={`${refused ? LARGE_OFF_BUTTON : LARGE_SOLID_BUTTON} w-full`}
+      className={`${refused ? LARGE_OFF_BUTTON : LARGE_SOLID_BUTTON} w-full desk:w-auto`}
     >
       {label}
     </button>

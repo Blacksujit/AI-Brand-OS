@@ -13,6 +13,9 @@ function problemText(problem: EditFactProblem): string {
   return problem === "tooLong" ? copy.problems.tooLong(VAULT_LIMITS.textMax) : copy.problems[problem];
 }
 
+/** Longer facts are written smaller on a desk, so one doesn't stretch its whole row. */
+const SHORT = 90;
+
 interface FactItemProps {
   fact: Fact;
   /** Saves new text; returns why it was refused, or null. */
@@ -89,8 +92,8 @@ export function FactItem({ fact, onEdit, onRemove }: FactItemProps) {
 
   return (
     <>
-      <p className="break-words text-lg font-bold leading-6 text-foreground">{fact.text}</p>
-      <p className={`mt-1 break-words ${JOURNEY_SMALL}`}>{fact.question}</p>
+      <p className={`break-words text-lg font-bold leading-6 text-foreground desk:font-hand desk:font-normal ${fact.text.length > SHORT ? "desk:text-2xl desk:leading-8" : "desk:text-[32px] desk:leading-10"}`}>{fact.text}</p>
+      <p className={`mt-1 break-words desk:mt-auto desk:pt-4 ${JOURNEY_SMALL}`}>{fact.question}</p>
       {mode === "removing" ? (
         <div className="mt-2 flex gap-6">
           <button type="button" onClick={() => onRemove(fact.id)} className={`${JOURNEY_LINK} font-bold`}>

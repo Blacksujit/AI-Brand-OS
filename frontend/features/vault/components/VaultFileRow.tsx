@@ -41,8 +41,8 @@ export function VaultFileRow({ hasFacts, onExport, onImport, onAdded }: VaultFil
   }
 
   return (
-    <>
-      <div className="flex flex-wrap gap-x-6">
+    <div className="desk:max-w-[560px]">
+      <div className="flex flex-wrap gap-x-6 desk:justify-end">
         {hasFacts && (
           <button type="button" onClick={onExport} className={JOURNEY_LINK}>
             {copy.export}
@@ -61,10 +61,10 @@ export function VaultFileRow({ hasFacts, onExport, onImport, onAdded }: VaultFil
           aria-hidden="true"
         />
       </div>
-      <p aria-live="polite" className={`mt-2 empty:hidden ${JOURNEY_SMALL}`}>
+      <p aria-live="polite" className={`mt-2 empty:hidden desk:text-right ${JOURNEY_SMALL}`}>
         {note}
       </p>
       {notKept > 0 && <VaultLimitNotice notKept={notKept} from="import" />}
-    </>
+    </div>
   );
 }

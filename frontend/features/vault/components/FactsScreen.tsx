@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { JourneyLoading, JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
-import { JOURNEY_ALERT, JOURNEY_LINK, JOURNEY_SHEET, JOURNEY_STACK } from "@/features/layout/styles";
+import { JOURNEY_ALERT, JOURNEY_LINK, JOURNEY_STACK, JOURNEY_TILE } from "@/features/layout/styles";
+import { useDesk } from "@/features/layout/useDesk";
 import { loadAccessCode } from "@/features/offer/accessCode";
 import { LARGE_SOLID_BUTTON } from "@/features/redpen/styles";
 import { FactField } from "@/features/vault/components/FactField";
@@ -31,6 +32,7 @@ export function FactsScreen({ startAdding }: { startAdding: boolean }) {
 type Outcome = "none" | "saved" | "changed";
 
 function FactList({ vault, startAdding }: { vault: FactVaultState; startAdding: boolean }) {
+  const desk = useDesk();
   const { facts, storageRefused } = vault;
   const [kept, keep] = useUnsavedFact(NEW_FACT);
   const [open, setOpen] = useState(startAdding || kept !== "");
@@ -40,8 +42,9 @@ function FactList({ vault, startAdding }: { vault: FactVaultState; startAdding: 
   const [outcome, setOutcome] = useState<Outcome>("none");
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [toButton, setToButton] = useState(0);
-  // With nothing saved there is nothing else to do here, so the form is the page.
-  const adding = open || facts.length === 0;
+  // With nothing saved there is nothing else to do here, so the form is the page. A desk has room to leave it open.
+  const adding = desk || open || facts.length === 0;
+  const canClose = !desk && facts.length > 0;
 
   // The control that was pressed is gone after a save, a cancel or a removal; keep a keyboard's place.
   useEffect(() => {
@@ -89,14 +92,14 @@ function FactList({ vault, startAdding }: { vault: FactVaultState; startAdding: 
         </div>
       )}
       <div role="status">{status && <p className={`mb-4 ${JOURNEY_ALERT}`}>{status}</p>}</div>
-      {adding && facts.length > 0 && (
+      {adding && canClose && (
         <button type="button" onClick={close} className={`${JOURNEY_LINK} mb-2`}>
           {copy.cancel}
         </button>
       )}
       {/* Two keys: one button changing its type while pressed would also send the form. */}
       {adding ? (
-        <button key="save" ref={buttonRef} type="submit" form={FORM_ID} className={`${LARGE_SOLID_BUTTON} w-full`}>
+        <button key="save" ref={buttonRef} type="submit" form={FORM_ID} className={`${LARGE_SOLID_BUTTON} w-full desk:w-auto`}>
           {copy.save}
         </button>
       ) : (
@@ -120,13 +123,13 @@ function FactList({ vault, startAdding }: { vault: FactVaultState; startAdding: 
   return (
     <JourneyScreen
       title={copy.title}
-      perch={<p className="text-muted-foreground">{facts.length > 0 ? copy.note : copy.empty}</p>}
-      dock={dock}
+      perch={<p className="text-muted-foreground desk:mb-6 desk:w-96">{facts.length > 0 ? copy.note : copy.empty}</p>}
+      dock={!desk && dock}
       tabs
     >
-      <div className={JOURNEY_STACK}>
+      <div className={`${JOURNEY_STACK} desk:grid desk:grid-cols-3 desk:gap-6`}>
         {adding && (
-          <form id={FORM_ID} onSubmit={save} noValidate className={JOURNEY_SHEET}>
+          <form id={FORM_ID} onSubmit={save} noValidate className={`${JOURNEY_TILE} desk:border-2 desk:bg-transparent`}>
             <FactField
               id="new-fact"
               label={copy.ask}
@@ -143,14 +146,16 @@ function FactList({ vault, startAdding }: { vault: FactVaultState; startAdding: 
               placeholder={copy.placeholder}
               problem={problem}
               autoFocus={open}
-              onEscape={facts.length > 0 ? close : undefined}
+              ruled={desk}
+              onEscape={canClose ? close : undefined}
             />
+            {desk && <div className="mt-auto pt-4">{dock}</div>}
           </form>
         )}
         {facts.length > 0 && (
-          <ul className={JOURNEY_STACK}>
+          <ul className={`${JOURNEY_STACK} desk:contents`}>
             {facts.map((fact) => (
-              <li key={fact.id} className={JOURNEY_SHEET}>
+              <li key={fact.id} className={JOURNEY_TILE}>
                 <FactItem
                   fact={fact}
                   onEdit={(id, next) => {
@@ -169,7 +174,7 @@ function FactList({ vault, startAdding }: { vault: FactVaultState; startAdding: 
           </ul>
         )}
       </div>
-      <JourneySection title={copy.fileTitle}>
+      <JourneySection title={copy.fileTitle} row>
         <VaultFileRow
           hasFacts={facts.length > 0}
           onExport={vault.exportFile}

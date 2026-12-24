@@ -85,7 +85,7 @@ export function AccountMenu() {
         aria-controls={panelId}
         aria-label={copy.buttonLabel(name)}
         onClick={() => setOpen((was) => !was)}
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-foreground bg-[var(--sheet)] py-1 pl-3 pr-3 text-[15px] font-semibold hover:bg-[var(--paper)]"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-foreground bg-[var(--sheet)] px-3 py-1 font-semibold hover:bg-[var(--paper)]"
       >
         {initial ? (
           <span aria-hidden="true" className="font-hand -rotate-6 text-[22px] font-bold leading-none text-[var(--pen)]">

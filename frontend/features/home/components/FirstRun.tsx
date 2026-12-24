@@ -12,6 +12,7 @@ import { useKeptDraft } from "@/features/home/useKeptDraft";
 import { useStartPost } from "@/features/home/useStartPost";
 import { JourneyScreen } from "@/features/layout/JourneyScreen";
 import { JOURNEY_HELP, JOURNEY_LINK } from "@/features/layout/styles";
+import { useDesk } from "@/features/layout/useDesk";
 import { LivePenInput } from "@/features/redpen/components/LivePenInput";
 import { sampleText } from "@/features/sample/sampleDraft";
 import type { FixAllowanceResponse } from "@/lib/fix/schema";
@@ -28,10 +29,11 @@ interface FirstRunProps {
 
 /** The first visit (spec 038, canvas row 11): one sheet to paste a draft on. Pressing the button marks it on /try. */
 export function FirstRun({ greeting, allowance }: FirstRunProps) {
+  const desk = useDesk();
   const [post, setPost, forget] = useKeptDraft();
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const { problem, ready } = useDraftProblem(post, inputRef);
-  const { bird, scene, noteRef, noteFits, onMarked } = useDraftBird();
+  const { bird, scene, noteRef, noteFits, onMarked } = useDraftBird(desk);
   const { stop, start } = useStartPost(post, forget);
 
   function replaceWith(text: string): void {
@@ -61,22 +63,40 @@ export function FirstRun({ greeting, allowance }: FirstRunProps) {
     </>
   );
   const offerSample = post.trim() === "" || problem?.kind === "refused";
+  const sample = (
+    <button type="button" onClick={() => replaceWith(offerSample ? sampleText() : "")} className={`${JOURNEY_LINK} mb-2 desk:mb-0`}>
+      {offerSample ? copy.sample : copy.clear}
+    </button>
+  );
   const dock = (
     <>
       <DraftProblemNote id={PROBLEM_ID} problem={problem} />
       <StartStopNote stop={stop} onReplace={() => start(true)} />
-      <button type="button" onClick={() => replaceWith(offerSample ? sampleText() : "")} className={`${JOURNEY_LINK} mb-2`}>
-        {offerSample ? copy.sample : copy.clear}
-      </button>
+      {!desk && sample}
       <DraftSubmit label={HOME_COPY.draftButton} problem={problem} />
+    </>
+  );
+  const hello = greeting && <p className="max-w-[70%] truncate font-hand text-[32px] leading-10 text-[var(--pen)] desk:max-w-full desk:text-[40px] desk:leading-[48px]">{greeting}</p>;
+  const about = (
+    <>
+      <p className={JOURNEY_HELP}>{copy.sub}</p>
+      <FreePosts allowance={allowance} />
     </>
   );
   return (
     <form onSubmit={submit} noValidate>
       <JourneyScreen
         title={copy.title}
-        perch={greeting && <p className="max-w-[70%] truncate font-hand text-[32px] leading-10 text-[var(--pen)]">{greeting}</p>}
-        dock={dock}
+        perch={!desk && hello}
+        dock={!desk && dock}
+        aside={
+          desk && (
+            <>
+              {hello}
+              {about}
+            </>
+          )
+        }
         tabs
       >
         <LivePenInput
@@ -94,8 +114,14 @@ export function FirstRun({ greeting, allowance }: FirstRunProps) {
           overlay={overlay}
           onMarked={onMarked}
         />
-        <p className={JOURNEY_HELP}>{copy.sub}</p>
-        <FreePosts allowance={allowance} />
+        {desk ? (
+          <div className="mt-6">
+            {dock}
+            <span className="ml-6">{sample}</span>
+          </div>
+        ) : (
+          about
+        )}
       </JourneyScreen>
     </form>
   );
