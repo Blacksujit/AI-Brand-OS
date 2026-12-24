@@ -250,6 +250,13 @@ test("editFact trims the new text and keeps the question and date (US3 #1)", () 
   assert.deepEqual(vault.facts, [FACT, OTHER], "the vault it is given is unchanged");
 });
 
+test("an edit on a device whose clock runs behind still counts as the later one", () => {
+  const ahead = { ...FACT, editedAt: "2026-12-20T09:00:00.000Z" };
+  const result = editFact(vaultOf([ahead]), "a1", "Newer text", EDITED_AT);
+  assert.ok("vault" in result);
+  assert.equal(result.vault.facts[0]?.editedAt, "2026-12-20T09:00:00.001Z");
+});
+
 test("editFact refuses blank text and keeps the old fact (US3 #3)", () => {
   assert.deepEqual(editFact(vaultOf([FACT]), "a1", "   ", EDITED_AT), { problem: "empty" });
 });

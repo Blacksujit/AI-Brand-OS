@@ -157,6 +157,12 @@ export function addFacts(vault: Vault, incoming: readonly Fact[], { limit }: { l
   return { vault: { version: 1, facts }, added, duplicates, notKept };
 }
 
+/** Always after the edit it replaces: a device whose clock runs behind would otherwise lose its newer text in a merge. */
+function editTimeAfter(previous: string | undefined, now: string): string {
+  const last = previous ? Date.parse(previous) : 0;
+  return Date.parse(now) > last ? now : new Date(last + 1).toISOString();
+}
+
 /** Why an edit was refused; the sheet keeps the old text and shows the matching message. */
 export type EditFactProblem = "empty" | "tooLong" | "missing";
 
@@ -170,7 +176,7 @@ export function editFact(vault: Vault, id: string, text: string, now: string): {
   if (trimmed.length > VAULT_LIMITS.textMax) return { problem: "tooLong" };
   if (!vault.facts.some((fact) => fact.id === id)) return { problem: "missing" };
   return {
-    vault: { version: 1, facts: vault.facts.map((fact) => (fact.id === id ? { ...fact, text: trimmed, editedAt: now } : fact)) },
+    vault: { version: 1, facts: vault.facts.map((fact) => (fact.id === id ? { ...fact, text: trimmed, editedAt: editTimeAfter(fact.editedAt, now) } : fact)) },
   };
 }
 
