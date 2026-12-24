@@ -6,6 +6,7 @@ import type {
   FixStartRequest,
 } from "@/lib/fix/schema";
 import type { RewriteResult } from "@/lib/fix/savedCode";
+import { announcePostUsed } from "@/features/offer/postUsed";
 
 export const NETWORK_MESSAGE = "Couldn't reach the editor. Check your connection and try again.";
 
@@ -36,7 +37,10 @@ export async function fetchQuestions(post: string): Promise<QuestionsResult> {
 export async function rewritePost(request: FixRewriteRequest | FixStartRequest): Promise<RewriteResult> {
   try {
     const { status, body } = await postJson("/api/fix/rewrite", request);
-    if (status === 200) return { ok: true, data: body as FixRewriteResponse };
+    if (status === 200) {
+      announcePostUsed();
+      return { ok: true, data: body as FixRewriteResponse };
+    }
     const failure = body as FixErrorResponse;
     return {
       ok: false,

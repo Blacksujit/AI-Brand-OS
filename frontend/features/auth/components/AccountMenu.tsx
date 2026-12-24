@@ -5,6 +5,7 @@ import Link from "next/link";
 import { readAccount, type AccountView } from "@/features/auth/account";
 import { ACCOUNT_MENU_COPY as copy, HEADER_COPY, initialOf, planLine } from "@/features/auth/copy";
 import { ACCESS_CODE_CHANGED, loadAccessCode } from "@/features/offer/accessCode";
+import { POST_USED } from "@/features/offer/postUsed";
 
 const LINK = "inline-flex min-h-[44px] items-center underline-offset-4 hover:underline";
 const ITEM =
@@ -31,9 +32,11 @@ export function AccountMenu() {
     };
     read();
     window.addEventListener(ACCESS_CODE_CHANGED, read);
+    window.addEventListener(POST_USED, read);
     return () => {
       latest = -1;
       window.removeEventListener(ACCESS_CODE_CHANGED, read);
+      window.removeEventListener(POST_USED, read);
     };
   }, []);
 
