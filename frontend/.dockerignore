@@ -3,6 +3,10 @@
 .git
 .next
 .netlify
+.vercel
+.commandcode
+# Private posts and labels live here, and the app does not use any of it.
+eval
 node_modules
 supabase
 *.tsbuildinfo
