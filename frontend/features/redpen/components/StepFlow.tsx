@@ -2,7 +2,7 @@
 
 import { useEffect, useReducer, useRef, type ReactNode } from "react";
 import { flowReducer, INITIAL_FLOW_STATE } from "@/lib/flow/reducer";
-import { canWriteNow, wordsToGo } from "@/lib/flow/steps";
+import { canWriteNow, lostByStarting, wordsToGo } from "@/lib/flow/steps";
 import { googleSignInHref } from "@/lib/auth/redirects";
 import { REDPEN_COPY } from "@/features/redpen/copy";
 import { JOURNEY_COLUMN } from "@/features/layout/styles";
@@ -310,6 +310,9 @@ export function StepFlow({ free, landing }: { free: number; landing: boolean }) 
         <StartStep
           headingRef={headingRef}
           onStart={(start) => dispatch({ type: "started", start })}
+          lostBy={(start) => lostByStarting(state, start)}
+          open={rewrite ? rewrite.text.trim() || rewrite.result.post : roastedPost}
+          onReturn={() => dispatch({ type: "goTo", step: rewrite ? "post" : "question" })}
           onDraft={() => dispatch({ type: "goTo", step: "draft" })}
           onCode={(code) => dispatch({ type: "codeLoaded", code })}
         />

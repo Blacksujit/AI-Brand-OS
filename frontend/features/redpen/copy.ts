@@ -154,6 +154,11 @@ export const STEP_COPY = {
       learned: { title: "I learned something", line: "Even the hard way" },
     },
     haveDraft: "I have a draft",
+    /** Said before a card replaces the post finished in this tab. */
+    finished: {
+      line: (start: string) => `“${start}” is your finished post. Starting another replaces it.`,
+      back: "Back to your post",
+    },
   },
   question: {
     of: (n: number, m: number) => `Question ${n} of ${m}`,

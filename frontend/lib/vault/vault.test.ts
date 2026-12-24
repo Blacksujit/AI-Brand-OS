@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import type { FixAnswer } from "@/lib/fix/schema";
 import {
   addFacts,
+  answersToKeep,
   deleteFact,
   editFact,
   emptyVault,
@@ -333,6 +334,16 @@ test("a client's export carries their name, safe for a file name (spec 033)", ()
   assert.equal(exportFileName(day, "Asha Rao"), "plainspoke-facts-asha-rao-2026-12-18.json");
   assert.equal(exportFileName(day, "../José/..\\x"), "plainspoke-facts-jose-x-2026-12-18.json");
   assert.equal(exportFileName(day, "  "), "plainspoke-facts-2026-12-18.json");
+});
+
+test("answersToKeep counts the answers not saved yet, so one old match doesn't hide the rest", () => {
+  const answers = [
+    { ask: "What broke?", answer: "The invoice job." },
+    { ask: "What did you do?", answer: "Split it in two." },
+    { ask: "What changed?", answer: " " },
+  ];
+  const { facts } = addFacts(emptyVault(), factsFromAnswers(answers, NOW, idsFrom("k")), { limit: Infinity }).vault;
+  assert.deepEqual([answersToKeep([], answers), answersToKeep(facts.slice(0, 1), answers), answersToKeep(facts, answers)], [2, 1, 0]);
 });
 
 test("factsOfAnswers finds only this post's facts, and not one edited since", () => {

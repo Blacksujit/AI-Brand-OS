@@ -1,4 +1,5 @@
 import { startWordsMissing } from "@/lib/start/start";
+import type { StartId } from "@/lib/prompts/start";
 import type { FlowState, FlowStep } from "./types";
 
 /** Pure rules for which step can show (spec 007 plan ADR-001, ADR-004). */
@@ -24,6 +25,14 @@ export function reachableStep(state: FlowState, wanted: FlowStep, questionIndex 
   }
   if (wanted !== "home" && wanted !== "draft" && state.roast) return stay("marked");
   return stay(wanted === "home" ? "home" : "draft");
+}
+
+/** What picking this card would throw away, so the screen can ask first. A typed draft and other cards' answers are kept. */
+export function lostByStarting(state: FlowState, start: StartId): "post" | "answers" | null {
+  if (state.questions?.start === start) return null;
+  if (state.rewrite) return "post";
+  const answered = Object.values(state.answers).some((answer) => answer.trim() !== "");
+  return answered && !state.questions?.start ? "answers" : null;
 }
 
 function answersOnScreen(state: FlowState): string[] {

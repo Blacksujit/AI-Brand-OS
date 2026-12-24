@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { replacedBy, waitingDraft } from "@/features/home/waitingDraft";
 import { flowReducer, INITIAL_FLOW_STATE } from "@/lib/flow/reducer";
 import { restoreFlow, saveFlow, type KeyValueStore } from "@/lib/flow/persist";
-import { canWriteNow, reachableStep, wordsToGo } from "@/lib/flow/steps";
+import { canWriteNow, lostByStarting, reachableStep, wordsToGo } from "@/lib/flow/steps";
+import type { FixRewriteResponse } from "@/lib/fix/schema";
 import type { FlowAction, FlowState } from "@/lib/flow/types";
 
 function memory(): KeyValueStore {
@@ -51,6 +52,37 @@ test("a draft left by going back to the cards still counts as half done", () => 
   const store = memory();
   saveFlow(store, run([{ type: "edit", post: "A client left." }, { type: "goTo", step: "home" }]), "f");
   assert.equal(replacedBy(store, "f", "New."), "A client left.");
+});
+
+const RESULT: FixRewriteResponse = {
+  post: "Closing took 9 days.", unsupported: [], sentences: [], names: [], versions: [], locked: [], remaining: 2,
+  before: null, after: null, voiced: false, baseline: null, share: null, promptVersion: "start-1",
+};
+const WRITTEN: FlowAction[] = [FIXED, TOLD, { type: "rewriteSucceeded", result: RESULT, code: "" }];
+
+test("the same card tapped again keeps its answers and the post", () => {
+  const state = run([...WRITTEN, { type: "goTo", step: "home" }]);
+  assert.equal(lostByStarting(state, "fixed"), null);
+  const again = run([FIXED], state);
+  assert.deepEqual([again.step, again.answers["fixed-1"], again.rewrite?.text], ["question", TOLD.answer, RESULT.post]);
+});
+
+test("another card says first what it would throw away", () => {
+  assert.equal(lostByStarting(run(WRITTEN), "learned"), "post");
+  assert.equal(lostByStarting(run([FIXED, TOLD]), "learned"), null);
+  const questions: FlowAction = { type: "questionsSucceeded", items: [{ id: "q1", quote: "", ask: "What changed?" }], fallback: false };
+  assert.equal(lostByStarting(run([questions]), "learned"), null);
+  assert.equal(lostByStarting(run([questions, { type: "answer", id: "q1", answer: "4 days now." }]), "learned"), "answers");
+});
+
+test("After opens on a finished post and survives a reload", () => {
+  const store = memory();
+  const state = run([...WRITTEN, { type: "goTo", step: "after" }]);
+  assert.equal(state.step, "after");
+  saveFlow(store, state, "f");
+  const saved = restoreFlow(store, "f");
+  assert.ok(saved);
+  assert.equal(run([{ type: "restored", saved }]).step, "after");
 });
 
 test("After needs a finished post", () => {

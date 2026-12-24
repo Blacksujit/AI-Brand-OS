@@ -76,6 +76,10 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     case "roastSucceeded":
       return { ...state, ...CLEARED_FIX, roast: action.roast, roastedPost: action.post, busy: null, step: "marked" };
     case "started":
+      // The card already open: its answers, and a post written from them, are still good.
+      if (state.questions?.start === action.start) {
+        return { ...state, paywall: null, rejectedCode: "", codeNotice: null, error: null, signIn: false, markFailed: false, step: "question", questionIndex: 0 };
+      }
       return {
         ...state,
         ...CLEARED_FIX,

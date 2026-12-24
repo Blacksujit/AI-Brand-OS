@@ -163,6 +163,15 @@ test("start answers too thin, unreadable or for another card are refused before 
   assert.equal((await sendFree("10.2.2.3", "acct-start-bad")).body.remaining, 2);
 });
 
+test("a start card whose model call fails uses no free post", async () => {
+  modelWorks = false;
+  const cookie = sessionCookie("acct-start-fail");
+  for (let i = 0; i < 4; i++) assert.equal((await send(rewrite, START, "10.2.2.4", cookie)).status, 503);
+  modelWorks = true;
+  const written = await send(rewrite, START, "10.2.2.4", cookie);
+  assert.deepEqual([written.status, written.body.remaining], [200, 2]);
+});
+
 const sendAllowance = (body: object, cookie?: string) => send(allowance, body, "10.9.0.1", cookie);
 
 test("allowance: signed out or forged, no code -> sign in; nothing counted, no model", async () => {

@@ -17,7 +17,7 @@ import type { VaultSaveCounts } from "@/features/vault/useFactVault";
 import type { FlowRewrite } from "@/lib/flow/types";
 import { RECENT_LIMITS, type RecentPost } from "@/lib/posts/recent";
 import { isFirstWeek, weeksWritten } from "@/lib/posts/weeks";
-import { factsOfAnswers, type AskedAnswer, type Fact } from "@/lib/vault/vault";
+import { answersToKeep, factsOfAnswers, type AskedAnswer, type Fact } from "@/lib/vault/vault";
 
 interface AfterStepProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -48,8 +48,7 @@ export function AfterStep({ headingRef, rewrite, free, posts, answers, facts, on
   const used = rewrite.paid ? null : free - rewrite.result.remaining;
   const kept = factsOfAnswers(facts, answers);
   // Fixed when the screen opens: keeping them here shows KeepFacts' own result, and focus stays in it.
-  const [askToKeep] = useState(kept.length === 0);
-  const given = answers.filter((item) => item.answer.trim() !== "").length;
+  const [toKeep] = useState(() => answersToKeep(facts, answers));
   // Someone with a Pro code may have no account, and Home would ask them to sign in.
   const home = person === null || person.signedIn;
 
@@ -80,13 +79,16 @@ export function AfterStep({ headingRef, rewrite, free, posts, answers, facts, on
       }
     />
   );
-  const saved = askToKeep ? (
-    given > 0 && <KeepFacts count={given} onSave={onKeep} storageRefused={storageRefused} hasDesk={person?.signedIn ?? false} />
-  ) : (
-    <JourneySection title={copy.kept(kept.length)}>
-      <FactPile facts={kept} />
-    </JourneySection>
-  );
+  const saved =
+    toKeep > 0 ? (
+      <KeepFacts count={toKeep} onSave={onKeep} storageRefused={storageRefused} hasDesk={person?.signedIn ?? false} />
+    ) : (
+      kept.length > 0 && (
+        <JourneySection title={copy.kept(kept.length)}>
+          <FactPile facts={kept} />
+        </JourneySection>
+      )
+    );
 
   return (
     <JourneyScreen
