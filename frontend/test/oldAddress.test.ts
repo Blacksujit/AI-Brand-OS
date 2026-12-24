@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const toml = readFileSync(join(import.meta.dirname, "..", "netlify.toml"), "utf8");
+const toml = readFileSync(join(import.meta.dirname, "..", "netlify.toml"), "utf8").replaceAll("\r\n", "\n");
 
 /** The [[redirects]] tables of netlify.toml, as raw key -> value text. */
 function redirectRules(): Map<string, string>[] {
