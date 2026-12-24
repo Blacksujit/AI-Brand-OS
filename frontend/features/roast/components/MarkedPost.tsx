@@ -19,7 +19,7 @@ export function MarkedPost({ text, phrases, pen = "page", roomBelow = false }: M
   let markIndex = 0;
 
   return (
-    <div className={`ruled-sheet whitespace-pre-wrap break-words px-5 pt-4 text-[17px] text-foreground sm:px-7 ${roomBelow ? "pb-[136px]" : "pb-4"}`}>
+    <div className={`ruled-sheet whitespace-pre-wrap break-words px-4 pt-4 text-lg text-foreground sm:px-6 ${roomBelow ? "pb-[136px]" : "pb-4"}`}>
       {segments.map((segment, index) => {
         if (!segment.marked) return <span key={index}>{segment.text}</span>;
         if (pen === "bird") return <mark key={index} className="bird-mark">{segment.text}</mark>;

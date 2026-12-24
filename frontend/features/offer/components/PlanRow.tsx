@@ -28,18 +28,16 @@ interface PlanRowProps {
 export function PlanRow({ name, audience, summary, includes = [], featured = false, children }: PlanRowProps) {
   return (
     <article
-      className={`grid gap-x-10 gap-y-5 py-10 md:grid-cols-[200px_minmax(0,1fr)_280px] ${
-        featured ? "plan-featured my-6 px-5 sm:px-8" : "border-t border-[var(--hairline)]"
-      }`}
+      className={`grid gap-x-12 gap-y-4 p-4 desk:grid-cols-[200px_minmax(0,1fr)_352px] desk:p-8 ${featured ? "plan-featured" : "border border-[var(--hairline)]"}`}
     >
       <div>
-        <h2 className="font-display text-3xl uppercase">{name}</h2>
-        {audience && <p className="mt-1 text-sm text-muted-foreground">{audience}</p>}
+        <h2 className="font-display text-[32px] uppercase leading-9">{name}</h2>
+        {audience && <p className="mt-1 text-base text-muted-foreground">{audience}</p>}
       </div>
       <div className="max-w-[60ch]">
         <p>{summary}</p>
         {includes.length > 0 && (
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-muted-foreground">
+          <ul className="mt-4 list-disc space-y-2 pl-6 text-muted-foreground">
             {includes.map((item) => (
               <li key={item}>{item}</li>
             ))}

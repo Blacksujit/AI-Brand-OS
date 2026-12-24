@@ -15,7 +15,7 @@ interface SentenceSourcesProps {
   edited: boolean;
 }
 
-const CHIP = "inline-block rounded-[4px] border border-muted-foreground px-2 py-1 text-sm text-muted-foreground";
+const CHIP = "inline-block rounded-[4px] border border-muted-foreground px-2 py-1 text-base text-muted-foreground";
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -51,26 +51,26 @@ function SourceChip({ source, answers, facts }: { source: SourceRef; answers: re
       >
         {SOURCES_COPY.chip(source)}
       </summary>
-      <p className="mt-1 max-w-md text-sm text-muted-foreground">{asked}</p>
+      <p className="mt-1 max-w-md text-base text-muted-foreground">{asked}</p>
     </details>
   );
 }
 
 function SentenceRow({ sentence, answers, facts }: { sentence: SentenceAttribution; answers: readonly AskedAnswer[]; facts: readonly Fact[] }) {
-  if (sentence.status === "linking") return <li className="text-sm text-foreground">{sentence.text}</li>;
+  if (sentence.status === "linking") return <li className="text-base text-foreground">{sentence.text}</li>;
   if (sentence.status === "unsourced") {
     const closest = sentence.sources.map((source) => SOURCES_COPY.chip(source));
     return (
-      <li className="text-sm text-foreground" title={closest.length > 0 ? SOURCES_COPY.closest(closest) : undefined}>
+      <li className="text-base text-foreground" title={closest.length > 0 ? SOURCES_COPY.closest(closest) : undefined}>
         <span>{withMarks(sentence.text, sentence.unsourced)}</span>{" "}
-        <span className="text-sm font-bold text-[var(--pen)]">{SOURCES_COPY.unsourced}</span>
+        <span className="text-base font-bold text-[var(--pen)]">{SOURCES_COPY.unsourced}</span>
       </li>
     );
   }
   return (
-    <li className="text-sm text-foreground">
+    <li className="text-base text-foreground">
       <span>{sentence.text}</span>{" "}
-      <span className="inline-flex flex-wrap gap-1.5 align-top">
+      <span className="inline-flex flex-wrap gap-1 align-top">
         {sentence.sources.map((source) => (
           <SourceChip key={`${source.kind}-${source.kind === "post" ? 0 : source.index}`} source={source} answers={answers} facts={facts} />
         ))}
@@ -89,10 +89,10 @@ export function SentenceSources({ sentences, answers, facts, edited }: SentenceS
 
   return (
     <section aria-label={SOURCES_COPY.listLabel} className="mt-4">
-      <p className={`text-sm font-bold ${toCheck > 0 ? "text-[var(--pen)]" : "text-foreground"}`}>
+      <p className={`text-base font-bold ${toCheck > 0 ? "text-[var(--pen)]" : "text-foreground"}`}>
         {SOURCES_COPY.summary(toCheck)}
       </p>
-      {edited && <p className="mt-1 text-sm text-muted-foreground">{SOURCES_COPY.edited}</p>}
+      {edited && <p className="mt-1 text-base text-muted-foreground">{SOURCES_COPY.edited}</p>}
       <ol className="mt-3 flex flex-col gap-2 break-words">
         {sentences.map((sentence, i) => (
           <SentenceRow key={i} sentence={sentence} answers={answers} facts={facts} />

@@ -22,7 +22,7 @@ export function VaultLimitNotice({ notKept, from }: VaultLimitNoticeProps) {
       <Link href="/pricing" className={`${TEXT_BUTTON} mt-1`}>
         {limit.link}
       </Link>
-      <p className="mt-1 text-sm text-muted-foreground">{limit.codeNote}</p>
+      <p className="mt-1 text-base text-muted-foreground">{limit.codeNote}</p>
     </div>
   );
 }

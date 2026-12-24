@@ -90,11 +90,11 @@ export function CodeEntry({ onAccepted, label = REDPEN_COPY.codeLabel, fieldLabe
       <div className="max-w-xl">
         <AccessCodeForm id="start-access-code" label={fieldLabel} initialCode="" onUseCode={(code) => void submit(code)} busy={busy} />
       </div>
-      <p aria-live="polite" className="mt-2 min-h-5 text-sm text-muted-foreground">
+      <p aria-live="polite" className="mt-2 min-h-5 text-base text-muted-foreground">
         {busy ? REDPEN_COPY.codeChecking : ""}
       </p>
       {error && (
-        <p role="alert" className="mt-1 text-sm text-[var(--pen)]">
+        <p role="alert" className="mt-1 text-base text-[var(--pen)]">
           {error}
         </p>
       )}

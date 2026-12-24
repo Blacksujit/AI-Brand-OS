@@ -28,7 +28,7 @@ export function AccessCodeForm({ id, label = REDPEN_COPY.codeLabel, initialCode,
   return (
     <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
       <div className="flex-1">
-        <label htmlFor={id} className="text-sm text-muted-foreground">
+        <label htmlFor={id} className="text-base text-muted-foreground">
           {label}
         </label>
         <input

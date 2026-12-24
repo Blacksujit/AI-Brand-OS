@@ -8,7 +8,7 @@ export function ProPurchase() {
   return (
     <>
       <Price inr={proPlan.price.inr} per={siteConfig.gumroadProUrl ? "for 30 days, by card or UPI" : "for 30 days, paid by UPI"} />
-      <div className="mt-5">
+      <div className="mt-4">
         <PayButton item={proPlan.price.item} label="Get Pro for 30 days" />
       </div>
     </>

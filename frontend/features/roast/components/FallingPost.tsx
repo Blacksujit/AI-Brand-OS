@@ -32,7 +32,7 @@ export function FallingPost({ text, phrases }: FallingPostProps) {
   return (
     <div ref={stageRef} className="relative">
       <MarkedPost text={text} phrases={phrases} pen={phase === "off" ? "page" : "bird"} roomBelow />
-      <div ref={pileRef} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden text-[17px] text-foreground" />
+      <div ref={pileRef} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden text-lg text-foreground" />
       <BirdLayer layerRef={layerRef} />
     </div>
   );

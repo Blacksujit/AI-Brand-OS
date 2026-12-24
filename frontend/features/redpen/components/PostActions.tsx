@@ -27,7 +27,7 @@ export function PostActions({ text }: { text: string }) {
           {copied ? REDPEN_COPY.copied : REDPEN_COPY.copyButton}
         </button>
       </div>
-      <p role="status" className="mt-3 text-sm text-muted-foreground">
+      <p role="status" className="mt-3 text-base text-muted-foreground">
         {REDPEN_COPY.postNote}
       </p>
     </div>

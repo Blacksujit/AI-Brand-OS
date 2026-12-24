@@ -4,9 +4,9 @@ import type { ReactNode, RefObject } from "react";
 import { PAGE_HEADING_SIZE, STEP_HEADING } from "@/features/redpen/styles";
 
 const SIZES = {
-  landing: "text-[66px] leading-[0.9] lg:text-[72px]",
+  landing: "text-[66px] leading-[0.9] desk:text-[80px]",
   page: `${PAGE_HEADING_SIZE} text-balance`,
-  question: "text-[36px] leading-[1.02] sm:text-[54px]",
+  question: "text-[36px] leading-[1.02] md:text-[54px]",
 } as const;
 
 interface StepHeadingProps {

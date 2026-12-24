@@ -32,7 +32,7 @@ export function HeaderNav({ showWaitlist, place }: { showWaitlist: boolean; plac
   const signedIn = items.includes("account");
 
   return (
-    <nav className={`flex items-center gap-6 text-[15px] font-semibold text-foreground ${place === "journey" ? "desk:gap-8 desk:text-lg" : ""}`}>
+    <nav className="flex items-center gap-6 text-base font-semibold text-foreground desk:gap-8 desk:text-lg">
       {items.map((item) => {
         if (item === "account") return <AccountMenu key={item} />;
         if (item === "signIn" && hint === null) {

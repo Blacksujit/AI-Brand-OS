@@ -50,7 +50,7 @@ export function InviteGate() {
         <h1 className={`font-display uppercase ${STEP_HEADING} text-[54px] leading-[0.92] sm:text-[72px]`}>{copy.title}</h1>
         <p className="mt-6 max-w-[48ch] text-lg text-muted-foreground">{copy.sub}</p>
         <form onSubmit={submit} className="mt-8 max-w-md" noValidate>
-          <label htmlFor="invite-code" className="text-sm text-muted-foreground">
+          <label htmlFor="invite-code" className="text-base text-muted-foreground">
             {copy.label}
           </label>
           <input
@@ -71,10 +71,10 @@ export function InviteGate() {
               {error}
             </p>
           )}
-          <button type="submit" disabled={checking} className={`${LARGE_SOLID_BUTTON} mt-8 w-full sm:w-auto`}>
+          <button type="submit" disabled={checking} className={`${LARGE_SOLID_BUTTON} mt-8 w-full desk:w-auto`}>
             {checking ? copy.checking : copy.submit}
           </button>
-          <p className="mt-4 text-sm text-muted-foreground">
+          <p className="mt-4 text-base text-muted-foreground">
             {copy.noCode}{" "}
             <Link href="/" className={TEXT_LINK}>
               {copy.join}

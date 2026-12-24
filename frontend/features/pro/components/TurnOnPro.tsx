@@ -96,8 +96,8 @@ export function TurnOnPro() {
         <h1 ref={headingRef} tabIndex={-1} className={HEADING}>
           {copy.on.title}
         </h1>
-        <p className="mt-5 text-lg font-semibold">{view.line}</p>
-        <Link href={writeHref(signedIn)} className={`${LARGE_SOLID_BUTTON} mt-8 w-full sm:w-auto`}>
+        <p className="mt-4 text-lg font-semibold">{view.line}</p>
+        <Link href={writeHref(signedIn)} className={`${LARGE_SOLID_BUTTON} mt-8 w-full desk:w-auto`}>
           {view.justNow ? copy.on.firstPost : copy.on.nextPost}
         </Link>
         <p className="mt-6 max-w-[48ch] text-muted-foreground">{copy.on.otherDevice}</p>
@@ -112,12 +112,12 @@ export function TurnOnPro() {
     <div className={STEP_COLUMN}>
       <h1 className={HEADING}>{copy.title}</h1>
       {view.step === "saved" ? (
-        <p role="status" className="mt-5 text-lg text-muted-foreground">
+        <p role="status" className="mt-4 text-lg text-muted-foreground">
           {copy.checkingSaved}
         </p>
       ) : (
         <>
-          <p className="mt-5 max-w-[48ch] text-lg text-muted-foreground">{copy.intro}</p>
+          <p className="mt-4 max-w-[48ch] text-lg text-muted-foreground">{copy.intro}</p>
           <form onSubmit={(event) => void submit(event)} className="mt-6 max-w-xl">
             <label htmlFor="pro-key" className="font-semibold">
               {copy.label}
@@ -152,7 +152,7 @@ export function TurnOnPro() {
             <button
               type="submit"
               aria-disabled={busy}
-              className={`${LARGE_SOLID_BUTTON} mt-6 w-full aria-disabled:opacity-60 sm:w-auto`}
+              className={`${LARGE_SOLID_BUTTON} mt-6 w-full aria-disabled:opacity-60 desk:w-auto`}
             >
               {busy ? copy.checking : copy.button}
             </button>
