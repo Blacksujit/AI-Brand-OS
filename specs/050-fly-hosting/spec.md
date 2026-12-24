@@ -30,3 +30,8 @@ Public `NEXT_PUBLIC_*` values and `WAITLIST_ONLY` are fixed at build time, so `s
 1. A full signed-in post, the share image and the visitor limits pass on fly.dev.
 2. `CONTEXT = "production"`, `NEXT_PUBLIC_SITE_URL = https://plainspoke.sujit.top`, and the privacy page names Fly.io.
 3. `fly certs add plainspoke.sujit.top`, then change the DNS record. Netlify stays as the way back.
+
+## Copying the secrets
+`node scripts/netlify-to-fly.mjs` shows what would be copied, by name only; `--apply` copies it. Netlify never gives back
+a value marked secret, so on staging those come from `frontend/.env.local` or are made new, and names Fly already has are
+left alone. Production is refused until `fly.toml` builds production, and its hidden values must be added by hand.
