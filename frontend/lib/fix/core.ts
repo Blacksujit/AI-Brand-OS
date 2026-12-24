@@ -66,9 +66,22 @@ function numbered(items: Omit<FixQuestion, "id">[]): FixQuestion[] {
   return items.slice(0, FIX_LIMITS.questions).map((item, i) => ({ id: `q${i + 1}`, ...item }));
 }
 
+/** The model sometimes sends the bare list `[{"quote","ask"}]` without the object around it. */
+function questionList(raw: string): unknown {
+  const start = raw.indexOf("[");
+  if (start !== -1 && start < raw.indexOf("{")) {
+    try {
+      return JSON.parse(raw.slice(start, raw.lastIndexOf("]") + 1));
+    } catch {
+      // Not a list after all, for example a bracket in a sentence before the object.
+    }
+  }
+  return extractJson(raw).questions;
+}
+
 /** Questions from model JSON `{"questions":[{"quote","ask"}]}`. Drops any whose quote is not in the post. */
 export function parseQuestions(raw: string, post: string): FixQuestion[] {
-  const { questions } = extractJson(raw);
+  const questions = questionList(raw);
   if (!Array.isArray(questions)) throw new FixParseError("Missing questions");
   const kept: Omit<FixQuestion, "id">[] = [];
   for (const item of questions) {

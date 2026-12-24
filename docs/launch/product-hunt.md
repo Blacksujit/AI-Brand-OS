@@ -1,6 +1,6 @@
 # Product Hunt kit
 
-**When**: Tuesday 12 January 2027, 12:01 AM Pacific (1:31 PM India). Year-end weeks are quiet (docs/gtm/01-launch-calendar.md).
+**When**: Saturday 26 December 2026, 12:01 AM Pacific (1:31 PM India). Chosen by the founder on 2026-12-25.
 **Link**: https://plainspoke.sujit.top/?ref=producthunt
 
 ## Listing
