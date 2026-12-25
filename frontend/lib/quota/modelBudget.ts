@@ -1,5 +1,5 @@
 import type { QuotaKeys } from "@/lib/quota/keys";
-import type { QuotaStore } from "@/lib/studio/quota";
+import type { QuotaStore } from "@/lib/quota/guard";
 
 /** The one shared subject: the cap counts every model call from every visitor together. */
 const ALL = "all";

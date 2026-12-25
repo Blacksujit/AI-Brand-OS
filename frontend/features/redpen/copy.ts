@@ -1,4 +1,4 @@
-/** UI copy for the Red Pen flow (roast → fix → rewrite → post). Data only. Spec: docs/mvp/03_FIX_IT_SPEC.md. */
+/** UI copy for the Red Pen flow (roast → fix → rewrite → post). Data only. Spec: docs/mvp/03-fix-it-spec.md. */
 
 export const FIX_LOADING_LINES: readonly string[] = [
   "Circling the vague bits…",

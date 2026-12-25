@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { firstLine, HOME_COPY, voiceLines } from "@/features/home/copy";
 import { recentPostMeta } from "@/features/posts/copy";
-import { JourneySection } from "@/features/layout/JourneyScreen";
+import { JourneySection } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_LINK, JOURNEY_SHEET, JOURNEY_SMALL } from "@/features/layout/styles";
 import type { RecentPost } from "@/lib/posts/recent";
 import type { VoiceProfile } from "@/lib/voice/fingerprint";

@@ -1,6 +1,6 @@
 /**
  * Per-channel text limits: how each network counts characters, and fitting text into its posts.
- * Pure, no value imports, so node:test runs it directly. Spec: docs/mvp/04_PREMIUM_SPEC.md §3 (F1, F10).
+ * Pure, no value imports, so node:test runs it directly. Spec: docs/mvp/04-premium-spec.md §3 (F1, F10).
  */
 
 export type Channel = "linkedin" | "x" | "threads";

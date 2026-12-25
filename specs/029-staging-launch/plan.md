@@ -1,7 +1,7 @@
 # 029 Staging, then the complete launch: status and plan
 
 Status: APPROVED by the founder 2026-12-14 (answers in section 3). S1 done (#66), S2 done (#67), build font flake fixed (#69), 015 task status (#68). Netlify branch deploy for staging enabled by the founder 12-14. Branch-deploy env set 12-14: SUPABASE_URL (all), SUPABASE_SERVICE_ROLE_KEY and UPSTASH_REDIS_REST_TOKEN (same as production), UPSTASH_REDIS_REST_URL, QUOTA_NAMESPACE=live (code adds -staging), its own QUOTA_HASH_SECRET, WAITLIST_ONLY=true. INVITE_CODES set 12-15 to one staging-only QA code (not a production code). Not set on staging: EDGE_SECRET (staging is not behind Cloudflare). S3 done 12-15 on staging: 3 rewrites grammatical, no name note for Pune/Demo, prompt fix-4; questions asked for the industry, not a client name; score 0 reads "All you". Open: 2 of 3 question calls fell back because Gemini timed out and the Groq key on branch deploys returns 401 (production key not checked). Cloudflare header rule fixed 12-14 (#71).
-Inputs: docs/mvp/08_FEATURE_LIST.md, docs/gtm/11_GTM_STRATEGY.md, docs/BETA_SHIP_SPEC.md, docs/BETA_BUILD_PLAN.md, specs/*, and the code on main at 54aaca6. Each row was checked against the code or the live site on 12-14, not only the docs.
+Inputs: docs/mvp/08-feature-list.md, docs/gtm/11-gtm-strategy.md, docs/BETA_SHIP_SPEC.md, docs/BETA_BUILD_PLAN.md, specs/*, and the code on main at 54aaca6. Each row was checked against the code or the live site on 12-14, not only the docs.
 
 ## 1. Conclusion
 - The planned product is built. Every core feature (F1 to F14, F16 to F18, P1 to P3, P5) is on main and live behind the invite gate.

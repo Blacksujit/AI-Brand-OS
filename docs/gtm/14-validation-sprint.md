@@ -1,7 +1,7 @@
 # 14 Validation sprint (2026-12-18 to 2027-01-01)
 
-Approved 2026-12-18. Evidence and reasoning: `docs/research/10_PROBLEM_VALIDATION.md`.
-This file replaces the offer in `11_GTM_STRATEGY.md` section 5 for these two weeks. The daily routine in `13_DAILY_OUTREACH_ROUTINE.md` still applies; the messages below replace its pitch.
+Approved 2026-12-18. Evidence and reasoning: `docs/research/10-problem-validation.md`.
+This file replaces the offer in `11-gtm-strategy.md` section 5 for these two weeks. The daily routine in `13-daily-outreach-routine.md` still applies; the messages below replace its pitch.
 
 No new product code is needed. You send every message by hand. Nothing is automated on LinkedIn.
 

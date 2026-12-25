@@ -1,4 +1,4 @@
-// Release gates for the duo loop. Spec: docs/agents/01_DUO_LOOP_SPEC.md §6.
+// Release gates for the duo loop. Spec: docs/agents/01-duo-loop-spec.md §6.
 import { execFileSync } from "node:child_process";
 
 /** Commands the builder may never run. Each is denied in both shells: a Bash-only deny was routed around via PowerShell. */

@@ -2,12 +2,12 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { BirdLayer } from "@/features/bird/BirdLayer";
+import { BirdLayer } from "@/features/bird/components/BirdLayer";
 import { PILE, PILE_CARD, PILE_PLACE } from "@/features/home/components/pile";
 import { HOME_COPY } from "@/features/home/copy";
 import { fitHand, nextHand, type Slots } from "@/features/home/factDesk";
 import { useFactDesk } from "@/features/home/useFactDesk";
-import { JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
+import { JourneyScreen, JourneySection } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_LINK, JOURNEY_SHEET, JOURNEY_SHEET_END, JOURNEY_SMALL } from "@/features/layout/styles";
 import type { Fact } from "@/lib/vault/vault";
 

@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createLlmFromEnv } from "@/lib/llm/fromEnv";
 import { LlmError } from "@/lib/llm/types";
 import { PostGenerator } from "@/lib/studio/generator";
-import { parseAccessCodes } from "@/lib/studio/quota";
+import { parseAccessCodes } from "@/lib/quota/guard";
 import { studioRequestSchema, type StudioErrorResponse, type StudioResponse } from "@/lib/studio/schema";
 import { slopReport } from "@/lib/roast/score";
 

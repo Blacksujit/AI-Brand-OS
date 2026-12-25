@@ -1,6 +1,6 @@
 /**
  * Offer content: one source for the pricing page, paywall and legal pages.
- * Prices are product decisions (docs/mvp/04_PREMIUM_SPEC.md §8, decisions 7 and 8: INR only, paid by UPI).
+ * Prices are product decisions (docs/mvp/04-premium-spec.md §8, decisions 7 and 8: INR only, paid by UPI).
  */
 import { FREE_REWRITES } from "@/lib/fix/freeRewrites";
 

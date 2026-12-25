@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { signedInEmail } from "@/app/api/_shared/authServer";
 import { OfferShell } from "@/features/offer/components/OfferShell";
-import { SyncMount } from "@/features/sync/SyncMount";
+import { SyncMount } from "@/features/sync/components/SyncMount";
 import { FactsScreen } from "@/features/vault/components/FactsScreen";
 
 export const metadata: Metadata = { title: "Facts", robots: { index: false } };

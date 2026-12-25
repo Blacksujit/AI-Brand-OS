@@ -20,7 +20,7 @@
 5. Allowance used up → 402 `quota`.
 6. No model key → 503 `unavailable`.
 7. Write: at most two model calls. Failure → 503 `unavailable`; the message says so when the model was busy
-   (waits: `docs/mvp/03_FIX_IT_SPEC.md`, "Busy model").
+   (waits: `docs/mvp/03-fix-it-spec.md`, "Busy model").
 8. Charge one fix, then respond.
 
 Nothing before step 8 changes the allowance.

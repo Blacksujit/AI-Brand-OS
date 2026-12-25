@@ -1,6 +1,6 @@
 "use client";
 
-import { JourneyActions } from "@/features/layout/JourneyActions";
+import { JourneyActions } from "@/features/layout/components/JourneyActions";
 import { JOURNEY_LINK } from "@/features/layout/styles";
 import { REDPEN_COPY, STEP_COPY } from "@/features/redpen/copy";
 import { LARGE_OFF_BUTTON, LARGE_SOLID_BUTTON } from "@/features/redpen/styles";

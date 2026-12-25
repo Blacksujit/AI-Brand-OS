@@ -1,10 +1,10 @@
 # 031 Positioning copy for the paid test (V1.1)
 
 Status: APPROVED 2026-12-18 by the founder, except C3: pricing stays exactly as it is (Rs 149 / 999 / 2,999). C3 is withdrawn.
-Source: docs/research/10_PROBLEM_VALIDATION.md, "What should change" and "Claims the marketing must never make" (approved 2026-12-18).
+Source: docs/research/10-problem-validation.md, "What should change" and "Claims the marketing must never make" (approved 2026-12-18).
 
 ## 1. Why now
-The two-week paid test (docs/gtm/14_VALIDATION_SPRINT.md) sends 40 warm contacts and 10 ghostwriters to the site. Today the screens they land on break two rules the research set:
+The two-week paid test (docs/gtm/14-validation-sprint.md) sends 40 warm contacts and 10 ghostwriters to the site. Today the screens they land on break two rules the research set:
 - They call the reader's own draft slop ("Your post, with the slop taken out", "How sloppy is yours?"). Research: writers resent this, and it puts us on the accuser's side.
 
 The test's pass signal is people paying, so the copy they read is part of the test. This is copy only: no new feature, no change to scoring, questions, rewrite or tracing.

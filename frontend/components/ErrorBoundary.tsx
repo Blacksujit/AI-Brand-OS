@@ -2,7 +2,7 @@
 
 import { Component, ErrorInfo, ReactNode } from "react";
 import { AlertCircle, RefreshCw } from "lucide-react";
-import { Button } from "@/features/ui/Button";
+import { Button } from "@/components/ui/Button";
 
 interface Props {
   children: ReactNode;

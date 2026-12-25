@@ -1,7 +1,7 @@
 # DESIGN.md: Plainspoke "red pen"
 
 The product is an editor marking up your post. Every screen should look like that: quiet ink on paper, and red only where the editor speaks.
-Source of truth for tokens: `frontend/app/globals.css` (`.theme-paper`). History and rationale: `docs/mvp/02_SLOP_SCORE_SPEC.md` §8.
+Source of truth for tokens: `frontend/app/globals.css` (`.theme-paper`). History and rationale: `docs/mvp/02-slop-score-spec.md` §8.
 
 ## Overview
 - One job per screen, and each step **replaces** the one before (spec 007). One filled button per screen:

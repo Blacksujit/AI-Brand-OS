@@ -3,7 +3,7 @@
 import { useMemo, type RefObject } from "react";
 import { slopReport } from "@/lib/roast/score";
 import { markablePhrases } from "@/lib/roast/markup";
-import { JourneyScreen } from "@/features/layout/JourneyScreen";
+import { JourneyScreen } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_HELP, JOURNEY_SHEET } from "@/features/layout/styles";
 import { MarkedPost } from "@/features/roast/components/MarkedPost";
 import { STEP_COPY } from "@/features/redpen/copy";

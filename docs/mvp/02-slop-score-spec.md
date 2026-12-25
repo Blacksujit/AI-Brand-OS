@@ -1,7 +1,7 @@
 # 02 — Slop Score (roast-first funnel) — spec
 
 Status: approved direction 2026-12-05 (founder chose "roast-first" and "drafts queue, you approve").
-Builds on `01_POST_STUDIO_SPEC.md`; the Studio stays as step 2.
+Builds on `01-post-studio-spec.md`; the Studio stays as step 2.
 
 ## 1. Requirements
 

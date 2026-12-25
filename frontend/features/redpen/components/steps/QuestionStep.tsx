@@ -1,13 +1,13 @@
 "use client";
 
 import { useRef, type FormEvent, type RefObject } from "react";
-import { BirdLayer } from "@/features/bird/BirdLayer";
+import { BirdLayer } from "@/features/bird/components/BirdLayer";
 import type { BirdStage, Scene } from "@/features/bird/birdStage";
 import { marginNote } from "@/features/bird/marginNote";
 import { useBirdScene } from "@/features/bird/useBirdScene";
 import { journeyBird } from "@/features/layout/bird";
-import { JourneyActions } from "@/features/layout/JourneyActions";
-import { JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
+import { JourneyActions } from "@/features/layout/components/JourneyActions";
+import { JourneyScreen, JourneySection } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_HELP, JOURNEY_LINK, JOURNEY_SHEET, JOURNEY_SHEET_END, JOURNEY_SMALL } from "@/features/layout/styles";
 import { useDesk } from "@/features/layout/useDesk";
 import { quoteContext } from "@/lib/fix/quoteContext";

@@ -5,7 +5,7 @@ Decision 2026-12-10: PR #21 is closed unmerged. The work is kept on branch `006-
 ## Why
 - Written against the old `RedPenFlow` screen, which the one-screen-per-step redesign (PR #30) deleted. `git merge origin/main` conflicts in 12 files, including the flow reducer, the LLM layer, privacy page and copy.
 - It sends the visitor's voice to Gemini and Groq. That needs a privacy review before it is live, and no pilot user has asked for it.
-- The 12-10 gate (docs/gtm/PILOT_5_CONSULTANTS.md): no new features until 5 consultants have tried the core flow and said whether they would pay.
+- The 12-10 gate (docs/gtm/pilot-5-consultants.md): no new features until 5 consultants have tried the core flow and said whether they would pay.
 
 ## Revive it only if
 Pilot users say typing is the blocker ("I would post more if I could just say it"). Then do it as a new spec on top of the step flow, reusing the old branch as reference.

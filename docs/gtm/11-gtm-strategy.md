@@ -1,6 +1,6 @@
 # 11 GTM strategy (DRAFT v1, awaiting founder approval)
 
-Status: spec phase. No code until approved. Evidence: `docs/research/09_GTM_TOOL_RESEARCH.md`, `07_COMPETITOR_PASS.md`.
+Status: spec phase. No code until approved. Evidence: `docs/research/09-gtm-tool-research.md`, `07-competitor-pass.md`.
 
 ## 1. Goal
 Paying consultants BEFORE a public launch: paid early access through a waitlist, product hidden, personal invite link per paying person. Effort split about 90% marketing, 10% building (see section 4). Zero paid tools or ads.

@@ -1,5 +1,5 @@
 import type { QuotaKey } from "@/lib/quota/keys";
-import type { AddedUse, QuotaStore } from "@/lib/studio/quota";
+import type { AddedUse, QuotaStore } from "@/lib/quota/guard";
 
 function reason(error: unknown): string {
   return error instanceof Error ? error.message : "unknown";

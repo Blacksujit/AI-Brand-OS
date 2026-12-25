@@ -5,7 +5,7 @@ import { ModelBudget } from "@/lib/quota/modelBudget";
 import { FallbackQuotaStore } from "@/lib/quota/fallbackStore";
 import { QuotaKeys, type QuotaScope } from "@/lib/quota/keys";
 import { UpstashQuotaStore } from "@/lib/quota/upstashStore";
-import { MemoryQuotaStore, QuotaGuard, type QuotaPolicy, type QuotaStore } from "@/lib/studio/quota";
+import { MemoryQuotaStore, QuotaGuard, type QuotaPolicy, type QuotaStore } from "@/lib/quota/guard";
 
 // A route waits for this twice at most (reserve, give back). Its model timeout leaves room for both (spec 009 ADR-005).
 const STORE_TIMEOUT_MS = 1_000;

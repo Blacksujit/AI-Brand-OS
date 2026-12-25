@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { signedInEmail } from "@/app/api/_shared/authServer";
 import { HomeWorkspace } from "@/features/home/components/HomeWorkspace";
 import { OfferShell } from "@/features/offer/components/OfferShell";
-import { SyncMount } from "@/features/sync/SyncMount";
+import { SyncMount } from "@/features/sync/components/SyncMount";
 
 export const metadata: Metadata = { title: "Home", robots: { index: false } };
 export const dynamic = "force-dynamic";

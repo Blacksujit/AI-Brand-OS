@@ -1,7 +1,7 @@
 // Run: node --import ./test/alias.mjs --test lib/quota/fallbackStore.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MemoryQuotaStore, type QuotaStore } from "../studio/quota.ts";
+import { MemoryQuotaStore, type QuotaStore } from "@/lib/quota/guard";
 import { FallbackQuotaStore } from "./fallbackStore.ts";
 
 const KEY = { id: "live:fix:abc", expiresAt: null };

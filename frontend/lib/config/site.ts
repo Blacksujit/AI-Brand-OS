@@ -6,7 +6,7 @@
 export interface SiteConfig {
   url: string;
   name: string;
-  /** Short brand line shown next to the wordmark. Spec: docs/brand/01_PLAINSPOKE.md. */
+  /** Short brand line shown next to the wordmark. Spec: docs/brand/01-plainspoke.md. */
   tagline: string;
   sellerName: string | null;
   supportEmail: string | null;

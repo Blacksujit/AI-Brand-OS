@@ -239,7 +239,7 @@ interface RewriteResponse { post: string; versions: ChannelVersion[]; unsupporte
 
 | Date | Step | Done when |
 |---|---|---|
-| 12-05 | Write `docs/mvp/05_V2_SPEC.md` (requirements, API, schema) and update `DESIGN.md` with the v2 tokens | committed |
+| 12-05 | Write `docs/mvp/05-v2-spec.md` (requirements, API, schema) and update `DESIGN.md` with the v2 tokens | committed |
 | 12-06 | Write the flow reducer and its tests, then refactor `RedPenFlow` onto it | tests pass, behaviour unchanged |
 | 12-06 | Live red pen while typing, margin-anchored questions | marks appear with no network request |
 | 12-07 | Local fact vault, save moment, JSON export and import | survives a reload, feeds the rewrite |

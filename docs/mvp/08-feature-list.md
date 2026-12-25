@@ -15,7 +15,7 @@ Plainspoke is for consultants and coaches who post on LinkedIn to win work. They
 | Same | Something to post on a busy week | Monday brief |
 | Visitor | Understand the product without signing up | Waitlist page, sample card |
 | Founder (operator) | Control who gets in, take payment, see counts | Invite gate, UPI pay pages, usage counts |
-User evidence so far: none from paying users. The pilot (`docs/gtm/PILOT_5_CONSULTANTS.md`) has no recorded results. Do not read this list as validated demand.
+User evidence so far: none from paying users. The pilot (`docs/gtm/pilot-5-consultants.md`) has no recorded results. Do not read this list as validated demand.
 
 ## 3. Features
 Status key: Live = on main and used in the flow. Hidden = on main, behind the gate. Parked / Draft = not on main or not approved to build.

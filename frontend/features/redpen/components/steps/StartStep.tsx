@@ -2,7 +2,7 @@
 
 import { useState, type RefObject } from "react";
 import { firstLine, HOME_COPY } from "@/features/home/copy";
-import { JourneyScreen } from "@/features/layout/JourneyScreen";
+import { JourneyScreen } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_ALERT, JOURNEY_LINK, JOURNEY_SMALL } from "@/features/layout/styles";
 import { CodeEntry } from "@/features/redpen/components/CodeEntry";
 import { STEP_COPY } from "@/features/redpen/copy";

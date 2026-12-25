@@ -91,7 +91,7 @@ Principles (these match what Linear, Typefully and Stripe Checkout do):
 - **One primary action per state:** Roast it → Fix it → Post it.
 - Pricing and FAQ move to `/pricing`; the problem and how-it-works sections are cut (the roast demonstrates them).
 
-Stitch: its MCP server failed to connect this session. Its useful output is a `DESIGN.md` (colours, type, spacing, components, do's and don'ts), and we can write one from the existing red-pen spec (`docs/mvp/02_SLOP_SCORE_SPEC.md` §8) and keep it in the repo, so the agents build consistently.
+Stitch: its MCP server failed to connect this session. Its useful output is a `DESIGN.md` (colours, type, spacing, components, do's and don'ts), and we can write one from the existing red-pen spec (`docs/mvp/02-slop-score-spec.md` §8) and keep it in the repo, so the agents build consistently.
 
 ## 8. Two-day MVP plan (if approved)
 

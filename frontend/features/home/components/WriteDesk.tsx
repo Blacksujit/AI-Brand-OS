@@ -12,7 +12,7 @@ import { useDraftProblem } from "@/features/home/useDraftProblem";
 import { useKeptDraft } from "@/features/home/useKeptDraft";
 import { usePickedFacts } from "@/features/home/usePickedFacts";
 import { useStartPost } from "@/features/home/useStartPost";
-import { JourneyLoading, JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
+import { JourneyLoading, JourneyScreen, JourneySection } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_HELP, JOURNEY_LINK, JOURNEY_SHEET, JOURNEY_SHEET_END } from "@/features/layout/styles";
 import { useDesk } from "@/features/layout/useDesk";
 import { LivePenInput } from "@/features/redpen/components/LivePenInput";

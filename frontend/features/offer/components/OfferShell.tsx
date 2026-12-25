@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { OfferFooter } from "@/features/offer/components/OfferFooter";
 import { OfferHeader } from "@/features/offer/components/OfferHeader";
-import { SignedInTabBar } from "@/features/layout/TabBar";
+import { SignedInTabBar } from "@/features/layout/components/TabBar";
 import type { HeaderPlace } from "@/features/auth/headerItems";
 
 interface OfferShellProps {

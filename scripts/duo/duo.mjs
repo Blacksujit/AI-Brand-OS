@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Duo loop: a director model (Command Code) plans and reviews, Claude Code builds. Spec: docs/agents/01_DUO_LOOP_SPEC.md.
+// Duo loop: a director model (Command Code) plans and reviews, Claude Code builds. Spec: docs/agents/01-duo-loop-spec.md.
 // Usage: node scripts/duo/duo.mjs [--goal "..."] [--resume] [--max-iterations N] [--max-hours H]
 import { execFileSync, spawn } from "node:child_process";
 import { readFileSync } from "node:fs";

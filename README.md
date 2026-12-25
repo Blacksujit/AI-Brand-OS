@@ -120,7 +120,7 @@ GEMINI_API_KEY=your-key        # free key from Google AI Studio
 | `JUDGE_ENABLED` | Set to `false` to score with the rules only | on when a Gemini key is set |
 | `ROAST_CARD_SECRET` | Signing share-card URLs | unset |
 | `FIX_FREE_TOTAL` | Free rewrites per signed-in Google account, ever | 3 |
-| `ROAST_FREE_DAILY` | Free roasts per visitor per day | see `lib/studio` |
+| `ROAST_FREE_DAILY` | Free roasts per visitor per day | see `app/api/roast` |
 | `MODEL_DAILY_CAP` | Model calls per UTC day across the whole site | 2000 |
 | `STUDIO_ACCESS_CODES` | Pro codes, as `CODE:limit[:YYYY-MM-DD],...` | unset |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `QUOTA_NAMESPACE`, `QUOTA_HASH_SECRET` | Usage counts that survive a restart; set all four | unset (counted in memory) |
@@ -159,15 +159,16 @@ The core logic lives in pure modules with no network access and no clock, so tes
 ```
 frontend/
 ├── app/                 Next.js App Router pages and API routes (/api/roast, /api/fix/*, /api/brief, /api/waitlist, /api/invite, /api/og)
-├── features/            UI by feature: red pen flow, roast, sources, vault, brief, waitlist, invite, offer/pricing
-└── lib/
+├── components/          Shared UI: the ui/ kit, theme, providers, error boundary
+├── features/            One folder per product area: components/ for screens, hooks and copy.ts beside it
+└── lib/                 Pure core: no React, Next or feature imports (ESLint enforces it)
     ├── judge/           The model's reading: quoted spans, verdict, score kept inside the verdict's band
     ├── voice/           Rule signals: genericness, cliché lexicon, voice fingerprint
     ├── gate/            Junk filter: rules and word lists as data
     ├── roast/           Rule score, roast parsing, deterministic fallback, signed share cards
     ├── fix/             Questions, rewrite, invented number and name check
     ├── sources/         Source per sentence and name matching
-    ├── quota/           Daily limits, in Upstash or in memory
+    ├── quota/           Daily limits: the guard, and its Upstash and in-memory stores
     ├── waitlist/        Signup validation and storage
     ├── invite/          Invite codes and the /try cookie
     ├── vault/           Fact vault: pure model, browser storage, export/import

@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Loader2, Sparkles } from "lucide-react";
-import { Button } from "@/features/ui/Button";
-import { Input } from "@/features/ui/Input";
-import { Textarea } from "@/features/ui/Textarea";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Textarea";
 import { generatePosts } from "@/features/studio/api";
 import { STUDIO_EXAMPLE } from "@/features/studio/example";
 import { GenericMeter } from "@/features/studio/components/GenericMeter";

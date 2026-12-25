@@ -1,6 +1,6 @@
 import { useId, type ReactNode, type RefObject } from "react";
-import { BirdArt } from "@/features/bird/BirdArt";
-import { TabBar } from "@/features/layout/TabBar";
+import { BirdArt } from "@/features/bird/components/BirdArt";
+import { TabBar } from "@/features/layout/components/TabBar";
 import { DESK_COLUMNS, JOURNEY_COLUMN } from "@/features/layout/styles";
 
 const SHORT_TITLE = "max-w-[8.6em] text-[40px] leading-none max-[359px]:text-[36px] max-[359px]:leading-10 md:text-[56px] desk:text-[80px] desk:tracking-normal";

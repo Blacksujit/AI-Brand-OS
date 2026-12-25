@@ -1,6 +1,6 @@
 /**
  * Pure "Fix it" logic: parse model output, build fallback questions, and check that a rewrite invents no numbers.
- * Copy is injected and the only value import is the pure text helpers, so node:test can run it directly. Spec: docs/mvp/03_FIX_IT_SPEC.md §3.
+ * Copy is injected and the only value import is the pure text helpers, so node:test can run it directly. Spec: docs/mvp/03-fix-it-spec.md §3.
  */
 import type { GenericnessReport } from "@/lib/voice/genericness";
 import type { FixQuestion } from "@/lib/fix/schema";

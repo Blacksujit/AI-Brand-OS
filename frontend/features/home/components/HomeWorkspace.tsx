@@ -10,7 +10,7 @@ import { ProStrip } from "@/features/home/components/ProStrip";
 import { WeeksRow } from "@/features/home/components/WeeksRow";
 import { freePostsLine, greetingOf, HOME_COPY, isMonday, marginOf, planViewOf } from "@/features/home/copy";
 import { waitingDraft, type WaitingDraft } from "@/features/home/waitingDraft";
-import { JourneyLoading, JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
+import { JourneyLoading, JourneyScreen, JourneySection } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_LINK, JOURNEY_SHEET, JOURNEY_SHEET_END } from "@/features/layout/styles";
 import { useDesk } from "@/features/layout/useDesk";
 import { loadAccessCode } from "@/features/offer/accessCode";

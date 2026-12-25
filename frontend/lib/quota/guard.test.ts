@@ -1,8 +1,8 @@
-// Run: node --import ./test/alias.mjs --test lib/studio/quota.test.ts
+// Run: node --import ./test/alias.mjs --test lib/quota/guard.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { QuotaKeys } from "../quota/keys.ts";
-import { MemoryQuotaStore, parseAccessCodes, QuotaGuard, type QuotaStore } from "./quota.ts";
+import { QuotaKeys } from "@/lib/quota/keys";
+import { MemoryQuotaStore, parseAccessCodes, QuotaGuard, type QuotaStore } from "@/lib/quota/guard";
 
 const DAY = new Date("2026-12-05T10:00:00Z");
 const KEYS = new QuotaKeys({ namespace: "test", scope: "fix", secret: "secret" });

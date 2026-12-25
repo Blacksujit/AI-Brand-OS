@@ -18,7 +18,7 @@ This reverses the 12-14 rule "waitlist until 3 paying customers". The founder's 
 
 ## 2. Findings (checked, not assumed)
 - **Monday brief is safe on the server, wrong in the UI.** Prod `POST /api/brief` with valid answers: no code -> 402 "part of Pro"; fake code -> 402 "isn't valid" (lib/brief/service.ts:51-55 checks the code before any model call). The page still lets a free visitor answer every question and only refuses on submit, so they waste the effort. That is a UX defect, not a leak.
-- **Core features are all built** (docs/mvp/08_FEATURE_LIST.md): junk filter, roast + share card, model judge, questions + rewrite, source per sentence, fact vault, voice, Monday brief, X/Threads versions, client workspaces, Google accounts + sync (034, live on prod since 12-20). Nothing core blocks an open launch.
+- **Core features are all built** (docs/mvp/08-feature-list.md): junk filter, roast + share card, model judge, questions + rewrite, source per sentence, fact vault, voice, Monday brief, X/Threads versions, client workspaces, Google accounts + sync (034, live on prod since 12-20). Nothing core blocks an open launch.
 - **What blocks it is the access model and money, not features:**
   - Free use today = 3 rewrites per IP per day (FIX_FREE_DAILY), roast 10/day. That is a daily allowance, not "3 tries then pay", and an IP is shared by offices and changes on mobile.
   - Payment is manual UPI: the buyer pays, sends the UTR, the founder sends a code by hand. With strangers from a launch that loses most buyers (no instant access) and does not scale.
