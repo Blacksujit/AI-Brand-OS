@@ -1,6 +1,6 @@
 # Post Studio: self-serve, free first (2026-12-05)
 
-Supersedes the pricing and the "Voice Report Card" part of `00_MVP_SPEC.md`. The founder rejected $99 / Rs 4,999 as too expensive for the buyers he can reach this week. The new goal is a product a stranger can try in under a minute and pay for the same day.
+Supersedes the pricing and the "Voice Report Card" part of `00-mvp-spec.md`. The founder rejected $99 / Rs 4,999 as too expensive for the buyers he can reach this week. The new goal is a product a stranger can try in under a minute and pay for the same day.
 
 ## 1. Requirements
 

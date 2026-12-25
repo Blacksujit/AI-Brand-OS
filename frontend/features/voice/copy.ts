@@ -1,4 +1,4 @@
-/** UI copy for the voice profile sheet. Data only. Spec: docs/mvp/05_V2_SPEC.md §6.1. */
+/** UI copy for the voice profile sheet. Data only. Spec: docs/mvp/05-v2-spec.md §6.1. */
 import { VOICE_LIMITS, type VoicePostsProblem } from "@/lib/voice/fingerprint";
 
 /** Why a save didn't fully work: the posts' own problem, or the browser refusing to store them. */

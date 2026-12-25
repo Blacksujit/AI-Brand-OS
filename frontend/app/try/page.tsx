@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { InviteGate } from "@/features/invite/components/InviteGate";
 import { OfferPage } from "@/features/offer/components/OfferPage";
-import { SyncMount } from "@/features/sync/SyncMount";
+import { SyncMount } from "@/features/sync/components/SyncMount";
 import { hasValidInvite, INVITE_COOKIE, parseInviteCodes } from "@/lib/invite/invite";
 
 // Reads the cookie, so this page is rendered per visit. Home stays static.

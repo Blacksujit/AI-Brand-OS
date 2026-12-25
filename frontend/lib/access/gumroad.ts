@@ -1,4 +1,4 @@
-import type { AccessCode, CodeBook } from "@/lib/studio/quota";
+import type { AccessCode, CodeBook } from "@/lib/quota/guard";
 
 /**
  * Pro codes bought on Gumroad (spec 035 S3, D2): the buyer's license key is the code. The server asks Gumroad's

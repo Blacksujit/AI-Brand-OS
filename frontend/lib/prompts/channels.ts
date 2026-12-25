@@ -1,6 +1,6 @@
 /**
  * Prompt text for per-channel versions of a rewrite. Kept apart from code so tone can be tuned
- * without touching logic. Spec: docs/mvp/04_PREMIUM_SPEC.md F1.
+ * without touching logic. Spec: docs/mvp/04-premium-spec.md F1.
  */
 import type { Channel } from "@/lib/channels/limits";
 

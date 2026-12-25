@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { BirdLayer } from "@/features/bird/BirdLayer";
+import { BirdLayer } from "@/features/bird/components/BirdLayer";
 import type { BirdStage, Scene } from "@/features/bird/birdStage";
 import { useBirdScene } from "@/features/bird/useBirdScene";
 import { journeyBird } from "@/features/layout/bird";

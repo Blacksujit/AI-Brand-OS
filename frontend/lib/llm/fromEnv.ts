@@ -14,7 +14,7 @@ const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const SECOND_MODEL = "gemini-3.1-flash-lite";
 
 // Fast enough to answer after a slow refusal, and closest to flash-lite at keeping the author's meaning
-// (docs/mvp/03_FIX_IT_SPEC.md). A preview model: Groq may withdraw it at short notice.
+// (docs/mvp/03-fix-it-spec.md). A preview model: Groq may withdraw it at short notice.
 const BACKUP_MODEL = "qwen/qwen3.8-27b";
 
 /**

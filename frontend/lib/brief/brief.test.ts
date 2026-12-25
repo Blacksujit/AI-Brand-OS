@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DailyLimitError, LlmError, type CompletionRequest, type LlmClient } from "../llm/types.ts";
-import { MemoryQuotaStore, parseAccessCodes, QuotaGuard } from "../studio/quota.ts";
+import { MemoryQuotaStore, parseAccessCodes, QuotaGuard } from "@/lib/quota/guard";
 import { QuotaKeys } from "../quota/keys.ts";
 import { SOURCE_LEXICON } from "../sources/defaults.ts";
 import { BRIEF_QUESTIONS } from "../prompts/brief.ts";

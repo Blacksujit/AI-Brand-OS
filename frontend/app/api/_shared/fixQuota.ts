@@ -1,5 +1,5 @@
 import { createQuotaGuard } from "@/app/api/_shared/quotaStore";
-import { parseAccessCodes } from "@/lib/studio/quota";
+import { parseAccessCodes } from "@/lib/quota/guard";
 import { FREE_REWRITES } from "@/lib/fix/freeRewrites";
 import { GumroadCodeBook, parseGumroadProducts } from "@/lib/access/gumroad";
 

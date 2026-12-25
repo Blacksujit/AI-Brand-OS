@@ -1,4 +1,4 @@
-// Runtime files under .duo/ (gitignored). Spec: docs/agents/01_DUO_LOOP_SPEC.md §5.
+// Runtime files under .duo/ (gitignored). Spec: docs/agents/01-duo-loop-spec.md §5.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 

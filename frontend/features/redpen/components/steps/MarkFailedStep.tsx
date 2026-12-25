@@ -1,8 +1,8 @@
 "use client";
 
 import type { RefObject } from "react";
-import { JourneyActions } from "@/features/layout/JourneyActions";
-import { JourneyScreen } from "@/features/layout/JourneyScreen";
+import { JourneyActions } from "@/features/layout/components/JourneyActions";
+import { JourneyScreen } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_LINK, JOURNEY_SHEET, JOURNEY_SHEET_END, JOURNEY_SMALL } from "@/features/layout/styles";
 import { useDesk } from "@/features/layout/useDesk";
 import { STEP_COPY } from "@/features/redpen/copy";

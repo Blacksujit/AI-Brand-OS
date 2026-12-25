@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { JourneyLoading, JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
+import { JourneyLoading, JourneyScreen, JourneySection } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_ALERT, JOURNEY_LINK, JOURNEY_STACK, JOURNEY_TILE } from "@/features/layout/styles";
 import { useDesk } from "@/features/layout/useDesk";
 import { loadAccessCode } from "@/features/offer/accessCode";

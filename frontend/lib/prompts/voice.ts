@@ -1,6 +1,6 @@
 /**
  * Prompt section that makes a rewrite sound like the author, from their voice fingerprint.
- * Spec: docs/mvp/05_V2_SPEC.md §2.3, §6.1.
+ * Spec: docs/mvp/05-v2-spec.md §2.3, §6.1.
  */
 import type { RewriteVoice } from "@/lib/voice/fingerprint";
 

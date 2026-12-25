@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { BirdArt } from "@/features/bird/BirdArt";
+import { BirdArt } from "@/features/bird/components/BirdArt";
 
 /**
  * Where the bird and its ink are drawn, over the sheet it sits in. Hidden until `BirdStage` has placed the bird.

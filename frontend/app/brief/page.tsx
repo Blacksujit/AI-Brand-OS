@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BriefFlow } from "@/features/brief/components/BriefFlow";
-import { SyncMount } from "@/features/sync/SyncMount";
+import { SyncMount } from "@/features/sync/components/SyncMount";
 import { OfferShell } from "@/features/offer/components/OfferShell";
 
 export const metadata: Metadata = {

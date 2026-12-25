@@ -1,6 +1,6 @@
 /**
  * Prompts and copy for "Fix it": interview questions, then a rewrite that uses only the author's facts.
- * Kept apart from code so tone can be tuned without touching logic. Spec: docs/mvp/03_FIX_IT_SPEC.md.
+ * Kept apart from code so tone can be tuned without touching logic. Spec: docs/mvp/03-fix-it-spec.md.
  */
 import type { FallbackQuestionCopy } from "@/lib/fix/core";
 import type { FixAnswer } from "@/lib/fix/schema";

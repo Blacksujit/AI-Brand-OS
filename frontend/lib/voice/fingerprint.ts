@@ -1,7 +1,7 @@
 /**
  * Voice fingerprint: how an author writes, computed from their own posts with no model call.
  * Pure: no value imports (text measures are injected), so node:test runs it directly.
- * Spec: docs/mvp/05_V2_SPEC.md §6, §6.1.
+ * Spec: docs/mvp/05-v2-spec.md §6, §6.1.
  */
 
 export const VOICE_LIMITS = {

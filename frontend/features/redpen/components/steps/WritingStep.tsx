@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef, type RefObject } from "react";
-import { BirdLayer } from "@/features/bird/BirdLayer";
+import { BirdLayer } from "@/features/bird/components/BirdLayer";
 import type { BirdStage, Scene } from "@/features/bird/birdStage";
 import { useBirdScene } from "@/features/bird/useBirdScene";
 import { journeyBird } from "@/features/layout/bird";
-import { JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
+import { JourneyScreen, JourneySection } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_HELP, JOURNEY_SHEET } from "@/features/layout/styles";
 import { useDesk } from "@/features/layout/useDesk";
 import type { FixQuestion } from "@/lib/fix/schema";

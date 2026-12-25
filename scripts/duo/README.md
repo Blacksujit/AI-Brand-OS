@@ -1,7 +1,7 @@
 # Duo loop
 
 A director model (Command Code, DeepSeek V4 Flash by default) plans and reviews. Claude Code builds.
-They loop until the goal is done or something needs you. Design: `docs/agents/01_DUO_LOOP_SPEC.md`.
+They loop until the goal is done or something needs you. Design: `docs/agents/01-duo-loop-spec.md`.
 
 ## Run
 ```bash

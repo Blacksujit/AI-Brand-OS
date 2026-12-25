@@ -1,6 +1,6 @@
 # 04 — Premium: subscriptions, multi-channel, voice memory (spec)
 
-Date: 2026-12-05. Status: **APPROVED by the founder 2026-12-05** (see §8). It builds on `03_FIX_IT_SPEC.md` (the Red Pen flow, which is live).
+Date: 2026-12-05. Status: **APPROVED by the founder 2026-12-05** (see §8). It builds on `03-fix-it-spec.md` (the Red Pen flow, which is live).
 
 Founder decisions (2026-12-05): subscription tiers replace the pay-once packs. The first buyer is a founder or consultant (one person, one brand, posts weekly). Other channels go through a unified posting API, and LinkedIn stays native (spec 03 §8). The product has to feel premium and launch-ready.
 

@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode, RefObject } from "react";
-import { JourneyActions } from "@/features/layout/JourneyActions";
-import { JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
+import { JourneyActions } from "@/features/layout/components/JourneyActions";
+import { JourneyScreen, JourneySection } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_ALERT, JOURNEY_LINK, JOURNEY_SHEET_END } from "@/features/layout/styles";
 import { useDesk } from "@/features/layout/useDesk";
 import type { FixQuestion } from "@/lib/fix/schema";

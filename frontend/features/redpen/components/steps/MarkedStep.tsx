@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
-import { JourneyActions } from "@/features/layout/JourneyActions";
-import { JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
+import { JourneyActions } from "@/features/layout/components/JourneyActions";
+import { JourneyScreen, JourneySection } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_ALERT, JOURNEY_LINK } from "@/features/layout/styles";
 import { useDesk } from "@/features/layout/useDesk";
 import { mergePhrases } from "@/lib/judge/merge";

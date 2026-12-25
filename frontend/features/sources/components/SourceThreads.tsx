@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import { BirdLayer } from "@/features/bird/BirdLayer";
+import { BirdLayer } from "@/features/bird/components/BirdLayer";
 import type { BirdStage, Scene } from "@/features/bird/birdStage";
 import { useBirdScene } from "@/features/bird/useBirdScene";
 import type { PostLine, SourceCard } from "@/lib/sources/postLines";

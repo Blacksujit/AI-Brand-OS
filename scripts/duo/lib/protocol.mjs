@@ -1,4 +1,4 @@
-// Pure protocol helpers for the duo loop: no I/O, no process access. Spec: docs/agents/01_DUO_LOOP_SPEC.md §4.
+// Pure protocol helpers for the duo loop: no I/O, no process access. Spec: docs/agents/01-duo-loop-spec.md §4.
 
 /** @typedef {"continue"|"preview"|"done"|"needs_founder"} DirectiveStatus */
 /** @typedef {{status: DirectiveStatus, task: string, acceptance: string[], review: string, founder_question: string}} Directive */

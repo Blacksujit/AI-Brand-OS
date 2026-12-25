@@ -53,7 +53,7 @@ test("the margin note never echoes the question under it", () => {
 test("every colour the bird is drawn in exists in globals.css", () => {
   const read = (path: string): string => readFileSync(new URL(path, import.meta.url), "utf8");
   const css = read("../../app/globals.css");
-  const used = new Set([...(read("./BirdArt.tsx") + read("./birdStage.ts")).matchAll(/var\((--[\w-]+)\)/g)].map((found) => found[1]));
+  const used = new Set([...(read("./components/BirdArt.tsx") + read("./birdStage.ts")).matchAll(/var\((--[\w-]+)\)/g)].map((found) => found[1]));
   assert.ok(used.size >= 5, "the colours were not read");
   for (const name of used) assert.ok(css.includes(`${name}: `), `${name} is not defined`);
 });

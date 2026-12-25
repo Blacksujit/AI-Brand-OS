@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { QuotaKeys } from "./keys.ts";
 import { ModelBudget } from "./modelBudget.ts";
-import { MemoryQuotaStore } from "../studio/quota.ts";
+import { MemoryQuotaStore } from "@/lib/quota/guard";
 
 const KEYS = new QuotaKeys({ namespace: "test", scope: "model", secret: "s" });
 const DAY = new Date("2026-12-20T10:00:00Z");

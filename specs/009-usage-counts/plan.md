@@ -105,7 +105,7 @@ No change to requests, responses, messages or status codes.
 - New: `lib/quota/{upstashStore,fallbackStore,keys}.ts`, `app/api/_shared/quotaStore.ts` (builds the store from settings)
 - Changed: `lib/studio/quota.ts`, `lib/http/clientIp.ts`, `lib/brief/service.ts`, `app/api/_shared/fixQuota.ts`,
   routes `fix/rewrite`, `brief`, `roast`, `studio/generate`
-- Text: `app/legal/privacy/page.tsx`, `docs/gtm/08-beta-launch.md` (settings), `docs/mvp/01_POST_STUDIO_SPEC.md`
+- Text: `app/legal/privacy/page.tsx`, `docs/gtm/08-beta-launch.md` (settings), `docs/mvp/01-post-studio-spec.md`
 - Tests beside them, added to the `test` script in `package.json`
 
 ## Order

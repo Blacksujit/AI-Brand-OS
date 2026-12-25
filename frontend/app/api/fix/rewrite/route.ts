@@ -8,7 +8,7 @@ import { modelDeadline } from "@/lib/llm/deadline";
 import { createRewriteLlmFromEnv } from "@/lib/llm/fromEnv";
 import { FREE_REWRITES, fixQuota } from "@/app/api/_shared/fixQuota";
 import { CODE_CHECK_UNAVAILABLE } from "@/lib/access/gumroad";
-import type { CodeStatus } from "@/lib/studio/quota";
+import type { CodeStatus } from "@/lib/quota/guard";
 import { authEnv, supabaseFor, verifiedUserId, type AuthSession } from "@/app/api/_shared/authServer";
 import { FixCoach } from "@/lib/fix/coach";
 import { voiceCheckFor } from "@/lib/fix/voiceCheck";

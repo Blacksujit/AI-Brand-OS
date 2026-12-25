@@ -8,7 +8,7 @@ import { postLines, sourceCards } from "@/lib/sources/postLines";
 import { VOICE_STOPWORDS } from "@/lib/voice/stopwords";
 import type { FlowRewrite } from "@/lib/flow/types";
 import type { AskedAnswer, Fact } from "@/lib/vault/vault";
-import { JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
+import { JourneyScreen, JourneySection } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_HELP, JOURNEY_LINK, JOURNEY_SMALL } from "@/features/layout/styles";
 import { useDesk } from "@/features/layout/useDesk";
 import { PenScore } from "@/features/roast/components/PenScore";

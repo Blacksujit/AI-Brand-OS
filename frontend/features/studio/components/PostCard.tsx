@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { Button } from "@/features/ui/Button";
+import { Button } from "@/components/ui/Button";
 import type { GeneratedPost, PostFormat } from "@/lib/studio/schema";
 
 const FORMAT_LABEL: Record<PostFormat, string> = {

@@ -1,5 +1,5 @@
 import type { ScoredRoastResponse } from "@/lib/roast/schema";
-import { JourneySection } from "@/features/layout/JourneyScreen";
+import { JourneySection } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_HELP, JOURNEY_LINK } from "@/features/layout/styles";
 import { FallingPost } from "@/features/roast/components/FallingPost";
 import { MarkedPost } from "@/features/roast/components/MarkedPost";

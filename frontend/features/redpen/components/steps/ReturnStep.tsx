@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { BirdLayer } from "@/features/bird/BirdLayer";
+import { BirdLayer } from "@/features/bird/components/BirdLayer";
 import type { BirdStage, Scene } from "@/features/bird/birdStage";
 import { useBirdScene } from "@/features/bird/useBirdScene";
 import { confirmSignIn, type ConfirmedSignIn } from "@/features/auth/account";
 import { greetingOf, marginOf } from "@/features/home/copy";
 import { PenBoxes } from "@/features/home/components/PenBoxes";
 import { journeyBird } from "@/features/layout/bird";
-import { JourneyActions } from "@/features/layout/JourneyActions";
-import { JourneyScreen } from "@/features/layout/JourneyScreen";
+import { JourneyActions } from "@/features/layout/components/JourneyActions";
+import { JourneyScreen } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_COLUMN, JOURNEY_HELP, JOURNEY_LINK, JOURNEY_SHEET_END } from "@/features/layout/styles";
 import { useDesk } from "@/features/layout/useDesk";
 import { loadAccessCode } from "@/features/offer/accessCode";

@@ -15,7 +15,7 @@ import { briefPromptVersion } from "@/lib/prompts/brief";
 import { PRO_CHANNELS } from "@/lib/prompts/channels";
 import { slopReport } from "@/lib/roast/score";
 import type { SourceLexicon } from "@/lib/sources/attribute";
-import type { CodeStatus, QuotaGuard } from "@/lib/studio/quota";
+import type { CodeStatus, QuotaGuard } from "@/lib/quota/guard";
 
 export interface BriefDeps {
   quota: QuotaGuard;

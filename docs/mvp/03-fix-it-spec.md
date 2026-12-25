@@ -1,6 +1,6 @@
 # 03 — "Fix it": the red pen that finds your story (MVP spec)
 
-Date: 2026-12-05. Status: approved by the founder ("go ahead with the wedge"). Research and rationale: `docs/research/04_VALIDATION_AND_WEDGE.md`.
+Date: 2026-12-05. Status: approved by the founder ("go ahead with the wedge"). Research and rationale: `docs/research/04-validation-and-wedge.md`.
 
 ## 1. Requirements
 

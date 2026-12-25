@@ -9,7 +9,7 @@ const ALLOWED = new Set(["0", "1", "2", "3", "4", "6", "8", "12", "[72px]", "aut
 /** Room for something drawn by hand, not page spacing: the thread between two notes, the words that fall. */
 const ART = new Set(["mt-[92px]", "pb-[136px]"]);
 /** The old Studio and the shadcn parts it uses are not on the paper design. */
-const OFF_DESIGN = /studio|features[\\/]ui[\\/]/;
+const OFF_DESIGN = /studio|components[\\/]ui[\\/]/;
 const SPACING = /(?<![\w-])-?(?:gap|space|[mp])(?:[trblxyse]|-[xy])?-(\[[^\]]+\]|\d[\w.]*|px|auto)/g;
 
 function offScale(source: string): string[] {
@@ -20,7 +20,7 @@ function offScale(source: string): string[] {
 
 /** Every page and component, and the shared class names. */
 function layoutFiles(): string[] {
-  return ["app", "features"]
+  return ["app", "components", "features"]
     .flatMap((dir) => readdirSync(join(root, dir), { recursive: true, encoding: "utf8" }).map((file) => join(dir, file)))
     .filter((file) => (file.endsWith(".tsx") || file.endsWith("styles.ts")) && !OFF_DESIGN.test(file));
 }

@@ -48,7 +48,7 @@ reason before the code is written.
 - [x] T014 Privacy page: what is counted, scrambled addresses and codes, how long, and Upstash by name (FR-010). Check
       the FAQ and README for claims that are no longer true. **Founder** reads the wording
 - [x] T015 `docs/gtm/08-beta-launch.md`: the settings table, how to roll back, and "test again after any Cloudflare
-      change". Correct `docs/mvp/01_POST_STUDIO_SPEC.md`
+      change". Correct `docs/mvp/01-post-studio-spec.md`
 
 ## 6. Check on a preview
 

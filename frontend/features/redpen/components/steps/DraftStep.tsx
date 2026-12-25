@@ -4,7 +4,7 @@ import type { FormEvent, RefObject } from "react";
 import { ROAST_LIMITS } from "@/lib/roast/schema";
 import { DraftProblemNote, DraftSubmit } from "@/features/home/components/DraftSubmit";
 import { useDraftProblem } from "@/features/home/useDraftProblem";
-import { JourneyScreen } from "@/features/layout/JourneyScreen";
+import { JourneyScreen } from "@/features/layout/components/JourneyScreen";
 import { JOURNEY_ALERT } from "@/features/layout/styles";
 import { useDesk } from "@/features/layout/useDesk";
 import { STEP_COPY } from "@/features/redpen/copy";
