@@ -9,7 +9,7 @@ import { PostList, PostShelf, VoiceLine } from "@/features/home/components/PostS
 import { ProStrip } from "@/features/home/components/ProStrip";
 import { WeeksRow } from "@/features/home/components/WeeksRow";
 import { freePostsLine, greetingOf, HOME_COPY, isMonday, marginOf, planViewOf } from "@/features/home/copy";
-import { waitingDraft, type WaitingDraft } from "@/features/home/waitingDraft";
+import { startsWithPasteBox, waitingDraft, type WaitingDraft } from "@/features/home/waitingDraft";
 import { JourneyLoading, JourneyScreen, JourneySection } from "@/features/layout/JourneyScreen";
 import { JOURNEY_LINK, JOURNEY_SHEET, JOURNEY_SHEET_END } from "@/features/layout/styles";
 import { useDesk } from "@/features/layout/useDesk";
@@ -91,7 +91,7 @@ export function HomeWorkspace() {
 
   // This device's posts and facts decide which page this is, so neither flashes before they are read.
   if (!loaded) return <JourneyLoading />;
-  if (firstRun) return <FirstRun greeting={greeting} allowance={allowance} />;
+  if (startsWithPasteBox(recent.posts.length, vault.facts.length, waiting)) return <FirstRun greeting={greeting} allowance={allowance} />;
 
   const weeks = weeksWritten(recent.posts, new Date());
   const state = waiting ? copy.week.draft : weeks.thisWeek ? copy.week.done : copy.week.todo;
