@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { replacedBy, waitingDraft } from "@/features/home/waitingDraft";
+import { replacedBy, startsWithPasteBox, waitingDraft } from "@/features/home/waitingDraft";
 import { saveFlow, type KeyValueStore } from "@/lib/flow/persist";
 import { INITIAL_FLOW_STATE } from "@/lib/flow/reducer";
 
@@ -50,4 +50,22 @@ test("the same text again loses nothing, unless questions were answered; a finis
   assert.equal(replacedBy(store, "f", "A client left."), "A client left.");
   saveFlow(store, { ...INITIAL_FLOW_STATE, step: "post", post: "A client left." }, "f");
   assert.equal(replacedBy(store, "f", "New."), null);
+});
+
+// 2026-12-25: a draft marked on /try, then "Sign in" in the header, came back to an empty paste box on /home.
+test("a new account with a draft in the editor is led back to it, not to an empty paste box", () => {
+  const store = memory();
+  const waits = () => waitingDraft(store, "f", "d");
+  assert.equal(startsWithPasteBox(0, 0, waits()), true);
+  store.setItem("d", "Typed in the paste box itself");
+  assert.equal(startsWithPasteBox(0, 0, waits()), true);
+  for (const step of ["draft", "marked", "question"] as const) {
+    saveFlow(store, { ...INITIAL_FLOW_STATE, step, post: "A client left." }, "f");
+    assert.equal(startsWithPasteBox(0, 0, waits()), false, step);
+  }
+});
+
+test("someone with a post or a fact never gets the first-visit paste box", () => {
+  assert.equal(startsWithPasteBox(1, 0, null), false);
+  assert.equal(startsWithPasteBox(0, 1, null), false);
 });
